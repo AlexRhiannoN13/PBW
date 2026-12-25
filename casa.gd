@@ -389,6 +389,7 @@ func drag(id,p):
 			pitch=clampf(pitch-(p.y-prev.y)*.005,.22,1.35)
 
 func say(msg):
+	if not is_instance_valid(info):return
 	info.text=msg
 	tips=time+3.2
 

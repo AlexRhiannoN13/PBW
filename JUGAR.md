@@ -1,4 +1,4 @@
-# PBW · El mundo de Mora · 0.2.1
+# PBW · El mundo de Mora · 0.2.2
 
 Pulsá ¡A jugar! y tocá el piso para caminar. Dos toques rápidos para correr. Un dedo gira, dos mueven y acercan. En Vista podés volver al centro, seguir a Mora y ocultar los controles. Tocá para recuperar la interfaz.
 

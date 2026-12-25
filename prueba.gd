@@ -13,6 +13,9 @@ func guard():
 	quit(1)
 func test():
 	guard()
+	if FileAccess.file_exists("user://mora2.json") or FileAccess.file_exists("user://mora2.json.old") or FileAccess.file_exists("user://arte.png"):
+		quit(2)
+		return
 	assert(preload("res://paleta.gd").new().read_pack("res://Aurora.zip").size()==5)
 	root.size=Vector2i(1280,720)
 	root.content_scale_size=Vector2i(1280,720)
@@ -45,6 +48,8 @@ func test():
 	g.save()
 	assert(g.store.read_save().dress==g.dress)
 	for i in 18000:g._process(.033)
+	for name in ["mora2.json","mora2.json.old","arte.png"]:
+		DirAccess.open("user://").remove(name)
 	print("PBW OK 594 s")
 	g.set_process(false)
 	g.sound.music.stop()
