@@ -11,7 +11,7 @@ var cam=Camera3D.new()
 var center=Vector3(0,1.18,0)
 var yaw=-.115
 var pitch=.48
-var radius=11.
+var radius=13.1
 var follow=false
 var time=0.
 var hour=9.0
@@ -53,6 +53,9 @@ var opening
 var heart
 var count=0
 var run=false
+var custom=[]
+var previous=[]
+var active=false
 var palette=["ed85ae","68cfc3","ac95e8","ffc878","81afe9"]
 
 func _ready():
@@ -93,7 +96,7 @@ func _ready():
 
 func style():
 	mora.dress(dress,bow)
-	home.rug.material_override=home.paint(palette[color])
+	home.rug.material_override=home.paint(custom[color] if active else palette[color])
 	sound.levels(tune,fx,rain)
 	Engine.max_fps=30 if slow else 60
 	get_viewport().msaa_3d=Viewport.MSAA_4X if slow else Viewport.MSAA_2X
@@ -105,7 +108,7 @@ func save():
 	if not ready_game:return
 	var loc={}
 	for k in MOVABLE:loc[k]=vec(home.items[k].position)
-	var data={"version":2,"items":loc,"mora":vec(mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting,"rest":rest,"cat_rest":cat_rest}
+	var data={"version":2,"custom":custom,"previous":previous,"active":active,"items":loc,"mora":vec(mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting,"rest":rest,"cat_rest":cat_rest}
 	if not store.write_save(data):say("No se pudo guardar")
 	last_save=time
 
@@ -127,6 +130,9 @@ func load_state():
 	lamp=d.lamp
 	rain=d.rain
 	slow=d.slow
+	custom=d.get("custom",[])
+	previous=d.get("previous",[])
+	active=d.get("active",false) and custom.size()==5
 	count=int(d.count)
 	if d.held in TOYS:hold(d.held)
 	if d.rest:
@@ -501,7 +507,7 @@ func act(k):
 		"Manos":
 			if held=="":options("Elegí algo para llevar",TOYS)
 			else:options(held,["Soltar","Comer"] if held=="Pera" else ["Soltar","Jugar"])
-		"Casa":options("Mi dormitorio",["Alfombra","Luz","Dormir","Sonido","Calidad","Datos"])
+		"Casa":options("Mi dormitorio",["Alfombra","Luz","Dormir","Sonido","Calidad","Datos","Packs"])
 		"Vista":options("Arrastrá para girar · Dos dedos para mover y acercar",["Centrar","Seguir","Foto","Acercar","Alejar"])
 		"Clima":options("Miremos el cielo",["Día","Ocaso","Noche","Lluvia"])
 		"Foto":hud.hide()
@@ -510,10 +516,30 @@ func act(k):
 			center=Vector3(0,1.18,0)
 			yaw=-.115
 			pitch=.48
-			radius=11
+			radius=13.1
 		"Seguir":follow=not follow
 		"Acercar":radius=maxf(3.5,radius-2)
 		"Alejar":radius=minf(15,radius+2)
+		"Packs":options("Paletas para la alfombra",["Importar","Original","Activar","Anterior"])
+		"Importar":
+			var colors=preload("res://paleta.gd").new().read_pack("user://Aurora.zip")
+			if colors.size()==5:
+				previous=custom
+				custom=colors
+				active=true
+				say("¡Paleta nueva!")
+			else:say("Falta Aurora.zip o el paquete es inválido")
+		"Original":active=false
+		"Activar":
+			active=custom.size()==5
+			if not active:say("Importá una paleta primero")
+		"Anterior":
+			if previous.size()==5:
+				var tmp=previous
+				previous=custom
+				custom=tmp
+				active=true
+			else:say("Todavía no hay otra paleta")
 		"Datos":show_stats=not show_stats;say("Datos")
 		"Calidad":slow=not slow;say("Detalle · 30" if slow else "Fluido · 60")
 		"Sonido":options("Volumen",["Música","Efectos"])
@@ -588,8 +614,10 @@ func choose(c):pen=c
 func stroke(e):
 	if not (e is InputEventMouse):return
 	if e is InputEventMouseButton and not e.pressed:last=Vector2(-1,-1);return
-	if not e.button_mask & MOUSE_BUTTON_MASK_LEFT:return
-	var pos=e.position/1.35
+	if not (e.button_mask & MOUSE_BUTTON_MASK_LEFT):return
+	paint_point(e.position/1.35)
+
+func paint_point(pos):
 	if last.x<0:last=pos
 	var steps=int(last.distance_to(pos))+1
 	for i in steps:
@@ -603,3 +631,38 @@ func finish_art():
 	sheet.queue_free()
 	sheet=null
 	if canvas.save_png("user://arte.png")==OK:say("Tu dibujo está en el escritorio")
+
+var ui_fingers={}
+func _input(e):
+	if not ready_game:return
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			var panel=opening if opening.visible else (sheet if sheet!=null else hud)
+			for b in panel.find_children("*","Button",true,false):
+				if b.is_visible_in_tree() and b.get_global_rect().has_point(e.position):
+					ui_fingers[e.index]=b
+					b.scale=Vector2(.97,.97)
+					get_viewport().set_input_as_handled()
+					return
+			if sheet!=null:
+				var paper=sheet.get_child(1)
+				if paper.get_global_rect().has_point(e.position):
+					ui_fingers[e.index]=paper
+					last=Vector2(-1,-1)
+					paint_point((e.position-paper.global_position)/1.35)
+				get_viewport().set_input_as_handled()
+		elif ui_fingers.has(e.index):
+			var btn=ui_fingers[e.index]
+			ui_fingers.erase(e.index)
+			if is_instance_valid(btn) and btn is Button:
+				btn.scale=Vector2.ONE
+				if btn.is_visible_in_tree() and btn.get_global_rect().grow(12).has_point(e.position):
+					btn.pressed.emit()
+			get_viewport().set_input_as_handled()
+	elif e is InputEventScreenDrag and ui_fingers.has(e.index):
+		var paper=ui_fingers[e.index]
+		if is_instance_valid(paper) and paper is TextureRect:
+			if paper.get_global_rect().has_point(e.position):
+				paint_point((e.position-paper.global_position)/1.35)
+			else:last=Vector2(-1,-1)
+		get_viewport().set_input_as_handled()

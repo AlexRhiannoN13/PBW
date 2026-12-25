@@ -42,6 +42,10 @@ jobs:
           mkdir -p build/ios
           ls "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATES}" | head
           "$GODOT" --headless --path . --import --quit
+          "$GODOT" --headless --path . -s prueba.gd > "$RUNNER_TEMP/test.log" 2>&1
+          cat "$RUNNER_TEMP/test.log"
+          grep -q "PBW OK" "$RUNNER_TEMP/test.log"
+          if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/test.log"; then exit 1; fi
           "$GODOT" --headless --path . --export-debug "iOS" build/ios/pbw.ipa > "$RUNNER_TEMP/export.log" 2>&1 || {
             grep -a -E 'ERROR|error|Invalid|require' "$RUNNER_TEMP/export.log" | head -40
             exit 1
@@ -64,17 +68,19 @@ jobs:
           set -euo pipefail
           app=$(find "$RUNNER_TEMP/pbw/Build/Products" -name '*.app' -type d | head -1)
           test -d "$app"
+          /usr/bin/plutil -replace UIFileSharingEnabled -bool YES "$app/Info.plist"
+          /usr/bin/plutil -replace LSSupportsOpeningDocumentsInPlace -bool YES "$app/Info.plist"
           exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
           test -f "$app/$exe"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.redskystudios.pbw"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
-          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_2_0_SIN_FIRMAR.ipa" Payload)
-          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_2_0_SIN_FIRMAR.ipa" > /dev/null
+          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_2_1_SIN_FIRMAR.ipa" Payload)
+          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_2_1_SIN_FIRMAR.ipa" > /dev/null
       - name: Publicar IPA
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: PBW-0.2.0-IPA
-          path: PBW_0_2_0_SIN_FIRMAR.ipa
+          name: PBW-0.2.1-IPA
+          path: PBW_0_2_1_SIN_FIRMAR.ipa
           if-no-files-found: error
           retention-days: 7
