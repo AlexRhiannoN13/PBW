@@ -48,8 +48,6 @@ func _ready() -> void:
 	_encuadrar(camara, Vector3(0.02, 1.22, 0.88), 0.25, 0.08, 6.0)
 	await _foto("res://capturas/godot-cara-mora.png")
 
-	get_tree().quit()
-
 func _vertex_color(nodo: Node) -> void:
 	if nodo is MeshInstance3D:
 		var malla: Mesh = nodo.mesh
