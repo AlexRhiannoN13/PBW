@@ -1,0 +1,26 @@
+Prueba de importación. El juego original no se modificó y no hay repositorio nuevo.
+
+Qué salió
+- dormitorio.glb, mora.glb, luma.glb y escena.glb salen de room(0), character() e item() del ZIP.
+- Godot 4.5.1 importó los cuatro archivos sin error.
+- Mora queda en la pose inicial: look [0, 0, 0, 0, 1], ojos abiertos, flor. Luma en idle.
+- Entran la pera, el osito y la mesita. La planta queda en la escala de sin regar.
+
+Qué no viaja
+- El dibujo del escritorio es una textura de canvas, no geometría.
+- El vaso está en la cocina, no en el dormitorio.
+- No hay clips de animación. Parpadear y caminar siguen siendo código.
+- El color está en COLOR_0 de un solo material estándar, sin texturas. capturar.gd fuerza vertex_color_use_as_albedo.
+- Las estrellas y el arcoíris son figuras planas.
+
+Capturas
+- capturas/glb-*.png son el GLB rasterizado acá, no una ventana de Godot.
+- Xvfb no ofrece GLX y lavapipe no ofrece VK_KHR_surface. Godot importó, pero no presentó un frame.
+- En una máquina con pantalla, capturar.gd saca las tres capturas de Godot.
+
+IPA
+- El proyecto usa el renderer Mobile. La exportación está en export_presets.cfg.
+- .github/workflows/ios.yml usa el runner de VESPER: macos-26 y Xcode 26.6. Solo corre a mano.
+- Godot exige exportar iOS desde macOS. Este entorno no puede generar el IPA.
+- El identificador es com.redskystudios.pbw. El Team ID es un marcador de diez caracteres, no una firma.
+- El IPA no se compiló.
