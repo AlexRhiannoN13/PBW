@@ -1,0 +1,226 @@
+extends RefCounted
+var g
+var h
+var doors=[]
+var outfit={"kind":0,"primary":0,"trim":2,"bow":false,"glasses":false,"printed":false,"boots":false}
+var draft={}
+var favorite={}
+var mirror
+var saved=[]
+var colors=["ff86ae","8154c9","ffde80","75dace","6ba0eb","fff9ed","ec6066"]
+var light
+var opened=false
+var closing=false
+var mix=0.
+var panel
+
+func init(game):
+	g=game
+	h=g.home
+	var c=h.items.Ropa
+	for n in c.get_children():n.free()
+	h.box(c,0,1.21,-.36,1.86,2.42,.12,"bd739c")
+	for y in [.1,.56,2.35]:h.box(c,0,y,0,1.86,.12,.82,"ffdebb")
+	h.pod(c,0,2.39,0,1.9,.37,.84,"e694bb")
+	for s in [-1,1]:
+		h.box(c,.89*s,1.2,0,.09,2.35,.79,"ffc8d6")
+		var hinge=Node3D.new()
+		c.add_child(hinge)
+		hinge.position=Vector3(.89*s,1.2,.43)
+		doors.append(hinge)
+		h.box(hinge,-.44*s,0,0,.86,2.28,.08,"e08eb3")
+		h.box(hinge,-.44*s,0,.05,.74,2.12,.06,"ffd4d8")
+		h.pod(hinge,-.76*s,-.08,.15,.15,.15,.15,"f9bd48")
+		for i in 5:
+			var a=TAU*i/5
+			h.pod(hinge,-.44*s+cos(a)*.14,.43+sin(a)*.14,.18,.18,.18,.09,"fff2d6")
+		h.pod(hinge,-.44*s,.43,.20,.15,.15,.09,"ffbe41")
+		h.box(c,s*.42,.33,.032,.8,.34,.74,"e998b3")
+		h.pod(c,s*.42,.33,.41,.13,.13,.13,"ffdf76")
+	h.box(c,0,2.13,0,1.75,.036,.04,"f4be63")
+	for i in 5:
+		var x=-.64+.32*i
+		h.box(c,x,2,0,.025,.26,.025,"f4bc6c")
+		h.box(c,x,1.86,0,.28,.047,.27,"e8b47f")
+		h.pod(c,x,1.47,0,.285,.86,.46,colors[i])
+		h.pod(c,x,1.36,.217,.13,.13,.04,"fff3db")
+		h.pod(c,x,.72,.1,.27,.19,.42,colors[4-i])
+	light=OmniLight3D.new()
+	c.add_child(light)
+	light.position=Vector3(0,1.8,.48)
+	light.omni_range=2
+	light.light_color=Color("ffebcb")
+	light.visible=false
+
+func build_outfit(a,d):
+	var root=a.body.get_node_or_null("Costura")
+	if root:root.free()
+	root=Node3D.new()
+	root.name="Costura"
+	a.body.add_child(root)
+	a.dress(0,d.bow)
+	var color=colors[int(d.primary)]
+	var trim=colors[int(d.trim)]
+	var kind=int(d.kind)
+	if kind!=0:
+		a.cloth.material_override=h.paint(color)
+		h.pod(root,0,.16,0,.524,.399,.406,color)
+		h.pod(root,0,.315,0,.428,.091,.36,trim)
+		if kind in [1,3]:
+			h.pod(root,0,-.033,0,.72,.305,.54,trim)
+			h.pod(root,0,.011,0,.69,.29,.535,color)
+			for i in 12:
+				var t=TAU*i/12
+				h.pod(root,.316*cos(t),-.091,.235*sin(t),.09,.08,.08,trim)
+		if kind==2:
+			for s in [-1,1]:h.pod(root,.114*s,-.055,0,.233,.224,.32,trim)
+		if kind==3:h.pod(root,0,.288,-.123,.58,.38,.36,color)
+		for i in 3:h.pod(root,0,.1+i*.067,.201,.031,.031,.02,trim)
+	if d.printed:
+		var stamp=g.studio.face(root,.304,.19,Vector3(0,.166,.226))
+		stamp.material_override=stamp.material_override.duplicate()
+	for n in a.head.get_children():
+		if n.has_meta("wear"):n.free()
+	if d.glasses:
+		for s in [-1,1]:
+			var ring=MeshInstance3D.new()
+			ring.mesh=TorusMesh.new()
+			ring.mesh.outer_radius=.114
+			ring.mesh.inner_radius=.092
+			ring.rotation.x=PI/2
+			ring.material_override=h.paint(trim)
+			ring.position=Vector3(.138*s,0,.37)
+			a.head.add_child(ring)
+			ring.set_meta("wear",true)
+		h.box(a.head,0,0,.37,.08,.02,.019,trim).set_meta("wear",true)
+	for i in [2,3]:
+		var leg=a.limbs[i]
+		for n in leg.get_children():
+			if n.has_meta("boot"):n.free()
+		if d.boots:h.pod(leg,0,-.288,.033,.22,.236,.307,trim).set_meta("boot",true)
+
+func preview():
+	build_outfit(g.mora,draft)
+	if mirror:build_outfit(mirror,draft)
+
+func enter():
+	if opened:return
+	g.wake()
+	g.mora.path.clear()
+	saved=[g.center,g.yaw,g.pitch,g.radius,g.follow]
+	g.follow=false
+	g.mora.position=Vector3(-2.55,.055,1.35)
+	g.mora.rotation.y=.56
+	opened=true
+	mix=0.
+	light.show()
+	for i in 2:h.create_tween().tween_property(doors[i],"rotation:y",(-1 if i==0 else 1)*1.73,.48)
+	draft=outfit.duplicate()
+	g.modal("00000000")
+	panel=g.sheet
+	mirror_setup()
+	var col=VBoxContainer.new()
+	panel.add_child(col)
+	col.position=Vector2(panel.size.x-410,50)
+	col.add_theme_constant_override("separation",10)
+	for keys in [["Vestido","Short"],["Buzo","Original"],["Moño","Botas"],["Lentes","Dibujo"],["Girar","Favorito"],["Guardar","Volver"],["Cancelar","Listo"]]:
+		var row=HBoxContainer.new()
+		col.add_child(row)
+		for k in keys:
+			var b=g.button(row,k,choose.bind(k),"ffdb8c" if k=="Listo" else "fff5f1")
+			b.custom_minimum_size=Vector2(162,65)
+	for i in 2:
+		var row=HBoxContainer.new()
+		panel.add_child(row)
+		row.position=Vector2(90,510+i*85)
+		g.button(row,"Tela" if i==0 else "Borde",pick.bind(i,5))
+		for j in colors.size():
+			g.button(row," ",pick.bind(i,j),colors[j]).custom_minimum_size=Vector2(74,74)
+	preview()
+
+func pick(i,j):
+	draft["primary" if i==0 else "trim"]=j
+	if int(draft.kind)==0:draft.kind=1
+	preview()
+
+func choose(k):
+	match k:
+		"Original":draft.kind=0
+		"Vestido":draft.kind=1
+		"Short":draft.kind=2
+		"Buzo":draft.kind=3
+		"Moño":draft.bow=not draft.bow
+		"Botas":draft.boots=not draft.boots
+		"Lentes":draft.glasses=not draft.glasses
+		"Dibujo":draft.printed=not draft.printed
+		"Girar":g.create_tween().tween_property(g.mora,"rotation:y",g.mora.rotation.y+PI/2,.35)
+		"Guardar":favorite=draft.duplicate();g.say("Conjunto guardado")
+		"Favorito":
+			if not favorite.is_empty():draft=favorite.duplicate()
+			else:g.say("Guardá un conjunto primero")
+		"Cancelar","Listo":
+			if k=="Listo":outfit=draft.duplicate()
+			opened=false
+			mirror=null
+			g.sheet.queue_free()
+			g.sheet=null
+			light.hide()
+			for hinge in doors:h.create_tween().tween_property(hinge,"rotation:y",0.,.38)
+			g.follow=saved[4]
+			g.mora.rotation.y=saved[1]
+			closing=true
+			g.bow=outfit.bow
+			g.style()
+			g.save()
+			return
+	preview()
+
+func tick(dt):
+	if not opened and not closing:return
+	if opened and is_instance_valid(mirror):
+		mirror.rotation.y=g.mora.rotation.y-.56
+		mirror.tick(dt,g.time,false)
+	mix=move_toward(mix,1 if opened else 0,dt*1.85)
+	var v=smoothstep(0,1,mix)
+	g.center=saved[0].lerp(Vector3(-2.99,.70,.78),v)
+	g.yaw=lerp_angle(saved[1],.59,v)
+	g.pitch=lerpf(saved[2],.21,v)
+	g.radius=lerpf(saved[3],4.94,v)
+	if closing and mix==0:closing=false
+
+func mirror_setup():
+	var view=SubViewport.new()
+	view.size=Vector2i(264,340)
+	view.own_world_3d=true
+	view.transparent_bg=true
+	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	panel.add_child(view)
+	mirror=preload("res://amiga.gd").new()
+	view.add_child(mirror)
+	mirror.setup(h,false,Vector3.ZERO)
+	var lens=Camera3D.new()
+	view.add_child(lens)
+	lens.position=Vector3(0,.82,3.55)
+	lens.fov=31
+	lens.current=true
+	var lamp=DirectionalLight3D.new()
+	view.add_child(lamp)
+	lamp.rotation_degrees=Vector3(-25,25,0)
+	lamp.light_energy=.92
+	var edge=Panel.new()
+	panel.add_child(edge)
+	edge.position=Vector2(98,51)
+	edge.size=Vector2(229,310)
+	edge.add_theme_stylebox_override("panel",g.skin("f9d898"))
+	var glass=Panel.new()
+	edge.add_child(glass)
+	glass.position=Vector2(9,9)
+	glass.size=Vector2(211,292)
+	glass.add_theme_stylebox_override("panel",g.skin("d1f5fd"))
+	var photo=TextureRect.new()
+	edge.add_child(photo)
+	photo.texture=view.get_texture()
+	photo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	photo.flip_h=true
+	photo.position=Vector2(6,12)
+	photo.size=Vector2(217,278)

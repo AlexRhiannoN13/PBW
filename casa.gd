@@ -58,6 +58,22 @@ var previous=[]
 var active=false
 var palette=["ed85ae","68cfc3","ac95e8","ffc878","81afe9"]
 
+var rooms=preload("res://ambientes.gd").new()
+var studio=preload("res://estudio.gd").new()
+var look=preload("res://vestidor.gd").new()
+var decor=preload("res://decoracion.gd").new()
+var signs=preload("res://signos.gd").new()
+var frames=[]
+var ambient=.65
+var quality=1
+var hold_time=0.
+var strokes=0.
+var bouquet=0
+var carry_motion
+var instruction=0.
+var garden=false
+var before_move=[]
+var after_move=[]
 func _ready():
 	randomize()
 	add_child(home)
@@ -71,15 +87,12 @@ func _ready():
 	cam.current=true
 	add_child(sound)
 	sound.setup()
-	canvas=Image.create(640,400,false,Image.FORMAT_RGBA8)
-	canvas.fill(Color("fff7e8"))
-	if FileAccess.file_exists("user://arte.png"):
-		var pic=Image.load_from_file("user://arte.png")
-		if pic and pic.get_size()==canvas.get_size():canvas=pic
-	tex=ImageTexture.create_from_image(canvas)
-	var mat=StandardMaterial3D.new()
-	mat.albedo_texture=tex
-	home.art.material_override=mat
+	studio.init(self)
+	home.art.material_override=home.paint("ffebcc")
+	studio.face(home.art.get_parent(),1.08,.675,home.art.position+Vector3(0,0,.023))
+	look.init(self)
+	rooms.init(self)
+	decor.init(self)
 	heart=Label3D.new()
 	heart.text="♥"
 	heart.modulate=Color("ff477f")
@@ -88,6 +101,13 @@ func _ready():
 	heart.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(heart)
 	load_state()
+	decor.tint=color
+	decor.draft=decor.shape
+	decor.draw_rug()
+	rooms.switch_to(rooms.room,true)
+	rooms.show_food()
+	rooms.update_tv()
+	decor.root.visible=rooms.room=="Dormitorio"
 	style()
 	ui()
 	camera(1.)
@@ -95,11 +115,13 @@ func _ready():
 	ready_game=true
 
 func style():
-	mora.dress(dress,bow)
-	home.rug.material_override=home.paint(custom[color] if active else palette[color])
+	if not look.opened:look.build_outfit(mora,look.outfit)
 	sound.levels(tune,fx,rain)
-	Engine.max_fps=30 if slow else 60
-	get_viewport().msaa_3d=Viewport.MSAA_4X if slow else Viewport.MSAA_2X
+	sound.weather.volume_db=linear_to_db(maxf(.00001,ambient*.65))
+	Engine.max_fps=[30,60,60,30][quality]
+	get_viewport().msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X,Viewport.MSAA_4X][quality]
+	get_viewport().scaling_3d_scale=[.76,1.,1.,1.15][quality]
+	home.sun.shadow_enabled=quality>0
 
 var slow=false
 func vec(p):return [p.x,p.y,p.z]
@@ -108,7 +130,8 @@ func save():
 	if not ready_game:return
 	var loc={}
 	for k in MOVABLE:loc[k]=vec(home.items[k].position)
-	var data={"version":2,"custom":custom,"previous":previous,"active":active,"items":loc,"mora":vec(mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting,"rest":rest,"cat_rest":cat_rest}
+	if studio.dirty:studio.commit()
+	var data={"version":3,"art":studio.current,"room":rooms.room,"objects":rooms.prop_room,"stage":rooms.stage,"food":rooms.food,"tv":rooms.channel,"rug":decor.shape,"look":look.outfit,"favorite":look.favorite,"quality":quality,"ambient":ambient,"blooms":bouquet,"custom":custom,"previous":previous,"active":active,"items":loc,"mora":vec(mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting,"rest":rest,"cat_rest":cat_rest}
 	if not store.write_save(data):say("No se pudo guardar")
 	last_save=time
 
@@ -134,6 +157,24 @@ func load_state():
 	previous=d.get("previous",[])
 	active=d.get("active",false) and custom.size()==5
 	count=int(d.count)
+	if d.version==3:
+		look.outfit=d.look
+		look.favorite=d.favorite
+		rooms.room=d.room
+		rooms.prop_room=d.objects
+		rooms.stage=int(d.stage)
+		rooms.food=int(d.food)
+		rooms.channel=int(d.tv)
+		decor.shape=int(d.rug)
+		quality=int(d.quality)
+		ambient=d.ambient
+		bouquet=int(d.blooms)
+		studio.open_art(d.art)
+	else:
+		look.outfit.bow=bow
+		look.outfit.primary=dress
+		look.outfit.kind=0 if dress==0 else 1
+		quality=3 if slow else 1
 	if d.held in TOYS:hold(d.held)
 	if d.rest:
 		if d.get("sitting",false):sit_now()
@@ -149,7 +190,20 @@ func _notification(what):
 
 func _process(dt):
 	var raw_dt=dt
-	if not ready_game or opening.visible:return
+	if not ready_game:return
+	if opening.visible:
+		mora.head.rotation.z=.065*sin(Time.get_ticks_msec()*.002)
+		luma.hat.rotation.z=.58*sin(Time.get_ticks_msec()*.004)
+		return
+	frames.append(raw_dt*1000)
+	if frames.size()>180:frames.pop_front()
+	rooms.flow-=dt
+	rooms.water.visible=rooms.flow>0
+	decor.root.visible=rooms.room=="Dormitorio"
+	for lamp_node in decor.marks:lamp_node.visible=lamp
+	look.tick(dt)
+	if rooms.channel==2 and rooms.room=="Living":
+		rooms.backlight.light_color=Color.from_hsv(fmod(time*.14,1),.7,1)
 	dt=minf(dt,.06)
 	time+=dt
 	hour=fmod(hour+dt/48.,24.)
@@ -165,9 +219,10 @@ func _process(dt):
 		cat_rest=false
 		next_cat=time+randf_range(2.4,6.5)
 		var choice=randi()%6
-		if choice==0 and luma.position.distance_to(home.cushion.position)<.8:nap()
-		elif choice==1:luma.go(home.cushion.position)
-		elif choice==2:luma.go(home.items.Pelota.global_position+Vector3(.36,0,.25),true)
+		if choice==0 and rooms.room=="Dormitorio" and luma.position.distance_to(home.cushion.position)<.8:nap()
+		elif choice==1:luma.go(home.cushion.position if rooms.room=="Dormitorio" else Vector3(1,0,1))
+		elif choice==2 and home.items.Pelota.visible:luma.go(home.items.Pelota.global_position+Vector3(.36,0,.25),true)
+		elif rain and choice==4:luma.go(Vector3(0,0,-1.37))
 		elif choice==3:luma.go(Vector3(randf_range(-3,3),0,randf_range(-2,2)))
 		else:luma.go(mora.position+Vector3(.79 if mora.position.x<2.7 else -.79,0,.28))
 	if not mora.path.is_empty() and time>next_step:
@@ -177,8 +232,10 @@ func _process(dt):
 	heart.position=luma.position+Vector3(0,1.25-.2*luma.timer,0)
 	camera(dt)
 	if show_stats:
-		info.text="%d FPS   ·   %.1f ms entre cuadros   ·   %.1f MiB (estática)"%[Engine.get_frames_per_second(),raw_dt*1000,Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.]
-	elif time>tips:info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Lluvia" if rain else "Casa de Mora"]
+		var f=frames.duplicate()
+		f.sort()
+		info.text="%d FPS · p95 %.1f · p99 %.1f ms · %.0f MiB · %d llamadas"%[Engine.get_frames_per_second(),f[int(.95*f.size())],f[int(.99*f.size())],Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.,Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)]
+	elif time>tips:info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Lluvia" if rain else rooms.room]
 
 func camera(dt):
 	if follow:center=center.lerp(mora.position+Vector3.UP*.8,minf(1,dt*5))
@@ -187,11 +244,13 @@ func camera(dt):
 	cam.position=center+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*radius
 	cam.look_at(center)
 	home.wall.visible=cam.position.z> -2.75
+	if rooms.room!="Dormitorio":return
+	home.items.Flor.scale=Vector3.ONE*(1.+minf(.36,bouquet*.07))
 	for k in ["Ropa","Dibujo","Flor","Cama"]:
 		var obj=home.items[k]
 		var rel=obj.position+Vector3.UP-mora.position-Vector3.UP*.82
 		var axis=(cam.position-mora.position-Vector3.UP*.82).normalized()
-		obj.visible=not (rel.dot(axis)>.4 and rel.cross(axis).length()<1.08)
+		obj.visible=look.opened or not (rel.dot(axis)>.4 and rel.cross(axis).length()<1.08)
 
 func screen_floor(p):
 	var point=Plane(Vector3.UP,0).intersects_ray(cam.project_ray_origin(p),cam.project_ray_normal(p))
@@ -250,6 +309,7 @@ func tapped(k,p):
 		dst=luma.position if k=="Luma" else home.items[k].global_position
 		dst.z+=.53
 		if k=="Cama":dst.z+=.95
+		if k=="Ropa":dst=Vector3(-2.55,0,1.35)
 		if k=="Luma":
 			cat_rest=false
 			luma.pose("Espera",4)
@@ -281,20 +341,21 @@ func nap():
 
 func interact(k):
 	sound.play("madera")
+	if k in rooms.key_room and rooms.key_room[k]!="Dormitorio":
+		rooms.interact(k)
+		save()
+		return
 	match k:
-		"Cama":sleep_now();say("Dulces sueños")
+		"Cama":options("Buenas noches",["Dormir","Sábanas","Siesta","Luz"])
 		"Puf":sit_now()
 		"Luz":act("Luz")
 		"Cajón":
 			var n=home.items[k]
 			create_tween().tween_property(n,"position:z",-2.46 if n.position.z> -2.3 else -2.13,.3)
 			options("Tesoros",["Moño","Alfombra","Ropa"])
-		"Ropa":act("Ropa")
+		"Ropa":look.enter()
 		"Dibujo":draw_panel()
-		"Flor":
-			var n=home.items[k]
-			n.scale=Vector3.ONE*(1.22 if n.scale.x<1.1 else 1.)
-			say("¡Floreció!")
+		"Flor":options("Mi jardín",["Regar","Lluvia"])
 		"Luma":
 			luma.pose("Mimos",2)
 			sound.play("gato")
@@ -311,27 +372,37 @@ func interact(k):
 func hold(k):
 	if held!="":drop(mora.position+Vector3(.49,.03,0))
 	held=k
+	rooms.prop_room[k]=rooms.room
 	var o=home.items[k]
+	o.show()
+	var old=o.global_position
 	o.reparent(mora,false)
-	o.position=Vector3(0,.36,.48)
+	o.position=mora.to_local(old)
+	carry_motion=create_tween()
+	carry_motion.tween_property(o,"position",Vector3(0,.41,.37),.32).set_trans(Tween.TRANS_SINE)
 	say("Tocá el juguete para soltarlo" if k!="Pera" else "Tocá la pera para comer")
 func drop(p):
+	if carry_motion:carry_motion.kill()
 	if held=="":return
 	var n=home.items[held]
 	n.reparent(home,false)
 	n.position=p
+	rooms.prop_room[held]=rooms.room
 	held=""
 
 func move_prop(k,p):
 	if not k in MOVABLE or held==k:return
 	p.y=.034
 	var large=k in ["Puf","Mesa","Nido"]
+	if k in TOYS and rooms.room=="Dormitorio" and p.distance_to(home.items.Mesa.position)<.47:
+		home.items[k].position=home.items.Mesa.position+Vector3.UP*.5
+		return
 	if not home.allowed(p,home.items[k],.61 if large else .19):return
 	if large and (p.distance_to(mora.position)<.88 or p.distance_to(luma.position)<.78):return
 	var o=home.items[k]
 	if k=="Mesa":
 		for toy in TOYS:
-			if toy!=held and home.items[toy].position.distance_to(o.position+Vector3.UP*.5)<.2:home.items[toy].position=p+Vector3.UP*.5
+			if toy!=held and rooms.prop_room[toy]=="Dormitorio" and home.items[toy].position.distance_to(o.position+Vector3.UP*.5)<.2:home.items[toy].position=p+Vector3.UP*.5
 	o.position=p
 	if large:
 		mora.rebuild()
@@ -360,14 +431,19 @@ func press(id,p,down):
 	if down:
 		touch[id]=p
 		if touch.size()==1:
+			hold_time=time
+			strokes=0.
 			start=p
 			target=pick(p)
+			if target in MOVABLE:before_move=[target,home.items[target].position]
 			dragged=false
 			multi=false
 		else:multi=true
 	elif touch.has(id):
 		touch.erase(id)
-		if not dragged and not multi:tapped(target,p)
+		if not dragged and not multi:
+			if time-hold_time>.48 and target in MOVABLE:options("Decoración",["Girar","Deshacer","Rehacer"])
+			else:tapped(target,p)
 		if dragged:save()
 
 func drag(id,p):
@@ -382,7 +458,13 @@ func drag(id,p):
 	elif not multi:
 		if start.distance_to(p)>10:dragged=true
 		if not dragged:return
-		if target in MOVABLE and held!=target:
+		if target=="Luma":
+			strokes+=prev.distance_to(p)
+			if strokes>34 and time>instruction and p.distance_to(cam.unproject_position(luma.position+Vector3.UP*.31))<94:
+				interact("Luma")
+				luma.head.rotation.x=signf(p.y-prev.y)*.23
+				instruction=time+1
+		elif target in MOVABLE and held!=target:
 			move_prop(target,screen_floor(p))
 		else:
 			yaw-=(p.x-prev.x)*.007
@@ -407,6 +489,13 @@ func skin(c):
 func button(parent,title,fn,c="fffbf5"):
 	var b=Button.new()
 	b.text=title
+	var icon=signs.get_icon(title)
+	if icon:
+		b.icon=icon
+		b.add_theme_constant_override("icon_max_width",46)
+		if title in ["Casa","Mora","Luma","Vista","Clima","Mapa","Manos","Pintar","Alfombra"]:
+			b.text=""
+			b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	b.custom_minimum_size=Vector2(92,72)
 	b.add_theme_font_size_override("font_size",24)
 	for mode in ["normal","hover","pressed","focus"]:
@@ -459,7 +548,7 @@ func ui():
 	actions.anchor_bottom=1
 	actions.offset_top=-101
 	actions.offset_bottom=-29
-	for k in ["Mora","Luma","Manos","Pintar","Clima"]:
+	for k in ["Mora","Luma","Manos","Pintar","Mapa","Clima"]:
 		button(actions,k,act.bind(k),"ffdbeb" if k=="Mora" else "fff9eb")
 	opening=ColorRect.new()
 	layer.add_child(opening)
@@ -479,6 +568,10 @@ func ui():
 	card.add_child(img)
 	var title=Label.new()
 	title.text="El mundo de Mora"
+	img.pivot_offset=Vector2(200,160)
+	var pulse=create_tween().set_loops()
+	pulse.tween_property(img,"rotation",.034,1.7)
+	pulse.tween_property(img,"rotation",-.034,1.7)
 	title.add_theme_font_size_override("font_size",46)
 	title.add_theme_color_override("font_shadow_color",Color("523763"))
 	title.add_theme_constant_override("shadow_offset_y",4)
@@ -542,20 +635,49 @@ func act(k):
 				active=true
 			else:say("Todavía no hay otra paleta")
 		"Datos":show_stats=not show_stats;say("Datos")
-		"Calidad":slow=not slow;say("Detalle · 30" if slow else "Fluido · 60")
-		"Sonido":options("Volumen",["Música","Efectos"])
+		"Calidad":quality=(quality+1)%4;say(["Eco · 30","Alta · 60","Ultra · 60","Cine · 30"][quality])
+		"Sonido":options("Volumen",["Música","Efectos","Fondo"])
 		"Música":tune=fmod(floor(tune*4)+1,5)/4;say("Música %d %%"%int(tune*100))
 		"Efectos":fx=fmod(floor(fx*4)+1,5)/4;say("Efectos %d %%"%int(fx*100))
-		"Alfombra":color=(color+1)%5
-		"Ropa":dress=(dress+1)%5
-		"Moño":bow=not bow
+		"Alfombra":rooms.switch_to("Dormitorio");decor.panel()
+		"Mapa":options("Mi casa",["Dormitorio","Ropa","Cocina","Living"])
+		"Dormitorio","Cocina","Living":rooms.switch_to(k)
+		"Sábanas":decor.blankets.material_override=home.paint(palette[randi()%5])
+		"Girar":
+			if target in MOVABLE:home.items[target].rotate_y(PI/2)
+		"Deshacer","Rehacer":
+			var a=before_move if k=="Deshacer" else after_move
+			if a.size()==2:
+				var other=[a[0],home.items[a[0]].position]
+				move_prop(a[0],a[1])
+				if k=="Deshacer":after_move=other
+				else:before_move=other
+		"Regar":
+			bouquet+=1
+			home.items.Flor.scale=Vector3.ONE*(1.+minf(.36,bouquet*.07))
+			say("¡Floreció!" if bouquet!=13 else "Con amor, tu tío Alex  ♥  13")
+		"Servir":
+			if held=="Pera" and rooms.stage==2:rooms.stage=3;rooms.show_food();say("¡A merendar!")
+		"Batidora":tapped(k,Vector2.ZERO)
+		"Apagar","Mi arte","Cielo":
+			rooms.channel=["Apagar","Mi arte","Cielo"].find(k)
+			rooms.update_tv()
+		"Ambiente":rooms.backlight.light_color=Color(palette[randi()%5])
+		"Fondo":ambient=fmod(floor(ambient*4)+1,5)/4;say("Ambiente %d %%"%int(ambient*100))
+		"Ropa":
+			if rooms.room!="Dormitorio":rooms.switch_to("Dormitorio")
+			tapped("Ropa",Vector2.ZERO)
+		"Moño":bow=not bow;look.outfit.bow=bow
 		"Correr":run=not run;say("A correr" if run else "Pasito a paso")
 		"Día":hour=12
 		"Ocaso":hour=17.8
 		"Noche":hour=22;lamp=true
 		"Luz":lamp=not lamp
 		"Lluvia":rain=not rain
-		"Dormir":tapped("Cama",Vector2.ZERO)
+		"Dormir":
+			if rooms.room!="Dormitorio":rooms.switch_to("Dormitorio")
+			sleep_now()
+			say("Dulces sueños")
 		"Pintar":draw_panel()
 		"Saltar","Bailar","Sentarse":
 			wake()
@@ -567,19 +689,42 @@ func act(k):
 			sound.play("gato")
 			next_cat=time+5
 		"Acariciar":tapped("Luma",Vector2.ZERO)
-		"Siesta":nap()
-		"Pelota","Pera","Osito":tapped(k,Vector2.ZERO)
+		"Siesta":
+			if rooms.room=="Dormitorio":nap()
+			else:luma.pose("Dormir",10);next_cat=time+10
+		"Pelota","Pera","Osito","Licuado","Helado":
+			if rooms.room=="Cocina" and rooms.open and k in rooms.recipes:
+				rooms.food=rooms.recipes.find(k)
+				rooms.open=false
+				if rooms.fridge_anim:rooms.fridge_anim.kill()
+				rooms.fridge_anim=create_tween()
+				rooms.fridge_anim.tween_property(rooms.fridge,"rotation:y",0.,.45)
+				rooms.stage=0
+				rooms.show_food()
+				hold("Pera")
+				say("A lavar en la bacha")
+			elif k in TOYS:
+				if rooms.prop_room[k]!=rooms.room:rooms.switch_to(rooms.prop_room[k])
+				tapped(k,Vector2.ZERO)
 		"Soltar":drop(mora.position+Vector3(.29,.0,.42))
 		"Comer":
 			if held=="Pera":
 				mora.pose("Comer",1.2)
 				sound.play("comer")
-				drop(home.items.Mesa.position+Vector3.UP*.5)
-				say("¡Otra pera para después!")
+				if rooms.stage==3:
+					rooms.stage=4
+					rooms.show_food()
+					say("¡A lavar el plato!")
+				elif rooms.stage==4:say("A la bacha")
+				else:
+					drop(Vector3(.58,.04,.15))
+					say("¡Otra pera para después!")
 		"Jugar":
 			var toy=held if held!="" else "Pelota"
 			var dst=Vector3(1.65 if mora.position.x<0 else -1.65,.035,1.84)
 			if held!="":drop(mora.position+Vector3.UP*.44)
+			rooms.prop_room[toy]=rooms.room
+			home.items[toy].show()
 			var tw=create_tween()
 			tw.tween_property(home.items[toy],"position",dst,.75).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 			luma.go(dst,true)
@@ -588,50 +733,19 @@ func act(k):
 	style()
 	save()
 
-func draw_panel():
-	if sheet!=null:return
+func modal(bg="382347ea"):
 	touch.clear()
+	tray.hide()
 	sheet=ColorRect.new()
 	hud.add_child(sheet)
 	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	sheet.color=Color("342143df")
-	var row=line(sheet,30)
-	for c in ["7939b5","e54b74","229681","efa036","367aca","fff7e8"]:
-		button(row," " if c!="fff7e8" else "Goma",choose.bind(Color(c)),c)
-	button(row,"Listo",finish_art)
-	var paper=TextureRect.new()
-	sheet.add_child(paper)
-	paper.texture=tex
-	paper.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	paper.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	paper.offset_left=-432
-	paper.offset_right=432
-	paper.offset_top=-228
-	paper.offset_bottom=312
-	paper.gui_input.connect(stroke)
-	last=Vector2(-1,-1)
+	sheet.color=Color(bg)
 
-func choose(c):pen=c
-func stroke(e):
-	if not (e is InputEventMouse):return
-	if e is InputEventMouseButton and not e.pressed:last=Vector2(-1,-1);return
-	if not (e.button_mask & MOUSE_BUTTON_MASK_LEFT):return
-	paint_point(e.position/1.35)
-
-func paint_point(pos):
-	if last.x<0:last=pos
-	var steps=int(last.distance_to(pos))+1
-	for i in steps:
-		var q=pos.lerp(last,float(i)/steps)
-		for y in range(-4,5):
-			var w=int(sqrt(16-y*y))
-			canvas.fill_rect(Rect2i(int(q.x)-w,int(q.y)+y,2*w+1,1).intersection(Rect2i(0,0,640,400)),pen)
-	last=pos
-	tex.update(canvas)
-func finish_art():
-	sheet.queue_free()
+func close_panel():
+	if sheet:sheet.queue_free()
 	sheet=null
-	if canvas.save_png("user://arte.png")==OK:say("Tu dibujo está en el escritorio")
+func draw_panel():
+	if not sheet:studio.show_panel()
 
 var ui_fingers={}
 func _input(e):
@@ -646,11 +760,11 @@ func _input(e):
 					get_viewport().set_input_as_handled()
 					return
 			if sheet!=null:
-				var paper=sheet.get_child(1)
-				if paper.get_global_rect().has_point(e.position):
+				var paper=studio.paper
+				if is_instance_valid(paper) and paper.get_parent()==sheet and paper.get_global_rect().has_point(e.position):
 					ui_fingers[e.index]=paper
 					last=Vector2(-1,-1)
-					paint_point((e.position-paper.global_position)/1.35)
+					studio.stroke(e.position,true)
 				get_viewport().set_input_as_handled()
 		elif ui_fingers.has(e.index):
 			var btn=ui_fingers[e.index]
@@ -664,6 +778,6 @@ func _input(e):
 		var paper=ui_fingers[e.index]
 		if is_instance_valid(paper) and paper is TextureRect:
 			if paper.get_global_rect().has_point(e.position):
-				paint_point((e.position-paper.global_position)/1.35)
+				studio.stroke(e.position,false)
 			else:last=Vector2(-1,-1)
 		get_viewport().set_input_as_handled()

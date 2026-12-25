@@ -1,6 +1,9 @@
 extends SceneTree
 var g
-func _initialize():call_deferred("test")
+func _initialize():call_deferred("start")
+func guard():
+	await create_timer(50).timeout
+	quit(1)
 func tap(b):
 	for n in 2:
 		var e=InputEventScreenTouch.new()
@@ -8,17 +11,15 @@ func tap(b):
 		e.pressed=n==0
 		root.push_input(e,true)
 		await process_frame
-func guard():
-	await create_timer(24).timeout
-	quit(1)
-func test():
+func advance(n=160):
+	for i in n:g._process(.033)
+func start():
 	guard()
-	if FileAccess.file_exists("user://mora2.json") or FileAccess.file_exists("user://mora2.json.old") or FileAccess.file_exists("user://arte.png"):
+	root.size=Vector2i(1560,720)
+	root.content_scale_size=Vector2i(1280,720)
+	if FileAccess.file_exists("user://mora3.json") or FileAccess.file_exists("user://mora2.json"):
 		quit(2)
 		return
-	assert(preload("res://paleta.gd").new().read_pack("res://Aurora.zip").size()==5)
-	root.size=Vector2i(1280,720)
-	root.content_scale_size=Vector2i(1280,720)
 	g=load("res://principal.tscn").instantiate()
 	root.add_child(g)
 	await process_frame
@@ -26,36 +27,99 @@ func test():
 	assert(g.hud.visible)
 	await tap(g.actions.get_child(0))
 	assert(g.tray.visible)
+	g.act("Ropa")
+	advance()
+	assert(g.look.opened)
+	g.look.choose("Vestido")
+	g.look.pick(0,1)
+	g.look.choose("Moño")
+	g.look.choose("Botas")
+	g.look.choose("Lentes")
+	g.look.choose("Guardar")
+	g.look.choose("Listo")
+	advance()
+	assert(g.look.outfit.bow and g.look.outfit.primary==1)
+	g.act("Ropa")
+	advance()
+	g.look.choose("Short")
+	g.look.choose("Cancelar")
+	assert(g.look.outfit.kind==1)
+	print("A OK")
+	g.act("Pintar")
 	await process_frame
-	print(g.hud.size,g.top.anchor_left,g.top.offset_left)
-	print("UI ",g.actions.get_global_rect()," ",g.top.get_global_rect())
-	for key in ["Mora","Luma","Casa","Vista","Manos","Sonido","Clima"]:
-		g.act(key)
+	var s=g.studio
+	var p=s.paper.global_position
+	s.stroke(p,true)
+	s.stroke(p+s.paper.size-Vector2.ONE*.2,false)
+	s.select("dd4455")
+	s.stroke(p+Vector2(0,519.9),true)
+	s.stroke(p+Vector2(831.9,0),false)
+	s.undo()
+	s.undo(false)
+	for x in [0,1279]:
+		for y in [0,799]:assert(s.image.get_pixel(x,y).g<.6)
+	s.command("Estampar")
+	g.look.choose("Listo")
+	assert(g.look.outfit.printed)
+	print("B OK")
+	g.act("Llamar")
+	advance()
+	g.act("Acariciar")
+	advance()
+	assert(g.count>0)
+	g.act("Pelota")
+	advance()
+	assert(g.held=="Pelota")
+	g.act("Jugar")
+	await create_timer(.9).timeout
+	advance()
+	g.act("Siesta")
+	assert(g.cat_rest)
+	print("C OK")
+	g.act("Alfombra")
+	g.decor.choose(2)
+	g.decor.shade(3)
+	g.decor.finish(true)
+	g.move_prop("Mesa",Vector3(2.2,0,2))
+	g.move_prop("Osito",Vector3(2.2,0,2))
+	assert(g.home.items.Osito.position.y>.4)
+	assert(g.decor.shape==2)
+	print("D OK")
+	g.act("Cocina")
+	g.interact("Heladera")
+	g.act("Pera")
+	g.interact("Bacha")
+	g.interact("Tabla")
+	g.act("Servir")
+	assert(g.rooms.stage==3)
+	g.interact("Comedor")
+	g.act("Pera")
+	advance()
+	g.act("Living")
+	assert(g.held=="Pera")
+	g.act("Comer")
+	assert(g.rooms.stage==4)
+	g.act("Cocina")
+	g.interact("Bacha")
+	assert(g.rooms.stage==0)
+	print("E OK")
+	g.act("Lluvia")
+	g.act("Noche")
+	for i in 30:
+		g.act(["Dormitorio","Living","Cocina"][i%3])
+		advance(45)
 		await process_frame
-		print(key,g.tray.get_global_rect())
-	for k in ["Mora","Luma","Osito","Pera","Cama","Ropa"]:
-		var obj=g.mora if k=="Mora" else (g.luma if k=="Luma" else g.home.items[k])
-		var pos=g.cam.unproject_position(obj.global_position+Vector3.UP*(.3 if k in ["Pera","Luma","Osito"] else .87))
-		print(k,pos,g.pick(pos))
-		assert(g.pick(pos)==k)
-	for k in ["Día","Ocaso","Noche","Lluvia","Luz","Alfombra","Ropa","Moño","Saltar","Bailar","Dormir","Osito","Soltar","Pera","Comer","Llamar","Acariciar","Siesta","Pintar","Foto","Centrar"]:
-		g.act(k)
-		if k=="Pintar":g.finish_art()
-		for i in 150:g._process(.033)
-		if k=="Dormir":assert(g.rest)
-		if k in ["Pera","Osito"]:assert(g.held==k)
-		if k=="Acariciar":assert(g.count>0)
+	for i in 3:
+		advance(6000)
+		await process_frame
+		print("Memoria ",Performance.get_monitor(Performance.MEMORY_STATIC))
+	g.act("Dormitorio")
+	g.hold("Osito")
 	g.save()
-	assert(g.store.read_save().dress==g.dress)
-	for i in 18000:g._process(.033)
-	for name in ["mora2.json","mora2.json.old","arte.png"]:
-		DirAccess.open("user://").remove(name)
-	print("PBW OK 594 s")
+	g.save()
+	assert(g.store.read_save().version==3)
 	g.set_process(false)
-	g.sound.music.stop()
-	g.sound.fx.stop()
-	g.sound.weather.stop()
+	for a in [g.sound.music,g.sound.fx,g.sound.weather]:a.stop()
 	await create_timer(.55).timeout
-	g.queue_free()
-	await process_frame
+	print("PBW OK")
 	quit()

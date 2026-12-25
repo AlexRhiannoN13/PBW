@@ -1,7 +1,7 @@
 extends RefCounted
-const FILE="user://mora2.json"
+const FILE="user://mora3.json"
 func read_save():
-	for p in [FILE,FILE+".old"]:
+	for p in [FILE,FILE+".old","user://mora2.json","user://mora2.json.old"]:
 		if not FileAccess.file_exists(p):continue
 		var parser=JSON.new()
 		if parser.parse(FileAccess.get_file_as_string(p))!=OK:continue
@@ -26,7 +26,8 @@ func write_save(data):
 	return dir.rename(FILE+".new",FILE)==OK
 
 func valid(d):
-	if not d is Dictionary or d.get("version")!=2 or not d.get("items") is Dictionary:return false
+	if not d is Dictionary or (d.get("version")!=2 and d.get("version")!=3) or not d.get("items") is Dictionary:return false
+	if d.version==3 and not extra(d):return false
 	for key in ["lamp","rain","slow","rest","cat_rest","bow"]:
 		if not d.get(key) is bool:return false
 	for key in ["hour","fx","tune","count","color","dress"]:
@@ -42,3 +43,25 @@ func valid(d):
 			if not c is String or not c.is_valid_html_color():return false
 	if d.get("active",false) and d.get("custom",[]).size()!=5:return false
 	return d.get("held") in ["","Osito","Pelota","Pera"]
+
+func outfit_valid(o):
+	if not o is Dictionary:return false
+	for k in ["bow","glasses","boots","printed"]:
+		if not o.get(k) is bool:return false
+	for k in ["kind","primary","trim"]:
+		if not number(o,k,3 if k=="kind" else 6):return false
+	return true
+func number(d,k,maximum):
+	return typeof(d.get(k)) in [TYPE_FLOAT,TYPE_INT] and d[k]>=0 and d[k]<=maximum
+func extra(d):
+	if not outfit_valid(d.get("look")):return false
+	if d.get("favorite")!={} and not outfit_valid(d.get("favorite")):return false
+	var rooms=["Dormitorio","Cocina","Living"]
+	if d.get("room") not in rooms or not d.get("objects") is Dictionary:return false
+	if d.objects.size()!=3:return false
+	for k in ["Pelota","Pera","Osito"]:
+		if d.objects.get(k) not in rooms:return false
+	var limits={"food":2,"stage":4,"quality":3,"tv":2,"rug":4,"ambient":1,"blooms":10000000}
+	for k in limits:
+		if not number(d,k,limits[k]):return false
+	return d.get("art") is String

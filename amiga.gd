@@ -106,7 +106,7 @@ func tick(dt,t,held):
 	gait=move_toward(gait,1 if moving or dance else 0,dt*9)
 	blink-=dt
 	if blink<0:blink=randf_range(2,5)
-	eyes.scale.y=.07 if sleep or blink<.12 else 1.
+	eyes.scale.y=.07 if sleep or state=="Mimos" or blink<.12 else 1.
 	head.rotation.z=.055*sin(t*2)+(.22*sin(phase*.5) if dance else .0)
 	head.rotation.x=.34 if state=="Comer" else .035*sin(t*3)
 	var wave=sin(phase)*gait
@@ -125,4 +125,4 @@ func tick(dt,t,held):
 		if i>=2 and sit:a=-1.46
 		limbs[i].rotation.x=a
 		limbs[i].rotation.z=(1.83+.32*wave if dance and i<2 else 0.)*(-1 if i==0 else 1)
-	if cat:hat.rotation.z=.62*sin(t*(7 if state=="Mimos" else 2))
+	if cat:head.get_node("Orejas").rotation.z=.11*sin(t*3.2);hat.rotation.z=.62*sin(t*(7 if state=="Mimos" else 2))
