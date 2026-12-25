@@ -6,8 +6,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pbw-ios-${{ github.ref }}
-  cancel-in-progress: false
+  group: pbw-jugable-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   ipa:
     runs-on: macos-26
@@ -54,6 +54,17 @@ jobs:
             grep -a -E 'ERROR|error|Invalid|require' "$RUNNER_TEMP/export.log" | head -40
             exit 1
           }
+          python3 - <<'PYICON'
+          import pathlib, subprocess
+          icons = list(pathlib.Path("build").rglob("*.appiconset/*.png"))
+          assert icons, "No se exportó el icono"
+          def sample(path):
+              subprocess.run(["sips", "-z", "32", "32", str(path), "--out", "/tmp/pbw-icon.png"], check=True, stdout=subprocess.DEVNULL)
+              return pathlib.Path("/tmp/pbw-icon.png").stat().st_size
+          icon = max(icons, key=lambda p: p.stat().st_size)
+          print("Icono", icon, icon.stat().st_size)
+          assert icon.stat().st_size > 15000 and sample(icon)>650, "Icono plano"
+          PYICON
           find build -name '*.xcodeproj' -o -name '*.app'
       - name: Compilar sin firmar
         run: |
@@ -76,6 +87,8 @@ jobs:
           /usr/bin/plutil -replace LSSupportsOpeningDocumentsInPlace -bool YES "$app/Info.plist"
           exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
           test -f "$app/$exe"
+          test -f "$app/Assets.car"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons" "$app/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.redskystudios.pbw"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
