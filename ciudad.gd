@@ -409,6 +409,9 @@ func cut(cam,focus,first):
 	for r in buildings:
 		var d=focus-r[0].position
 		r[1].visible=first or abs(d.x)>r[2]*.5+1.85 or abs(d.z)>r[3]*.5+1.85
+		if not first and r[1].visible:
+			var eye=cam-r[0].position
+			if abs(eye.x)<r[2]*.5 and abs(eye.z)<r[3]*.5:r[1].hide()
 	for r in walls:
 		var pos=r[0].global_position
 		var a=cam-pos

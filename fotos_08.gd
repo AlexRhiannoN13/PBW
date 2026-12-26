@@ -18,8 +18,8 @@ func run():
 	g.close_panel()
 	g.mora.position=Vector3(-3,.055,74)
 	g.yaw=PI
-	g.pitch=.51
-	g.radius=17.
+	g.pitch=.49
+	g.radius=14.
 	g.camera(1.)
 	await photo("barrio")
 	g.vida.bag()
