@@ -1,0 +1,390 @@
+extends Node3D
+const X={"Baño":-9.6,"Dormitorio":0.0,"Living":9.6,"Cocina":19.2}
+const DEST={"Baño":Vector3(-9.6,0,0),"Dormitorio":Vector3.ZERO,"Living":Vector3(9.6,0,0),"Cocina":Vector3(19.2,0,0),"Jardín":Vector3(9.6,0,6),"Pileta":Vector3(1,0,8),"Heladería":Vector3(18,0,9)}
+var h
+var g
+var doors=[]
+var walls=[]
+var rear=[]
+var breeze=[]
+var flowers=[]
+var clouds=[]
+var wet=[]
+var windows=[]
+var foam=[]
+var sky
+var moon
+var sky_mat
+var shower=0.
+var swimming=false
+var next_weather=0.
+var lamps=[]
+var lights_on=true
+var outdoor
+var canopy=[]
+var scoop=0
+var flavors=["Crema Oreo","Dulce de leche","Marroc"]
+var cone
+var mode=0
+var energy=1.
+var fun=1.
+var food=1.
+var care=false
+var water
+var stars=[]
+var gate
+var gift
+var unlocked=false
+func zone(p):
+	if p.z>3.17:return "Jardín"
+	return "Baño" if p.x< -4.8 else ("Dormitorio" if p.x<4.8 else ("Living" if p.x<14.4 else "Cocina"))
+func group(parent,x,y,z):
+	var n=Node3D.new()
+	parent.add_child(n)
+	n.position=Vector3(x,y,z)
+	return n
+func box(n,x,y,z,w,b,d,c):
+	return h.box(n,x,y,z,w,b,d,c)
+func egg(n,x,y,z,w,b,d,c):
+	return h.pod(n,x,y,z,w,b,d,c)
+func sign_at(n,txt,x,y,z,sz):
+	var l=Label3D.new()
+	l.text=txt
+	l.font_size=64
+	l.pixel_size=sz
+	l.modulate=Color("602c58")
+	l.outline_size=6
+	l.outline_modulate=Color("fff4df")
+	l.position=Vector3(x,y,z)
+	n.add_child(l)
+	return l
+func solid(x,z,w,d):
+	var n=group(self,x,0,z)
+	h.blocks.append([n,Vector2(w,d)])
+func item(k,x,z,w,d):
+	var n=h.group(k,Vector3(x,0,z),w,d)
+	return n
+func build(game):
+	g=game
+	h=g.home
+	h.blocks=g.rooms.obstacles.Dormitorio.duplicate()
+	for r in ["Living","Cocina"]:
+		var root=g.rooms.roots[r]
+		root.position.x=X[r]
+		for pair in g.rooms.obstacles[r]:h.blocks.append(pair)
+		for k in g.rooms.key_room:
+			if g.rooms.key_room[k]==r:h.items[k].reparent(h,true)
+	for r in X:
+		var x=X[r]
+		if x!=0:interior(x,r)
+		facade(x,r)
+	for x in [-14.4,-4.8,4.8,14.4,24.]:
+		var outer=x== -14.4 or x==24.
+		var wall=group(self,x,0,0)
+		walls.append(wall)
+		for s in [-1,1]:
+			var d=3.2 if outer else 2.13
+			var z=s*(3.2-d*.5)
+			box(wall,0,1.88,z,.14,3.76,d,"ffe2c7")
+			box(wall,0,.44,z,.18,.88,d,"d6b0c8")
+			box(wall,0,.93,z,.22,.11,d,"fff7d9")
+			solid(x,z,.14,d)
+		if not outer:
+			box(wall,0,3.42,0,.22,.68,2.2,"f9d0aa")
+			door(wall,0,0,true)
+	bath()
+	outdoor=group(self,0,0,0)
+	garden()
+	sky=Sky.new()
+	sky_mat=ProceduralSkyMaterial.new()
+	sky.sky_material=sky_mat
+	h.mood.sky=sky
+	h.mood.background_mode=Environment.BG_SKY
+	h.mood.fog_enabled=true
+	h.mood.fog_density=.004
+	h.mood.fog_light_color=Color("f9cfbf")
+	moon=egg(self,-11,14,-34,4,4,4,"fff4cf")
+	moon.material_override=moon.material_override.duplicate()
+	moon.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	for i in 34:
+		var n=egg(self,sin(i*4.72)*40,6+fmod(i*7.73,18),-31-fmod(i*3.9,12),.13,.13,.13,"fff4cf")
+		n.material_override=moon.material_override
+		stars.append(n)
+	for i in 9:
+		var cloud=group(self,i*9-30,7+i%4,-12-i%3*6)
+		for j in 3:egg(cloud,j*1.4,1 if j==1 else 0,0,4,2.2,2,"fff7ee")
+		clouds.append(cloud)
+	for i in 94:
+		wet.append(box(self,0,0,0,.027,.21,.027,"cceeff"))
+	for a in [g.mora,g.luma]:a.rebuild()
+	for i in 5:
+		var n=group(self,0,0,0)
+		for s in [-1,1]:
+			egg(n,.092*s,0,0,.18,.19,.04,g.palette[i]).rotation.z=-s*.53
+			egg(n,.069*s,-.11,0,.14,.13,.04,"fff1a2")
+		breeze.append(n)
+	batch()
+func door(parent,x,z,side):
+	var frame=group(parent,x,0,z)
+	if side:frame.rotation.y=PI/2
+	for s in [-1,1]:
+		box(frame,s*1.02,1.56,0,.13,3.12,.23,"fff6dc")
+	box(frame,0,3.05,0,2.18,.14,.24,"fff6dc")
+	var hinge=group(frame,-.96,0,0)
+	box(hinge,.96,1.49,0,1.92,2.96,.09,"70bdae")
+	box(hinge,.96,.76,0,1.63,1.16,.12,"a5e0cb")
+	for s in [-1,1]:
+		egg(hinge,.96,2.09,.055*s,1.18,1.18,.048,"ffe9b8")
+		egg(hinge,1.71,1.36,s*.119,.17,.17,.17,"efad42")
+	doors.append([frame,hinge])
+func interior(x,r):
+	var n=group(self,x,0,0)
+	rear.append(n)
+	var c={"Living":"f4bfac","Cocina":"a5d8c1","Baño":"98cfe4"}[r]
+	for i in 16:
+		box(self,x,-.038,-3+i*.4,9.59,.074,.394,["f2cca7","f8d7b6","ebc19a"][i%3] if r=="Living" else ["fff2dd","fae8d2"][i%2])
+	box(n,0,.7,-3.25,9.6,1.4,.15,c)
+	box(n,0,3.64,-3.25,9.6,.64,.15,c)
+	for s in [-1,1]:
+		box(n,s*3.13,2.36,-3.25,3.34,1.92,.15,c)
+		for i in 10:box(n,s*(1.58+.33*i),2.35,-3.16,.09,2.44,.025,"fff1d7")
+		var pane=group(n,s*1.45,2.34,-3.17)
+		windows.append([pane,s])
+		box(pane,-s*.72,0,0,.07,1.89,.08,"fff6db")
+		for j in [-1,1]:box(pane,-s*.72,j*.9,0,1.47,.09,.12,"fff5db")
+		box(pane,-s*1.42,0,0,.08,1.89,.12,"fff6db")
+		for j in 4:egg(n,s*(1.44+j*.14),2.37,-3,.24,2.1,.24,["e39db6","f6c6c4"][j%2])
+	for y in [.09,1.35,3.34,3.93]:box(n,0,y,-3.14,9.59,.12,.21,"fff6de")
+	box(n,0,1.34,-3.03,3.2,.13,.42,"ffefd7")
+	for i in 12:egg(n,i*.75-4.1,3.62+.09*cos(i),-3.04,.14,.15,.13,["ffad83","fff1b4","fba3be"][i%3])
+	var light=OmniLight3D.new()
+	n.add_child(light)
+	light.position=Vector3(0,2.7,0)
+	light.omni_range=6.
+	light.light_color=Color("ffcd98")
+	lamps.append(light)
+func facade(x,r):
+	var n=group(self,x,0,3.2)
+	canopy.append(n)
+	for s in [-1,1]:
+		solid(x+s*2.94,3.2,3.72,.14)
+		box(n,s*2.94,1.94,0,3.72,3.88,.14,"ffe4bc")
+		for j in 9:box(n,s*(1.23+j*.42),1.95,.08,.13,3.76,.04,"ffd6b7")
+		box(n,s*2.96,1.96,.16,2.35,1.84,.13,"fff8df")
+		for a in [-1,1]:
+			for b in [-1,1]:box(n,s*2.96+a*.53,1.96+b*.41,.24,1,.75,.04,"ffd385" if x!=0 else "adcde4")
+		box(n,s*2.96,1.02,.3,2.47,.28,.42,"ce8267")
+		for i in 7:egg(n,s*2.96+i*.32-.96,1.27+.08*cos(i),.36,.37,.36,.32,["fb7b87","ffc55a","76b888"][i%3])
+	box(n,0,3.55,0,2.2,.9,.18,"ffd9ad")
+	door(n,0,0,false)
+	sign_at(n,r,0,3.46,.14,.006)
+	for s in [-1,1]:
+		var roof=box(n,0,4.61,-3.2+s*1.77,9.65,.26,4.1,"ce6872")
+		roof.rotation.x=s*.4
+		for j in 12:
+			box(n,0,5.36-j*.125,-3.2+s*j*.3,9.62,.14,.22,"d87378")
+func bath():
+	var n=item("Bañera",-11.5,-1.4,3.1,1.6)
+	egg(n,0,.49,0,3.4,1.19,1.87,"fffaf3")
+	egg(n,0,.89,0,2.97,.47,1.57,"80d9ea")
+	for i in 14:foam.append(egg(n,sin(i*5.)*1.05,1.1,cos(i*4.)*.53,.22,.23,.22,"e9faff"))
+	box(n,-1.34,1.45,0,.09,2.9,.09,"b29e8b")
+	egg(n,-1.17,2.8,0,.6,.22,.51,"fac05a")
+	n=item("Lavadora",-6.44,-2,1.5,1.46)
+	box(n,0,.91,0,1.5,1.82,1.46,"fff9ed")
+	egg(n,0,.83,.74,1.24,1.24,.15,"61afb8")
+	egg(n,0,.83,.82,.97,.97,.13,"6f7799")
+	for i in 3:egg(n,-.46+i*.24,1.6,.76,.15,.15,.08,g.palette[i])
+	egg(n,0,2,0,1.4,.36,1,"ffa8bb")
+	n=item("Tocador",-9.55,-2.37,1.8,1)
+	box(n,0,.55,0,1.8,1.1,.98,"f0a6ac")
+	egg(n,0,1.13,0,1.6,.3,.93,"fff5dc")
+	egg(n,0,2.14,-.44,1.47,1.63,.12,"ebaa63")
+	egg(n,0,2.14,-.37,1.33,1.5,.1,"c5edf4")
+	egg(self,-9.55,.017,.91,3,.05,1.76,"beaceb")
+func tree(x,z,k):
+	var n=group(outdoor,x,0,z)
+	box(n,0,1.13,0,.4,2.37,.4,"ab705a")
+	for i in 3:egg(n,(i-1)*.84,2.44+int(i==1)*.94,0,2.53,2.61,2.44,["71b590","a5cb78","e799ac","64a291"][(k+i/2)%4])
+	for i in 5:egg(n,sin(i*3.91)*1.29,2.41+.55*sin(i*7),1,.35,.38,.34,["ffd77e","fff1b7","fc9592"][k%3])
+func garden():
+	box(outdoor,5,-.18,0,150,.27,150,"9bcd87")
+	box(outdoor,6,-.027,14,71,.04,2,"e8d6b8")
+	box(outdoor,6,-.035,17.5,90,.05,5,"8789a0")
+	for i in 27:box(outdoor,-29+i*2.7,.002,17.5,1.29,.02,.14,"ffebbf")
+	for i in 20:
+		egg(outdoor,-47+i*5.4,0,-28,14,9+4*sin(i*8.),12,["7fae96","92bda3","a4cdb3"][i%3])
+		tree(i*3.-19,-8.-i%3,i)
+	for i in 14:
+		tree(-17+i*3.4,21,i)
+		if i%3==0:
+			var n=group(outdoor,i*3.4-17,0,25)
+			box(n,0,2,0,6,4,5,"ffd4ad")
+			egg(n,0,4,0,8,4,7,"c87889")
+	for side in [-1,1]:
+		for i in 8:tree(5+side*21,i*3-4,i)
+		for i in 21:box(outdoor,5+side*19.45,.48,i*.52+3.3,.15,1.1,.37,"ffeed2")
+	for i in 71:
+		var x=i*.547-14.2
+		if abs(x-9.6)>1.6:box(outdoor,x,.45,13.4,.38,1,.13,"fff2da")
+	for i in 10:
+		egg(outdoor,9.6+.2*sin(i*4),-.016,3.97+i,2.01,.08,.98,"f7d9a6")
+	for i in 46:
+		var x=-14+fmod(i*7.91,37.6)
+		if abs(x-9.6)<1.35:continue
+		var z=12.6+.27*sin(i)
+		egg(outdoor,x,.22,z,.86,.56,.76,"66ac76")
+		flowers.append(egg(outdoor,x,.45,z,.3,.27,.26,g.palette[i%5]))
+	for x in [-12.,6.3,12.8,22.]:
+		tree(x,10,2)
+		solid(x,10,.53,.53)
+		box(outdoor,x,.88,5,.1,1.76,.1,"866276")
+		var lamp=egg(outdoor,x,1.85,5,.54,.57,.54,"ffea9f")
+		lamp.material_override=moon_mat()
+		solid(x,5,.17,.17)
+	egg(outdoor,1,-.06,8,7.62,.34,5.6,"fff3cf")
+	water=egg(outdoor,1,.018,8,7.05,.27,5.03,"56c9d6")
+	water.material_override=h.paint("5cd5e7",.18)
+	for i in 4:egg(outdoor,-1+i,.153,8+sin(i*4),.76,.025,.09,"bdf7ef")
+	var n=item("Heladería",18,10,4,1.72)
+	box(n,0,.57,0,4,1.14,1.64,"75cbbc")
+	box(n,0,1.19,0,4.32,.17,1.86,"fff3ca")
+	for s in [-1,1]:box(n,s*1.91,1.7,0,.13,3.4,.13,"ffd9a6")
+	for i in 11:
+		box(n,-2+i*.4,3.19,0,.399,.16,2.18,["fd8796","fff0cf"][i%2])
+		egg(n,-2+i*.4,3.12,1.1,.41,.41,.21,["fd8796","fff0cf"][i%2])
+	for i in 5:egg(n,-1.42+i*.71,1.39,.14,.64,.61,.58,g.palette[i])
+	sign_at(n,"Mora  •  Helados",0,2.55,.19,.007)
+	cone=group(g.mora,.33,.72,.44)
+	var mesh=MeshInstance3D.new()
+	mesh.mesh=CylinderMesh.new()
+	mesh.mesh.top_radius=.12
+	mesh.mesh.bottom_radius=.012
+	mesh.mesh.height=.32
+	mesh.material_override=h.paint("dfa062")
+	cone.add_child(mesh)
+	egg(cone,0,.22,0,.31,.31,.31,"fff4dd")
+	cone.hide()
+	gift=item("Estrella",-6,8,.67,.67)
+	box(gift,0,.37,0,.74,.74,.74,"bc94eb")
+	for i in 2:box(gift,0,.38,0,.16,.8,.8,"ffe196").rotation.y=i*PI/2
+	for s in [-1,1]:egg(gift,s*.14,.89,0,.39,.22,.26,"ffde85").rotation.z=.35*s
+func moon_mat():
+	var m=h.paint("ffec9a",.54)
+	m.emission_enabled=true
+	m.emission=Color("ffce72")
+	return m
+func interact(k):
+	match k:
+		"Heladería":g.options("¿De qué gusto?",flavors)
+		"Tocador":g.act("Ropa")
+		"Bañera":
+			shower=5.
+			g.mora.position=Vector3(-11.5,.55,-1.4)
+			g.mora.pose("Sentarse",5)
+			g.sound.play("lluvia")
+			energy=1.
+			g.say("¡Baño de burbujas!")
+		"Lavadora":
+			g.create_tween().tween_property(h.items[k].get_child(2),"rotation:z",TAU*3,2.).as_relative()
+			g.sound.play("lluvia")
+			g.say("¡Pijama limpio!")
+		"Estrella":
+			unlocked=true
+			gift.hide()
+			g.say("¡Una estrella de tu tío Alex!  ♥  13")
+			g.bouquet+=13
+		_:return false
+	return true
+func treat(k):
+	scoop=flavors.find(k)
+	cone.get_child(1).material_override=h.paint(["fff4dd","ca8851","945338"][scoop])
+	cone.show()
+	g.mora.pose("Comer",1.7)
+	g.get_tree().create_timer(3.).timeout.connect(cone.hide)
+	g.sound.play("comer")
+	food=1.
+	g.say("¡"+k+"!")
+func tick(dt):
+	var p=g.mora.position
+	var t=g.time
+	if shower>0:
+		shower-=dt
+		for i in foam.size():foam[i].position.y=1.2+fmod(t*.75+i*.23,1.4)
+		if shower<=0:
+			for n in foam:n.position.y=1.1
+			g.mora.position=Vector3(-11.5,.055,0)
+			g.mora.pose("",0)
+	swimming=Vector2((p.x-1)/3.4,(p.z-8)/2.43).length()<1
+	if swimming:
+		g.mora.body.position.y-=.31+.063*sin(t*4)
+		g.mora.body.rotation.x=.65
+		for i in 2:g.mora.limbs[i].rotation.z=(1.1+.5*sin(t*5))*(1 if i else -1)
+		fun=1.
+	if care:
+		energy=1. if g.rest else maxf(.1,energy-dt/660)
+		food=maxf(.1,food-dt/840)
+		fun=1. if g.mora.state=="Bailar" else maxf(.1,fun-dt/490)
+	g.rooms.room=zone(p)
+	if g.held!="":g.rooms.prop_room[g.held]=g.rooms.room
+	for pair in doors:
+		var d=pair[0].global_position.distance_to(p)
+		var open=d<2.65 or pair[0].global_position.distance_to(g.luma.position)<1.75
+		pair[1].rotation.y=move_toward(pair[1].rotation.y,-1.53 if open else 0.,dt*5.)
+	for n in windows:n[0].rotation.y=move_toward(n[0].rotation.y,n[1]*.88 if g.garden else 0.,dt*2.)
+	for i in flowers.size():flowers[i].position.x+=.04*(sin(t*2+i)-sin((t-dt)*2+i))
+	for i in breeze.size():
+		var n=breeze[i]
+		n.position=Vector3(4.+i*3.3+1.35*sin(t*.79+i),1.33+.41*sin(t*2.3+i),5.+.8*cos(t*.53+i))
+		n.scale.x=.28+.71*abs(sin(13.*t+i))
+	for i in clouds.size():clouds[i].position.x=-35+fmod(t*.19+9*i,84.)
+	if t>=next_weather:
+		next_weather=t+.18
+		var day=clampf(.5+.65*sin((g.hour-6)*PI/12),0,1)
+		var color=Color("90d9fb") if not g.rain else Color("a0b5ca")
+		sky_mat.sky_top_color=Color("1d1d52").lerp(color,day)
+		sky_mat.sky_horizon_color=Color("685688").lerp(Color("ffe7cf"),day)
+		h.mood.fog_light_color=sky_mat.sky_horizon_color
+		moon.visible=day<.45
+		for s in stars:s.visible=moon.visible
+		for l in lamps:l.light_energy=(1.25-.8*day) if g.lamp else 0.
+		g.sound.weather.volume_db=linear_to_db(maxf(.00001,g.ambient*(.91 if p.z>3.2 else .34)))
+	for i in wet.size():
+		var n=wet[i]
+		n.visible=g.rain or mode==1
+		if n.visible:
+			n.position=Vector3(p.x+fmod(i*7.71,20)-10,6.-fmod(t*(1.5 if mode else 9.)+i*1.41,6.),3.6+fmod(i*3.797,10.))
+			n.scale=Vector3(.07,.07,.07) if mode else Vector3(.025,.23,.025)
+func cutaway(camera,focus):
+	for n in rear:n.visible=camera.z> -3.12 or abs(n.position.x-focus.x)>5.
+	for n in walls:n.visible=not ((camera.x-n.position.x)*(focus.x-n.position.x)<0 or abs(focus.x-n.position.x)<.82)
+	for n in canopy:n.visible=focus.z>4.55 and camera.z>4.2
+	h.wall.visible=camera.z> -3.12 or focus.x>4.8 or focus.x< -4.8
+
+# Agrupar únicamente partes inmóviles del paisaje. Los interactivos mantienen sus nodos.
+func batch():
+	var bins={}
+	for n in outdoor.find_children("*","MeshInstance3D",true,false):
+		if n==water or n in flowers or n.material_override.emission_enabled:continue
+		var id=n.mesh.get_class()+str(floori(n.global_position.x/14.))+":"+str(floori(n.global_position.z/14.))
+		if not bins.has(id):bins[id]=[]
+		bins[id].append(n)
+	for nodes in bins.values():
+		if nodes.size()<5:continue
+		var mm=MultiMesh.new()
+		mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.use_colors=true
+		mm.mesh=nodes[0].mesh
+		mm.instance_count=nodes.size()
+		var m=MultiMeshInstance3D.new()
+		m.multimesh=mm
+		var mat=StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo=true
+		mat.roughness=.78
+		m.material_override=mat
+		outdoor.add_child(m)
+		for i in nodes.size():
+			var node=nodes[i]
+			mm.set_instance_transform(i,node.global_transform)
+			mm.set_instance_color(i,node.material_override.albedo_color.srgb_to_linear())
+			node.free()

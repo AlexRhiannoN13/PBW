@@ -113,7 +113,7 @@ func kitchen():
 
 func living():
 	var n=add("Sofá",Vector3(-1.83,0,1.26),Vector2(3.24,1.24))
-	n.rotation.y=-.36
+	n.rotation.y=2.54
 	h.pod(n,0,.5,0,3.5,.94,1.54,"bf7098")
 	h.pod(n,0,.98,-.44,3.29,1.43,.68,"e694b6")
 	for s in [-1,1]:
@@ -147,25 +147,14 @@ func update_tv():
 	screen.material_override=h.paint("403753" if channel!=2 else "69cbda")
 
 func switch_to(r,loading=false):
-	if not loading:
-		g.wake()
-		g.act("Centrar")
-		g.luma.pose("",0)
-		g.cat_rest=false
-		g.mora.position=Vector3(0,.055,.35)
-		g.luma.position=Vector3(.83,.055,.6)
-		g.next_cat=g.time+2
-	room=r
-	for k in roots:roots[k].visible=k==room
-	for n in bedroom:n.visible=room=="Dormitorio" and not n.has_meta("legacy")
-	for toy in prop_room:
-		if toy==g.held:prop_room[toy]=room
-		h.items[toy].visible=prop_room[toy]==room
-	h.blocks=obstacles[room]
-	for a in [g.mora,g.luma]:a.rebuild()
-	if g.tray:g.tray.hide()
-	if g.decor.root:g.decor.root.visible=room=="Dormitorio"
-	if not loading:g.say(r);g.save()
+	if loading:return
+	if not r in g.world.DEST:return
+	g.wake()
+	g.autofocus()
+	g.mora.go(g.world.DEST[r],true)
+	g.luma.go(g.world.DEST[r]+Vector3(.6,0,.35),true)
+	g.next_cat=g.time+3
+	g.say("Vamos a "+r)
 
 func show_food():
 	dish.visible=stage>=3
@@ -191,7 +180,7 @@ func interact(k):
 			water.show()
 			flow=1.4
 			g.sound.play("lluvia")
-			if stage==4:stage=0;g.drop(Vector3(-1.6,1.11,-2.22));g.say("¡Todo limpio!")
+			if stage==4:stage=0;g.drop(Vector3(17.6,1.11,-2.22));g.say("¡Todo limpio!")
 			elif g.held=="Pera":stage=1;g.say("Ahora a la tabla")
 			else:g.say("Traé la fruta")
 		"Tabla":
@@ -203,11 +192,11 @@ func interact(k):
 				g.options("¡Listo para el vaso!",["Servir"])
 			else:g.say("Primero lavá y cortá")
 		"Comedor":
-			if g.held=="Pera":g.drop(Vector3(2.55,.96,1.26))
+			if g.held=="Pera":g.drop(Vector3(21.75,.96,1.26))
 			elif prop_room.Pera==room:g.hold("Pera")
 			g.options("A la mesa",["Comer","Soltar"] if g.held=="Pera" else ["Pera"])
-		"Sofá":g.mora.position=Vector3(-1.9,1.01,1.5);g.mora.rotation.y=0;g.mora.pose("Sentarse",15)
-		"Tele":g.options("Tele",["Apagar","Mi arte","Cielo","Ambiente"])
+		"Sofá":g.mora.position=Vector3(7.7,.94,1.15);g.mora.rotation.y=2.54;g.rest=true;g.sitting=true;g.mora.pose("Sentarse",15)
+		"Tele":g.act("TV")
 		"Consola":play_memory()
 		"Libros":g.draw_panel()
 	show_food()

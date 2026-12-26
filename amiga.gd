@@ -46,26 +46,40 @@ func setup(home,is_cat,p):
 		room.pod(hat,-.25,.34,.36,.105,.105,.065,"ffd875")
 		skirt=room.pod(body,0,.006,0,.627,.255,.485,"dd6390")
 		cloth=body.get_node("Torso")
-	graph.region=Rect2i(-24,-16,49,33)
+	graph.region=Rect2i(-72,-16,193,83)
 	graph.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	graph.update()
-	rebuild()
+	if get_parent()==home.get_parent():rebuild()
 
+var stick=Vector2.ZERO
+var velocity=Vector2.ZERO
+var sprint=0.
 func rebuild():
-	for x in range(-24,25):
-		for z in range(-16,17):
-			graph.set_point_solid(Vector2i(x,z),not room.allowed(Vector3(x*.2,0,z*.2),null,.21 if cat else .28))
-
+	graph.fill_solid_region(graph.region,false)
+	var margin=.21 if cat else .28
+	for pair in room.blocks:
+		var p=pair[0].global_position
+		var mid=Vector2(p.x,p.z)*5
+		var half=(pair[1]*.5+Vector2.ONE*margin)*5
+		var a=Vector2i((mid-half).ceil())
+		var b=Vector2i((mid+half).floor())
+		var rect=Rect2i(a,b-a+Vector2i.ONE).intersection(graph.region)
+		if rect.has_area():graph.fill_solid_region(rect,true)
+	for rect in [Rect2i(-72,-16,193,2),Rect2i(-72,65,193,2),Rect2i(-72,-16,2,83),Rect2i(119,-16,2,83)]:graph.fill_solid_region(rect,true)
 func near(p):
-	var best=Vector2i.ZERO
-	var dist=INF
-	for x in range(-23,24):
-		for z in range(-15,16):
-			var d=(p.x-x*.2)**2+(p.z-z*.2)**2
-			if d<dist and not graph.is_point_solid(Vector2i(x,z)):
-				best=Vector2i(x,z)
-				dist=d
-	return best
+	var c=Vector2i(roundi(p.x*5),roundi(p.z*5)).clamp(Vector2i(-70,-14),Vector2i(118,64))
+	for r in 25:
+		var best=INF
+		var out=c
+		for x in range(-r,r+1):
+			for z in range(-r,r+1):
+				if maxi(abs(x),abs(z))!=r:continue
+				var q=c+Vector2i(x,z)
+				if graph.is_in_boundsv(q) and not graph.is_point_solid(q) and x*x+z*z<best:
+					best=x*x+z*z
+					out=q
+		if best<INF:return out
+	return Vector2i.ZERO
 
 func go(p,fast=false):
 	state=""
@@ -92,7 +106,22 @@ func tick(dt,t,held):
 	timer=maxf(0,timer-dt)
 	if timer<=0:state=""
 	var moving=not path.is_empty()
-	if moving:
+	if stick.length_squared()>.001 or velocity.length_squared()>.001:
+		velocity=velocity.move_toward(stick*4.2,dt*19.)
+		speed=velocity.length()
+		moving=speed>.07
+		var before=position
+		for step_axis in [Vector3(velocity.x,0,0),Vector3(0,0,velocity.y)]:
+			var candidate=position+step_axis*dt
+			if room.allowed(candidate,null,.28):position=candidate
+		if moving:rotation.y=lerp_angle(rotation.y,atan2(velocity.x,velocity.y),minf(1,dt*13.))
+		var travel=before.distance_to(position)
+		phase+=travel*lerpf(6.8,4.4,sprint)
+		moving=travel>.0001
+	elif moving:
+		pass
+	sprint=move_toward(sprint,clampf((speed-2.)*.48,0,1) if moving else 0.,dt*6.)
+	if not path.is_empty():
 		var target=path[0]
 		var v=target-position
 		if v.length_squared()>.00001: rotation.y=lerp_angle(rotation.y,atan2(v.x,v.z),minf(1,dt*15))
@@ -112,7 +141,13 @@ func tick(dt,t,held):
 	var wave=sin(phase)*gait
 	body.position=base+Vector3(0,.012*sin(t*3)+abs(wave)*.055,0)
 	body.rotation.z=wave*(.26 if dance else .047)
-	body.rotation.x=0
+	body.rotation.x=.18*sprint
+	body.rotation.y=.12*wave
+	if not cat:
+		hat.rotation.z=sin(phase*2.)*.09*gait
+		head.rotation.y=-wave*.095
+		body.position.y+=.06*sprint*abs(wave)
+		skirt.rotation.z=.09*wave
 	if sleep and not cat:
 		body.rotation.x=-PI/2
 		body.position=Vector3(0,.32,0)
@@ -120,7 +155,8 @@ func tick(dt,t,held):
 	if state=="Saltar":body.position.y+=.62*sin(PI*timer/.64)
 	if state=="Mimos":body.position.y+=.11*abs(sin(timer*7))
 	for i in 4:
-		var a=wave*(.67 if i in [0,3] else -.67)
+		var a=wave*(1.+.53*sprint)*(.67 if i in [0,3] else -.67)
+		if i>=2 and not cat:a+=maxf(0,cos(phase)*(1 if i==2 else -1))*.44*sprint
 		if i<2 and held:a=-1.17
 		if i>=2 and sit:a=-1.46
 		limbs[i].rotation.x=a

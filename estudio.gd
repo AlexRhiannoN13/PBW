@@ -1,4 +1,5 @@
 extends RefCounted
+var prefix="obra_"
 var image
 var tex
 var previous=[]
@@ -18,18 +19,27 @@ var serial=0
 
 func init(parent):
 	g=parent
+	if parent.store.slot:prefix="perfil%d_"%parent.store.slot
 	var dir=DirAccess.open("user://")
 	for f in dir.get_files():
-		if f.begins_with("obra_") and f.ends_with(".png"):ids.append(f)
+		if f.begins_with(prefix) and f.ends_with(".png"):ids.append(f)
 	ids.sort()
-	if FileAccess.file_exists("user://arte.png"):ids.push_front("arte.png")
+	if not parent.store.slot and FileAccess.file_exists("user://arte.png"):ids.push_front("arte.png")
 	if not ids.is_empty():open_art(ids.back())
 	if not image:blank()
 
 func setup(im):
 	image=im
 	image.convert(Image.FORMAT_RGBA8)
-	if image.get_size()!=Vector2i(1280,800):image.resize(1280,800)
+	if image.get_size()!=Vector2i(1280,800):
+		var size=Vector2(image.get_size())
+		var factor=minf(1280./size.x,800./size.y)
+		var scaled=Vector2i((size*factor).round())
+		image.resize(maxi(1,scaled.x),maxi(1,scaled.y))
+		var page=Image.create(1280,800,false,Image.FORMAT_RGBA8)
+		page.fill(Color("fff7e8"))
+		page.blit_rect(image,Rect2i(Vector2i.ZERO,image.get_size()),(page.get_size()-image.get_size())/2)
+		image=page
 	if tex==null:tex=ImageTexture.create_from_image(image)
 	else:tex.update(image)
 	previous.clear()
@@ -54,7 +64,7 @@ func open_art(file):
 func commit():
 	if not dirty:return true
 	serial+=1
-	var id="obra_%016d_%03d.png"%[int(Time.get_unix_time_from_system()*1000000),serial]
+	var id=prefix+"%016d_%03d.png"%[int(Time.get_unix_time_from_system()*1000000),serial]
 	var dir=DirAccess.open("user://")
 	if image.save_png("user://pendiente.png")!=OK or dir.rename("pendiente.png",id)!=OK:
 		g.say("Falta espacio para guardar")

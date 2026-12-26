@@ -1,7 +1,7 @@
-name: PBW - IPA sin firmar
+name: PBW - iOS y Web
 on:
   push:
-    branches: [mora-casa-03]
+    branches: [mora-casa-04]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: python3 scripts/empaquetar.py --version
       - name: Versiones
         run: xcodebuild -version
       - name: Godot 4.5.1 y plantillas
@@ -49,6 +50,10 @@ jobs:
           "$GODOT" --headless --path . -s restaurar.gd -- --perfil-vacio > "$RUNNER_TEMP/restore.log" 2>&1
           cat "$RUNNER_TEMP/restore.log"
           grep -q "PBW guardado 1" "$RUNNER_TEMP/restore.log"
+          XDG_DATA_HOME="$(mktemp -d)" HOME="$(mktemp -d)" "$GODOT" --headless --path . -s comprobar.gd > "$RUNNER_TEMP/mundo.log" 2>&1
+          cat "$RUNNER_TEMP/mundo.log"
+          grep -q "MUNDO OK" "$RUNNER_TEMP/mundo.log"
+          if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/mundo.log"; then exit 1; fi
           if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/restore.log"; then exit 1; fi
           "$GODOT" --headless --path . --export-debug "iOS" build/ios/pbw.ipa > "$RUNNER_TEMP/export.log" 2>&1 || {
             grep -a -E 'ERROR|error|Invalid|require' "$RUNNER_TEMP/export.log" | head -40
@@ -92,12 +97,43 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.redskystudios.pbw"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
-          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_3_0_SIN_FIRMAR.ipa" Payload)
-          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_3_0_SIN_FIRMAR.ipa" > /dev/null
+          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_4_0_SIN_FIRMAR.ipa" Payload)
+          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_4_0_SIN_FIRMAR.ipa" > /dev/null
       - name: Publicar IPA
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: PBW-0.3.0-IPA
-          path: PBW_0_3_0_SIN_FIRMAR.ipa
+          name: PBW-0.4.0-IPA
+          path: PBW_0_4_0_SIN_FIRMAR.ipa
+          if-no-files-found: error
+          retention-days: 7
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Godot Web 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/empaquetar.py --version
+          base=https://github.com/godotengine/godot/releases/download/4.5.1-stable
+          curl --retry 3 -fsSL "$base/Godot_v4.5.1-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/g.zip"
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP/g"
+          GODOT="$RUNNER_TEMP/g/Godot_v4.5.1-stable_linux.x86_64"
+          curl --retry 3 -fsSL "$base/Godot_v4.5.1-stable_export_templates.tpz" -o "$RUNNER_TEMP/t.zip"
+          target="$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          mkdir -p "$target" build/web
+          unzip -jo "$RUNNER_TEMP/t.zip" 'templates/web*.zip' -d "$target"
+          "$GODOT" --headless --import
+          "$GODOT" --headless -s comprobar.gd 2>&1 | tee "$RUNNER_TEMP/test.log"
+          grep -q 'MUNDO OK' "$RUNNER_TEMP/test.log"
+          if grep -q 'SCRIPT ERROR' "$RUNNER_TEMP/test.log"; then exit 1; fi
+          "$GODOT" --headless --export-release Web build/web/index.html
+          for ext in html pck wasm js; do test -s build/web/index.$ext; done
+      - name: Empaquetar sitio sin publicar
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: PBW-0.4.0-Web
+          path: build/web/
           if-no-files-found: error
           retention-days: 7

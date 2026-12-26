@@ -35,8 +35,8 @@ func shape(parent,p,sz,c,rounding=false):
 	var a=MeshInstance3D.new()
 	if rounding:
 		var sphere=SphereMesh.new()
-		sphere.radial_segments=20
-		sphere.rings=10
+		sphere.radial_segments=16
+		sphere.rings=8
 		a.mesh=sphere
 	else:
 		a.mesh=BoxMesh.new()
@@ -134,8 +134,8 @@ func build():
 	register("Mesa",parts[8],Vector3(3.28,0,1.63),1,1)
 	register("Pera",parts[9],Vector3(3.28,.5,1.63))
 	register("Osito",parts[10],Vector3(-2.4,.02,1.1))
-	var closet=group("Ropa",Vector3(-4.21,0,1.16),.98,1.88)
-	closet.rotation.y=1.19
+	var closet=group("Ropa",Vector3(-4.21,0,1.84),.98,1.88)
+	closet.rotation.y=1.39
 	box(closet,0,1.16,0,1.8,2.32,.79,"906782")
 	pod(closet,0,2.31,0,1.81,.5,.78,"cf97ba")
 	for side in [-1,1]:
@@ -187,9 +187,9 @@ func atmosphere(t,h,rain,lamp):
 		wind[i].rotation.z=cos(i*2)+.085*sin(t*2+i)
 
 func allowed(p,skip=null,margin=.22):
-	if abs(p.x)>4.76-margin or abs(p.z)>3.05-margin:return false
+	if p.x< -14.33+margin or p.x>23.94-margin or p.z< -3.1+margin or p.z>13.14-margin:return false
 	for pair in blocks:
 		if pair[0]==skip:continue
-		var delta=p-pair[0].position
+		var delta=p-pair[0].global_position
 		if abs(delta.x)<pair[1].x*.5+margin and abs(delta.z)<pair[1].y*.5+margin:return false
 	return true

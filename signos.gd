@@ -1,5 +1,6 @@
 extends RefCounted
 const ICONS={
+"Decorar":'<path fill="#ff98ab" d="M11 38V20Q11 10 21 10H43Q53 10 53 20V38Z"/><path fill="#ffd37c" d="M6 45V33Q6 23 17 30V38H47V30Q58 23 58 33V50H6Z"/><path d="M13 50V56M51 50V56"/>',
 "Casa":'<path fill="#FF8898" d="M8 31L32 8L56 31V55H8Z"/><path d="M3 32L32 6L61 32"/><path fill="#ffedbd" d="M24 55V35H40V55Z"/>',
 "Vista":'<rect x="6" y="17" width="52" height="36" rx="9" fill="#74d8da"/><circle cx="32" cy="35" r="12" fill="#fff"/><path d="M20 16L24 9H40L44 16"/>',
 "Mora":'<circle cx="15" cy="18" r="11" fill="#814639"/><circle cx="49" cy="18" r="11" fill="#814639"/><circle cx="32" cy="32" r="24" fill="#864339"/><ellipse cx="32" cy="39" rx="21" ry="18" fill="#ffc59f"/><path d="M24 36v3M40 36v3M29 44q3 4 6 0"/><circle cx="47" cy="20" r="6" fill="#ffdd79"/>',
