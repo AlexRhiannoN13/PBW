@@ -215,8 +215,7 @@ func bath():
 	n=item("Tocador",-9.55,-2.37,1.8,1)
 	box(n,0,.55,0,1.8,1.1,.98,"f0a6ac")
 	egg(n,0,1.13,0,1.6,.3,.93,"fff5dc")
-	egg(n,0,2.14,-.44,1.47,1.63,.12,"ebaa63")
-	egg(n,0,2.14,-.37,1.33,1.5,.1,"c5edf4")
+	box(n,0,2.14,-.44,1.29,1.44,.12,"ebaa63")
 	egg(self,-9.55,.017,.91,3,.05,1.76,"beaceb")
 func tree(x,z,k):
 	var n=group(outdoor,x,0,z)

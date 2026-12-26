@@ -1,0 +1,44 @@
+extends SceneTree
+func _initialize():call_deferred("run")
+func run():
+	create_timer(80).timeout.connect(quit.bind(1))
+	root.size=Vector2i(500,800)
+	var g=load("res://principal.tscn").instantiate()
+	root.add_child(g)
+	g.set_process(false)
+	g.act("Inicio")
+	g.follow=false
+	g.hour=12
+	g.yaw=.17
+	g.pitch=.21
+	g.radius=6
+	var mirrors=g.house.mirrors
+	for i in 2:
+		g.house.upper=i==0
+		g.mora.position=Vector3(7.86,4.175,-1.15) if i==0 else Vector3(-9.55,.055,-1.15)
+		g.mora.rotation.y=PI
+		g.center=g.mora.position+Vector3(0,1.61,-.52)
+		for j in 6:g._process(.04)
+		print("Reflejo ",i," ",mirrors.active," ",mirrors.pairs.size())
+		assert(mirrors.active==i and mirrors.pairs.size()>10)
+		if DisplayServer.get_name()!="headless":
+			for frame in 5:await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("/tmp/espejo%d.png"%i)
+		var before=mirrors.pairs[0][1].transform
+		g.mora.rotation.y=PI*.5
+		g._process(.09)
+		assert(mirrors.pairs[0][1].transform!=before)
+	g.center=Vector3(1,0,8)
+	for delta in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
+		g.house.ride=true
+		for j in 45:
+			g.mora.position=Vector3(1,.055,8)+delta*.1*j
+			g.house.pool_tick(.03)
+			var p=g.house.floatie.position
+			assert(absf(p.x-1)<2.55 and absf(p.z-8)<1.72)
+		assert(not g.house.ride)
+	print("ESPEJOS Y FLOTADOR OK")
+	for player in [g.sound.music,g.sound.fx,g.sound.weather]:player.stop()
+	await create_timer(.45).timeout
+	g.free()
+	quit()

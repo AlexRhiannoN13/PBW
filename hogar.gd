@@ -8,6 +8,7 @@ var g
 var h
 var w
 var loft
+var mirrors=preload("res://espejo.gd").new()
 var shell
 var dumbbells=[]
 var weights
@@ -690,8 +691,12 @@ func pool_tick(dt):
 	var t=g.time
 	w.water.material_override.set_shader_parameter("centro",Vector2(p.x,p.z))
 	w.water.material_override.set_shader_parameter("fuerza",wet*(.32+.68*m.gait))
+	# Leave the ring floating when the swimmer reaches the coping.
+	if ride and (absf(p.x-1.)>2.54 or absf(p.z-8.)>1.71):ride=false
 	if ride:floatie.position=p+Vector3.UP*.185
 	else:floatie.position.y=.166+.047*sin(t*2)
+	floatie.position.x=clampf(floatie.position.x,-1.54,3.54)
+	floatie.position.z=clampf(floatie.position.z,6.29,9.71)
 	if wet>0:
 		m.body.position.y=lerpf(m.body.position.y,.24 if ride else -.041,wet)+.045*sin(t*3)
 		m.body.rotation.x=wet*(.12 if ride else .79+.31*m.gait)
@@ -822,8 +827,10 @@ func details():
 		e(loft,cos(a)*2.26,.075,sin(a)*1.55,.23,.029,.23,"ffe9c7")
 	for s in [-1,1]:
 		b(loft,7.85+s*.66,1.68,-2.93,.107,2.46,.09,"bd7a52")
-	b(loft,7.85,1.68,-2.93,1.25,2.46,.07,"b8e2ee")
-	for i in 2:b(loft,7.92+i*.24,1.68,-2.88,.09,1.68,.03,"ecfbfe").rotation.z=-.37
+	mirrors.install(g)
+	for y in [.43,2.93]:b(loft,7.85,y,-2.93,1.41,.09,.1,"bd7a52")
+	mirrors.add(loft,Vector3(7.85,1.68,-2.9),Vector2(1.25,2.46))
+	mirrors.add(h.items.Tocador,Vector3(0,2.14,-.34),Vector2(1.14,1.29))
 	for j in 3:
 		var cube=node(loft,2.72+.42*j,.225,1.52+.35*sin(j*3))
 		b(cube,0,0,0,.39,.42,.41,accent[j])

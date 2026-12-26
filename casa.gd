@@ -410,6 +410,7 @@ func camera(dt):
 	if rest and not sitting:home.items.Cama.show()
 	house.cut()
 	sight.update(self,eyes)
+	house.mirrors.update(self)
 
 func screen_floor(p):
 	var point=Plane(Vector3.UP,house.Y if house.upper else 0).intersects_ray(cam.project_ray_origin(p),cam.project_ray_normal(p))

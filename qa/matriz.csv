@@ -389,7 +389,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 21.17,Vestidor,Conservar diseños,Pendiente,—,No ejecutada,Sin evaluar,—
 22.01,Baño,Manos,Pendiente,—,No ejecutada,Sin evaluar,—
 22.02,Baño,Dientes,Pendiente,—,No ejecutada,Sin evaluar,—
-22.03,Baño,Reflejo real Mora,Pendiente,—,No ejecutada,Sin evaluar,—
+22.03,Baño,Reflejo real Mora,Parcial,espejo.gd + hogar.gd + barrio.gd + casa.gd,espejo_test.gd OpenGL,Pose dinámica de Mora en Linux,capturas/espejo0.png + capturas/espejo1.png
 22.04,Baño,Ducha,Pendiente,—,No ejecutada,Sin evaluar,—
 22.05,Baño,Baño de inmersión,Pendiente,—,No ejecutada,Sin evaluar,—
 22.06,Baño,Agua,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -494,7 +494,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 28.14,Gimnasio,Ejercicios colchoneta,Pendiente,—,No ejecutada,Sin evaluar,—
 28.15,Gimnasio,Usar pelota,Pendiente,—,No ejecutada,Sin evaluar,—
 28.16,Gimnasio,Navegación entre equipos,Pendiente,—,No ejecutada,Sin evaluar,—
-28.17,Gimnasio,Reflejo dinámico real de Mora,Pendiente,—,No ejecutada,Sin evaluar,—
+28.17,Gimnasio,Reflejo dinámico real de Mora,Parcial,espejo.gd + hogar.gd + barrio.gd + casa.gd,espejo_test.gd OpenGL,Pose dinámica de Mora en Linux,capturas/espejo0.png + capturas/espejo1.png
 28.18,Gimnasio,Rendimiento espejo,Pendiente,—,No ejecutada,Sin evaluar,—
 29.01,Computadora,Sentarse,Pendiente,—,No ejecutada,Sin evaluar,—
 29.02,Computadora,Teclear animado,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -661,7 +661,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 38.03,Pileta,Fondo visible,Pendiente,—,No ejecutada,Sin evaluar,—
 38.04,Pileta,Reflejos,Pendiente,—,No ejecutada,Sin evaluar,—
 38.05,Pileta,Movimiento,Pendiente,—,No ejecutada,Sin evaluar,—
-38.06,Pileta,Flotadores sin atravesar borde,Pendiente,—,No ejecutada,Sin evaluar,—
+38.06,Pileta,Flotadores sin atravesar borde,Parcial,hogar.gd,espejo_test.gd,Cuatro bordes OK,qa/evidencia/espejo_test.log
 38.07,Pileta,Entrada animada,Pendiente,—,No ejecutada,Sin evaluar,—
 38.08,Pileta,Salida animada,Pendiente,—,No ejecutada,Sin evaluar,—
 38.09,Pileta,Escalera,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -673,7 +673,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 38.15,Pileta,Toalla,Pendiente,—,No ejecutada,Sin evaluar,—
 38.16,Pileta,Ropa de baño,Pendiente,—,No ejecutada,Sin evaluar,—
 38.17,Pileta,Posiciones válidas,Pendiente,—,No ejecutada,Sin evaluar,—
-38.18,Pileta,Sin flotantes fuera,Pendiente,—,No ejecutada,Sin evaluar,—
+38.18,Pileta,Sin flotantes fuera,Parcial,hogar.gd,espejo_test.gd,Cuatro bordes OK,qa/evidencia/espejo_test.log
 39.01,Mascotas,Acariciar,Pendiente,—,No ejecutada,Sin evaluar,—
 39.02,Mascotas,Alimentar,Pendiente,—,No ejecutada,Sin evaluar,—
 39.03,Mascotas,Agua,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -817,7 +817,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.16,QA,Microondas,Pendiente,—,No ejecutada,Sin evaluar,—
 45.17,QA,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—
 45.18,QA,Pera persistente,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
-45.19,QA,Espejo gimnasio,Pendiente,—,No ejecutada,Sin evaluar,—
+45.19,QA,Espejo gimnasio,Parcial,espejo.gd + hogar.gd + barrio.gd + casa.gd,espejo_test.gd OpenGL,Pose dinámica de Mora en Linux,capturas/espejo0.png + capturas/espejo1.png
 45.20,QA,Espacio,Pendiente,—,No ejecutada,Sin evaluar,—
 45.21,QA,Rodear obstáculos,Pendiente,—,No ejecutada,Sin evaluar,—
 45.22,QA,TV independientes,Prueba automatizada,canal.gd + casa.gd + hogar.gd,televisores_test.gd Godot 4.5.1,OK sin pantalla,qa/evidencia/tv.log
