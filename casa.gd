@@ -365,7 +365,7 @@ func pick(p):
 	for k in all:
 		var obj=all[k]
 		if not obj.is_visible_in_tree() or cam.is_position_behind(obj.global_position+Vector3.UP*.6):continue
-		if held!="" and k=="Mora":continue
+		if (held!="" or mora.position.z>13.4) and k=="Mora":continue
 		for part in obj.find_children("*","MeshInstance3D",true,false):
 			if not part.is_visible_in_tree():continue
 			var inv=part.global_transform.affine_inverse()
@@ -723,7 +723,7 @@ func act(k):
 		"Decorar":furniture.catalog()
 		"Ventanas":garden=not garden
 		"Nieve":world.mode=1-world.mode;rain=false
-		"TV":options("Mora TV",["Canales","Mi arte","Luces","Volumen","Apagar"])
+		"TV":options("Mora TV",["Canales","Con Luma","Mi arte","Luces","Volumen","Apagar"])
 		"Canales":options("Elegí un programa",["Luma TV","El tiempo","Mini Chef","Galería","Noticias"])
 		"Luma TV","El tiempo","Mini Chef","Galería","Noticias":
 			rooms.channel=2+["Luma TV","El tiempo","Mini Chef","Galería","Noticias"].find(k)

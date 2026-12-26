@@ -104,7 +104,8 @@ func run():
 	g.act("Primera")
 	g.yaw=PI
 	g.tapped("Verdulería",Vector2.ZERO)
-	for i in 100:g._process(.033)
+	g.run=true
+	for i in 220:g._process(.033)
 	await photo("20-verduleria")
 	g.vida.add("Verdulería","Pera")
 	g.vida.add("Lácteos","Leche")

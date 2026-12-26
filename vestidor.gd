@@ -199,6 +199,9 @@ func mirror_setup():
 	mirror=preload("res://amiga.gd").new()
 	view.add_child(mirror)
 	mirror.setup(h,false,Vector3.ZERO)
+	for pair in g.vida.faces:
+		var match_part=mirror.body.get_node_or_null(g.mora.body.get_path_to(pair[0]))
+		if match_part:match_part.mesh=pair[0].mesh
 	var lens=Camera3D.new()
 	view.add_child(lens)
 	lens.position=Vector3(0,.82,3.55)

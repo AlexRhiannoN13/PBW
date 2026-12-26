@@ -27,6 +27,8 @@ var page=0
 var place=""
 var cart_goods
 var old_count=-1
+var speaker
+var watching=false
 func setup(game):
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	g=game
@@ -77,6 +79,10 @@ func paint():
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 		m.mesh=mesh
 func ui():
+	speaker=g.button(g.hud,"Usar",nearby,"b5f5df")
+	speaker.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	speaker.position.x-=38
+	speaker.hide()
 	pause_button=g.button(g.hud,"Ⅱ",pause_game,"fff6db")
 	pause_button.custom_minimum_size=Vector2(72,72)
 	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -169,6 +175,14 @@ func change(k):
 	g.save()
 	settings()
 func action(k):
+	if k=="Con Luma":
+		if g.rooms.room!="Living":g.say("Primero, al living")
+		else:
+			watching=true
+			g.luma.go(Vector3(8.8,.05,.38),true)
+			g.act("Luma TV")
+			g.say("¡Cine con Luma!")
+		return true
 	if k=="Servir ahora":serve();return true
 	match k:
 		"Mapa":mapa()
@@ -271,6 +285,20 @@ func card(r,k,fn):
 	b.icon=icon(k)
 	b.add_theme_constant_override("icon_max_width",52)
 	b.custom_minimum_size=Vector2(202,78)
+func nearest():
+	var pick=""
+	var best=2.88
+	for k in g.home.items:
+		var obj=g.home.items[k]
+		if not obj.is_visible_in_tree() or k==g.held:continue
+		var d=obj.global_position.distance_to(g.mora.position)
+		if d<best:
+			best=d
+			pick=k
+	return pick
+func nearby():
+	var key=nearest()
+	if key!="":g.tapped(key,Vector2.ZERO)
 func interact(k):
 	if k in c.SECTORES:
 		department(k)
@@ -384,9 +412,9 @@ func checkout():
 		scanning=true
 		elapsed=0.
 		step=0
-		g.yaw=PI
-		g.pitch=.36
-		g.radius=5.7
+		g.yaw=PI+.49
+		g.pitch=.49
+		g.radius=6.4
 		scan_item()
 func scan_item():
 	for n in c.checkout.get_children():n.free()
@@ -539,20 +567,32 @@ func tick(dt):
 	if g.mora.path.size() and (drive or g.mora.speed>4.2):g.mora.speed=3.65*g.mora.boost
 	pause_button.visible=g.sheet==null and not g.furniture.preview
 	bag_button.visible=pause_button.visible
+	speaker.visible=pause_button.visible and p.z>13.5 and not scanning
+	if speaker.visible:
+		var key=nearest()
+		speaker.visible=key!=""
+		if key!="":speaker.text=key if not key.begins_with("Banco") else "Banco"
+	if watching:
+		if g.rooms.room!="Living" or g.rooms.channel==0:watching=false
+		else:
+			g.world.fun=minf(1.,g.world.fun+dt*.035)
+			g.next_cat=g.time+2.
+			g.luma.rotation.y=PI
 	meters[0].get_parent().get_parent().visible=pause_button.visible and g.world.care
 	for i in 3:meters[i].value=[g.world.energy,g.world.food,g.world.fun][i]*100
 	if old_count!=state.basket.size():
 		old_count=state.basket.size()
 		for n in cart_goods.get_children():n.free()
 		for i in mini(6,old_count):c.fruit(cart_goods,state.basket[i],.16*(i%3-1),0,.28*floori(i/3.)-.14,.67)
-	if scanning:
+	if scanning and g.sheet==null:
 		elapsed+=dt
 		c.checkout.position.x=1.48-elapsed*3.7
 		if elapsed>=.8:
 			elapsed=0.
 			step+=1
 			scan_item()
-	if cook>=0:
+	if cook>=0 and g.sheet==null:
+		if not g.tray.visible:g.options("Revolvé y esperá el verde",["Servir ahora"])
 		cook+=dt
 		if cook>9:
 			cook=-1.
@@ -560,12 +600,12 @@ func tick(dt):
 			state.mix.clear()
 			g.tray.hide()
 			g.say("¡Se pasó! Probemos otra vez")
-		elif cook>2 and g.tray.visible:
+		elif cook>2 and g.tray.visible and g.tray.get_child(0).text=="Servir ahora":
 			g.tray.get_child(0).add_theme_stylebox_override("normal",g.skin("8cedb8" if cook<7 else "ffab83"))
 			g.say("¡Listo! Serví antes de "+str(ceili(9.-cook)))
 	if eating>0:
 		eating-=dt
-		g.mora.limbs[0].rotation.x=1.2+.77*sin(eating*TAU)
+		g.mora.limbs[0].rotation.x=-1.2-.77*sin(eating*TAU)
 		g.mora.head.rotation.x=.19+.11*sin(eating*TAU)
 		if dish.get_child_count()>ceili(eating):
 			dish.get_child(0).free()

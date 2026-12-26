@@ -212,6 +212,7 @@ func shopping(q):
 	b(q,0,.84,.36,.77,.07,.07,"6399b5")
 func cafe(k,z,c,name):
 	house(k,17,z,11.,9.,c,true)
+	interior(k,z,c)
 	var n=prop(k,19,z,1.46,5.)
 	b(n,0,.51,0,1.48,1.02,5,c)
 	b(n,0,1.04,0,1.62,.11,5.16,"fff8d2")
@@ -226,6 +227,13 @@ func cafe(k,z,c,name):
 		var seat=prop(k+str(j),14.55,z+2.63*j,1.53,1.33)
 		e(seat,0,.4,0,.57,.84,.57,"cc8866")
 		e(seat,0,.86,0,1.61,.15,1.42,"fff0d7")
+		if k=="Veterinaria":
+			e(seat,0,.98,0,1.27,.18,1.19,"8bd4c9")
+			fruit(seat,"Champú",.41,1.,0)
+		elif k=="Café":
+			e(seat,0,.97,0,.75,.08,.61,"8ab5cb")
+			fruit(seat,"Medialuna",0,1.,0)
+		else:fruit(seat,"Helado",0,.94,0,1.23)
 		for side in [-1,1]:
 			e(seat,side*1.11,.34,0,.68,.67,.68,c)
 			e(seat,side*1.11,.58,0,.73,.21,.73,"ffefc7")
@@ -310,7 +318,7 @@ func build(game):
 	transport()
 	kitten=prop("Coco",15,35)
 	animal(kitten,"e3ac6b")
-	pond=h.items["Cama"]
+	pool()
 	for i in 10:splash.append(e(self,0,0,0,.16,.11,.17,"d5f8ff"))
 	for n in w.close_trees:
 		for m in n.get_children():
@@ -334,6 +342,7 @@ func tick(dt,l):
 	var t=g.time
 	var p=g.mora.position
 	season(l.state.season)
+	w.water.material_override.set_shader_parameter("reloj",t)
 	for i in water.size():
 		var v=fmod(t+i*.28,1.)
 		water[i].position=Vector3(sin(i*2.)*v,.68+3.9*v*(1.-v),cos(i*2.)*v)
@@ -353,8 +362,12 @@ func tick(dt,l):
 	var outside=p.z>3.3 and not indoors(p)
 	umbrella.visible=l.state.umbrella and outside
 	for q in bikes:q.hide()
-	if l.travel and outside:
+	if l.travel and outside and p.z>13.5:
 		bikes[l.travel-1].show()
+		g.mora.body.position.y+=.12
+		for i in 2:
+			g.mora.limbs[i].rotation.x=-1.19
+			g.mora.limbs[2+i].rotation.x=-1.18+(.36*sin(t*8+i*PI) if l.travel==1 else 0.)
 		if g.mora.velocity.length()>.1 or g.mora.path.size():
 			for wheel in wheels:wheel.rotate_x(dt*9.)
 	cart.visible=l.state.cart and p.z>36 and p.x<5.6
@@ -391,4 +404,55 @@ func cut(cam,focus,first):
 		r[0].visible=first or not near or ((a.x*d.x>0 and abs(d.x)>.52) if r[1] else (a.z*d.z>0 and abs(d.z)>.52))
 	for n in trees:
 		var p=n.position+Vector3.UP*2.9
-		n.visible=Geometry3D.get_closest_point_to_segment(p,cam,focus).distance_to(p)>2.
+		n.visible=Geometry3D.get_closest_point_to_segment(p,cam,focus).distance_to(p)>3.18
+
+# La pared de fondo se ve de frente desde la entrada de cada local.
+func interior(k,z,col):
+	var back=node(self,21.98,0,z)
+	back.rotation.y=-PI/2.
+	b(back,0,1.74,0,8.75,3.51,.19,col)
+	signboard(back,{"Heladería":"Dulce Nube","Café":"Café Canela","Veterinaria":"Huellitas"}[k],0,2.65,.15,3.92)
+	for s in [-1,1]:
+		var x=s*2.96
+		b(back,x,1.45,.15,1.8,2.65,.25,"fff1d5")
+		for j in 3:
+			b(back,x,.52+j*.79,.31,1.8,.11,.55,"97654b")
+			for l in 3:
+				var dx=x+(l-1)*.54
+				var y=.58+j*.79
+				if k=="Heladería":
+					e(back,dx,y+.19,.33,.44,.43,.43,TONOS[(j+l)%8])
+					e(back,dx-.06,y+.36,.32,.22,.18,.22,"fff1e5")
+					e(back,dx,y+.47,.32,.11,.11,.11,"e03053")
+				elif k=="Café":
+					e(back,dx,y+.21,.3,.43,.42,.42,["cd7950","a8613d","76483c"][j])
+					b(back,dx,y+.41,.3,.32,.1,.32,"66404c")
+					b(back,dx,y+.2,.52,.19,.14,.03,"fff0bb")
+				else:fruit(back,["Champú","Detergente","Yogur"][j],dx,y,.34)
+		var light=node(self,18.8,0,z+s*2.4)
+		b(light,0,3.16,0,.04,1.2,.04,"75495b")
+		e(light,0,2.56,0,.82,.49,.82,col)
+		e(light,0,2.41,0,.52,.33,.52,"ffefaa")
+	if k=="Veterinaria":
+		for i in 2:b(back,0,1.76,.21,.32 if i else 1.14,1.14 if i else .32,.14,"e75273")
+	elif k=="Heladería":
+		for i in 13:e(back,(i-6)*.31,2.15,.14,.29,.32,.29,TONOS[i%8])
+	else:
+		b(back,0,1.38,.32,2.12,1.32,.66,"514655")
+		for s in [-1,1]:
+			b(back,.52*s,1.72,.69,.6,.24,.1,"b2eae3")
+			e(back,.52*s,1.11,.74,.32,.33,.33,"fff3ca")
+	walls.append([back,true,9.])
+func pool():
+	var mat=ShaderMaterial.new()
+	mat.shader=Shader.new()
+	mat.shader.code="""shader_type spatial;
+	uniform float reloj;
+	void fragment(){
+		vec2 p = (INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xz;
+		float a = sin(p.x*5.0+reloj*1.8+sin(p.y*5.0))+cos(p.y*7.0-reloj+p.x*2.0);
+		ALBEDO=mix(vec3(0.035,0.47,0.67),vec3(0.35,0.91,0.94),0.46+a*0.21);
+		ALBEDO+=vec3(0.27)*smoothstep(1.72,1.97,a);
+		ROUGHNESS=0.24;
+	}"""
+	w.water.material_override=mat
