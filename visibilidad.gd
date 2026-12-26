@@ -10,9 +10,17 @@ func key(p):
 	return Vector2i(floori(p.x/SIZE),floori(p.z/SIZE))
 func index_world(g):
 	cells.clear()
+	var protected={}
+	for tree in g.world.garden_trees:protected[tree]=true
+	for k in ["Mesa","Comedor","Tabla","Bacha","Horno","Batidora","Cama"]:
+		if g.home.items.has(k):protected[g.home.items[k]]=true
+	for n in g.furniture.nodes:protected[n]=true
 	for root in [g.home,g.city,g.world]:
 		for m in root.find_children("*","MeshInstance3D",true,false):
-			if g.home.items.Cama.is_ancestor_of(m):continue
+			var ancestor=m
+			while ancestor!=null and ancestor!=root and not protected.has(ancestor):
+				ancestor=ancestor.get_parent()
+			if protected.has(ancestor):continue
 			# Keep the checkout surface intact under the elevated reverse shot.
 			if m.get_parent()==g.home.items.Caja and m.position.y<1.25:continue
 			if not m.mesh or g.mora.is_ancestor_of(m) or g.luma.is_ancestor_of(m):continue
@@ -39,6 +47,7 @@ func update(g,eyes):
 		last=Vector3.INF
 		return
 	if dirty:index_world(g)
+	var external=g.world.outside_house()
 	var seen={}
 	var span=ceili(o.distance_to(p)/3.)+1
 	for i in span+1:
@@ -50,6 +59,7 @@ func update(g,eyes):
 				seen[k]=true
 				for m in cells.get(k,[]):
 					if not is_instance_valid(m) or m.layers==0 or not m.is_visible_in_tree():continue
+					if external and (g.world.is_ancestor_of(m) or g.home.wall==m or g.home.wall.is_ancestor_of(m)):continue
 					var box=(m.global_transform*m.get_aabb()).grow(.09)
 					if box.end.y<.26 or m==g.decor.blankets:continue
 					for y in [.35,.92,1.57]:

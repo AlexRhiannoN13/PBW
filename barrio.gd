@@ -9,6 +9,10 @@ var rear=[]
 var breeze=[]
 var flowers=[]
 var close_trees=[]
+var garden_trees=[]
+var tree_parts={}
+var fade_materials={}
+var opacity={}
 var clouds=[]
 var wet=[]
 var windows=[]
@@ -216,6 +220,7 @@ func bath():
 	egg(self,-9.55,.017,.91,3,.05,1.76,"beaceb")
 func tree(x,z,k):
 	var n=group(outdoor,x,0,z)
+	garden_trees.append(n)
 	if z==10:close_trees.append(n)
 	box(n,0,1.13,0,.4,2.37,.4,"ab705a")
 	for i in 3:egg(n,(i-1)*.84,2.44+int(i==1)*.94,0,2.53,2.61,2.44,["71b590","a5cb78","e799ac","64a291"][(k+i/2)%4])
@@ -364,12 +369,47 @@ func tick(dt):
 			n.position=Vector3(p.x+fmod(i*7.71,20)-10,6.-fmod(t*(1.5 if mode else 9.)+i*1.41,6.),maxf(3.6,p.z-5.)+fmod(i*3.797,10.))
 			if n.position.z>19. and g.city.indoors(n.position):n.hide()
 			n.scale=Vector3(.07,.07,.07) if mode else Vector3(.025,.23,.025)
-func cutaway(camera,focus):
-	for n in close_trees:
-		var crown=n.position+Vector3.UP*2.77
-		var closest=Geometry3D.get_closest_point_to_segment(crown,camera,focus)
-		var avatar=Geometry3D.get_closest_point_to_segment(crown,camera,g.mora.position+Vector3.UP*.92)
-		n.visible=minf(crown.distance_to(closest),crown.distance_to(avatar))>2.32
+func outside_house():
+	var p=g.mora.position
+	return not g.house.upper and (absf(p.z)>3.2 or p.x< -14.4 or p.x>24.)
+
+func tree_blocks(tree,camera,avatar):
+	var center=tree.global_position+Vector3.UP*2.32
+	if Geometry3D.get_closest_point_to_segment(center,camera,avatar).distance_squared_to(center)>10.:return false
+	if not tree_parts.has(tree):
+		tree_parts[tree]=tree.find_children("*","MeshInstance3D",true,false)
+	for part in tree_parts[tree]:
+		var local_camera=part.to_local(camera)
+		for offset in [-.54,0.,.54]:
+			var end=part.to_local(avatar+Vector3.UP*offset)
+			if part.mesh is SphereMesh:
+				if Geometry3D.get_closest_point_to_segment(Vector3.ZERO,local_camera,end).length_squared()<.25:return true
+			elif part.get_aabb().intersects_segment(local_camera,end)!=null:return true
+	return false
+
+func fade_tree(tree,blocked,dt):
+	var alpha=move_toward(opacity.get(tree,1.),.08 if blocked else 1.,dt*4.)
+	if alpha==opacity.get(tree,1.):return
+	opacity[tree]=alpha
+	for part in tree_parts[tree]:
+		if not fade_materials.has(part):
+			var original=part.material_override
+			var ghost=original.duplicate()
+			ghost.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+			fade_materials[part]=[original,ghost]
+		var pair=fade_materials[part]
+		pair[1].albedo_color.a=alpha
+		part.material_override=pair[0] if alpha==1. else pair[1]
+
+func cutaway(camera,focus,dt=1.,eyes=false):
+	var avatar=g.mora.position+Vector3.UP*.92
+	for tree in garden_trees:
+		fade_tree(tree,not eyes and not g.free_cam and tree_blocks(tree,camera,avatar),dt)
+	if outside_house():
+		for group_list in [rear,walls,canopy]:
+			for n in group_list:n.show()
+		h.wall.show()
+		return
 	for n in rear:n.visible=camera.z> -3.12 or abs(n.position.x-focus.x)>5.
 	for n in walls:n.visible=not ((camera.x-n.position.x)*(focus.x-n.position.x)<0 or abs(focus.x-n.position.x)<.82)
 	for n in canopy:n.visible=(focus.z>4.55 and camera.z>4.2) or g.vida.first
@@ -379,7 +419,7 @@ func cutaway(camera,focus):
 func batch():
 	var bins={}
 	for n in outdoor.find_children("*","MeshInstance3D",true,false):
-		if n.get_parent() in close_trees or n==water or n in flowers or n.material_override.emission_enabled:continue
+		if n.get_parent() in garden_trees or n==water or n in flowers or n.material_override.emission_enabled:continue
 		var id=n.mesh.get_class()+str(floori(n.global_position.x/14.))+":"+str(floori(n.global_position.z/14.))
 		if not bins.has(id):bins[id]=[]
 		bins[id].append(n)

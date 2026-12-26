@@ -395,7 +395,7 @@ func camera(dt):
 	if eyes:
 		cam.position=mora.position+Vector3.UP*(.79 if world.swimming or sitting else 1.38)
 		cam.rotation=Vector3(vida.tilt,yaw,0)
-	world.cutaway(cam.position,center)
+	world.cutaway(cam.position,center,dt,eyes)
 	city.cut(cam.position,center,eyes)
 	home.items.Flor.scale=Vector3.ONE*(1.+minf(.36,bouquet*.07))
 	for k in ["Ropa","Dibujo","Flor","Cama"]:

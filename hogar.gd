@@ -719,7 +719,7 @@ func tick(dt):
 
 func cut():
 	var p=g.mora.position
-	var external=p.z>5.65 and g.cam.position.z>4. and not upper
+	var external=w.outside_house()
 	loft.visible=upper or ((climbing or on_steps) and p.y>1.84)
 	shell.visible=external and not climbing and not on_steps
 	if shell.visible:

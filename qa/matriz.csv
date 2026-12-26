@@ -1,9 +1,9 @@
 ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evidencia
-01.01,Base,Última rama funcional GitHub,Pendiente,—,No ejecutada,Sin evaluar,—
-01.02,Base,Commit,Pendiente,—,No ejecutada,Sin evaluar,—
-01.03,Base,Versión,Pendiente,—,No ejecutada,Sin evaluar,—
-01.04,Base,Build,Pendiente,—,No ejecutada,Sin evaluar,—
-01.05,Base,Matriz previa,Pendiente,—,No ejecutada,Sin evaluar,—
+01.01,Base,Última rama funcional GitHub,Verificado,qa/matriz.csv,git log y version.gd,mora-expansion-07,Historial Git
+01.02,Base,Commit,Verificado,qa/matriz.csv,git log y version.gd,5fa9cb3c400a9d3ddeb66e8b9ddecb8a638e24f6,Historial Git
+01.03,Base,Versión,Verificado,qa/matriz.csv,git log y version.gd,0.10.0,Historial Git
+01.04,Base,Build,Verificado,qa/matriz.csv,git log y version.gd,16,Historial Git
+01.05,Base,Matriz previa,Verificado,qa/matriz.csv,git log y version.gd,8774935,Historial Git
 01.06,Base,Actualizar durante desarrollo,Pendiente,—,No ejecutada,Sin evaluar,—
 01.07,Base,Probar individualmente en juego,Pendiente,—,No ejecutada,Sin evaluar,—
 01.08,Base,Investigar bloqueos,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -50,15 +50,15 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 03.32,Arquitectura,Quitar Subir,Pendiente,—,No ejecutada,Sin evaluar,—
 03.33,Arquitectura,Quitar Bajar,Pendiente,—,No ejecutada,Sin evaluar,—
 03.34,Arquitectura,Redistribución funcional,Pendiente,—,No ejecutada,Sin evaluar,—
-04.01,Cámara,Detección dinámica cámara-Mora,Pendiente,—,No ejecutada,Sin evaluar,—
-04.02,Cámara,Atenuar solo árboles interpuestos,Pendiente,—,No ejecutada,Sin evaluar,—
-04.03,Cámara,Vegetación interpuesta,Pendiente,—,No ejecutada,Sin evaluar,—
-04.04,Cámara,Restauración suave,Pendiente,—,No ejecutada,Sin evaluar,—
-04.05,Cámara,Muebles visibles,Pendiente,—,No ejecutada,Sin evaluar,—
+04.01,Cámara,Detección dinámica cámara-Mora,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
+04.02,Cámara,Atenuar solo árboles interpuestos,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
+04.03,Cámara,Vegetación interpuesta,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
+04.04,Cámara,Restauración suave,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
+04.05,Cámara,Muebles visibles,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
 04.06,Cámara,Apoyo platos,Pendiente,—,No ejecutada,Sin evaluar,—
 04.07,Cámara,Apoyo vasos,Pendiente,—,No ejecutada,Sin evaluar,—
-04.08,Cámara,Apoyo otros objetos,Pendiente,—,No ejecutada,Sin evaluar,—
-04.09,Cámara,Exterior intacto desde fuera,Pendiente,—,No ejecutada,Sin evaluar,—
+04.08,Cámara,Apoyo otros objetos,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
+04.09,Cámara,Exterior intacto desde fuera,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
 04.10,Cámara,Corte al entrar,Pendiente,—,No ejecutada,Sin evaluar,—
 04.11,Cámara,Revisar PB,Pendiente,—,No ejecutada,Sin evaluar,—
 04.12,Cámara,Comparar PA,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -807,17 +807,17 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.06,QA,Prueba,Pendiente,—,No ejecutada,Sin evaluar,—
 45.07,QA,Resultado,Pendiente,—,No ejecutada,Sin evaluar,—
 45.08,QA,Evidencia,Pendiente,—,No ejecutada,Sin evaluar,—
-45.09,QA,Árboles cámara,Pendiente,—,No ejecutada,Sin evaluar,—
-45.10,QA,Mesas desaparecen,Pendiente,—,No ejecutada,Sin evaluar,—
+45.09,QA,Árboles cámara,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
+45.10,QA,Mesas desaparecen,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
 45.11,QA,Platos flotan,Pendiente,—,No ejecutada,Sin evaluar,—
-45.12,QA,Pared exterior prematura,Pendiente,—,No ejecutada,Sin evaluar,—
+45.12,QA,Pared exterior prematura,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
 45.13,QA,Cercas táctil,Pendiente,—,No ejecutada,Sin evaluar,—
 45.14,QA,Escaleras,Pendiente,—,No ejecutada,Sin evaluar,—
 45.15,QA,Primera persona,Pendiente,—,No ejecutada,Sin evaluar,—
 45.16,QA,Microondas,Pendiente,—,No ejecutada,Sin evaluar,—
 45.17,QA,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—
-45.18,QA,Pera persistente,Pendiente,—,No ejecutada,Sin evaluar,—
-45.19,QA,Espejo gimnasio,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
+45.18,QA,Pera persistente,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
+45.19,QA,Espejo gimnasio,Pendiente,—,No ejecutada,Sin evaluar,—
 45.20,QA,Espacio,Pendiente,—,No ejecutada,Sin evaluar,—
 45.21,QA,Rodear obstáculos,Pendiente,—,No ejecutada,Sin evaluar,—
 45.22,QA,TV independientes,Prueba automatizada,canal.gd + casa.gd + hogar.gd,televisores_test.gd Godot 4.5.1,OK sin pantalla,qa/evidencia/tv.log
