@@ -1,0 +1,57 @@
+extends Node
+var music=AudioStreamPlayer.new()
+var fx=AudioStreamPlayer.new()
+var weather=AudioStreamPlayer.new()
+var bank={}
+func _exit_tree():
+	for p in [music,fx,weather]:p.stop()
+
+func setup():
+	for p in [music,fx,weather]:add_child(p)
+	music.stream=load("res://luna.ogg")
+	music.stream.loop=true
+	music.play()
+	for k in ["paso","pasto","gato","clic","lluvia","madera","comer"]:
+		var samples=22050 if k=="lluvia" else (8200 if k=="gato" else 2700)
+		var bytes=PackedByteArray()
+		bytes.resize(samples*2)
+		var phase=0.
+		var low=0.
+		for i in samples:
+			var x=float(i)/samples
+			var noise=randf_range(-1,1)
+			low=lerpf(low,noise,.22)
+			var a=noise*.18
+			match k:
+				"paso":a=low*.095*sin(PI*x)**2
+				"pasto":a=(.012*noise+.04*low)*sin(PI*x)**2
+				"gato":
+					phase+=TAU*(480+270*sin(PI*x))/22050
+					a=.33*sin(phase)+.08*sin(2*phase)
+				"clic":a=.27*sin(.24*i)
+				"madera":a=.35*sin(.068*i)+low*.25
+				"lluvia":a=.19*low+.046*noise
+			if k!="lluvia":a*=sin(PI*x) if k=="gato" else (1-x)**3
+			bytes.encode_s16(i*2,int(a*29000))
+		var s=AudioStreamWAV.new()
+		s.mix_rate=22050
+		s.format=AudioStreamWAV.FORMAT_16_BITS
+		s.data=bytes
+		if k=="lluvia":
+			s.loop_mode=AudioStreamWAV.LOOP_FORWARD
+			s.loop_end=samples
+		bank[k]=s
+	weather.stream=bank.lluvia
+func levels(m,e,r):
+	music.volume_db=linear_to_db(maxf(.00001,m*.45))
+	fx.volume_db=linear_to_db(maxf(.00001,e*.62))
+	weather.volume_db=fx.volume_db
+	if r and not weather.playing:weather.play()
+	if not r:weather.stop()
+func play(k):
+	if k=="lluvia":get_tree().create_timer(1.6,false).timeout.connect(stop_water)
+	fx.stream=bank[k]
+	fx.pitch_scale=randf_range(.91,1.1)
+	fx.play()
+func stop_water():
+	if fx.stream==bank.lluvia:fx.stop()

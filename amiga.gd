@@ -1,0 +1,167 @@
+extends Node3D
+const Bounds=preload("res://limites.gd")
+var body
+var head
+var eyes
+var cat
+var room
+var base
+var limbs=[]
+var path=PackedVector3Array()
+var speed=2.1
+var phase=0.
+var blink=2.1
+var state=""
+var timer=0.
+var step=0.
+var gait=0.
+var hat
+var skirt
+var cloth
+var joy=0.
+var graph=AStarGrid2D.new()
+
+func setup(home,is_cat,p):
+	room=home
+	cat=is_cat
+	position=p
+	var model=room.original("luma" if cat else "mora")
+	model.reparent(self,false)
+	model.transform=Transform3D.IDENTITY
+	body=model.get_node("Cadera")
+	base=body.position
+	head=body.get_node("Cabeza")
+	eyes=head.get_node("Ojos")
+	for k in ["Brazo","Brazo2","Pierna","Pierna2"]:
+		limbs.append(body.get_node(k))
+	if cat:
+		scale=Vector3.ONE*1.39
+		hat=room.pod(body,0,.085,-.27,.07,.32,.077,"e99658")
+		room.pod(body,0,.06,.13,.4,.064,.32,"66bdbe")
+		room.pod(body,0,.012,.235,.062,.062,.062,"ffcb59")
+	else:
+		hat=Node3D.new()
+		head.add_child(hat)
+		for s in [-1,1]:
+			room.pod(hat,-.25+s*.09,.34,.31,.22,.154,.083,"e44672").rotation.z=s*.4
+		room.pod(hat,-.25,.34,.36,.105,.105,.065,"ffd875")
+		skirt=room.pod(body,0,.006,0,.627,.255,.485,"dd6390")
+		cloth=body.get_node("Torso")
+	graph.region=Bounds.GRID
+	graph.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	graph.update()
+	if get_parent()==home.get_parent():rebuild()
+
+var boost=1.
+var stick=Vector2.ZERO
+var velocity=Vector2.ZERO
+var sprint=0.
+func rebuild():
+	graph.fill_solid_region(graph.region,false)
+	var margin=.21 if cat else .28
+	for pair in room.blocks:
+		var p=pair[0].global_position
+		var mid=Vector2(p.x,p.z)*5
+		var half=(pair[1]*.5+Vector2.ONE*margin)*5
+		var a=Vector2i((mid-half).ceil())
+		var b=Vector2i((mid+half).floor())
+		var rect=Rect2i(a,b-a+Vector2i.ONE).intersection(graph.region)
+		if rect.has_area():graph.fill_solid_region(rect,true)
+	var r=graph.region
+	for rect in [Rect2i(r.position,Vector2i(r.size.x,2)),Rect2i(r.end-Vector2i(r.size.x,4),Vector2i(r.size.x,4)),Rect2i(r.position,Vector2i(2,r.size.y)),Rect2i(r.end-Vector2i(2,r.size.y),Vector2i(2,r.size.y))]:graph.fill_solid_region(rect,true)
+func near(p):
+	var c=Vector2i(roundi(p.x*5),roundi(p.z*5)).clamp(graph.region.position+Vector2i(2,2),graph.region.end-Vector2i(3,5))
+	for r in 25:
+		var best=INF
+		var out=c
+		for x in range(-r,r+1):
+			for z in range(-r,r+1):
+				if maxi(abs(x),abs(z))!=r:continue
+				var q=c+Vector2i(x,z)
+				if graph.is_in_boundsv(q) and not graph.is_point_solid(q) and x*x+z*z<best:
+					best=x*x+z*z
+					out=q
+		if best<INF:return out
+	return Vector2i.ZERO
+
+func go(p,fast=false):
+	state=""
+	timer=0
+	speed=3.65 if fast else (1.44 if cat else 2.12)
+	path.clear()
+	var ids=graph.get_id_path(near(position),near(p))
+	for i in ids:path.append(Vector3(i.x*.2,.055,i.y*.2))
+
+func pose(s,duration):
+	state=s
+	timer=duration
+	path.clear()
+
+func dress(index,bow):
+	var tint=["ffffff","88fff8","cba1ff","ffda70","86baff"][index]
+	hat.visible=bow
+	skirt.visible=index!=0
+	skirt.material_override=room.paint(tint)
+	cloth.material_override=room.paint(["ffeaff","69cfbd","ad8be4","f7bc54","699ee6"][index]) if index else limbs[0].material_override
+
+func tick(dt,t,held):
+	if state=="Dormir" or state=="Sentarse":timer=999999
+	timer=maxf(0,timer-dt)
+	if timer<=0:state=""
+	var moving=not path.is_empty()
+	if stick.length_squared()>.001 or velocity.length_squared()>.001:
+		velocity=velocity.move_toward(stick*4.2*boost,dt*19.)
+		speed=velocity.length()
+		moving=speed>.07
+		var before=position
+		for step_axis in [Vector3(velocity.x,0,0),Vector3(0,0,velocity.y)]:
+			var candidate=position+step_axis*dt
+			if room.allowed(candidate,null,.28):position=candidate
+		if moving:rotation.y=lerp_angle(rotation.y,atan2(velocity.x,velocity.y),minf(1,dt*13.))
+		var travel=before.distance_to(position)
+		phase+=travel*lerpf(6.8,4.4,sprint)
+		moving=travel>.0001
+	elif moving:
+		pass
+	sprint=move_toward(sprint,clampf((speed-2.)*.48,0,1) if moving else 0.,dt*6.)
+	if not path.is_empty():
+		var target=path[0]
+		var v=target-position
+		if v.length_squared()>.00001: rotation.y=lerp_angle(rotation.y,atan2(v.x,v.z),minf(1,dt*15))
+		position=position.move_toward(target,speed*dt)
+		if position.distance_to(target)<.001:path.remove_at(0)
+		phase+=dt*speed*(10 if cat else 6)
+	var sleep=state=="Dormir"
+	var dance=state=="Bailar"
+	var sit=state=="Sentarse"
+	if dance:phase+=dt*10
+	gait=move_toward(gait,1 if moving or dance else 0,dt*9)
+	blink-=dt
+	if blink<0:blink=randf_range(2,5)
+	eyes.scale.y=.07 if sleep or state=="Mimos" or blink<.12 else 1.
+	head.rotation.z=.055*sin(t*2)+(.22*sin(phase*.5) if dance else .0)
+	head.rotation.x=.34 if state=="Comer" else .035*sin(t*3)
+	var wave=sin(phase)*gait
+	body.position=base+Vector3(0,.012*sin(t*3)+abs(wave)*.055,0)
+	body.rotation.z=wave*(.26 if dance else .047)
+	body.rotation.x=.18*sprint
+	body.rotation.y=.12*wave
+	if not cat:
+		hat.rotation.z=sin(phase*2.)*.09*gait
+		head.rotation.y=-wave*.095
+		body.position.y+=.06*sprint*abs(wave)
+		skirt.rotation.z=.09*wave
+	if sleep and not cat:
+		body.rotation.x=-PI/2
+		body.position=Vector3(0,.32+.013*sin(t*3),0)
+	if sit:body.position.y-=.23
+	if state=="Saltar":body.position.y+=.62*sin(PI*timer/.64)
+	if state=="Mimos":body.position.y+=.11*abs(sin(timer*7))
+	for i in 4:
+		var a=wave*(1.+.53*sprint)*(.67 if i in [0,3] else -.67)
+		if i>=2 and not cat:a+=maxf(0,cos(phase)*(1 if i==2 else -1))*.44*sprint
+		if i<2 and held:a=-1.17
+		if i>=2 and sit:a=-1.46
+		limbs[i].rotation.x=a
+		limbs[i].rotation.z=(1.83+.32*wave if dance and i<2 else 0.)*(-1 if i==0 else 1)
+	if cat:head.get_node("Orejas").rotation.z=.11*sin(t*3.2);hat.rotation.z=.62*sin(t*(7 if state=="Mimos" else 2))

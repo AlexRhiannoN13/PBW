@@ -1,0 +1,32 @@
+name: PBW • Verificación gráfica
+on:
+  push:
+    branches: [mora-06]
+    paths: ['*.gd', '.github/workflows/escenas.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  imagenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Recorrer la casa con Godot y Mesa
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/g.zip"
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP/g"
+          GODOT="$RUNNER_TEMP/g/Godot_v4.5.1-stable_linux.x86_64"
+          mkdir evidencia
+          "$GODOT" --headless --import
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 420 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy -s escenas_qa.gd 2>&1 | tee "$RUNNER_TEMP/render.log"
+          grep -q 'FOTOS OK' "$RUNNER_TEMP/render.log"
+          if grep -q 'SCRIPT ERROR' "$RUNNER_TEMP/render.log"; then exit 1; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: PBW-0.6.0-Capturas
+          path: evidencia/*.png
+          if-no-files-found: error
+          retention-days: 7

@@ -1,11 +1,13 @@
-name: PBW - IPA sin firmar
-# Solo a mano. No corre en cada push.
+name: PBW - iOS y Web
 on:
+  push:
+    branches: [mora-06]
+    paths-ignore: [".github/workflows/ios.yml", "**.md", "escenas_qa.gd", ".github/workflows/escenas.yml"]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: pbw-ios-${{ github.ref }}
+  group: pbw-jugable-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   ipa:
@@ -19,6 +21,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: python3 scripts/empaquetar.py --version
       - name: Versiones
         run: xcodebuild -version
       - name: Godot 4.5.1 y plantillas
@@ -41,10 +44,33 @@ jobs:
           mkdir -p build/ios
           ls "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATES}" | head
           "$GODOT" --headless --path . --import --quit
+          "$GODOT" --headless --path . -s prueba.gd > "$RUNNER_TEMP/test.log" 2>&1
+          cat "$RUNNER_TEMP/test.log"
+          grep -q "PBW OK" "$RUNNER_TEMP/test.log"
+          if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/test.log"; then exit 1; fi
+          "$GODOT" --headless --path . -s restaurar.gd -- --perfil-vacio > "$RUNNER_TEMP/restore.log" 2>&1
+          cat "$RUNNER_TEMP/restore.log"
+          grep -q "PBW guardado 1" "$RUNNER_TEMP/restore.log"
+          XDG_DATA_HOME="$(mktemp -d)" HOME="$(mktemp -d)" "$GODOT" --headless --path . -s comprobar.gd > "$RUNNER_TEMP/mundo.log" 2>&1
+          cat "$RUNNER_TEMP/mundo.log"
+          grep -q "MUNDO OK" "$RUNNER_TEMP/mundo.log"
+          if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/mundo.log"; then exit 1; fi
+          if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/restore.log"; then exit 1; fi
           "$GODOT" --headless --path . --export-debug "iOS" build/ios/pbw.ipa > "$RUNNER_TEMP/export.log" 2>&1 || {
             grep -a -E 'ERROR|error|Invalid|require' "$RUNNER_TEMP/export.log" | head -40
             exit 1
           }
+          python3 - <<'PYICON'
+          import pathlib, subprocess
+          icons = list(pathlib.Path("build").rglob("*.appiconset/*.png"))
+          assert icons, "No se exportó el icono"
+          def sample(path):
+              subprocess.run(["sips", "-z", "32", "32", str(path), "--out", "/tmp/pbw-icon.png"], check=True, stdout=subprocess.DEVNULL)
+              return pathlib.Path("/tmp/pbw-icon.png").stat().st_size
+          icon = max(icons, key=lambda p: p.stat().st_size)
+          print("Icono", icon, icon.stat().st_size)
+          assert icon.stat().st_size > 15000 and sample(icon)>650, "Icono plano"
+          PYICON
           find build -name '*.xcodeproj' -o -name '*.app'
       - name: Compilar sin firmar
         run: |
@@ -63,17 +89,57 @@ jobs:
           set -euo pipefail
           app=$(find "$RUNNER_TEMP/pbw/Build/Products" -name '*.app' -type d | head -1)
           test -d "$app"
+          /usr/bin/plutil -replace UIFileSharingEnabled -bool YES "$app/Info.plist"
+          /usr/bin/plutil -replace LSSupportsOpeningDocumentsInPlace -bool YES "$app/Info.plist"
           exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
           test -f "$app/$exe"
+          test -f "$app/Assets.car"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons" "$app/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.redskystudios.pbw"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
-          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_1_0_SIN_FIRMAR.ipa" Payload)
-          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_1_0_SIN_FIRMAR.ipa" > /dev/null
+          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_6_0_SIN_FIRMAR.ipa" Payload)
+          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_6_0_SIN_FIRMAR.ipa" > /dev/null
       - name: Publicar IPA
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: PBW-0.1.0-IPA
-          path: PBW_0_1_0_SIN_FIRMAR.ipa
+          name: PBW-0.6.0-IPA
+          path: PBW_0_6_0_SIN_FIRMAR.ipa
+          if-no-files-found: error
+          retention-days: 7
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Godot Web 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/empaquetar.py --version
+          base=https://github.com/godotengine/godot/releases/download/4.5.1-stable
+          curl --retry 3 -fsSL "$base/Godot_v4.5.1-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/g.zip"
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP/g"
+          GODOT="$RUNNER_TEMP/g/Godot_v4.5.1-stable_linux.x86_64"
+          curl --retry 3 -fsSL "$base/Godot_v4.5.1-stable_export_templates.tpz" -o "$RUNNER_TEMP/t.zip"
+          target="$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          mkdir -p "$target" build/web
+          unzip -jo "$RUNNER_TEMP/t.zip" 'templates/web*.zip' -d "$target"
+          "$GODOT" --headless --import
+          "$GODOT" --headless -s comprobar.gd 2>&1 | tee "$RUNNER_TEMP/test.log"
+          grep -q 'MUNDO OK' "$RUNNER_TEMP/test.log"
+          if grep -q 'SCRIPT ERROR' "$RUNNER_TEMP/test.log"; then exit 1; fi
+          XDG_DATA_HOME="$(mktemp -d)" timeout 50 "$GODOT" --headless -s recorrido.gd 2>&1 | tee "$RUNNER_TEMP/ciudad.log"
+          grep -q "CIUDAD OK" "$RUNNER_TEMP/ciudad.log"
+          if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ciudad.log"; then exit 1; fi
+          "$GODOT" --headless --export-release Web build/web/index.html
+          bash scripts/qa.sh
+          python3 scripts/web.py
+          for ext in html pck wasm js; do test -s build/web/index.$ext; done
+      - name: Empaquetar sitio sin publicar
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: PBW-0.6.0-Web
+          path: build/web/
           if-no-files-found: error
           retention-days: 7
