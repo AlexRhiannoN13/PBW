@@ -1,3 +1,11 @@
+# PBW 0.9.0 · compilación 15
+
+- Fachada con dos plantas, escalera exterior, cámara por piso, playroom y gimnasio.
+- Corrección de la posición al dormir, manta personalizable, puertas, escritorio, televisión y preparación de pizza.
+- Pileta con fondo y movimiento libre, flotador, escalerilla, reposera, básquet y fútbol.
+- Conjuntos guardados, catálogo por categorías y acabados persistentes en ambos pisos.
+- [Guía, pruebas, comparación visual y funciones pendientes](ESTADO_09.md).
+
 # PBW 0.8.0 · build 14
 
 - Jacarandás y Rosales con diez timbres, habitantes y viviendas visitables.
