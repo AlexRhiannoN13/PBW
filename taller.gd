@@ -188,7 +188,7 @@ func atmosphere(t,h,rain,lamp):
 		wind[i].rotation.z=cos(i*2)+.085*sin(t*2+i)
 
 func allowed(p,skip=null,margin=.22):
-	if p.x< -14.33+margin or p.x>23.94-margin or p.z< -3.1+margin or p.z>13.14-margin:return false
+	if p.x< -14.33+margin or p.x>23.94-margin or p.z< -3.1+margin or p.z>54.86-margin:return false
 	for pair in blocks:
 		if pair[0]==skip:continue
 		var delta=p-pair[0].global_position

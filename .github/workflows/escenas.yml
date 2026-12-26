@@ -1,7 +1,7 @@
 name: PBW • Verificación gráfica
 on:
   push:
-    branches: [mora-casa-04]
+    branches: [mora-ciudad-05]
     paths: ['*.gd', '.github/workflows/escenas.yml']
   workflow_dispatch:
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: PBW-0.4.2-Capturas
+          name: PBW-0.5.0-Capturas
           path: evidencia/*.png
           if-no-files-found: error
           retention-days: 7

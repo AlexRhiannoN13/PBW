@@ -1,2 +1,2 @@
 extends RefCounted
-const TEXT="PBW   0.4.2   •   build 8   •   25/12/2026"
+const TEXT="PBW   0.5.0   •   build 9   •   26/12/2026"

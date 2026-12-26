@@ -1,6 +1,6 @@
 extends Node3D
 const X={"Baño":-9.6,"Dormitorio":0.0,"Living":9.6,"Cocina":19.2}
-const DEST={"Baño":Vector3(-9.6,0,0),"Dormitorio":Vector3.ZERO,"Living":Vector3(9.6,0,0),"Cocina":Vector3(19.2,0,0),"Jardín":Vector3(9.6,0,6),"Pileta":Vector3(1,0,8),"Heladería":Vector3(18,0,9)}
+const DEST={"Baño":Vector3(-9.6,0,0),"Dormitorio":Vector3.ZERO,"Living":Vector3(9.6,0,0),"Cocina":Vector3(19.2,0,0),"Jardín":Vector3(9.6,0,6),"Pileta":Vector3(1,0,8),"Heladería":Vector3(16,0,25)}
 var h
 var g
 var doors=[]
@@ -30,7 +30,7 @@ var mode=0
 var energy=1.
 var fun=1.
 var food=1.
-var care=false
+var care=true
 var water
 var stars=[]
 var gate
@@ -217,12 +217,6 @@ func garden():
 	for i in 20:
 		egg(outdoor,-47+i*5.4,0,-28,14,9+4*sin(i*8.),12,["7fae96","92bda3","a4cdb3"][i%3])
 		tree(i*3.-19,-8.-i%3,i)
-	for i in 14:
-		tree(-17+i*3.4,21,i)
-		if i%3==0:
-			var n=group(outdoor,i*3.4-17,0,25)
-			box(n,0,2,0,6,4,5,"ffd4ad")
-			egg(n,0,4,0,8,4,7,"c87889")
 	for side in [-1,1]:
 		for i in 8:tree(5+side*21,i*3-4,i)
 		for i in 21:box(outdoor,5+side*19.45,.48,i*.52+3.3,.15,1.1,.37,"ffeed2")
@@ -248,15 +242,6 @@ func garden():
 	water=egg(outdoor,1,.018,8,7.05,.27,5.03,"56c9d6")
 	water.material_override=h.paint("5cd5e7",.18)
 	for i in 4:egg(outdoor,-1+i,.153,8+sin(i*4),.76,.025,.09,"bdf7ef")
-	var n=item("Heladería",18,10,4,1.72)
-	box(n,0,.57,0,4,1.14,1.64,"75cbbc")
-	box(n,0,1.19,0,4.32,.17,1.86,"fff3ca")
-	for s in [-1,1]:box(n,s*1.91,1.7,0,.13,3.4,.13,"ffd9a6")
-	for i in 11:
-		box(n,-2+i*.4,3.19,0,.399,.16,2.18,["fd8796","fff0cf"][i%2])
-		egg(n,-2+i*.4,3.12,1.1,.41,.41,.21,["fd8796","fff0cf"][i%2])
-	for i in 5:egg(n,-1.42+i*.71,1.39,.14,.64,.61,.58,g.palette[i])
-	sign_at(n,"Mora  •  Helados",0,2.55,.19,.007)
 	cone=group(g.mora,.33,.72,.44)
 	var mesh=MeshInstance3D.new()
 	mesh.mesh=CylinderMesh.new()
@@ -303,7 +288,7 @@ func treat(k):
 	cone.get_child(1).material_override=h.paint(["fff4dd","ca8851","945338"][scoop])
 	cone.show()
 	g.mora.pose("Comer",1.7)
-	g.get_tree().create_timer(3.).timeout.connect(cone.hide)
+	g.get_tree().create_timer(3.,false).timeout.connect(cone.hide)
 	g.sound.play("comer")
 	food=1.
 	g.say("¡"+k+"!")
@@ -351,12 +336,13 @@ func tick(dt):
 		for s in stars:s.visible=moon.visible
 		var power=.45 if RenderingServer.get_current_rendering_method()=="gl_compatibility" else 1.
 		for l in lamps:l.light_energy=power*(1.25-.8*day) if g.lamp else 0.
-		g.sound.weather.volume_db=linear_to_db(maxf(.00001,g.ambient*(.91 if p.z>3.2 else .34)))
+		g.sound.weather.volume_db=linear_to_db(maxf(.00001,g.ambient*(.91 if not g.city.indoors(p) else .34)))
 	for i in wet.size():
 		var n=wet[i]
 		n.visible=g.rain or mode==1
 		if n.visible:
-			n.position=Vector3(p.x+fmod(i*7.71,20)-10,6.-fmod(t*(1.5 if mode else 9.)+i*1.41,6.),3.6+fmod(i*3.797,10.))
+			n.position=Vector3(p.x+fmod(i*7.71,20)-10,6.-fmod(t*(1.5 if mode else 9.)+i*1.41,6.),maxf(3.6,p.z-5.)+fmod(i*3.797,10.))
+			if n.position.z>19. and g.city.indoors(n.position):n.hide()
 			n.scale=Vector3(.07,.07,.07) if mode else Vector3(.025,.23,.025)
 func cutaway(camera,focus):
 	for n in close_trees:

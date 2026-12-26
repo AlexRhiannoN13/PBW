@@ -1,7 +1,7 @@
 name: PBW - iOS y Web
 on:
   push:
-    branches: [mora-casa-04]
+    branches: [mora-ciudad-05]
     paths-ignore: [".github/workflows/ios.yml", "**.md", "escenas_qa.gd", ".github/workflows/escenas.yml"]
   workflow_dispatch:
 permissions:
@@ -98,13 +98,13 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.redskystudios.pbw"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
-          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_4_2_SIN_FIRMAR.ipa" Payload)
-          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_4_2_SIN_FIRMAR.ipa" > /dev/null
+          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_5_0_SIN_FIRMAR.ipa" Payload)
+          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_5_0_SIN_FIRMAR.ipa" > /dev/null
       - name: Publicar IPA
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: PBW-0.4.2-IPA
-          path: PBW_0_4_2_SIN_FIRMAR.ipa
+          name: PBW-0.5.0-IPA
+          path: PBW_0_5_0_SIN_FIRMAR.ipa
           if-no-files-found: error
           retention-days: 7
   web:
@@ -129,12 +129,15 @@ jobs:
           "$GODOT" --headless -s comprobar.gd 2>&1 | tee "$RUNNER_TEMP/test.log"
           grep -q 'MUNDO OK' "$RUNNER_TEMP/test.log"
           if grep -q 'SCRIPT ERROR' "$RUNNER_TEMP/test.log"; then exit 1; fi
+          XDG_DATA_HOME="$(mktemp -d)" timeout 50 "$GODOT" --headless -s recorrido.gd 2>&1 | tee "$RUNNER_TEMP/ciudad.log"
+          grep -q "CIUDAD OK" "$RUNNER_TEMP/ciudad.log"
+          if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ciudad.log"; then exit 1; fi
           "$GODOT" --headless --export-release Web build/web/index.html
           for ext in html pck wasm js; do test -s build/web/index.$ext; done
       - name: Empaquetar sitio sin publicar
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: PBW-0.4.2-Web
+          name: PBW-0.5.0-Web
           path: build/web/
           if-no-files-found: error
           retention-days: 7

@@ -1,11 +1,11 @@
 extends RefCounted
 var slot=0
-var FILE="user://mora4_0.json"
+var FILE="user://mora5_0.json"
 func select(i):
 	slot=i
-	FILE="user://mora4_%d.json"%i
+	FILE="user://mora5_%d.json"%i
 func read_save():
-	for p in [FILE,FILE+".old"]+ (["user://mora3.json","user://mora3.json.old","user://mora2.json","user://mora2.json.old"] if slot==0 else []):
+	for p in [FILE,FILE+".old","user://mora4_%d.json"%slot,"user://mora4_%d.json.old"%slot]+ (["user://mora3.json","user://mora3.json.old","user://mora2.json","user://mora2.json.old"] if slot==0 else []):
 		if not FileAccess.file_exists(p):continue
 		var parser=JSON.new()
 		if parser.parse(FileAccess.get_file_as_string(p))!=OK:continue

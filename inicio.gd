@@ -56,7 +56,8 @@ func profiles():
 	clear()
 	title("Mis mundos")
 	for i in 4:
-		var path="user://mora4_%d.json"%i
+		var path="user://mora5_%d.json"%i
+		if not FileAccess.file_exists(path):path="user://mora4_%d.json"%i
 		var exists=FileAccess.file_exists(path) or (i==0 and (FileAccess.file_exists("user://mora3.json") or FileAccess.file_exists("user://mora2.json")))
 		var text=names[i]+("   •   Jugar" if exists else "   •   Crear")
 		g.button(card,text,select.bind(i),["ffd399","bedde9","efc0dd","beebca"][i])

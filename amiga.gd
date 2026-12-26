@@ -46,11 +46,12 @@ func setup(home,is_cat,p):
 		room.pod(hat,-.25,.34,.36,.105,.105,.065,"ffd875")
 		skirt=room.pod(body,0,.006,0,.627,.255,.485,"dd6390")
 		cloth=body.get_node("Torso")
-	graph.region=Rect2i(-72,-16,193,83)
+	graph.region=Rect2i(-72,-16,193,293)
 	graph.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	graph.update()
 	if get_parent()==home.get_parent():rebuild()
 
+var boost=1.
 var stick=Vector2.ZERO
 var velocity=Vector2.ZERO
 var sprint=0.
@@ -65,9 +66,9 @@ func rebuild():
 		var b=Vector2i((mid+half).floor())
 		var rect=Rect2i(a,b-a+Vector2i.ONE).intersection(graph.region)
 		if rect.has_area():graph.fill_solid_region(rect,true)
-	for rect in [Rect2i(-72,-16,193,2),Rect2i(-72,65,193,2),Rect2i(-72,-16,2,83),Rect2i(119,-16,2,83)]:graph.fill_solid_region(rect,true)
+	for rect in [Rect2i(-72,-16,193,2),Rect2i(-72,273,193,4),Rect2i(-72,-16,2,293),Rect2i(119,-16,2,293)]:graph.fill_solid_region(rect,true)
 func near(p):
-	var c=Vector2i(roundi(p.x*5),roundi(p.z*5)).clamp(Vector2i(-70,-14),Vector2i(118,64))
+	var c=Vector2i(roundi(p.x*5),roundi(p.z*5)).clamp(Vector2i(-70,-14),Vector2i(118,272))
 	for r in 25:
 		var best=INF
 		var out=c
@@ -107,7 +108,7 @@ func tick(dt,t,held):
 	if timer<=0:state=""
 	var moving=not path.is_empty()
 	if stick.length_squared()>.001 or velocity.length_squared()>.001:
-		velocity=velocity.move_toward(stick*4.2,dt*19.)
+		velocity=velocity.move_toward(stick*4.2*boost,dt*19.)
 		speed=velocity.length()
 		moving=speed>.07
 		var before=position

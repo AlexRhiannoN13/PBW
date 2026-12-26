@@ -10,7 +10,7 @@ func test():
 		return
 	for i in 2:
 		if i:
-			var f=FileAccess.open("user://mora4_0.json",FileAccess.WRITE)
+			var f=FileAccess.open("user://mora5_0.json",FileAccess.WRITE)
 			f.store_string("{}")
 			f.close()
 		var g=load("res://principal.tscn").instantiate()

@@ -1,7 +1,9 @@
 extends Node3D
 const Actor=preload("res://amiga.gd")
-const MOVABLE=["Mesa","Puf","Pelota","Pera","Osito","Nido"]
+const MOVABLE=["Mesa","Puf","Pelota","Pera","Osito","Nido","Maceta"]
 const TOYS=["Pelota","Pera","Osito"]
+var city=preload("res://ciudad.gd").new()
+var vida=preload("res://vida.gd").new()
 var world=preload("res://barrio.gd").new()
 var channel=preload("res://canal.gd").new()
 var furniture=preload("res://muebles.gd").new()
@@ -107,6 +109,10 @@ func _ready():
 	decor.init(self)
 	add_child(world)
 	world.build(self)
+	add_child(city)
+	city.build(self)
+	add_child(vida)
+	vida.setup(self)
 	channel.install(self)
 	furniture.install(self)
 	heart=Label3D.new()
@@ -126,6 +132,7 @@ func _ready():
 	decor.root.show()
 	style()
 	ui()
+	vida.ui()
 	camera(1.)
 	home.atmosphere(time,hour,rain,lamp)
 	ready_game=true
@@ -151,6 +158,7 @@ func save():
 	for k in MOVABLE:loc[k]=vec(mora.position if k==held else home.items[k].position)
 	if studio.dirty and not studio.commit():last_ok=false;return
 	var data={"version":4,"art":studio.current,"room":rooms.room,"objects":rooms.prop_room,"stage":rooms.stage,"food":rooms.food,"tv":rooms.channel,"rug":decor.shape,"look":look.outfit,"favorite":look.favorite,"quality":quality,"ambient":ambient,"blooms":bouquet,"custom":custom,"previous":previous,"active":active,"items":loc,"mora":vec(mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting,"rest":rest,"cat_rest":cat_rest}
+	data["city"]=vida.state
 	data["added"]=furniture.data
 	data["weather"]=world.mode
 	data["care"]=[world.care,world.energy,world.food,world.fun]
@@ -165,6 +173,7 @@ func save():
 func load_state():
 	var d=store.read_save()
 	if d.is_empty():return
+	vida.restore(d.get("city",{}))
 	for k in MOVABLE:
 		if d.items.has(k):home.items[k].position=from_vec(d.items[k])
 	mora.position=from_vec(d.mora)
@@ -293,6 +302,7 @@ func _process(dt):
 		busy=""
 		interact(k)
 	world.tick(dt)
+	vida.tick(dt)
 	channel.tick(self)
 	if time>next_cat and luma.path.is_empty():
 		cat_rest=false
@@ -303,8 +313,8 @@ func _process(dt):
 		elif choice==1 and luma.position.distance_to(home.items.Pelota.global_position)<4:luma.go(home.items.Pelota.global_position+Vector3(.36,0,.25),true)
 		else:luma.go(mora.position+Vector3(randf_range(-2,2),0,randf_range(-2,2)))
 	if (not mora.path.is_empty() or mora.velocity.length()>.2) and time>next_step:
-		next_step=time+.54/maxf(mora.speed,.2)
-		if not sound.fx.playing:sound.play("paso")
+		next_step=time+maxf(.25,.64/maxf(mora.speed,.2))
+		if not sound.fx.playing and not world.swimming and mora.boost==1.:sound.play("paso" if city.indoors(mora.position) else "pasto")
 	heart.visible=luma.state=="Mimos"
 	heart.position=luma.position+Vector3(0,1.25-.2*luma.timer,0)
 	camera(dt)
@@ -313,16 +323,23 @@ func _process(dt):
 		f.sort()
 		info.text="%d FPS · p95 %.1f · p99 %.1f ms · %.0f MiB · %d llamadas"%[Engine.get_frames_per_second(),f[int(.95*f.size())],f[int(.99*f.size())],Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.,Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)]
 	elif time>tips and world.care:
-		info.text="Energía %d   •   Comida %d   •   Juego %d"%[int(world.energy*100),int(world.food*100),int(world.fun*100)]
+		info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Barrio" if mora.position.z>13.4 else rooms.room]
 	elif time>tips:info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Lluvia" if rain else rooms.room]
 
 func camera(dt):
 	if follow:center=center.lerp(mora.position+Vector3.UP*.8,minf(1,dt*5))
 	center.x=clampf(center.x,-14,24)
-	center.z=clampf(center.z,-3.2,13.2)
+	center.z=clampf(center.z,-3.2,54.9)
 	cam.position=center+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*radius
 	cam.look_at(center)
+	var eyes=vida.first and not opening.visible and not free_cam and not look.opened
+	mora.visible=not eyes
+	cam.fov=73. if eyes else vida.fov
+	if eyes:
+		cam.position=mora.position+Vector3.UP*(.79 if world.swimming or sitting else 1.38)
+		cam.rotation=Vector3(vida.tilt,yaw,0)
 	world.cutaway(cam.position,center)
+	city.cut(cam.position,center,eyes)
 	home.items.Flor.scale=Vector3.ONE*(1.+minf(.36,bouquet*.07))
 	for k in ["Ropa","Dibujo","Flor","Cama"]:
 		var obj=home.items[k]
@@ -347,7 +364,7 @@ func pick(p):
 	var alt=""
 	for k in all:
 		var obj=all[k]
-		if not obj.is_visible_in_tree():continue
+		if not obj.is_visible_in_tree() or cam.is_position_behind(obj.global_position+Vector3.UP*.6):continue
 		if held!="" and k=="Mora":continue
 		for part in obj.find_children("*","MeshInstance3D",true,false):
 			if not part.is_visible_in_tree():continue
@@ -379,7 +396,7 @@ func tapped(k,p):
 		furniture.begin(int(furniture.data[index].k),index)
 		return
 	if k=="Mora":
-		options("Mora",["Saltar","Bailar","Sentarse","Ropa","Moño"])
+		options("Mora",["Editar","Saltar","Bailar","Sentarse","Ropa","Moño"])
 		return
 	if k==held and held!="":
 		options(k,["Soltar","Comer"] if k=="Pera" else ["Soltar","Jugar"])
@@ -390,7 +407,7 @@ func tapped(k,p):
 		if k=="Ventana":act("Ventanas");return
 		dst=luma.position if k=="Luma" else home.items[k].global_position
 		dst.z+=.53
-		if k=="Heladería":dst.z+=.7
+		if city.sections.has(k):dst=city.sections[k]
 		if k=="Cama":dst.z+=.95
 		if k=="Ropa":dst=Vector3(-2.55,0,1.35)
 		if k=="Luma":
@@ -426,6 +443,7 @@ func nap():
 
 func interact(k):
 	sound.play("madera")
+	if vida.interact(k):save();return
 	if world.interact(k):save();return
 	if k in rooms.key_room and rooms.key_room[k]!="Dormitorio":
 		rooms.interact(k)
@@ -479,7 +497,7 @@ func drop(p):
 func move_prop(k,p):
 	if not k in MOVABLE or held==k:return
 	p.y=.034
-	var large=k in ["Puf","Mesa","Nido"]
+	var large=k in ["Puf","Mesa","Nido","Maceta"]
 	if k in TOYS and rooms.room=="Dormitorio" and p.distance_to(home.items.Mesa.position)<.47:
 		home.items[k].position=home.items.Mesa.position+Vector3.UP*.5
 		return
@@ -559,6 +577,9 @@ func drag(id,p):
 			move_prop(target,screen_floor(p))
 		else:
 			yaw-=(p.x-prev.x)*.007*sensitivity
+			if vida.first:
+				vida.tilt=clampf(vida.tilt-(p.y-prev.y)*.005*sensitivity,-1.22,1.05)
+				return
 			pitch=clampf(pitch-(p.y-prev.y)*.005*sensitivity,.22,1.35)
 
 func say(msg):
@@ -686,6 +707,7 @@ func autofocus():
 func act(k):
 	tray.hide()
 	sound.play("clic")
+	if vida.action(k):return
 	if k in world.flavors:world.treat(k);return
 	match k:
 		"Inicio ▸":
@@ -714,14 +736,14 @@ func act(k):
 			hud.show()
 			autofocus()
 			say("Mové el mando o tocá el piso")
-		"Mora":options("¿Qué hacemos?",["Saltar","Bailar","Sentarse","Ropa","Moño","Correr"])
+		"Mora":options("¿Qué hacemos?",["Editar","Saltar","Bailar","Sentarse","Ropa","Moño","Correr"])
 		"Luma":options("Mi gatita",["Llamar","Acariciar","Jugar","Siesta"])
 		"Manos":
 			if held=="":options("Elegí algo para llevar",TOYS)
 			else:options(held,["Soltar","Comer"] if held=="Pera" else ["Soltar","Jugar"])
 		"Casa":options("Mi casa",["Inicio ▸","Luz","Dormir","TV","Sonido","Más"])
-		"Vista":options("Arrastrá para girar · Dos dedos para mover y acercar",["Centrar","Libre","Foto","Acercar","Alejar"])
-		"Clima":options("Miremos el cielo",["Día","Ocaso","Noche","Lluvia","Nieve","Ventanas"])
+		"Vista":options("Arrastrá para girar · Dos dedos para mover y acercar",["Primera","Centrar","Libre","Foto","Acercar","Alejar"])
+		"Clima":options("Miremos el cielo",["Día","Ocaso","Noche","Lluvia","Nieve","Estación","Ventanas"])
 		"Foto":hud.hide()
 		"Centrar":autofocus()
 		"Seguir":follow=not follow
@@ -861,7 +883,7 @@ func modal(bg="382347ea"):
 	sheet.color=Color(bg)
 
 func close_panel():
-	if sheet:sheet.queue_free()
+	if sheet:sheet.hide();sheet.queue_free()
 	top.show()
 	actions.show()
 	pad.show()

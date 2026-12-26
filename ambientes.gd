@@ -58,6 +58,7 @@ func init(game):
 		h.pod(root,0,.017,.66,4.22,.06,2.73,"9fd6c9" if r=="Cocina" else "c3a9e8")
 		h.pod(root,0,.034,.66,3.93,.044,2.45,"fbe6c7")
 		for s in [-1,1]:
+			if r=="Cocina" and s==-1:continue
 			h.pod(root,s*3.97,.34,-.65,.6,.73,.56,"e89a84")
 			for i in 6:
 				h.pod(root,s*3.97+.18*cos(i),.96,-.65+.18*sin(i),.27,.96,.27,"65b69f").rotation.z=cos(i)*.52
@@ -175,7 +176,7 @@ func interact(k):
 			if fridge_anim:fridge_anim.kill()
 			fridge_anim=h.create_tween()
 			fridge_anim.tween_property(fridge,"rotation:y", -1.7 if open else 0.,.46)
-			if open:g.options("¿Qué preparamos?",recipes)
+			if open:g.vida.fridge()
 		"Bacha":
 			water.show()
 			flow=1.4

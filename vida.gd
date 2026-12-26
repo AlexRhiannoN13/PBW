@@ -1,0 +1,581 @@
+extends Node
+const SKIN=["ffbd97","ffe0c6","e39c70","b36f50","824a38","522f29"]
+const HAIR=["6d3829","302338","d78344","f6ce7b","9f65ba","ed709b"]
+const EYES=["402639","347888","427452","815038","52488c","242333"]
+const SEASONS=["Primavera","Verano","Otoño","Invierno"]
+var state={"season":1,"pet":false,"umbrella":false,"cart":false,"bag":[],"basket":[],"stock":["Pera","Leche","Tomate","Huevo","Harina","Queso"],"skin":0,"hair":0,"eyes":0,"mix":[],"meal":[],"plate":"guardado","paid":false}
+var g
+var c
+var first=false
+var tilt=-.12
+var fov
+var travel=0
+var scanning=false
+var elapsed=0.
+var step=0
+var cook=-1.
+var eating=0.
+var tray
+var dish
+var faces=[]
+var icons={}
+var pause_button
+var bag_button
+var meters=[]
+var saved_view=[]
+var page=0
+var place=""
+var cart_goods
+var old_count=-1
+func setup(game):
+	process_mode=Node.PROCESS_MODE_ALWAYS
+	g=game
+	c=g.city
+	fov=g.cam.fov
+	var h=g.home
+	var n=h.group("Maceta",Vector3(15.24,0,1.7),.57,.57)
+	h.pod(n,0,.34,0,.6,.73,.56,"e89a84")
+	for i in 6:h.pod(n,.18*cos(i),.96,.18*sin(i),.27,.96,.27,"65b69f").rotation.z=cos(i)*.52
+	for a in [g.mora,g.luma]:a.rebuild()
+	for part in h.items.Pera.get_children():
+		if part!=g.rooms.dish:part.free()
+	c.fruit(h.items.Pera,"Pera",0,0,0,1.13)
+	for m in g.mora.body.find_children("*","MeshInstance3D",true,false):
+		if m.name in ["Cara","Peinado","Ojos","Brazo","Brazo2","Pierna","Pierna2"] and m.mesh is ArrayMesh:
+			faces.append([m,m.mesh])
+	cart_goods=c.node(c.cart,0,.78,0)
+	tray=c.node(h.items.Comedor,0,1.01,0)
+	h.pod(tray,0,0,0,.95,.08,.82,"fff5dd")
+	dish=c.node(tray,0,.035,0)
+	refresh()
+func restore(data):
+	if data is Dictionary:
+		for key in state:
+			var v=data.get(key)
+			if state[key] is Array and v is Array and v.all(func(i):return i is String):state[key]=v
+			elif v is bool and state[key] is bool:state[key]=v
+			elif state[key] is int and (v is float or v is int):state[key]=clampi(int(v),0,3 if key=="season" else 5)
+			elif key=="plate" and v in ["guardado","servido","sucio","limpio"]:state.plate=v
+	paint()
+	refresh()
+func paint():
+	for pair in faces:
+		var m=pair[0]
+		var a=pair[1].surface_get_arrays(0)
+		var colors=a[Mesh.ARRAY_COLOR]
+		if colors==null:continue
+		for i in colors.size():
+			var col=colors[i]
+			var lin=col
+			if m.name=="Peinado":colors[i]=Color(HAIR[state.hair]).srgb_to_linear().darkened(clampf(1.-lin.r/.154,0,.18))
+			elif m.name=="Ojos":
+				if lin.r<.2:colors[i]=Color(EYES[state.eyes]).srgb_to_linear()
+			elif lin.r>.72 and abs(lin.g/lin.r-.52)<.05 and abs(lin.b/lin.r-.31)<.05:
+				colors[i]=Color(SKIN[state.skin]).srgb_to_linear().darkened((1.-lin.r)*.5)
+		a[Mesh.ARRAY_COLOR]=colors
+		var mesh=ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+		m.mesh=mesh
+func ui():
+	pause_button=g.button(g.hud,"Ⅱ",pause_game,"fff6db")
+	pause_button.custom_minimum_size=Vector2(72,72)
+	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	pause_button.position+=Vector2(-34,18)
+	bag_button=g.button(g.hud,"Mochila",bag,"ffdf9b")
+	bag_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	bag_button.position-=Vector2(38,30)
+	var row=HBoxContainer.new()
+	g.hud.add_child(row)
+	row.position=Vector2(38,26)
+	for i in 3:
+		var box=VBoxContainer.new()
+		row.add_child(box)
+		var t=Label.new()
+		t.text=["Sueño","Comida","Juego"][i]
+		t.add_theme_font_size_override("font_size",17)
+		t.add_theme_color_override("font_outline_color",Color("432c5f"))
+		t.add_theme_constant_override("outline_size",6)
+		box.add_child(t)
+		var p=ProgressBar.new()
+		p.custom_minimum_size=Vector2(73,16)
+		p.show_percentage=false
+		for key in ["background","fill"]:
+			var style=StyleBoxFlat.new()
+			style.bg_color=Color("472f50" if key=="background" else ["c5a5ff","ffbb64","62dfbe"][i])
+			style.set_corner_radius_all(7)
+			p.add_theme_stylebox_override(key,style)
+		box.add_child(p)
+		meters.append(p)
+func panel(title,bg="352144c9"):
+	if g.sheet:g.close_panel()
+	g.modal(bg)
+	g.sheet.process_mode=Node.PROCESS_MODE_ALWAYS
+	var y=g.hud.size.y*.5-294
+	var box=Panel.new()
+	g.sheet.add_child(box)
+	box.size=Vector2(944,584)
+	box.position=Vector2(g.hud.size.x*.5-472,y)
+	box.add_theme_stylebox_override("panel",g.skin("614573f7"))
+	var label=Label.new()
+	label.text=title
+	label.add_theme_font_size_override("font_size",32)
+	g.line(g.sheet,y+17).add_child(label)
+func row(i):return g.line(g.sheet,g.hud.size.y*.5-189+i*93)
+func btn(bar,k,fn,color="fff6eb"):
+	var b=g.button(bar,k,fn,color)
+	b.text=k
+	b.add_theme_font_size_override("font_size",22)
+	return b
+func close():
+	if g.rooms.open:g.rooms.interact("Heladera")
+	g.close_panel()
+	g.save()
+func pause_game(msg="En pausa"):
+	get_tree().paused=true
+	panel(msg)
+	btn(row(0),"Seguir jugando",resume,"89e2bd")
+	var r=row(1)
+	btn(r,"Guardar",manual)
+	btn(r,"Opciones",settings)
+	btn(row(2),"Guardar y volver al inicio",leave,"ffda95")
+	var label=Label.new()
+	label.text=preload("res://version.gd").TEXT
+	row(4).add_child(label)
+func resume():
+	get_tree().paused=false
+	g.close_panel()
+func manual():
+	g.save()
+	pause_game("¡Guardado!" if g.last_ok else "No se pudo guardar")
+func leave():
+	g.save()
+	if not g.last_ok:pause_game("No se pudo guardar");return
+	resume()
+	g.act("Inicio ▸")
+func settings():
+	panel("Opciones")
+	var r=row(0)
+	for k in ["Música","Efectos","Calidad","Rutinas"]:
+		var val={"Música":str(roundi(g.tune*100))+"%","Efectos":str(roundi(g.fx*100))+"%","Calidad":str(g.quality+1),"Rutinas":"Sí" if g.world.care else "No"}
+		btn(r,k+" · "+val[k],change.bind(k))
+	btn(row(2),"Volver",pause_game)
+func change(k):
+	match k:
+		"Música":g.tune=fmod(floor(g.tune*4)+1,5)/4.
+		"Efectos":g.fx=fmod(floor(g.fx*4)+1,5)/4.
+		"Calidad":g.quality=(g.quality+1)%4
+		"Rutinas":g.world.care=not g.world.care
+	g.style()
+	g.save()
+	settings()
+func action(k):
+	if k=="Servir ahora":serve();return true
+	match k:
+		"Mapa":mapa()
+		"Primera":
+			first=not first
+			g.free_cam=false
+			g.follow=true
+			g.yaw=g.mora.rotation.y+PI if first else -.09
+			g.say("Arrastrá para mirar" if first else "Tercera persona")
+		"Editar":editor()
+		"Estación":
+			panel("El año en mi barrio")
+			var r=row(1)
+			for i in 4:btn(r,SEASONS[i],season.bind(i),["ffbed3","bfe791","ffbc70","c8eeff"][i])
+			btn(row(3),"Cerrar",close)
+		_:
+			if k in ["Inicio ▸","Centrar","Libre","Ropa","Decorar"]:first=false
+			if k in g.rooms.recipes and g.sheet and g.rooms.open:g.close_panel()
+			return false
+	return true
+func season(i):
+	state.season=i
+	g.world.mode=1 if i==3 else 0
+	g.rain=false
+	close()
+func mapa():
+	panel("¿A dónde vamos?")
+	var i=0
+	for keys in [["Dormitorio","Living","Cocina","Baño"],["Jardín","Pileta","Calle","Plaza"],["Súper","Heladería","Café","Veterinaria"]]:
+		var r=row(i)
+		for k in keys:btn(r,k,go.bind(k),"ffdfb1" if i==2 else "f9f3ff")
+		i+=1
+	var r=row(3)
+	for j in 3:btn(r,["Caminar","Bici","Pedir auto"][j],ride.bind(j),"9eead6" if travel==j else "ffefda")
+	btn(row(4),"Cerrar",close)
+func ride(j):
+	travel=j
+	mapa()
+func go(k):
+	close()
+	g.wake()
+	g.autofocus()
+	if k in c.DEST:
+		g.yaw=PI if k in ["Plaza","Calle","Súper"] else -PI/2
+		g.mora.go(c.DEST[k],true)
+		g.say("Vamos a "+k)
+	else:g.rooms.switch_to(k)
+func editor():
+	first=false
+	g.wake()
+	saved_view=[g.yaw,g.pitch,g.radius,g.mora.rotation.y]
+	g.follow=false
+	g.free_cam=false
+	g.center=g.mora.position+Vector3.UP*1.15
+	g.mora.rotation.y=g.yaw
+	g.pitch=.06
+	g.radius=2.85
+	g.modal("35214418")
+	for j in 3:
+		var r=g.line(g.sheet,g.hud.size.y-310+j*75)
+		btn(r,["Piel","Pelo","Ojos"][j],randomize_one.bind(j))
+		for i in 6:btn(r," ",tint.bind(j,i),[SKIN,HAIR,EYES][j][i]).custom_minimum_size=Vector2(68,65)
+	btn(g.line(g.sheet,15),"Listo",finish_editor,"adedd6")
+func randomize_one(j):tint(j,randi()%6)
+func tint(j,i):
+	state[["skin","hair","eyes"][j]]=i
+	paint()
+func finish_editor():
+	g.yaw=saved_view[0]
+	g.pitch=saved_view[1]
+	g.radius=saved_view[2]
+	g.mora.rotation.y=saved_view[3]
+	g.follow=true
+	close()
+func icon(k):
+	if icons.has(k):return icons[k]
+	var path=""
+	match k:
+		"Pera":path='<path d="M33 18Q31 10 38 4M32 14Q16 14 16 5Q28 4 32 14" fill="#569851"/><path d="M21 24Q23 13 32 14Q42 15 43 26C47 36 60 41 50 54C42 64 19 62 13 53C4 40 19 36 21 24Z"/>'
+		"Vestido":path='<path d="M20 5Q32 17 44 5L54 18L44 23L40 19L56 54Q32 65 8 54L24 19L20 23L10 18Z"/><path d="M21 28H43"/>'
+		"Buzo","Original":path='<path d="M20 9Q32 20 44 9L60 19L53 34L46 30V55H18V30L11 34L4 19Z"/>'
+		"Short":path='<path d="M12 11H52L57 51H37L32 31L27 51H7Z"/><path d="M12 19H52"/>'
+		"Moño":path='<path d="M30 28Q2 -2 7 31Q2 64 30 36H34Q62 64 57 31Q62 -2 34 28Z"/><circle cx="32" cy="32" r="8"/>'
+		"Lentes":path='<path d="M4 29Q32 19 60 29"/><circle cx="17" cy="33" r="13"/><circle cx="47" cy="33" r="13"/>'
+		"Botas":path='<path d="M11 7H35V34Q60 34 54 55H11Z"/>'
+		"Leche","Licuado","Yogur","Champú","Detergente":path='<path d="M22 6H42V18L50 26V56H14V26L22 18Z"/><path fill="#fff6df" d="M14 28H50V46H14Z"/>'
+		"Banana","Medialuna","Pan":path='<path d="M5 24Q32 54 57 9Q64 46 36 51Q9 55 5 24Z"/>'
+		"Helado":path='<path fill="#e8ac5c" d="M15 26L32 60L49 26Z"/><circle cx="32" cy="20" r="16" fill="#ff8ead"/>'
+		"Frutilla","Tomate":path='<path d="M32 59Q-7 30 18 16L32 18L46 16Q71 30 32 59Z"/><path fill="#55a15d" d="M32 23L15 9L28 11L32 4L37 11L48 9Z"/>'
+		"Queso":path='<path d="M6 30L41 10L57 28V51H6Z"/><circle cx="21" cy="38" r="5"/>'
+		"Galleta","Alfajor","Huevo":path='<ellipse cx="32" cy="33" rx="21" ry="26"/><circle cx="24" cy="28" r="3" fill="white"/>'
+		_:path='<rect x="10" y="10" width="44" height="44" rx="8"/><path stroke="#fff4cd" stroke-width="9" d="M12 32H52"/>'
+	var img=Image.new()
+	if img.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><g stroke="#673f50" stroke-width="3" stroke-linejoin="round" fill="#'+c.color(k)+'">'+path+'</g></svg>')==OK:
+		icons[k]=ImageTexture.create_from_image(img)
+		return icons[k]
+	return null
+func card(r,k,fn):
+	var b=btn(r,k,fn)
+	b.icon=icon(k)
+	b.add_theme_constant_override("icon_max_width",52)
+	b.custom_minimum_size=Vector2(202,78)
+func interact(k):
+	if k in c.SECTORES:
+		department(k)
+		return true
+	if k.begins_with("Banco") or k in ["Café-1","Café1","Heladería1","Heladería-1"]:
+		g.mora.pose("Sentarse",5.)
+		g.world.energy=1.
+		bag()
+		return true
+	match k:
+		"Carritos":state.cart=true;g.say("¡A llenar el carrito! Tocá una góndola")
+		"Caja","Vera":checkout()
+		"Lola","Heladería":counter("Heladería")
+		"Bruno","Café":counter("Café")
+		"Ada","Veterinaria","Coco","Veterinaria-1","Veterinaria1":
+			panel("Coco y Luma")
+			var r=row(1)
+			for s in ["Curar","Bañar","Mimos" if state.pet else "Adoptar a Coco"]:btn(r,s,pet.bind(s))
+			btn(row(3),"Cerrar",close)
+		"Nina","Leo","Sol","Fuente":
+			g.mora.pose("Bailar",3.)
+			g.world.fun=1.
+			g.say({"Sol":"Sol · ¡Bailemos!","Leo":"Leo · ¿Conocés a Coco?","Nina":"Nina · La caja está al lado de la entrada","Fuente":"¡Pedí un deseo!"}[k])
+		"Tabla","Batidora":
+			if g.held=="Pera":return false
+			kitchen()
+		"Comedor":
+			if state.plate=="servido":eat()
+			elif state.plate=="sucio":g.say("Tocá la bacha para lavar")
+			else:return false
+		"Bacha":
+			if state.plate!="sucio":return false
+			state.plate="limpio"
+			g.rooms.flow=3.
+			g.sound.play("lluvia")
+			g.say("¡Limpio! Tocá la heladera para guardar")
+			refresh()
+		_:return false
+	return true
+func pet(s):
+	if s=="Adoptar a Coco":state.pet=true
+	g.world.fun=1.
+	g.luma.go(g.mora.position+Vector3.RIGHT,true)
+	g.next_cat=g.time+5
+	g.sound.play("lluvia" if s=="Bañar" else "gato")
+	close()
+	g.say({"Adoptar a Coco":"¡Coco viene a casa!","Curar":"¡Revisión completa!","Bañar":"¡Burbujas!","Mimos":"¡Amigos!"}[s])
+	for i in 16:
+		var n=g.home.pod(g.luma,randf_range(-.34,.34),.25,randf_range(-.32,.32),.14,.14,.14,"9defff" if s=="Bañar" else "ff8fa9")
+		var t=g.create_tween()
+		t.tween_property(n,"position:y",1.6,randf_range(.8,2.))
+		t.tween_callback(n.queue_free)
+func counter(k):
+	panel("Lola · ¿Qué gusto querés?" if k=="Heladería" else "Bruno · La merienda")
+	var r=row(0)
+	for s in (g.world.flavors if k=="Heladería" else ["Medialuna","Leche","Galleta"]):btn(r,s,order.bind(s))
+	btn(row(3),"Cerrar",close)
+func order(s):
+	panel(s)
+	var r=row(1)
+	btn(r,"Comer acá",snack.bind(s))
+	btn(r,"Para llevar",take.bind(s))
+	btn(row(3),"Cerrar",close)
+func take(s):
+	state.bag.append(s)
+	close()
+	g.say("¡Está en tu mochila!")
+func snack(s):
+	close()
+	if s in g.world.flavors:g.world.treat(s)
+	else:
+		g.mora.pose("Comer",2.)
+		g.world.food=1.
+		g.sound.play("comer")
+		var n=c.fruit(g.mora,s,.27,.92,.4,.8)
+		var t=g.create_tween()
+		t.tween_property(n,"scale",Vector3.ONE*.01,1.75)
+		t.tween_callback(n.queue_free)
+func department(k):
+	if scanning or state.paid:checkout();return
+	panel(k+"  ·  Carrito "+str(state.basket.size()))
+	var r=row(1)
+	for s in c.SECTORES[k]:card(r,s,add.bind(k,s))
+	var a=row(3)
+	if state.basket.size():
+		btn(a,"Quitar último",undo.bind(k))
+		btn(a,"Ir a caja",cash,"96ebce")
+	btn(a,"Seguir",close)
+func add(k,s):
+	state.cart=true
+	if state.basket.size()<32:state.basket.append(s)
+	else:g.say("Carrito lleno")
+	g.sound.play("clic")
+	department(k)
+func undo(k):
+	state.basket.pop_back()
+	department(k)
+func cash():
+	close()
+	g.tapped("Caja",Vector2.ZERO)
+func checkout():
+	if scanning:return
+	if state.paid:
+		panel("¡Tus compras están listas!")
+		var r=row(1)
+		btn(r,"Recoger bolsas",receive.bind(false),"ffda95")
+		btn(r,"Enviar a casa",receive.bind(true),"a0e5d6")
+		btn(row(3),"Cerrar",close)
+	elif state.basket.is_empty():g.say("Elegí productos en las góndolas")
+	else:
+		scanning=true
+		elapsed=0.
+		step=0
+		g.yaw=PI
+		g.pitch=.36
+		g.radius=5.7
+		scan_item()
+func scan_item():
+	for n in c.checkout.get_children():n.free()
+	if step>=state.basket.size():
+		scanning=false
+		state.paid=true
+		g.save()
+		checkout()
+		return
+	var s=state.basket[step]
+	c.fruit(c.checkout,s,0,0,0,1.2)
+	g.say("Vera · "+s+"   "+str(step+1)+" / "+str(state.basket.size()))
+	g.sound.play("clic")
+func receive(delivery):
+	if delivery:state.stock.append_array(state.basket)
+	else:state.bag.append_array(state.basket)
+	state.basket.clear()
+	state.paid=false
+	state.cart=false
+	g.radius=9.
+	close()
+	g.say("Compras guardadas en casa" if delivery else "¡Bolsas en la mochila!")
+func dest(s):
+	if s in c.SECTORES["Ropa nueva"]:return "Placard"
+	if s in c.SECTORES.Higiene or s in c.SECTORES.Limpieza:return "Baño"
+	if s in c.SECTORES.Electro:return "Cocina"
+	if s in g.world.flavors:return "Freezer"
+	return "Heladera"
+func bag():inventory("Mochila",0)
+func fridge():inventory("Heladera",0)
+func inventory(k,p):
+	place=k
+	var a=state.bag if k=="Mochila" else state.stock.filter(func(s):return dest(s)==k)
+	page=clampi(p,0,maxi(0,ceili(a.size()/8.)-1))
+	panel(k+"  ·  "+str(a.size())+("   ·   Tocá para retirar" if k!="Mochila" else "   ·   Elegí un objeto"))
+	for j in 2:
+		var r=row(j)
+		for s in a.slice(page*8+j*4,page*8+j*4+4):card(r,s,select.bind(s))
+	var bar=row(2)
+	if page>0:btn(bar,"‹",inventory.bind(k,page-1))
+	if k=="Mochila":
+		btn(bar,"Paraguas",umbrella,"ffcae1")
+		if state.basket.size():btn(bar,"Caja",cash)
+		if g.mora.position.z<3.25:btn(bar,"Guardar todo",unpack)
+	elif k=="Heladera":
+		for s in g.rooms.recipes:btn(bar,s,g.act.bind(s))
+		btn(bar,"Mezclar",kitchen)
+		if state.plate=="limpio":btn(bar,"Guardar plato",store_dish)
+	if a.size()>(page+1)*8:btn(bar,"›",inventory.bind(k,page+1))
+	bar=row(3)
+	if g.mora.position.z<3.25:
+		for s in ["Mochila","Heladera","Freezer","Placard","Baño","Cocina"]:
+			if s!=k:btn(bar,s,inventory.bind(s,0))
+	btn(row(4),"Cerrar",close,"b7f0d9")
+func store_dish():
+	state.plate="guardado"
+	close()
+	g.say("¡Plato en la alacena!")
+func umbrella():
+	state.umbrella=not state.umbrella
+	close()
+func unpack():
+	state.stock.append_array(state.bag)
+	state.bag.clear()
+	inventory("Mochila",0)
+func select(s):
+	if place!="Mochila":
+		state.stock.erase(s)
+		state.bag.append(s)
+		inventory(place,page)
+		return
+	panel(s)
+	var r=row(1)
+	if g.mora.position.z<3.25:btn(r,"Guardar · "+dest(s),put.bind(s))
+	if dest(s) in ["Heladera","Freezer"]:btn(r,"Comer",consume.bind(s))
+	if dest(s)=="Placard":btn(r,"Vestir",wear.bind(s))
+	btn(row(3),"Volver",bag)
+func wear(s):
+	close()
+	g.look.enter()
+	g.look.choose(s)
+func put(s):
+	state.bag.erase(s)
+	state.stock.append(s)
+	bag()
+func consume(s):
+	state.bag.erase(s)
+	snack(s)
+func kitchen(p=0):
+	if state.plate!="guardado":
+		close()
+		g.say({"servido":"¡A la mesa!","sucio":"Primero lavá el plato","limpio":"Guardá el plato desde la heladera"}[state.plate])
+		return
+	if cook>=0:return
+	panel("Mi receta   ·   "+("Elegí dos ingredientes" if state.mix.is_empty() else " + ".join(state.mix)))
+	var foods=state.stock.filter(func(s):return dest(s)=="Heladera")
+	for j in 2:
+		var r=row(j)
+		for s in foods.slice(p*8+j*4,p*8+j*4+4):card(r,s,ingredient.bind(s))
+	var a=row(2)
+	if p>0:btn(a,"‹",kitchen.bind(p-1))
+	if foods.size()>(p+1)*8:btn(a,"›",kitchen.bind(p+1))
+	if state.mix.size()==2:btn(a,"Cocinar",start_cook,"ffcc80")
+	if state.mix.size():btn(a,"Devolver",cancel_mix)
+	btn(row(4),"Cerrar",close)
+func ingredient(s):
+	if state.mix.size()<2:
+		state.stock.erase(s)
+		state.mix.append(s)
+	kitchen()
+func cancel_mix():
+	state.stock.append_array(state.mix)
+	state.mix.clear()
+	kitchen()
+func start_cook():
+	close()
+	cook=0.
+	g.options("Revolvé y esperá el verde",["Servir ahora"])
+	g.mora.pose("Comer",4.)
+func serve():
+	if cook<0:return
+	g.tray.hide()
+	if cook<2.:
+		g.options("¡Un poquito más!",["Servir ahora"])
+		return
+	cook=-1.
+	state.meal=state.mix.duplicate()
+	state.mix.clear()
+	state.plate="servido"
+	refresh()
+	g.say("¡A la mesa! Tocá el comedor")
+	g.save()
+func refresh():
+	tray.visible=state.plate in ["servido","sucio"]
+	for n in dish.get_children():n.free()
+	if state.plate=="servido" and state.meal.size()==2:
+		for j in 4:c.fruit(dish,state.meal[j%2],.19*cos(j*PI/2),0,.18*sin(j*PI/2),.71)
+	if state.plate=="sucio":
+		for j in 6:g.home.pod(dish,.24*cos(j),.015,.24*sin(j),.085,.025,.093,"b36c40")
+func eat():
+	g.mora.pose("Sentarse",4.)
+	g.mora.rotation.y=PI
+	g.mora.position=Vector3(21.75,.16,2.36)
+	eating=4.
+func tick(dt):
+	c.tick(dt,self)
+	var p=g.mora.position
+	var drive=travel!=0 and p.z>13.5 and not c.indoors(p)
+	g.mora.boost=[1.,1.52,2.1][travel] if drive else 1.
+	if g.mora.path.size() and (drive or g.mora.speed>4.2):g.mora.speed=3.65*g.mora.boost
+	pause_button.visible=g.sheet==null and not g.furniture.preview
+	bag_button.visible=pause_button.visible
+	meters[0].get_parent().get_parent().visible=pause_button.visible and g.world.care
+	for i in 3:meters[i].value=[g.world.energy,g.world.food,g.world.fun][i]*100
+	if old_count!=state.basket.size():
+		old_count=state.basket.size()
+		for n in cart_goods.get_children():n.free()
+		for i in mini(6,old_count):c.fruit(cart_goods,state.basket[i],.16*(i%3-1),0,.28*floori(i/3.)-.14,.67)
+	if scanning:
+		elapsed+=dt
+		c.checkout.position.x=1.48-elapsed*3.7
+		if elapsed>=.8:
+			elapsed=0.
+			step+=1
+			scan_item()
+	if cook>=0:
+		cook+=dt
+		if cook>9:
+			cook=-1.
+			state.stock.append_array(state.mix)
+			state.mix.clear()
+			g.tray.hide()
+			g.say("¡Se pasó! Probemos otra vez")
+		elif cook>2 and g.tray.visible:
+			g.tray.get_child(0).add_theme_stylebox_override("normal",g.skin("8cedb8" if cook<7 else "ffab83"))
+			g.say("¡Listo! Serví antes de "+str(ceili(9.-cook)))
+	if eating>0:
+		eating-=dt
+		g.mora.limbs[0].rotation.x=1.2+.77*sin(eating*TAU)
+		g.mora.head.rotation.x=.19+.11*sin(eating*TAU)
+		if dish.get_child_count()>ceili(eating):
+			dish.get_child(0).free()
+			g.sound.play("comer")
+		if eating<=0:
+			state.plate="sucio"
+			state.meal.clear()
+			g.world.food=1.
+			refresh()
+			g.say("¡A lavar el plato!")
+			g.save()
+func _input(e):
+	if get_tree().paused and e is InputEventScreenTouch:g._input(e)

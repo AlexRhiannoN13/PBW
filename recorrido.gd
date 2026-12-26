@@ -1,0 +1,86 @@
+extends SceneTree
+var g
+func _initialize():call_deferred("run")
+func tap(btn):
+	await process_frame
+	for i in 2:
+		var e=InputEventScreenTouch.new()
+		e.position=btn.get_global_rect().get_center()
+		e.pressed=i==0
+		root.push_input(e,true)
+		await process_frame
+func walk():
+	for j in 1200:
+		g._process(.033)
+		if g.mora.path.is_empty():break
+	assert(g.mora.path.is_empty())
+func run():
+	root.size=Vector2i(1280,720)
+	g=load("res://principal.tscn").instantiate()
+	root.add_child(g)
+	await process_frame
+	g.act("Inicio")
+	await process_frame
+	var v=g.vida
+	print("HUD ",v.pause_button.get_global_rect(),v.bag_button.get_global_rect())
+	for n in g.mora.body.find_children("*","MeshInstance3D",true,false):
+		if n.name=="Cara":assert(n.mesh is ArrayMesh)
+	print("faces ",v.faces.size())
+	await tap(v.pause_button)
+	assert(paused)
+	var t=g.time
+	await process_frame
+	assert(g.time==t)
+	await tap(g.sheet.find_children("*","Button",true,false)[0])
+	assert(not paused)
+	g.set_process(false)
+	g.act("Editar")
+	v.tint(0,4)
+	assert(g.mora.head.get_node("Cara").mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][0].r<.45)
+	v.finish_editor()
+	g.act("Primera")
+	g._process(.033)
+	assert(not g.mora.visible)
+	g.act("Primera")
+	for k in ["Calle","Plaza","Heladería","Café","Veterinaria","Súper"]:
+		v.mapa()
+		v.go(k)
+		walk()
+		print(k," ",g.mora.position)
+		assert(g.mora.position.distance_to(g.city.DEST[k])<.7)
+	for key in g.city.SECTORES:
+		g.tapped(key,Vector2.ZERO)
+		walk()
+		assert(g.sheet and g.mora.position.distance_to(g.city.sections[key])<.5)
+		v.add(key,g.city.SECTORES[key][0])
+		v.close()
+	v.cash()
+	walk()
+	assert(v.scanning)
+	for j in 240:g._process(.033)
+	assert(v.state.paid)
+	v.receive(false)
+	assert(v.state.bag.size()==8)
+	g.act("Cocina")
+	walk()
+	assert(g.rooms.room=="Cocina")
+	v.bag()
+	v.unpack()
+	v.close()
+	g.interact("Heladera")
+	v.kitchen()
+	v.ingredient("Pera")
+	v.ingredient("Leche")
+	v.start_cook()
+	for j in 90:g._process(.033)
+	v.serve()
+	g.interact("Comedor")
+	for j in 130:g._process(.033)
+	assert(v.state.plate=="sucio")
+	g.interact("Bacha")
+	v.store_dish()
+	assert(g.store.read_save().city.stock.size()==12)
+	for player in [g.sound.music,g.sound.fx,g.sound.weather,g.channel.audio]:player.stop()
+	await create_timer(.7).timeout
+	print("CIUDAD OK")
+	quit()

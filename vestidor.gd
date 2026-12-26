@@ -128,6 +128,7 @@ func enter():
 		col.add_child(row)
 		for k in keys:
 			var b=g.button(row,k,choose.bind(k),"ffdb8c" if k=="Listo" else "fff5f1")
+			if k in ["Vestido","Short","Buzo","Original","Moño","Botas","Lentes"]:b.icon=g.vida.icon(k)
 			b.custom_minimum_size=Vector2(162,65)
 	for i in 2:
 		var row=HBoxContainer.new()

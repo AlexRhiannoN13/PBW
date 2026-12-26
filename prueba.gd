@@ -17,7 +17,7 @@ func start():
 	guard()
 	root.size=Vector2i(1560,720)
 	root.content_scale_size=Vector2i(1280,720)
-	if FileAccess.file_exists("user://mora4_0.json") or FileAccess.file_exists("user://mora2.json"):
+	if FileAccess.file_exists("user://mora5_0.json") or FileAccess.file_exists("user://mora4_0.json") or FileAccess.file_exists("user://mora2.json"):
 		quit(2)
 		return
 	g=load("res://principal.tscn").instantiate()

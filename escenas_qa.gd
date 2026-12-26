@@ -40,6 +40,7 @@ func run():
 	await process_frame
 	print("Mapa ",g.tray.get_global_rect())
 	await photo("07-mapa")
+	g.vida.close()
 	g.act("Noche")
 	g.act("Lluvia")
 	await photo("08-noche")
@@ -79,6 +80,40 @@ func run():
 	await photo("14-tablet-cocina")
 	g.act("Mapa")
 	await photo("15-tablet-mapa")
+	g.vida.close()
+	g.act("Día")
+	g.rain=false
+	g.vida.pause_game()
+	await photo("16-pausa")
+	g.vida.resume()
+	g.act("Editar")
+	g.vida.tint(0,3)
+	await photo("17-editar")
+	g.vida.finish_editor()
+	for k in ["Plaza","Heladería","Veterinaria","Café","Súper"]:
+		g.vida.mapa()
+		g.vida.go(k)
+		for i in 700:
+			g._process(.033)
+			if g.mora.path.is_empty():break
+		for i in 26:g._process(.033)
+		await photo("18-"+k)
+	g.act("Primera")
+	g.yaw=PI
+	await photo("19-ojos")
+	g.act("Primera")
+	g.yaw=PI
+	g.tapped("Verdulería",Vector2.ZERO)
+	for i in 100:g._process(.033)
+	await photo("20-verduleria")
+	g.vida.add("Verdulería","Pera")
+	g.vida.add("Lácteos","Leche")
+	g.vida.cash()
+	for i in 300:
+		g._process(.033)
+		if g.vida.scanning:break
+	for i in 11:g._process(.033)
+	await photo("21-caja")
 	g.set_process(false)
 	for player in [g.sound.music,g.sound.fx,g.sound.weather,g.channel.audio]:player.stop()
 	await create_timer(.85).timeout

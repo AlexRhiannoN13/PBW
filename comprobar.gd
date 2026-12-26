@@ -33,7 +33,7 @@ func run():
 	g.world.treat("Marroc")
 	g.autofocus()
 	g.act("Dormitorio")
-	for i in 380:g._process(.033)
+	for i in 700:g._process(.033)
 	g.act("Decorar")
 	await process_frame
 	g.furniture.begin(1)

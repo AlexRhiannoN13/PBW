@@ -11,7 +11,7 @@ func setup():
 	music.stream=load("res://luna.ogg")
 	music.stream.loop=true
 	music.play()
-	for k in ["paso","gato","clic","lluvia","madera","comer"]:
+	for k in ["paso","pasto","gato","clic","lluvia","madera","comer"]:
 		var samples=22050 if k=="lluvia" else (8200 if k=="gato" else 2700)
 		var bytes=PackedByteArray()
 		bytes.resize(samples*2)
@@ -23,7 +23,8 @@ func setup():
 			low=lerpf(low,noise,.22)
 			var a=noise*.18
 			match k:
-				"paso":a=low*.55
+				"paso":a=low*.095*sin(PI*x)**2
+				"pasto":a=(.012*noise+.04*low)*sin(PI*x)**2
 				"gato":
 					phase+=TAU*(480+270*sin(PI*x))/22050
 					a=.33*sin(phase)+.08*sin(2*phase)
