@@ -2,6 +2,7 @@ name: PBW - iOS y Web
 on:
   push:
     branches: [mora-casa-04]
+    paths-ignore: [".github/workflows/ios.yml", "**.md", "escenas_qa.gd", ".github/workflows/escenas.yml"]
   workflow_dispatch:
 permissions:
   contents: read
