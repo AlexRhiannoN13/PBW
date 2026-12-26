@@ -617,6 +617,7 @@ func ui():
 	button(top,"Casa",act.bind("Casa"),"ffdae1")
 	info=Label.new()
 	info.add_theme_stylebox_override("normal",skin("452f61e6"))
+	info.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	info.add_theme_font_size_override("font_size",23)
 	info.custom_minimum_size=Vector2(260,60)
 	info.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -652,8 +653,16 @@ func options(msg,keys):
 		tray.remove_child(b)
 		b.queue_free()
 	for k in keys:button(tray,k,act.bind(k),"fff0c6")
-	tray.reset_size()
 	tray.show()
+	tray.grow_horizontal=Control.GROW_DIRECTION_BOTH
+	tray.anchor_left=.5
+	tray.anchor_right=.5
+	var w=tray.get_combined_minimum_size().x
+	tray.offset_left=-w*.5
+	tray.offset_right=w*.5
+	tray.offset_top=-275
+	tray.offset_bottom=-203
+	tray.alignment=BoxContainer.ALIGNMENT_CENTER
 
 func autofocus():
 	free_cam=false

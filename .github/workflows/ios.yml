@@ -7,8 +7,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pbw-jugable-${{ github.ref }}
-  cancel-in-progress: true
+  group: pbw-jugable-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   ipa:
     runs-on: macos-26
@@ -98,13 +98,13 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.redskystudios.pbw"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
-          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_4_0_SIN_FIRMAR.ipa" Payload)
-          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_4_0_SIN_FIRMAR.ipa" > /dev/null
+          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/PBW_0_4_1_SIN_FIRMAR.ipa" Payload)
+          /usr/bin/unzip -t "$GITHUB_WORKSPACE/PBW_0_4_1_SIN_FIRMAR.ipa" > /dev/null
       - name: Publicar IPA
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: PBW-0.4.0-IPA
-          path: PBW_0_4_0_SIN_FIRMAR.ipa
+          name: PBW-0.4.1-IPA
+          path: PBW_0_4_1_SIN_FIRMAR.ipa
           if-no-files-found: error
           retention-days: 7
   web:
@@ -134,7 +134,7 @@ jobs:
       - name: Empaquetar sitio sin publicar
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: PBW-0.4.0-Web
+          name: PBW-0.4.1-Web
           path: build/web/
           if-no-files-found: error
           retention-days: 7

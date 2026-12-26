@@ -37,6 +37,8 @@ func run():
 	g.follow=false
 	await photo("06-jardin")
 	g.act("Mapa")
+	await process_frame
+	print("Mapa ",g.tray.get_global_rect())
 	await photo("07-mapa")
 	g.act("Noche")
 	g.act("Lluvia")

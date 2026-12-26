@@ -15,6 +15,11 @@ var beat=-1
 func install(g):
 	viewport=SubViewport.new()
 	viewport.disable_3d=true
+	var panel=g.rooms.screen
+	panel.mesh=QuadMesh.new()
+	panel.mesh.size=Vector2(3.28,1.96)
+	panel.scale=Vector3.ONE
+	panel.position.z=.108
 	viewport.size=Vector2i(480,288)
 	viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	g.add_child(viewport)

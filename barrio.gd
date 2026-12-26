@@ -347,7 +347,8 @@ func tick(dt):
 		h.mood.fog_light_color=sky_mat.sky_horizon_color
 		moon.visible=day<.45
 		for s in stars:s.visible=moon.visible
-		for l in lamps:l.light_energy=(1.25-.8*day) if g.lamp else 0.
+		var power=.45 if RenderingServer.get_current_rendering_method()=="gl_compatibility" else 1.
+		for l in lamps:l.light_energy=power*(1.25-.8*day) if g.lamp else 0.
 		g.sound.weather.volume_db=linear_to_db(maxf(.00001,g.ambient*(.91 if p.z>3.2 else .34)))
 	for i in wet.size():
 		var n=wet[i]

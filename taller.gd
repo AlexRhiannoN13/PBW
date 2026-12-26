@@ -173,11 +173,12 @@ func build():
 func atmosphere(t,h,rain,lamp):
 	var light=clampf(.5+.65*sin((h-6)*PI/12),0,1)*(0.72 if rain else 1.0)
 	mood.background_color=Color("312c59").lerp(Color("ffe3d1"),light)
-	mood.ambient_light_energy=.36+.35*light
+	var web=RenderingServer.get_current_rendering_method()=="gl_compatibility"
+	mood.ambient_light_energy=(.24+.17*light) if web else (.36+.35*light)
 	mood.ambient_light_color=Color("ada7f2").lerp(Color("fff1ef"),light)
-	sun.light_energy=.12+.66*light
+	sun.light_energy=(.06+.30*light) if web else (.12+.66*light)
 	sun.rotation_degrees.y=-42+3*h
-	bulb.light_energy=2.3 if lamp else 0
+	bulb.light_energy=(.69 if web else 2.3) if lamp else 0
 	for i in drops.size():
 		drops[i].visible=rain
 		if rain:
