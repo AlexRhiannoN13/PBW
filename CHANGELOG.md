@@ -1,3 +1,13 @@
+# PBW 0.5.0 · compilación 10
+
+Se trasladó la heladería al barrio junto a la plaza, el café y la veterinaria. El súper tiene ocho sectores y 32 productos. Se agregaron la caja, bolsas o entrega, mochila, guardado por tipo, cocina de dos ingredientes, vajilla, editor, pausa, primera persona y estaciones.
+
+La compilación 10 distingue los locales con estantes, letreros y mesas, oculta copas cercanas a la cámara, agrega una acción por proximidad, refleja el tono de piel en el vestidor y anima el agua de la pileta. La mezcla de pasos distingue interiores y exterior. La televisión permite invitar a Luma.
+
+---
+
+## Archivo de versiones anteriores
+
 # 0.4.2 · 8
 
 - Ajustes de cámara y menús 4:3, ocultamiento de copas, vuelo por altura y descarga web del ZIP.

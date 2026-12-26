@@ -1,3 +1,13 @@
+# PBW 0.5.0 · compilación 10
+
+Siguiente prueba en dispositivo: verificar el gesto de cámara al cruzar puertas, la altura de los botones en iPad, los pasos con parlantes, la llegada al súper y el guardado antes y después de caja. Priorizar lo que impida completar una acción sin ayuda.
+
+Después, ampliar la casa y las actividades de cada producto. Añadir carriles, más rutinas y encuentros de vecinos, animación de servicio y recetas específicas. Medir antes de sumar nuevos barrios.
+
+---
+
+## Archivo de versiones anteriores
+
 # Siguientes entregas
 
 1. Medir en el iPhone y el iPad, validar el guardado tras interrupciones y corregir la ergonomía de los puntos de interacción.

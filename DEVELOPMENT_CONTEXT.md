@@ -1,3 +1,11 @@
+# PBW 0.5.0 · compilación 10
+
+La base de juego es la rama mora-casa-04, revisión d400c7e. La rama mora-ciudad-05 contiene el primer recorrido en 97c3321 y la revisión gráfica y funcional 8bd273b. Las carpetas de evidencia no incluyen información personal de partidas. La distribución nativa requiere firma para instalación. Mantener separado el identificador de compilación de la versión interna del JSON.
+
+---
+
+## Archivo de versiones anteriores
+
 # Continuidad
 
 La base iOS proviene de mora-casa-03, revisión b12f21f604fd96e55e54456818186b18ce510a0c. La primera revisión jugable 0.4.0 de mora-casa-04 es 36a1b5dd61640fa088d617d6f7b31223af199df0. El prototipo anterior en Three.js fue una referencia, sin dependencia de su rasterizador.

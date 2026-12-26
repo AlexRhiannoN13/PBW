@@ -1,3 +1,16 @@
+# PBW 0.5.0 · compilación 10
+
+- La casa mantiene las cuatro habitaciones y el patio. Quedan pendientes una planta más amplia, más interiores y carga por zonas.
+- Bici y auto comparten la navegación de Mora. Pueden atravesar visualmente obstáculos estrechos. El auto aparece al salir. Quedan pendientes tránsito, espera y estacionamiento.
+- Las compras se clasifican en un inventario doméstico. El envío es instantáneo. Los productos de limpieza y electrodomésticos se pueden guardar, todavía faltan sus funciones individuales. Hay dibujos compartidos entre algunos productos.
+- La selección de estación es manual. Las visitas veterinarias usan efectos breves y Coco sigue a Luma sin navegación independiente. Los vecinos repiten rutas o atienden sus puestos. La atención en la heladería usa botones y animación de comer. Falta una entrega de mano a mano.
+- Al cocinar se muestran los ingredientes en la mesa. El temporizador devuelve la mezcla si se pasa. La preparación clásica de pera sigue disponible por separado. El lavado y el guardado se resuelven con acciones breves.
+- Probar con atención el giro en primera persona junto a paredes y las superposiciones del carrito. La simulación local no valida el rendimiento gráfico móvil. No hay nube ni transferencia automática de una plataforma a otra.
+
+---
+
+## Archivo de versiones anteriores
+
 # Límites de 0.4.0
 
 - La carrera usa articulación procedural. No hay skin, IK, cabello simulado ni ciclos de captura de movimiento.
