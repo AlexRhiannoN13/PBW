@@ -464,12 +464,20 @@ func pool():
 	mat.shader=Shader.new()
 	mat.shader.code="""shader_type spatial;
 	uniform float reloj;
+	uniform vec2 centro;
+	uniform float fuerza;
 	void fragment(){
 		vec2 p = (INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xz;
 		float a = sin(p.x*5.0+reloj*1.8+sin(p.y*5.0))+cos(p.y*7.0-reloj+p.x*2.0);
 		ALBEDO=mix(vec3(0.035,0.47,0.67),vec3(0.35,0.91,0.94),0.46+a*0.21);
 		ALBEDO+=vec3(0.27)*smoothstep(1.72,1.97,a);
-		ROUGHNESS=0.24;
+		float r=distance(p,centro);
+		float ripple=sin(r*17.-reloj*6.)*exp(-r*1.7)*fuerza;
+		NORMAL=normalize(NORMAL+vec3(.045*a+ripple*.21,.01,.056*cos(p.x*8.+reloj)));
+		float rim=pow(1.-max(dot(NORMAL,VIEW),0.),3.);
+		ALBEDO+=vec3(.35,.55,.62)*(rim+.24*ripple);
+		ROUGHNESS=.16;
+		ALPHA=.36+rim*.4+.036*a;
 	}"""
 	w.water.material_override=mat
 

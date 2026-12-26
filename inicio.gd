@@ -42,7 +42,7 @@ func title(s):
 func main():
 	clear()
 	title("El mundo de Mora")
-	var sub=label(card,"✦    "+names[g.store.slot]+"    •    Una tarde en el barrio    ✦",22,"fff5da")
+	var sub=label(card,"✦    "+names[g.store.slot]+"    •    La casa de Mora    ✦",22,"fff5da")
 	sub.add_theme_stylebox_override("normal",g.skin("57395be5"))
 	g.button(card,"Continuar" if FileAccess.file_exists(g.store.FILE) or g.store.read_save().size()>0 else "¡A jugar!",g.act.bind("Inicio"),"ffdd89")
 	g.button(card,"Mis mundos",profiles,"fbc9d9")
@@ -89,8 +89,8 @@ func adjust(k):
 	settings()
 func notes():
 	clear()
-	title("Una tarde en el barrio")
-	for line in ["Caminá con el mando. Arrastrá el cielo para girar.","Tocá un objeto para acercarte y usarlo.","Poné muebles y tocá uno para volver a editarlo.","Tocá Mochila → Recetario para preparar pizza.","Para Mora, con amor de tu tío Alex  ♥","PBW   •   Godot Engine   •   godotengine.org/license"]:
+	title("La casa de Mora")
+	for line in ["Mapa → Playroom o Gimnasio para subir.","Tocá un objeto para acercarte y usarlo.","Poné muebles y tocá uno para volver a editarlo.","Tocá Mochila → Recetario para preparar pizza.","Para Mora, con amor de tu tío Alex  ♥","PBW   •   Godot Engine   •   godotengine.org/license"]:
 		var l=label(card,line,20,"fff2e1")
 		l.add_theme_stylebox_override("normal",g.skin("49355bef"))
 	g.button(card,"Volver",main)

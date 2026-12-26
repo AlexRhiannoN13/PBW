@@ -1,0 +1,843 @@
+extends Node3D
+# Coordinates of the stair landings and the finished upper floor.
+const Y=4.12
+const FOOT=Vector3(15.7,.055,4.5)
+const TOP=Vector3(9.6,Y+.055,4.5)
+const BED_EXIT=Vector3(-3.4,.055,.08)
+var g
+var h
+var w
+var loft
+var shell
+var stairs
+var upper=false
+var climbing=false
+var pending=""
+var stations={}
+var goals={}
+var graph=AStarGrid2D.new()
+var activity=""
+var clock=0.
+var rest_mix=0.
+var bed_color=0
+var chair
+var typing
+var monitor
+var crank
+var belt=[]
+var ball
+var floatie
+var ride=false
+var wet=0.
+var waves=[]
+var foam=[]
+var sway=[]
+var solids=[]
+var accent=["f992ac","7acdc3","f9c762","9086d6","e27b64"]
+var linen=[]
+var screen
+var roof
+var next_key=0.
+var last_room=null
+var patio_lights=[]
+
+func b(n,x,y,z,a,d,f,c):return h.box(n,x,y,z,a,d,f,c)
+func e(n,x,y,z,a,d,f,c):return h.pod(n,x,y,z,a,d,f,c)
+func node(n,x,y,z):return w.group(n,x,y,z)
+func hoop(n,p,r,t,c):
+	var m=MeshInstance3D.new()
+	m.mesh=TorusMesh.new()
+	m.mesh.inner_radius=r-t
+	m.mesh.outer_radius=r+t
+	m.mesh.rings=28
+	m.mesh.ring_segments=10
+	m.material_override=h.paint(c,.3)
+	m.position=p
+	n.add_child(m)
+	return m
+
+func setup(game):
+	g=game
+	h=g.home
+	w=g.world
+	bedroom()
+	kitchen()
+	yard()
+	architecture()
+	upstairs()
+	details()
+	for a in [g.mora,g.luma]:a.rebuild()
+
+func bear(n,p,s):
+	var root=node(n,p.x,p.y,p.z)
+	root.scale=Vector3.ONE*s
+	e(root,0,.28,0,.52,.61,.46,"bd7951")
+	e(root,0,.65,0,.65,.57,.56,"dc9464")
+	for sign_x in [-1,1]:
+		e(root,.24*sign_x,.87,0,.23,.23,.15,"ba714d")
+		e(root,.24*sign_x,.87,.06,.15,.15,.06,"ffb795")
+		e(root,.135*sign_x,.69,.249,.064,.089,.058,"3c2339")
+		e(root,.21*sign_x,.12,.15,.24,.25,.26,"edb481")
+		e(root,.26*sign_x,.35,0,.16,.3,.19,"c3805a").rotation.z=sign_x*.5
+	e(root,0,.57,.259,.3,.18,.11,"ffdda4")
+	e(root,0,.61,.31,.09,.063,.04,"4c2940")
+	return root
+
+func shelf(n,x,y,z):
+	b(n,x,y,z,2.28,.11,.51,"b86d4e")
+	for s in [-1,1]:b(n,x+s*.87,y-.17,z,.11,.26,.36,"ffe0b1")
+	for i in 6:
+		var height=.34+.16*cos(i*4.)+.12
+		b(n,x-.94+i*.17,y+.06+height*.5,z,.15,height,.33,accent[i%5])
+		b(n,x-.94+i*.17,y+.19,z+.17,.15,.045,.02,"fff6d9")
+	bear(n,Vector3(x+.64,y+.06,z),.83)
+
+func star(n,p,s):
+	var core=node(n,p.x,p.y,p.z)
+	for i in 5:
+		var a=i*TAU/5.
+		e(core,-sin(a)*s,cos(a)*s,0,s*1.3,s*2.2,.09,"ffce56").rotation.z=a
+	e(core,0,0,.015,s*2.1,s*2.1,.1,"ffe37c")
+	return core
+
+func bedroom():
+	var bed=h.items.Cama
+	# Bed mesh has local mattress height .68, inherited scale 1.16.
+	e(bed,0,.729,-.59,1.39,.18,.68,"fff4df")
+	for s in [-1,1]:
+		e(bed,s*.54,.789,-.61,.38,.29,.53,"ffc5cc")
+		b(bed,s*.79,.49,.98,.13,.92,.12,"ffc79c")
+		e(bed,s*.79,.98,.98,.19,.19,.19,"ffcf74")
+	star(bed,Vector3(0,1.25,-.955),.122)
+	var quilt=g.decor.blankets
+	quilt.scale=Vector3(1.73,.23,1.31)
+	for i in 6:
+		var q=e(bed,(i-2.5)*.268,.79,.32,.46,.15,1.25,"ff99b9")
+		linen.append(q)
+	for i in 5:
+		linen.append(e(bed,(i-2)*.27,.85,.27,.095,.04,.096,"fff2b6"))
+	shelf(h.wall,2.93,2.56,-2.87)
+	for i in 9:
+		var x=i*.96-3.84
+		var drop=.32+.23*cos(i*1.6)
+		b(h.wall,x,3.72-drop*.5,-2.7,.019,drop,.019,"bc7659")
+		star(h.wall,Vector3(x,3.66-drop,-2.7),.078)
+	for s in [-1,1]:
+		b(h.wall,s*1.49,2.39,-2.78,.094,1.88,.09,"fff2d7")
+		for i in 3:
+			var hang=e(h.wall,s*(1.42+i*.137),2.33,-2.68,.28,2.17,.22,["df658e","ff93b3","f87994"][i])
+			hang.rotation.z=-s*.10
+		e(h.wall,s*1.64,2.01,-2.56,.58,.13,.2,"ffcb62")
+	for i in 7:
+		e(h.wall,-.91+i*.29,1.36,-2.81,.26,.24,.27,"619d74")
+		e(h.wall,-.91+i*.29,1.52+.09*sin(i),-2.78,.19,.2,.18,accent[i%5])
+	b(h.wall,0,1.22,-2.84,2.51,.19,.44,"ffd298")
+	var rug=node(self,0,.047,.52)
+	for i in 24:
+		var a=i*TAU/24.
+		e(rug,1.98*cos(a),0,1.41*sin(a),.57,.022,.51,"ffd9a8")
+	bear(h.items.Dibujo,Vector3(-.74,.86,.04),.56)
+	for i in 4:
+		b(h.items.Dibujo,.64,.85+i*.067,.21,.5,.062,.33,accent[i])
+	# Add visible grain to the boards, with a shared shader.
+	var timber=Shader.new()
+	timber.code="""shader_type spatial;
+	varying vec3 wp;
+	void vertex(){wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+	void fragment(){
+	vec2 p=wp.xz;
+	float f=sin(p.y*84.+sin(p.x*3.+p.y*7.)*1.7+sin(p.x*8.+p.y*15.)*.5);
+	float tone=fract(sin(floor(p.y*2.5)*143.)*453.);
+	ALBEDO=mix(vec3(.64,.32,.16),vec3(.96,.62,.35),.42+tone*.36+.058*f);
+	ROUGHNESS=.73;}"""
+	var mat=ShaderMaterial.new()
+	mat.shader=timber
+	for n in h.get_children():
+		if n is MeshInstance3D and is_equal_approx(n.scale.x,2.394):n.material_override=mat
+
+func kitchen():
+	chair=node(self,9,0,-1.72)
+	for x in [-1,1]:
+		for z in [-1,1]:b(chair,x*.25,.26,z*.23,.083,.51,.083,"96654e")
+	e(chair,0,.54,0,.82,.19,.76,"f09884")
+	e(chair,0,.86,.32,.79,.69,.16,"f5b08a")
+	var pc=h.items.Compu
+	typing=node(pc,0,1.51,-.186)
+	b(typing,0,0,.041,1.13,.68,.03,"fff4e0")
+	for i in 4:b(typing,-.18,.206-i*.117,.067,.63,.056,.012,accent[i])
+	monitor=b(typing,-.47,-.24,.071,.024,.083,.014,"725975")
+	typing.hide()
+	g.city.sections.Compu=Vector3(9,0,-1.22)
+	shelf(w.rear.back(),2.95,2.62,-2.76)
+	var table=h.items.Comedor
+	for s in [-1,1]:
+		var p=Vector3(s*.73,.93,0)
+		e(table,p.x,p.y,0,.53,.065,.53,"fffbeb")
+		hoop(table,p+Vector3.UP*.033,.21,.013,"59bcb1")
+		b(table,p.x+s*.31,.948,0,.042,.03,.35,"b9d1dc")
+		e(table,p.x+s*.31,.95,-.16,.096,.044,.13,"d8e4eb")
+		e(table,p.x,1.06,-.4,.21,.33,.2,"f1c778")
+		hoop(table,Vector3(p.x,1.205,-.4),.078,.018,"fff5cd")
+	for i in 9:
+		var drop=e(h.items.Bacha,0,1.2,0,.115,.1,.115,"e5fdff")
+		drop.hide()
+		foam.append(drop)
+	for i in 4:
+		var jar=node(h.items.Tabla,-.76+i*.32,1.1,-.4)
+		b(jar,0,.16,0,.26,.32,.24,accent[i])
+		b(jar,0,.34,0,.27,.06,.25,"96614b")
+		e(jar,0,.17,.122,.17,.13,.024,"fff5db")
+
+func bed_tick(dt):
+	var asleep=g.rest and not g.sitting
+	rest_mix=move_toward(rest_mix,1. if asleep else 0.,dt*1.02)
+	var u=smoothstep(0.,.77,rest_mix)
+	var cover=smoothstep(.56,1.,rest_mix)
+	var q=g.decor.blankets
+	q.position=Vector3(0,.74+.192*cover,.45-.165*cover)
+	for i in linen.size():
+		var n=linen[i]
+		n.position.z=q.position.z+.066
+		n.position.y=q.position.y+.036+.102*cover*cos(n.position.x*2.3)+.01*cover*sin(g.time*3)
+		if i<6:n.material_override=q.material_override
+		else:n.position.y+=.089
+	if rest_mix>0:
+		var m=g.mora
+		var target=h.items.Cama.to_global(Vector3(0,.68,.09))
+		m.position=BED_EXIT.lerp(target,u)
+		m.body.rotation=Vector3(-PI*.5*u,0,0)
+		m.body.position=Vector3(0,lerpf(m.base.y,.235,u)+.009*sin(g.time*3),0)
+		m.head.rotation.x=-.18*u
+		m.eyes.scale.y=lerpf(1.,.06,smoothstep(.47,.88,rest_mix))
+		m.rotation.y=0
+		for i in 2:m.limbs[i].rotation.x=-.52*sin(PI*u)
+		if rest_mix==1.:g.world.energy=minf(1.,g.world.energy+dt*.054)
+
+func work(dt):
+	clock+=dt
+	var m=g.mora
+	typing.visible=activity=="Compu"
+	if typing.visible:
+		monitor.position.x=-.48+fmod(clock*.83,.97)
+		monitor.visible=sin(clock*13)>-.55
+		for i in 2:
+			m.limbs[i].rotation.x=-1.68+.095*sin(clock*17+i*PI)
+			m.limbs[i].rotation.z=-.39 if i==0 else .1*sin(clock*5+i)
+		m.head.rotation.x=.1+.07*cos(clock*3)
+		if clock>next_key:
+			g.sound.play("tecla")
+			next_key=clock+.21
+		if clock>5.:
+			end_action()
+			g.vida.games.desktop()
+	for i in foam.size():
+		var f=foam[i]
+		f.visible=g.rooms.flow>0
+		if f.visible:f.position=Vector3(.34*cos(i*5),1.14+fmod(clock*.45+i*.17,.39),.2*sin(i*3))
+
+func architecture():
+	# Replace the middle pair of roofs with a full floor and a balcony.
+	for i in [1,2]:
+		for child in w.canopy[i].get_children():
+			if child.position.y>4:child.hide()
+	shell=node(self,4.8,Y,0)
+	roof=node(shell,0,3.6,0)
+	for j in 2:
+		var x=j*9.6-4.8
+		var c=["ffc2b4","94cfce"][j]
+		b(shell,x,1.72,3.2,9.58,3.44,.17,c)
+		for s in [-1,1]:
+			var win=node(shell,x+s*2.36,1.74,3.34)
+			b(win,0,0,0,2.82,2.26,.15,"fff2d1")
+			for a in [-1,1]:
+				b(win,a*1.66,0,.02,.49,2.22,.15,"506e8e")
+				for i in 7:b(win,a*1.66,i*.28-.84,.11,.41,.086,.07,"92a7be")
+				for t in [-1,1]:b(win,.65*a,.51*t,.09,1.21,.95,.05,"ffda86")
+			b(win,0,-1.12,.19,3,.23,.47,"e29774")
+			for i in 10:e(win,i*.27-1.2,-.91,.24,.32,.34,.31,accent[i%5])
+		for s in [-1,1]:
+			var slope=node(roof,x,1.16,s*1.81)
+			slope.rotation.x=s*.51
+			b(slope,0,0,0,9.79,.21,4.27,"535f89")
+			for i in 10:b(slope,0,.134,i*.412-1.86,9.79,.082,.118,"7988af")
+			b(slope,0,-.06,s*2.15,9.84,.32,.13,"ffedcb")
+	b(shell,0,0,3.24,19.52,.25,.38,"fff5df")
+	b(shell,4.8,1.55,3.38,1.59,3.07,.12,"fff4ce")
+	b(shell,4.8,1.47,3.48,1.37,2.91,.1,"4d9b9b")
+	b(shell,4.8,1.98,3.56,1.09,1.21,.06,"ffe7b2")
+	e(shell,5.28,1.22,3.61,.12,.14,.15,"ffcb6a")
+	# Projecting gable with a round attic window.
+	for i in 14:
+		b(shell,-4.8,3.42+i*.155,3.44,5.91-i*.41,.158,.58,"f4ad94")
+	for s in [-1,1]:
+		b(shell,-4.8+s*1.52,4.55,3.47,3.96,.21,1.69,"56688a").rotation.z=-.65*s
+		b(shell,-4.8+s*1.52,4.47,4.33,3.96,.17,.17,"fff3d3").rotation.z=-.65*s
+	e(shell,-4.8,4.19,3.79,1.32,1.32,.15,"ffe6a1")
+	hoop(shell,Vector3(-4.8,4.19,3.91),.645,.082,"fff5d4").rotation.x=PI/2
+	b(shell,-4.8,4.19,3.95,.09,1.29,.08,"fff5dd")
+	b(shell,-4.8,4.19,3.95,1.28,.09,.08,"fff5dd")
+	for i in 2:
+		var light=OmniLight3D.new()
+		shell.add_child(light)
+		light.position=Vector3(i*9.6-4.8,1.9,4.4)
+		light.light_color=Color("ffba72")
+		light.omni_range=5.2
+		patio_lights.append(light)
+	for s in [-1,1]:
+		b(shell,s*9.6,1.78,0,.18,3.58,6.52,"f7cdad")
+		for i in 8:b(roof,s*9.6,.24*i,0,.2,.25,6.45-i*.76,"fff1d3")
+	# Front stair, approached from the kitchen side of the garden.
+	stairs=node(self,0,0,0)
+	h.items["Escalera"]=stairs
+	g.city.sections["Escalera"]=FOOT
+	w.solid(13.15,4.5,4.05,1.44)
+	for i in 18:
+		var x=15.12-i*.287
+		var y=Y*(i+1)/18.
+		b(stairs,x,y-.118,4.5,.295,.233,1.52,"ffd8ad")
+		b(stairs,x,y-.038,4.5,.33,.073,1.6,"ac694b")
+		if i%2==0:b(stairs,x,y+.44,5.23,.076,.93,.08,"fff1ce")
+	b(stairs,12.68,3.06,5.23,6.6,.13,.14,"a75f4b").rotation.z=-.674
+	b(stairs,9.52,Y-.12,4.16,1.39,.23,2.28,"b87f60")
+	for i in 5:b(stairs,8.87,Y+.39,3.41+i*.42,.09,.94,.08,"ffe4bc")
+	b(stairs,8.87,Y+.9,4.2,.14,.13,1.97,"9b6144")
+	for i in 7:
+		var n=node(stairs,10.7+i*.69,1.24,5.32)
+		e(n,0,0,0,.14,.19,.16,"ffd481")
+		n.position.y=4.4-i*.54
+	for s in [-1,1]:
+		var wing=node(w.canopy[1],s*4.36,0,.66)
+		b(wing,0,1.91,0,.24,3.82,.26,"fff6d9")
+		b(wing,0,.4,0,.47,.8,.49,"d1846c")
+		b(wing,0,3.79,0,.61,.23,.54,"c87865")
+	b(w.canopy[1],0,3.96,.52,9.66,.21,1.32,"546387")
+
+func station(k,x,z,width,depth,approach):
+	var n=node(loft,x,0,z)
+	stations[k]=n
+	h.items[k]=n
+	goals[k]=Vector3(x,Y+.055,z+approach)
+	if width>0:solids.append(Rect2(x-width*.5-.28,z-depth*.5-.28,width+.56,depth+.56))
+	return n
+
+func upstairs():
+	loft=node(self,0,Y,0)
+	for i in 16:b(loft,4.8,-.094,i*.4-3,19.2,.18,.395,["e8ac80","f7c79a","f5bd8c"][i%3])
+	for j in 2:
+		var x=j*9.6
+		b(loft,x,1.69,-3.21,9.6,3.42,.18,["ffcfca","a9dbce"][j])
+		for i in 16:b(loft,x-4.55+i*.6,1.74,-3.1,.19,3.22,.04,"ffe3c2" if j==0 else "bde9db")
+		for y in [.14,3.3]:b(loft,x,y,-3.05,9.6,.2,.21,"fff4dc")
+		for i in 9:star(loft,Vector3(x+i-4,2.97-.22*cos(i),-2.98),.067)
+		for s in [-1,1]:
+			b(loft,x+s*4.66,.36,0,.15,.72,6.34,"fff2d3")
+		e(loft,x,.024,0,7.1,.05,4.73,"fff4ce")
+		e(loft,x,.045,0,6.79,.05,4.46,["ed88b4","69c0c4"][j])
+	# Leave an opening in the divider.
+	for n in loft.get_children():
+		if abs(n.position.x-4.8)<.21 and is_equal_approx(n.position.y,.36):n.hide()
+	for s in [-1,1]:
+		b(loft,4.8,1.52,s*2.24,.18,3.04,1.91,"fff4db")
+		solids.append(Rect2(4.42,s*2.24-1.18,.76,2.36))
+	var n=station("Cine",0,-2.46,3.4,.92,1.27)
+	b(n,0,.47,0,3.33,.87,.86,"ce8359")
+	for i in 3:b(n,i-1,.49,.44,.91,.63,.064,accent[i])
+	b(n,0,1.79,0,3.09,1.81,.15,"343052")
+	screen=b(n,0,1.79,.09,2.94,1.67,.024,"6e6099")
+	screen.mesh=QuadMesh.new()
+	n=station("Mandos",2.64,-2.23,1.18,1.,1.08)
+	b(n,0,.46,0,1.16,.88,.77,"82bebe")
+	for s in [-1,1]:
+		e(n,s*.23,1,0,.41,.22,.49,accent[int(s+1)])
+		for a in [-1,1]:e(n,s*.23+a*.08,1.11,0,.082,.073,.077,"442750")
+	n=station("Caballete",-3.24,-2.16,1.48,1.,1.21)
+	for s in [-1,1]:b(n,s*.44,.96,0,.11,2.03,.12,"c37852").rotation.z=s*.2
+	b(n,0,1.42,.1,1.6,1.15,.09,"fff4cf")
+	g.studio.face(n,1.46,.93,Vector3(0,1.42,.158))
+	n=station("Oso",-3,1.72,1.1,1.,-1.02)
+	bear(n,Vector3.ZERO,1.47)
+	n=station("Sillón",.24,1.91,2.94,1.22,-1.18)
+	e(n,0,.42,0,3.,.91,1.31,"af6482")
+	for s in [-1,1]:
+		e(n,s*.69,.69,0,1.55,.32,1.33,"ffadbf")
+		e(n,s*.72,1.01,.47,1.62,1.14,.49,"ef879f")
+		e(n,s*1.02,1.09,.21,.54,.58,.26,"ffe188").rotation.z=.35*s
+	n=station("Pedales",6.47,-1.76,1.36,1.93,1.59)
+	for s in [-1,1]:
+		b(n,0,.12,s*.68,1.03,.18,.18,"464a73")
+		b(n,0,.56,s*.64,.135,.94,.14,"f09276")
+	b(n,0,.5,0,.19,.15,1.46,"69bdd1")
+	e(n,0,.98,.52,.6,.19,.46,"504785")
+	b(n,0,1.14,-.56,.9,.14,.16,"553d69")
+	crank=node(n,0,.47,.07)
+	hoop(crank,Vector3.ZERO,.315,.063,"ffe6c3").rotation.z=PI/2
+	for s in [-1,1]:b(crank,s*.21,.26*s,0,.42,.071,.18,"58416e")
+	n=station("Cinta",9.4,-1.48,1.55,2.55,1.87)
+	b(n,0,.16,0,1.55,.29,2.5,"3d4565")
+	for i in 12:belt.append(b(n,0,.316,0,1.34,.035,.146,"7996aa"))
+	for s in [-1,1]:b(n,s*.69,.83,-.9,.11,1.36,.12,"e18b6b")
+	b(n,0,1.52,-.9,1.53,.18,.23,"354866")
+	n=station("Yoga",12.39,-1.24,1.42,2.47,1.84)
+	b(n,0,.074,0,1.57,.11,2.72,"aa80d5")
+	for j in 7:b(n,0,.134,j*.33-1,1.48,.012,.027,"eedbff")
+	n=station("Rebote",12.26,1.84,1.22,1.2,-1.08)
+	ball=e(n,0,.62,0,1.26,1.26,1.26,"f29274")
+	n=station("Baile",6.78,1.84,0.,0.,0.)
+	e(n,0,.069,0,2.2,.08,2.2,"ffe38e")
+	star(n,Vector3(0,.117,0),.25).rotation.x=PI/2
+	n=station("Bajar",9.6,3.08,0.,0.,-.68)
+	b(n,0,.06,0,1.18,.11,.52,"db8664")
+	w.sign_at(n,"Bajar",0,.39,0,.007)
+	update_navigation()
+	loft.hide()
+
+func update_navigation():
+	var obstacles=solids.duplicate()
+	for d in g.furniture.data:
+		if not d.get("upper",false):continue
+		var half=g.furniture.SIZES[int(d.k)]*.5+.26
+		obstacles.append(Rect2(d.x-half,d.z-half,half*2,half*2))
+	graph.region=Rect2i(-22,-14,93,29)
+	graph.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	graph.update()
+	graph.fill_solid_region(graph.region,false)
+	for i in range(-22,71):
+		for j in range(-14,15):
+			var p=Vector2(i*.2,j*.2)
+			for r in obstacles:
+				if r.has_point(p):graph.set_point_solid(Vector2i(i,j));break
+
+func go_top(k,p):
+	end_action()
+	var m=g.mora
+	var dest=goals.get(k,p)
+	var start=Vector2i(roundi(m.position.x*5),roundi(m.position.z*5))
+	var end=Vector2i(roundi(dest.x*5),roundi(dest.z*5))
+	if not graph.is_in_boundsv(end) or graph.is_point_solid(end):return
+	var ids=graph.get_id_path(start,end)
+	if ids.is_empty():return
+	m.pose("",0)
+	for id in ids:m.path.append(Vector3(id.x*.2,Y+.055,id.y*.2))
+	m.speed=3.4
+	g.busy=k
+	g.follow=true
+	g.free_cam=false
+
+func travel(k=""):
+	if climbing:return
+	if upper:
+		pending=k
+		go_top("Bajar",goals.Bajar)
+	else:
+		g.wake()
+		pending=k
+		g.mora.go(FOOT,true)
+		g.busy="Escalera"
+
+func cross():
+	var m=g.mora
+	climbing=true
+	m.velocity=Vector2.ZERO
+	m.speed=2.89
+	var path=PackedVector3Array([FOOT])
+	for i in 18:path.append(Vector3(15.12-i*.287,Y*(i+1)/18.+.055,4.5))
+	path.append(TOP)
+	path.append(goals.Bajar)
+	if upper:path.reverse()
+	m.path=path
+	g.busy="Llegada"
+	g.autofocus()
+	g.radius=13
+	g.pitch=.43
+
+func landing():
+	climbing=false
+	upper=not upper
+	var k=pending
+	pending=""
+	g.autofocus()
+	if upper:
+		g.say("Playroom y gimnasio · tocá un objeto")
+		if k in goals:go_top("",goals[k])
+	elif k in ["Dormir","Ropa","Luma","Manos","TV"]:g.act(k)
+	elif k!="":g.vida.go(k)
+
+func end_action():
+	if activity!="" and last_room is Vector3:g.mora.position=last_room
+	if activity=="Rebote":
+		ball.scale.y=1.26
+		ball.position.y=.63
+	activity=""
+	g.mora.pose("",0)
+
+func use(k):
+	var m=g.mora
+	if k in doors:
+		var frame=doors[k][0]
+		frame.set_meta("manual",not frame.get_meta("manual"))
+		g.sound.play("madera")
+		return true
+	if k=="Preparar pizza":
+		practice=1.2
+		m.rotation.y=PI/2 if g.vida.afternoon.d.stage>=5 else PI
+		g.sound.play("madera")
+		return true
+	if k in ["Patear","Arco","Lanzar","Aro"]:
+		var i=int(k in ["Lanzar","Aro"])
+		if fields[i][2]>0:return true
+		m.rotation.y=0
+		fields[i][2]=.001
+		m.pose("Saltar" if i else "Bailar",.64)
+		g.sound.play("madera")
+		g.world.fun=1.
+		g.yaw=PI
+		return true
+	if k=="Xilófono":
+		var bar=toys[int(note)%7]
+		g.sound.play("timbre")
+		g.sound.fx.pitch_scale=.7+.12*fmod(note,7.)
+		note+=1
+		bar.position.y=.41
+		bar.create_tween().tween_property(bar,"position:y",.51,.27)
+		m.rotation.y=PI
+		m.pose("Comer",.28)
+		return true
+	if k in ["Escalera","Bajar"]:cross();return true
+	if k=="Llegada":landing();return true
+	if k=="Compu" and activity=="Compu":g.vida.games.desktop();return true
+	if k not in stations and k not in ["Compu","Reposera","Flotador","Escalerilla"]:return false
+	if k=="Mandos":g.vida.games.console();return true
+	if k=="Caballete":g.draw_panel();return true
+	if k=="Cine":
+		m.rotation.y=PI
+		g.rooms.channel=2+posmod(g.rooms.channel-1,5)
+		g.rooms.update_tv()
+		screen.material_override=g.channel.mat
+		g.channel.last=-1.
+		return true
+	if k=="Oso":
+		var toy=stations[k]
+		g.create_tween().tween_property(toy,"rotation:y",toy.rotation.y+TAU,.84).set_trans(Tween.TRANS_SINE)
+		g.sound.play("gato")
+		m.pose("Saltar",.64)
+		return true
+	if k=="Flotador":ride=not ride;return true
+	if k=="Escalerilla":
+		m.go(Vector3(3,.055,4.79) if w.swimming else Vector3(3,.055,6.62))
+		return true
+	last_room=m.position
+	activity=k
+	clock=0.
+	next_key=0.
+	m.pose("Sentarse",99.)
+	m.rotation.y=PI
+	match k:
+		"Compu":m.position=Vector3(9,.54,-1.72)
+		"Reposera":m.position=Vector3(-4.14,.44,8.)
+		"Sillón":m.position=Vector3(.24,Y+.78,1.85);g.rooms.channel=2;screen.material_override=g.channel.mat
+		"Pedales":m.position=stations[k].global_position+Vector3(0,.95,.43)
+		"Rebote":m.position=stations[k].global_position+Vector3.UP*1.18
+		_:
+			m.pose("Bailar" if k=="Baile" else "",8.)
+			m.position=stations[k].global_position+Vector3.UP*(.32 if k=="Cinta" else .14)
+	g.world.fun=1.
+	return true
+
+func exercise():
+	var m=g.mora
+	var a=clock*5.
+	match activity:
+		"Pedales":
+			crank.rotation.x=-a
+			for i in 2:
+				m.limbs[i].rotation.x=-1.26
+				m.limbs[i+2].rotation.x=-.82+.58*sin(a+i*PI)
+		"Cinta":
+			for i in belt.size():belt[i].position.z=fposmod(.7*clock+i*.2,2.4)-1.2
+			for i in 4:m.limbs[i].rotation.x=.65*sin(a)*(1 if i in [0,3] else -1)
+			m.body.position.y+=.067*abs(sin(a))
+		"Yoga":
+			m.body.rotation.z=.36*sin(clock*1.7)
+			for i in 2:m.limbs[i].rotation.z=(1 if i else -1)*2.53
+		"Rebote":
+			var squash=.25*abs(sin(a))
+			ball.scale.y=1.26-squash
+			ball.position.y=ball.scale.y*.5
+			m.position.y=Y+1.19-squash
+		"Reposera":m.body.rotation.x=-.48
+	if activity in ["Pedales","Rebote","Cinta"] and clock>=next_key:
+		next_key=clock+.61
+		g.sound.play("pasto")
+	if clock>8 and activity in ["Pedales","Cinta","Yoga","Rebote","Baile"]:
+		end_action()
+		ball.scale.y=1.26
+		ball.position.y=.63
+
+func yard():
+	var basin=node(self,1,0,8)
+	b(basin,0,-1.12,0,7.3,.16,5.35,"368fbd")
+	for i in 18:
+		for j in 13:
+			b(basin,i*.4-3.4,-1.038,j*.4-2.4,.38,.022,.38,["68d1de","6bc4e1","91e2ef"][(i+j*7)%3])
+	for s in [-1,1]:
+		b(basin,3.6*s,-.53,0,.16,1.19,5.38,"5eb2cd")
+		b(basin,0,-.53,2.63*s,7.3,1.19,.16,"409bbb")
+		for i in 15:b(basin,i*.5-3.5,.047,s*2.72,.492,.135,.39,"fff2ca")
+		for i in 10:b(basin,s*3.56,.047,i*.5-2.25,.39,.135,.49,"f4d09e")
+	var ladder=h.group("Escalerilla",Vector3(3,0,5.3))
+	g.city.sections.Escalerilla=Vector3(3,0,5.1)
+	for s in [-1,1]:
+		var rail=hoop(ladder,Vector3(.43*s,.26,.06),.395,.054,"c2dfea")
+		rail.rotation.z=PI/2
+		b(ladder,.43*s,-.34,.45,.09,1.29,.09,"b6d7e5")
+	for i in 4:b(ladder,0,-.2*i,.44,.91,.09,.21,"bedbe9")
+	floatie=h.group("Flotador",Vector3(-.87,.18,8.68))
+	hoop(floatie,Vector3.ZERO,.63,.159,"ff7594")
+	for i in 8:e(floatie,.63*cos(i*PI/4),.113,.63*sin(i*PI/4),.22,.11,.22,"fff4dd")
+	for i in 3:waves.append(hoop(basin,Vector3.ZERO,.47,.014,"c0faff"))
+	var seat=h.group("Reposera",Vector3(-4.14,0,8),1.31,2.5)
+	g.city.sections.Reposera=Vector3(-5.1,0,8)
+	for i in 9:
+		var plank=b(seat,0,.43+maxi(i-5,0)*.16,i*.27-1.08,1.24,.13,.27,["ff8a81","fff1d8"][i%2])
+		if i>=5:plank.rotation.x=-.55
+	for s in [-1,1]:
+		for t in [-1,1]:b(seat,s*.49,.2,t*.61,.12,.46,.13,"916045")
+	var parasol=node(self,-5.93,0,9.31)
+	w.solid(-5.93,9.31,.18,.18)
+	b(parasol,0,1.45,0,.13,2.9,.13,"aa694d")
+	for i in 12:
+		var a=i*TAU/12
+		var blade=node(parasol,0,2.86,0)
+		blade.rotation.y=a
+		e(blade,0,0,.8,.92,.31,2.1,["ffb15c","fff4cc"][i%2]).rotation.x=.26
+	for tree in w.close_trees:
+		for s in [-1,1]:
+			var limb=node(tree,0,1.24,0)
+			b(limb,s*.46,.64,0,.21,1.61,.23,"945b4a").rotation.z=-s*.69
+			sway.append(limb)
+			for i in 4:e(limb,s*(1.05+.21*i),1.24+.4*sin(i*2),.8*cos(i),1.34,1.35,1.37,["93c959","5caa79","a9d373","ed9998"][i])
+
+func pool_tick(dt):
+	var m=g.mora
+	var p=m.position
+	var edge=minf(3.52-abs(p.x-1),2.53-abs(p.z-8))
+	var inside=edge>0 and not upper and not climbing
+	if inside!=w.swimming:g.sound.play("agua")
+	w.swimming=inside
+	wet=move_toward(wet,smoothstep(-.13,.69,edge) if inside else 0.,dt*3.8)
+	if not inside:ride=false
+	var t=g.time
+	w.water.material_override.set_shader_parameter("centro",Vector2(p.x,p.z))
+	w.water.material_override.set_shader_parameter("fuerza",wet*(.32+.68*m.gait))
+	if ride:floatie.position=p+Vector3.UP*.185
+	else:floatie.position.y=.166+.047*sin(t*2)
+	if wet>0:
+		m.body.position.y=lerpf(m.body.position.y,.24 if ride else -.041,wet)+.045*sin(t*3)
+		m.body.rotation.x=wet*(.12 if ride else .79+.31*m.gait)
+		for i in 2:
+			m.limbs[i].rotation.z=(1.16+.65*sin(t*5))*wet*(1 if i else -1)
+			m.limbs[i+2].rotation.x=wet*(-1.27 if ride else .59*sin(t*6+i*PI))
+		w.fun=1.
+	for i in 3:
+		var u=fmod(t*.77+i/3.,1.)
+		waves[i].visible=inside and edge>.45+u
+		if waves[i].visible:
+			waves[i].position=Vector3(p.x-1,.102,p.z-8)
+			waves[i].scale=Vector3(1+u*2,.29,1+u*2)
+
+func tick(dt):
+	detail_tick(dt)
+	bed_tick(dt)
+	work(dt)
+	exercise()
+	pool_tick(dt)
+	for i in sway.size():sway[i].rotation.z=.048*sin(g.time*1.48+i)
+	if upper:g.next_cat=g.time+2.
+	for light in patio_lights:light.light_energy=.86 if g.lamp or g.hour<7 or g.hour>18 else 0.
+
+func cut():
+	var p=g.mora.position
+	var external=p.z>5.65 and g.cam.position.z>4. and not upper
+	loft.visible=upper or (climbing and p.y>1.84)
+	shell.visible=external and not climbing
+	if shell.visible:
+		for canopy in w.canopy:canopy.show()
+	stairs.visible=upper or climbing or p.z>3.1 or g.free_cam
+	if upper or climbing:
+		for n in w.canopy:n.hide()
+		for n in w.walls:n.hide()
+		h.wall.hide()
+	if upper:
+		for n in w.rear:n.hide()
+
+func locked():
+	return climbing or (rest_mix>0 and not g.rest)
+
+func cancel():
+	practice=0.
+	if activity!="":end_action()
+	if rest_mix>0:g.rest=false
+
+func save_into(data):
+	data["piso"]=upper
+	data["manta"]=bed_color
+	if climbing:data.mora=g.vec(goals.Bajar if upper else FOOT)
+	elif activity!="" and last_room is Vector3:data.mora=g.vec(last_room)
+
+func restore(data):
+	upper=data.get("piso",false)==true
+	if upper:g.mora.position.y=Y+.055
+	bed_color=clampi(int(data.get("manta",0)),0,4)
+	g.decor.blankets.material_override=h.paint(accent[bed_color])
+
+var prep
+var dough
+var sauce
+var cheese
+var oven_pie
+var utensil
+
+
+var toys=[]
+var doors={}
+
+var fields=[]
+var practice=0.
+
+var note=0.
+
+func details():
+	# Sunburst rug, welcome lights, embroidery and mouldings.
+	for s in [-1,1]:
+		var lamp=node(h.wall,s*1.91,2.59,-2.76)
+		b(lamp,0,.44,0,.031,.89,.03,"744057")
+		e(lamp,0,0,0,.39,.45,.39,"ffbc6c")
+		hoop(lamp,Vector3(0,-.14,0),.17,.034,"ffd585")
+		for i in 3:
+			b(w.canopy[1],s*(1.61+i*.33),1.46,.37,.064,.4,.07,"588a4c")
+			e(w.canopy[1],s*(1.61+i*.33),1.69,.37,.22,.19,.18,"ff9a77")
+	for i in 5:
+		var chain=node(loft,3.26,2.35,-2.78)
+		b(chain,0,.4,0,.037,.92,.03,"91556c")
+		e(chain,0,0,0,.28,.39,.28,accent[i])
+		chain.position.x+=.29*i
+		chain.position.y+=.15*cos(i*2.)
+	shelf(loft,-3.33,2.32,-2.85)
+	shelf(loft,10.6,2.09,-2.85)
+	for i in 8:
+		var a=i*TAU/8.
+		e(loft,cos(a)*2.26,.075,sin(a)*1.55,.23,.029,.23,"ffe9c7")
+	for s in [-1,1]:
+		b(loft,7.85+s*.66,1.68,-2.93,.107,2.46,.09,"bd7a52")
+	b(loft,7.85,1.68,-2.93,1.25,2.46,.07,"b8e2ee")
+	for i in 2:b(loft,7.92+i*.24,1.68,-2.88,.09,1.68,.03,"ecfbfe").rotation.z=-.37
+	for j in 3:
+		var cube=node(loft,2.72+.42*j,.225,1.52+.35*sin(j*3))
+		b(cube,0,0,0,.39,.42,.41,accent[j])
+		star(cube,Vector3(0,0,.215),.069)
+		cube.rotation.y=j*.26
+	var keys=station("Xilófono",3.21,-.34,1.57,.87,1.14)
+	b(keys,0,.28,0,1.61,.37,.73,"98504c")
+	for i in 7:
+		var bar=b(keys,(i-3)*.21,.51,0,.19,.13,.97-i*.055,accent[i%5])
+		toys.append(bar)
+	for s in [-1,1]:
+		var c=node(loft,13.51+s*.22,.19,1.64)
+		b(c,0,0,0,.065,.09,.57,"e6739b")
+		for t in [-1,1]:e(c,0,0,.23*t,.19,.22,.21,"8461ab")
+	var board=h.items.Tabla
+	for child in board.get_children():
+		if child is MeshInstance3D and is_equal_approx(child.position.y,1.24):child.hide()
+	prep=node(board,0,1.22,0)
+	dough=e(prep,0,0,0,.83,.34,.72,"ffdb94")
+	sauce=e(prep,0,.061,0,.87,.046,.79,"d9493d")
+	cheese=node(prep,0,.088,0)
+	for i in 12:
+		var r=.14 if i<4 else .31
+		e(cheese,r*sin(i*2.4),0,r*cos(i*2.4),.145,.055,.13,"ffec94" if i%3 else "b73536")
+	utensil=node(prep,0,.23,0)
+	b(utensil,0,.13,0,.086,.49,.079,"995b43")
+	e(utensil,0,-.16,0,.19,.27,.1,"ffc794")
+	oven_pie=node(h.items.Horno,0,.5,.604)
+	e(oven_pie,0,0,0,.97,.18,.11,"ffab35")
+	for i in 5:e(oven_pie,(i-2)*.17,.037,.058,.123,.063,.045,"f95a35")
+	for i in 4:
+		var ring=hoop(h.items.Horno,Vector3(.31*(1 if i%2 else -1),1.32,.24*(1 if i>1 else -1)),.16,.03,"212139")
+		ring.material_override=h.paint("35425c",.22)
+	for i in w.doors.size():
+		var pair=w.doors[i]
+		var k="Puerta "+str(i+1)
+		doors[k]=pair
+		h.items[k]=pair[0]
+		pair[0].set_meta("manual",false)
+	sports()
+
+func sports():
+	for i in 2:
+		var x=16.4+4.51*i
+		var k=["Arco","Aro"][i]
+		var n=h.group(k,Vector3(x,0,11.88),3.24,.29)
+		var ball_key=["Patear","Lanzar"][i]
+		var orb=h.group(ball_key,Vector3(x,.29,8.62))
+		e(orb,0,0,0,.54,.54,.54,"f78b45" if i else "fff8e1")
+		for j in 3:
+			var band=hoop(orb,Vector3.ZERO,.267,.014,"513d55")
+			band.rotation.z=PI*j/3.
+		for key in [k,ball_key]:g.city.sections[key]=Vector3(x,0,8.)
+		fields.append([orb,x,0.])
+		if i==0:
+			for s in [-1,1]:b(n,s*1.58,.89,0,.093,1.78,.095,"fff7d8")
+			b(n,0,1.78,0,3.24,.11,.1,"fff7d8")
+			for j in 15:b(n,-1.4+.2*j,.85,.08,.019,1.7,.018,"dde5d9")
+			for j in 8:b(n,0,.2*j+.11,.08,3.1,.02,.02,"dde5d9")
+		else:
+			b(n,0,1.27,0,.15,2.54,.14,"574a65")
+			b(n,0,2.47,-.1,1.72,1.04,.11,"fff0c5")
+			b(n,0,2.46,-.19,.76,.54,.04,"eb6b51")
+			hoop(n,Vector3(0,2.16,-.62),.44,.049,"dd4a32")
+			for j in 12:b(n,.37*sin(j*PI/6),1.92,-.62+.37*cos(j*PI/6),.026,.47,.025,"fff3d6")
+		for s in [-1,1]:b(self,x+s*1.8,.008,9.53,.052,.016,5.45,"fff7d7")
+		b(self,x,.008,6.8,3.6,.016,.049,"fff7d7")
+		b(self,x,.008,12.22,3.6,.016,.049,"fff7d7")
+
+func detail_tick(dt):
+	var a=g.vida.afternoon.d
+	var active=a.recipe=="Pizza de Mora"
+	var stage=int(a.stage)
+	prep.visible=active and stage<6
+	oven_pie.visible=active and stage==6
+	if prep.visible:
+		var rise=1.-a.wait/9. if stage==3 else 0.
+		dough.scale=Vector3(1.02,.103,.95) if stage>=4 else Vector3(.62+.31*rise,.24+.23*rise,.56+.23*rise)
+		dough.position.y=(dough.scale.y-.11)*.5
+		sauce.visible=stage>=5
+		cheese.visible=stage>=5
+		utensil.visible=stage<2
+		utensil.position.x=.17*sin(g.time*6)
+		utensil.rotation.z=.33*cos(g.time*6)
+	if practice>0:
+		practice-=dt
+		g.mora.limbs[0].rotation.x=-1.22+.31*sin(practice*16)
+		g.mora.limbs[1].rotation.x=-1.22-.31*sin(practice*16)
+		if practice<=0:
+			g.vida.afternoon.advance()
+			if g.sheet and a.recipe=="Pizza de Mora":g.close_panel()
+	for i in 2:
+		var shot=fields[i]
+		if shot[2]<=0:continue
+		var t=minf(1.,shot[2])
+		var u=clampf(shot[2]-1.,0.,1.)
+		var y=.29+sin(t*PI)*.72 if i==0 else .29+8.38*t-6.51*t*t
+		if u>0:y=.29+abs(sin(u*TAU*1.5))*(1.-u)*(.38 if i==0 else 1.36)
+		shot[0].position=Vector3(shot[1],y,8.62+(2.64 if i else 3.02)*(t-u))
+		shot[0].rotate_x(dt*7.)
+		if shot[2]<1. and shot[2]+dt>=1.:g.sound.play("madera")
+		shot[2]=0. if shot[2]>=2. else shot[2]+dt
+
+func prepare():
+	if g.vida.afternoon.d.recipe!="Pizza de Mora":g.vida.afternoon.advance();return
+	g.close_panel()
+	var stage=g.vida.afternoon.d.stage
+	g.wake()
+	g.mora.go(Vector3(22.26,0,-.87) if stage>=5 else Vector3(19.74,0,-1.28))
+	g.busy="Preparar pizza"

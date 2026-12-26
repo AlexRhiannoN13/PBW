@@ -239,6 +239,8 @@ func mapa():
 	var r=row(3)
 	for j in 3:btn(r,["Caminar","Bici","Pedir auto"][j],ride.bind(j),"9eead6" if travel==j else "ffefda")
 	var end=row(4)
+	btn(end,"Playroom",go.bind("Playroom"),"ffd8eb")
+	btn(end,"Gimnasio",go.bind("Gimnasio"),"caf2e3")
 	btn(end,"Canchita",go.bind("Canchita"),"b6f0dc")
 	for k in ["Jacarandás","Rosales"]:btn(end,k,go.bind(k),"ffceb9")
 	btn(end,"Cerrar",close)
@@ -246,6 +248,17 @@ func ride(j):
 	travel=j
 	mapa()
 func go(k):
+	if g.house.climbing:return
+	if k in ["Playroom","Gimnasio"]:
+		close()
+		var target="Cine" if k=="Playroom" else "Cinta"
+		if g.house.upper:g.house.go_top("",g.house.goals[target])
+		else:g.house.travel(target)
+		return
+	if g.house.upper:
+		close()
+		g.house.travel(k)
+		return
 	if k=="Canchita":close();g.autofocus();g.mora.go(Vector3(-24,0,10),true);return
 	close()
 	g.wake()
@@ -348,7 +361,9 @@ func interact(k):
 		"Compu":games.desktop()
 		"Consola":games.console()
 		"Fútbol","Básquet":games.court(k)
-		"Horno":afternoon.book()
+		"Horno":
+			if afternoon.d.recipe=="Pizza de Mora" and afternoon.d.wait<=0:g.house.prepare()
+			else:afternoon.book()
 		"Lavadora","Tendedero":afternoon.wash_menu()
 		"Carritos":state.cart=true;g.say("¡A llenar el carrito! Tocá una góndola")
 		"Caja","Vera":checkout()
@@ -366,7 +381,8 @@ func interact(k):
 			g.say({"Sol":"Sol · ¡Bailemos!","Leo":"Leo · ¿Conocés a Coco?","Nina":"Nina · La caja está al lado de la entrada","Fuente":"¡Pedí un deseo!"}[k])
 		"Tabla","Batidora":
 			if g.held=="Pera":return false
-			kitchen()
+			if afternoon.d.recipe=="Pizza de Mora" and afternoon.d.wait<=0:g.house.prepare()
+			else:kitchen()
 		"Comedor":
 			if state.plate=="servido":eat()
 			elif state.plate=="sucio":g.say("Tocá la bacha para lavar")
@@ -699,14 +715,21 @@ func serve():
 func refresh():
 	tray.visible=state.plate in ["servido","sucio"]
 	for n in dish.get_children():n.free()
-	if state.plate=="servido" and state.meal.size()==2:
+	if state.plate=="servido" and state.meal==["Pizza de Mora","Pizza de Mora"]:
+		for j in 4:
+			var slice_node=c.node(dish,0,.048,0)
+			slice_node.rotation.y=j*PI/2
+			g.home.pod(slice_node,.16,0,.16,.42,.086,.42,"e99847")
+			g.home.pod(slice_node,.16,.045,.16,.37,.055,.37,"ffdc78")
+			g.home.pod(slice_node,.18,.08,.18,.13,.03,.13,"c94238")
+	elif state.plate=="servido" and state.meal.size()==2:
 		for j in 4:c.fruit(dish,state.meal[j%2],.19*cos(j*PI/2),0,.18*sin(j*PI/2),.71)
 	if state.plate=="sucio":
 		for j in 6:g.home.pod(dish,.24*cos(j),.015,.24*sin(j),.085,.025,.093,"b36c40")
 func eat():
 	g.mora.pose("Sentarse",4.)
 	g.mora.rotation.y=PI
-	g.mora.position=Vector3(21.75,.16,2.36)
+	g.mora.position=Vector3(21.75,.59,2.36)
 	eating=4.
 func tick(dt):
 	c.tick(dt,self)
@@ -773,6 +796,8 @@ func tick(dt):
 			g.sound.play("comer")
 		if eating<=0:
 			state.plate="sucio"
+			g.mora.pose("",0)
+			g.mora.position.y=.055
 			state.meal.clear()
 			g.world.food=1.
 			refresh()

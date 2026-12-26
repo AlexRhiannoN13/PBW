@@ -10,7 +10,7 @@ run_test(){
 }
 run_test prueba 'PBW OK'
 run_test restaurar 'PBW guardado 1'
-for pair in 'comprobar:MUNDO OK' 'recorrido:CIUDAD OK' 'scripts/perfiles:Perfil OK 3' 'tarde_test:TARDE OK'; do
+for pair in 'comprobar:MUNDO OK' 'recorrido:CIUDAD OK' 'scripts/perfiles:Perfil OK 3' 'tarde_test:TARDE OK' 'casa_test:PATIO Y COCINA OK'; do
   export XDG_DATA_HOME="$(mktemp -d)"
   run_test "${pair%:*}" "${pair#*:}"
 done

@@ -1,6 +1,12 @@
 extends RefCounted
-const LIST=["Butaca","Mesita","Planta","Lámpara","Peluche","Taza","Biblioteca","Banco","Maceta","Velador","Cama","Puf"]
-const SIZES=[1.36,1.34,.65,.54,.42,.26,1.68,1.9,.58,.39,2.,.98]
+const LIST=["Butaca","Mesita","Planta","Lámpara","Peluche","Taza","Biblioteca","Banco","Maceta","Velador","Cama","Puf","Tostadora","Silla","Monitor","Canasto","Pesas","Patito","Casita","Bloques","Jarrón","Espejo","Farol","Perchero"]
+const GROUPS={
+	"Cocina":[12,5,20,1],"Comedor":[13,1,5,20],"Living":[0,1,2,6,9,14],"Dormitorio":[10,9,11,4,23],
+	"Baño":[21,15,8,17],"Lavadero":[15,23,6],"Playroom":[19,4,11,14,6],"Gimnasio":[16,21,7],
+	"Jardín":[7,8,22,2,13],"Piscina":[17,7,15,22],"Iluminación":[3,9,22],"Tecnología":[12,14],
+	"Juguetes":[4,17,19],"Mascotas":[18,4,15],"Adornos":[2,8,20,21],"Accesorios":[23,21,15]}
+
+const SIZES=[1.36,1.34,.65,.54,.42,.26,1.68,1.9,.58,.39,2.,.98,.81,.91,1.16,.83,1.,.44,1.45,.84,.42,.96,.56,1.4]
 var data=[]
 var nodes=[]
 var undo=[]
@@ -23,7 +29,7 @@ func build(d,parent):
 	parent.add_child(n)
 	var c=g.palette[int(d.c)]
 	var k=int(d.k)
-	var wood="b87c60"
+	var wood=["b87c60","805142","c9a677"][int(d.get("finish",0))%3]
 	var cream="fff0cb"
 	match k:
 		0,7,10:
@@ -81,6 +87,70 @@ func build(d,parent):
 		11:
 			h.pod(n,0,.32,0,1.06,.67,1,c)
 			h.pod(n,0,.54,0,.94,.33,.92,cream)
+		12:
+			h.box(n,0,.22,0,.78,.43,.52,c)
+			for s in [-1,1]:
+				h.box(n,0,.443,.115*s,.56,.024,.086,wood)
+				h.pod(n,0,.48,.115*s,.51,.28,.077,"f2b760")
+			h.pod(n,.29,.21,.28,.11,.11,.04,cream)
+		13:
+			for s in [-1,1]:
+				for t in [-1,1]:h.box(n,.31*s,.33,.31*t,.09,.66,.09,wood)
+			h.pod(n,0,.68,0,.91,.19,.91,c)
+			h.pod(n,0,1.04,-.36,.84,.77,.14,c)
+		14:
+			h.box(n,0,.35,0,.093,.7,.12,wood)
+			h.pod(n,0,.08,0,.58,.12,.38,wood)
+			h.box(n,0,.73,0,1.15,.72,.12,c)
+			h.box(n,0,.73,.07,1.03,.61,.03,"454364")
+			for i in 4:h.pod(n,i*.24-.36,.73,.11,.14,.14,.04,g.palette[i])
+		15:
+			for i in 5:h.pod(n,0,.1+i*.13,0,.76+i*.02,.17,.71+i*.02,wood if i%2 else c)
+			for j in 3:h.pod(n,.19*j-.19,.72,0,.29,.29,.59,g.palette[j])
+		16:
+			for j in [-1,1]:
+				h.box(n,0,.18,j*.24,.69,.12,.12,wood)
+				for t in [-1,1]:h.pod(n,.34*t,.18,.24*j,.26,.36,.36,c)
+		17:
+			h.pod(n,0,.14,0,.45,.26,.43,c)
+			h.pod(n,0,.32,.102,.29,.28,.32,"ffda57")
+			h.pod(n,0,.28,.27,.23,.09,.15,"ff8245")
+			for s in [-1,1]:h.pod(n,.089*s,.35,.225,.046,.047,.036,"391e39")
+		18:
+			h.box(n,0,.49,0,1.29,.97,1.15,wood)
+			for t in [-1,1]:h.box(n,.37*t,1.09,0,.93,.15,1.32,c).rotation.z=-t*.59
+			h.pod(n,0,.36,.58,.75,.86,.05,"42293b")
+			h.pod(n,0,.13,.52,.94,.22,.35,cream)
+		19:
+			for i in 3:
+				var p=Vector3(0,.21 if i else .63,0)
+				p.x=[0.,-.21,.21][i]
+				h.box(n,p.x,p.y,0,.405,.41,.41,c if i==0 else g.palette[i])
+				h.pod(n,p.x,p.y,.211,.22,.22,.04,cream)
+		20:
+			h.pod(n,0,.24,0,.42,.5,.41,c)
+			for i in 3:
+				h.box(n,.116*(i-1),.57,0,.023,.57,.024,"578559")
+				h.pod(n,.116*(i-1),.84-.07*abs(i-1),0,.17,.17,.18,g.palette[i])
+		21:
+			h.pod(n,0,.89,0,.97,1.8,.27,c)
+			h.pod(n,0,.91,.05,.86,1.63,.26,"a1e0ef")
+			h.pod(n,0,.08,0,.8,.15,.48,wood)
+		22:
+			h.box(n,0,.76,0,.11,1.53,.11,wood)
+			h.pod(n,0,1.56,0,.49,.61,.49,"ffdf8b")
+			h.pod(n,0,1.82,0,.58,.23,.58,c)
+		23:
+			for s in [-1,1]:h.box(n,.61*s,.92,0,.09,1.84,.12,wood)
+			h.box(n,0,1.77,0,1.36,.087,.09,wood)
+			for i in 5:h.pod(n,(i-2)*.21,1.19,0,.23,1.08,.5,c if i%2 else g.palette[i])
+	if d.get("finish",0)!=0:
+		for part in n.get_children():
+			if part is MeshInstance3D:
+				var material=part.material_override.duplicate()
+				material.roughness=.21 if int(d.finish)==1 else .96
+				material.metallic=.33 if int(d.finish)==1 else 0.
+				part.material_override=material
 	n.position=Vector3(d.x,d.y,d.z)
 	n.rotation.y=d.r
 	return n
@@ -95,10 +165,11 @@ func refresh():
 		n.free()
 	nodes.clear()
 	for d in data:
-		var n=build(d,h)
+		var n=build(d,g.house.loft if d.get("upper",false) else h)
 		nodes.append(n)
 		var w=SIZES[int(d.k)]
-		if w>.5:h.blocks.append([n,Vector2(w,w if int(d.k) not in [6,7] else .84).rotated(d.r).abs()])
+		if w>.5 and not d.get("upper",false):h.blocks.append([n,Vector2(w,w if int(d.k) not in [6,7] else .84).rotated(d.r).abs()])
+	g.house.update_navigation()
 	for a in [g.mora,g.luma]:
 		a.path.clear()
 		a.rebuild()
@@ -112,13 +183,17 @@ func history(back):
 	g.save()
 func catalog():
 	g.modal("39264294")
-	var row=g.line(g.sheet,114)
-	g.button(row,"Muebles",toggle.bind(0),"ffd887" if page==0 else "fff4de")
-	g.button(row,"Más cosas",toggle.bind(1),"ffd887" if page==1 else "fff4de")
-	g.button(row,"Alfombra",rug)
-	g.button(row,"Cancelar",g.close_panel)
-	row=g.line(g.sheet,230)
-	for i in range(page*6,page*6+6):
+	var y=g.hud.size.y*.5-326
+	var row
+	for j in 4:
+		row=g.line(g.sheet,y+j*81)
+		for i in range(j*4,j*4+4):
+			var tab=g.button(row,GROUPS.keys()[i],toggle.bind(i),"ffce79" if page==i else "f4e4fd")
+			tab.text=GROUPS.keys()[i]
+			tab.custom_minimum_size=Vector2(212,64)
+			tab.add_theme_font_size_override("font_size",21)
+	row=g.line(g.sheet,y+334)
+	for i in GROUPS.values()[page]:
 		var b=g.button(row,"",begin.bind(i),"fff4db")
 		b.custom_minimum_size=Vector2(176,202)
 		var vp=SubViewport.new()
@@ -134,11 +209,11 @@ func catalog():
 		light.light_energy=1.65
 		var cam=Camera3D.new()
 		vp.add_child(cam)
-		var y=[.68,.4,.6,1.,.35,.15,1.,.67,.67,.4,.6,.35][i]
+		var elevation=[.68,.4,.6,1.,.35,.15,1.,.67,.67,.4,.6,.35,.31,.69,.54,.43,.23,.23,.74,.4,.47,.89,.95,.93][i]
 		cam.position=Vector3(2.,1.46,4.)
-		cam.look_at(Vector3.UP*y)
+		cam.look_at(Vector3.UP*elevation)
 		cam.projection=Camera3D.PROJECTION_ORTHOGONAL
-		cam.size=maxf(SIZES[i]*1.45,y*2.55)
+		cam.size=maxf(SIZES[i]*1.45,elevation*2.55)
 		var img=TextureRect.new()
 		b.add_child(img)
 		img.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -153,7 +228,8 @@ func catalog():
 		label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size",23)
 		label.add_theme_color_override("font_color",Color("583457"))
-	row=g.line(g.sheet,471)
+	row=g.line(g.sheet,y+560)
+	g.button(row,"Alfombra",rug)
 	for k in ["Deshacer","Rehacer","Listo"]:g.button(row,k,finish_menu.bind(k))
 func finish_menu(k):
 	if k!="Listo":history(k=="Deshacer")
@@ -171,18 +247,19 @@ func begin(i,index=-1):
 	current=index
 	var p=g.mora.position+Vector3(1.3,0,.5)
 	draft=data[index].duplicate(true) if index>=0 else {"k":i,"x":p.x,"y":0.,"z":p.z,"r":0.,"c":i%5}
+	draft.upper=g.house.upper
 	if index>=0:nodes[index].hide()
 	g.actions.hide()
 	g.top.hide()
 	g.pad.hide()
 	bar=g.line(g.hud,610)
-	for k in ["Color","Girar","Grilla","Copiar","Quitar","Cancelar","Listo"]:
+	for k in ["Color","Girar","Grilla","Copiar","Quitar","Acabado","Cancelar","Listo"]:
 		if index<0 and k in ["Copiar","Quitar"]:continue
 		g.button(bar,k,command.bind(k),"abebcb" if k=="Listo" else "fff2dd")
 	remake()
 func remake():
 	if is_instance_valid(preview):preview.free()
-	preview=build(draft,h)
+	preview=build(draft,g.house.loft if g.house.upper else h)
 	var w=SIZES[int(draft.k)]
 	marker=h.pod(preview,0,.03,0,w+.26,.045,w+.26,"88f4bf")
 	move(preview.position)
@@ -192,14 +269,28 @@ func move(p):
 	var w=SIZES[int(draft.k)]
 	var skip=nodes[current] if current>=0 else null
 	valid=h.allowed(p,skip,w*.5) and p.distance_to(g.mora.position)>w*.5+.29 and p.distance_to(g.luma.position)>w*.5+.23
+	if g.house.upper:
+		var footprint=Rect2(p.x-w*.5,p.z-w*.5,w,w)
+		valid=Rect2(-4.43,-2.94,18.35,5.82).encloses(footprint)
+		for r in g.house.solids:
+			if r.intersects(footprint):valid=false
+		for goal in g.house.goals.values()+[g.mora.position]:
+			if footprint.grow(.48).has_point(Vector2(goal.x,goal.z)):valid=false
+		if abs(p.x-4.8)<1. and abs(p.z)<1.8:valid=false
+		if abs(p.x-9.6)<1.4 and p.z>1.6:valid=false
 	if w<.5:
 		for j in nodes.size():
 			var n=nodes[j]
-			if n!=skip and int(data[j].k) in [1,10] and p.distance_to(n.position)<.56:
+			if n!=skip and data[j].get("upper",false)==g.house.upper and int(data[j].k) in [1,10] and p.distance_to(n.position)<.56:
 				p.y=.83 if data[j].k==1 else .71
 				valid=true
 	for j in nodes.size():
-		if j!=current and p.distance_to(nodes[j].position)<.27:valid=false
+		if j==current or data[j].get("upper",false)!=g.house.upper:continue
+		if p.distance_to(nodes[j].position)<.27:valid=false
+		if g.house.upper and abs(p.y-nodes[j].position.y)<.5:
+			var margin=(w+SIZES[int(data[j].k)])*.5
+			if abs(p.x-data[j].x)<margin and abs(p.z-data[j].z)<margin:valid=false
+	if abs(p.x-1)<3.75+w*.5 and abs(p.z-8)<2.77+w*.5:valid=false
 	if abs(p.z-3.2)<1.1 and abs(wrapf(p.x,-4.8,4.8))<1.15:valid=false
 	if abs(p.z)<.95 and abs(wrapf(p.x,-4.8,4.8))>3.7:valid=false
 	marker.material_override=h.paint("65e998" if valid else "ff435f")
@@ -209,6 +300,7 @@ func move(p):
 	draft.z=p.z
 func command(k):
 	match k:
+		"Acabado":draft.finish=(int(draft.get("finish",0))+1)%3;remake();return
 		"Color":draft.c=(int(draft.c)+1)%5;remake();return
 		"Girar":draft.r=wrapf(draft.r+PI/2,0,TAU);remake();return
 		"Grilla":grid=not grid;bar.get_child(2).text="Grilla ✓" if grid else "Grilla";move(preview.position);return
@@ -241,6 +333,7 @@ func pick(p):
 	var best=INF
 	var result=-1
 	for i in nodes.size():
+		if data[i].get("upper",false)!=g.house.upper:continue
 		for child in nodes[i].get_children():
 			if child is MeshInstance3D and child.layers!=0 and child.is_visible_in_tree():
 				var inv=child.global_transform.affine_inverse()
@@ -253,6 +346,7 @@ func pick(p):
 func shift_top(old,next):
 	if int(old.k) not in [1,10]:return
 	for d in data:
+		if d.get("upper",false)!=old.get("upper",false):continue
 		if d.y<.5 or SIZES[int(d.k)]>=.5:continue
 		var offset=Vector2(d.x-old.x,d.z-old.z)
 		if offset.length()>.57:continue

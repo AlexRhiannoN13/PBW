@@ -1,5 +1,15 @@
 extends RefCounted
 const ICONS={
+"Pijama":'<path fill="#9b92ef" d="M20 6L32 11L44 6L58 16L53 33L44 27V56H35L32 40L28 56H19V28L10 33L5 16Z"/><path d="M28 19H35M28 26H35M20 34H44" stroke="white"/>',
+"Tutú":'<path fill="#ee8fba" d="M21 6L32 16L43 6V30L59 45Q53 57 32 54Q10 57 5 45L21 30Z"/><path d="M18 32H46M25 34L19 51M39 34L45 51" stroke="white"/>',
+"Capa":'<path fill="#f66078" d="M20 9L32 15L44 9L59 54L32 47L5 54Z"/><circle fill="#ffda6a" cx="32" cy="19" r="6"/>',
+"Jardinero":'<path fill="#79cbde" d="M16 6H24V22H40V6H48V56H35L32 39L28 56H16Z"/><path fill="#ffdb80" d="M23 27H41V36H23Z"/>',
+"Sombrero":'<ellipse fill="#fbd179" cx="32" cy="42" rx="29" ry="10"/><path fill="#ffe595" d="M12 39Q14 8 32 10Q52 8 52 39Z"/><path stroke="#ee89a4" stroke-width="6" d="M16 31H48"/>',
+"Malla":'<path fill="#66d7ca" d="M15 5H21Q32 30 43 5H49L44 24L49 42Q40 43 35 56H29Q25 44 15 42L20 24Z"/><path stroke="white" d="M21 28H43M20 35H44"/>',
+"Deporte":'<path fill="#fd8976" d="M14 8H24L32 16L40 8H50V32H14Z"/><path fill="#7a81cc" d="M15 37H49L53 55H36L32 47L28 55H11Z"/>',
+"Abrigo":'<path fill="#f8b34e" d="M18 7Q32 1 46 7L58 32L51 38L46 30V56H18V30L13 38L6 32Z"/><path d="M32 13V56M22 11L32 21L42 11"/>',
+"Pollera":'<path fill="#bb8dee" d="M18 14H46L58 48Q32 57 6 48Z"/><path stroke="white" d="M16 23H48M26 24L22 47M38 24L42 47"/>',
+
 "Charlar":'<path fill="#fff6d6" d="M7 29C7 2 57 2 57 29Q57 48 34 48L19 57L21 46Q7 43 7 29Z"/><path stroke-width="6" d="M20 29h1M31 29h1M42 29h1"/>',
 "Jugar":'<circle fill="#fff" cx="32" cy="32" r="26"/><path fill="#7663ab" d="M32 20L44 29L39 42H25L20 29Z"/><path d="M32 20V7M44 29L57 24M39 42L47 52M25 42L17 52M20 29L7 24"/>',
 "Bailar":'<path fill="#ff77a5" d="M19 42V15L53 6V42C53 54 34 55 34 44Q34 34 46 36V20L26 26V48C26 60 6 61 6 50Q6 40 19 42Z"/>',

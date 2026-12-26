@@ -26,7 +26,7 @@ func setup(owner):
 	for i in 3:c.b(desk,-.4+i*.38,1.55,-.14,.28,.28,.05,c.TONOS[i])
 	c.b(desk,0,.95,.21,1.,.07,.34,"fff2ce")
 	for i in 9:c.b(desk,-.41+i*.1,1,.21,.08,.044,.22,"937797")
-	c.e(desk,.69,.98,.25,.21,.12,.31,"f599b4")
+	c.e(desk,.36,.98,.31,.21,.12,.31,"f599b4")
 	for i in 2:
 		var key=["Fútbol","Básquet"][i]
 		var x=-26.+i*5

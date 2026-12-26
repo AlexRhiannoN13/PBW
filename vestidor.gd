@@ -5,6 +5,9 @@ var doors=[]
 var outfit={"kind":0,"primary":0,"trim":2,"bow":false,"glasses":false,"printed":false,"boots":false}
 var draft={}
 var favorite={}
+var sets=[{},{},{}]
+var group=0
+var slot_button
 var mirror
 var saved=[]
 var colors=["ff86ae","8154c9","ffde80","75dace","6ba0eb","fff9ed","ec6066"]
@@ -92,6 +95,27 @@ func build_outfit(a,d):
 				h.box(root,.132*s,.244,.188,.065,.26,.06,trim)
 			h.box(root,0,.087,.201,.36,.22,.08,trim)
 		for i in 3:h.pod(root,0,.1+i*.067,.201,.031,.031,.02,trim)
+	if kind==8:
+		h.pod(root,0,-.016,0,.54,.25,.42,color)
+		for i in 3:h.pod(root,0,.09+.061*i,.004,.537,.035,.418,trim)
+	if kind==9:
+		for s in [-1,1]:
+			h.pod(root,s*.13,-.04,0,.27,.23,.35,trim)
+			h.box(root,s*.16,.2,.16,.038,.22,.069,trim)
+		h.pod(root,0,.24,.196,.12,.13,.06,"fff2cd")
+	if kind==10:
+		h.pod(root,0,.08,0,.67,.65,.55,color)
+		h.pod(root,0,.35,-.085,.72,.23,.54,trim)
+		for j in 3:h.pod(root,0,.22-j*.115,.269,.056,.052,.035,"ffdc6e")
+	if kind==11:
+		h.pod(root,0,-.047,0,.66,.22,.48,trim)
+		for j in 12:
+			var angle=TAU*j/12.
+			h.pod(root,.3*cos(angle),-.068,.224*sin(angle),.14,.23,.14,trim).rotation.z=.15*cos(angle)
+	if d.get("pack",false):
+		h.pod(root,0,.14,-.238,.55,.58,.29,trim)
+		h.pod(root,0,.037,-.358,.45,.25,.14,color)
+		for s in [-1,1]:h.pod(root,s*.18,.255,.14,.051,.31,.068,trim)
 	if d.printed:
 		var stamp=g.studio.face(root,.304,.19,Vector3(0,.166,.226))
 		stamp.material_override=stamp.material_override.duplicate()
@@ -144,9 +168,27 @@ func enter():
 	col.add_theme_constant_override("separation",10)
 	var extra=VBoxContainer.new()
 	panel.add_child(extra)
-	extra.position=Vector2(54,(panel.size.y-510)*.5)
+	extra.position=Vector2(344,48)
 	for k in ["Pijama","Tutú","Capa","Jardinero","Sombrero"]:
-		g.button(extra,k,choose.bind(k),"ffdfae")
+		var item=g.button(extra,k,choose.bind(k),"ffdfae")
+		item.custom_minimum_size=Vector2(137,54)
+		item.add_theme_font_size_override("font_size",18)
+		item.icon=g.signs.get_icon(k)
+		item.add_theme_constant_override("icon_max_width",38)
+	var sport=VBoxContainer.new()
+	panel.add_child(sport)
+	sport.position=Vector2(55,382)
+	for k in ["Malla","Deporte","Abrigo","Pollera","Mochilita"]:
+		var row=HBoxContainer.new() if k in ["Malla","Abrigo","Mochilita"] else sport.get_child(-1)
+		if row.get_parent()==null:sport.add_child(row)
+		var item=g.button(row,k,choose.bind(k),"d8f9f0")
+		item.custom_minimum_size=Vector2(128,45)
+		item.add_theme_font_size_override("font_size",17)
+		item.icon=g.signs.get_icon("Manos" if k=="Mochilita" else k)
+		item.add_theme_constant_override("icon_max_width",28)
+	slot_button=g.button(sport.get_child(-1),"Set "+str(group+1),choose.bind("Set"),"ffd585")
+	slot_button.custom_minimum_size=Vector2(110,45)
+	slot_button.add_theme_font_size_override("font_size",18)
 	for keys in [["Vestido","Short"],["Buzo","Original"],["Moño","Botas"],["Lentes","Dibujo"],["Girar","Favorito"],["Guardar","Quitar diseño"],["Cancelar","Listo"]]:
 		var row=HBoxContainer.new()
 		col.add_child(row)
@@ -175,6 +217,13 @@ func choose(k):
 		"Short":draft.kind=2
 		"Buzo":draft.kind=3
 		"Pijama","Tutú","Capa","Jardinero":draft.kind=4+["Pijama","Tutú","Capa","Jardinero"].find(k)
+		"Malla","Deporte","Abrigo","Pollera":draft.kind=8+["Malla","Deporte","Abrigo","Pollera"].find(k)
+		"Mochilita":draft.pack=not draft.get("pack",false)
+		"Set":
+			group=(group+1)%3
+			slot_button.text="Set "+str(group+1)
+			favorite=sets[group].duplicate()
+			if not favorite.is_empty():draft=favorite.duplicate()
 		"Sombrero":draft.hat=not draft.get("hat",false)
 		"Moño":draft.bow=not draft.bow
 		"Botas":draft.boots=not draft.boots
@@ -182,7 +231,11 @@ func choose(k):
 		"Dibujo":draft.printed=not draft.printed
 		"Quitar diseño":draft.printed=false
 		"Girar":g.create_tween().tween_property(g.mora,"rotation:y",g.mora.rotation.y+PI/2,.35)
-		"Guardar":favorite=draft.duplicate();g.say("Conjunto guardado")
+		"Guardar":
+			favorite=draft.duplicate()
+			sets[group]=favorite.duplicate()
+			g.save()
+			g.say("Conjunto "+str(group+1)+" guardado")
 		"Favorito":
 			if not favorite.is_empty():draft=favorite.duplicate()
 			else:g.say("Guardá un conjunto primero")

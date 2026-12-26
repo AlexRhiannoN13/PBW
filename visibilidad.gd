@@ -12,7 +12,7 @@ func index_world(g):
 	cells.clear()
 	for root in [g.home,g.city,g.world]:
 		for m in root.find_children("*","MeshInstance3D",true,false):
-			if m==g.decor.blankets:continue
+			if g.home.items.Cama.is_ancestor_of(m):continue
 			# Keep the checkout surface intact under the elevated reverse shot.
 			if m.get_parent()==g.home.items.Caja and m.position.y<1.25:continue
 			if not m.mesh or g.mora.is_ancestor_of(m) or g.luma.is_ancestor_of(m):continue

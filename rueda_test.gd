@@ -50,4 +50,6 @@ func start():
 	g.rueda.comer_mochila("Leche")
 	g.rueda.comer_mochila("Leche")
 	ok(g.vida.state.bag.size()==1,"doble toque consume una vez")
+	for player in [g.sound.music,g.sound.fx,g.sound.weather]:player.stop()
+	await create_timer(.4).timeout
 	quit(fallas)

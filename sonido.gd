@@ -11,7 +11,7 @@ func setup():
 	music.stream=load("res://luna.ogg")
 	music.stream.loop=true
 	music.play()
-	for k in ["paso","pasto","gato","clic","lluvia","madera","comer","timbre"]:
+	for k in ["paso","pasto","gato","clic","lluvia","madera","comer","timbre","tecla","agua"]:
 		var samples=22050 if k=="lluvia" else (8200 if k in ["gato","timbre"] else 2700)
 		var bytes=PackedByteArray()
 		bytes.resize(samples*2)
@@ -28,6 +28,8 @@ func setup():
 				"gato":
 					phase+=TAU*(480+270*sin(PI*x))/22050
 					a=.33*sin(phase)+.08*sin(2*phase)
+				"tecla":a=(.11*noise+.12*sin(.39*i))*exp(-x*13)
+				"agua":a=low*.35+.14*sin(.12*i+x*x*180.)
 				"clic":a=.27*sin(.24*i)
 				"timbre":a=.26*sin(.22*i)+.11*sin(.444*i)
 				"madera":a=.35*sin(.068*i)+low*.25

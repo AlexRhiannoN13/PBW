@@ -214,7 +214,11 @@ func garden():
 	solid(-23.4,13.4,18.,.13)
 	box(outdoor,-23.4,.48,3.2,18.,1.1,.16,"fff0db")
 	for j in 6:tree(-31,4+j*1.65,j)
-	box(outdoor,5,-.18,0,150,.27,150,"9bcd87")
+	# Leave an actual opening for the pool.
+	box(outdoor,5,-.18,-34.79,150,.27,80.42,"9bcd87")
+	box(outdoor,5,-.18,42.79,150,.27,64.42,"9bcd87")
+	box(outdoor,-36.25,-.18,8,67.5,.27,5.16,"9bcd87")
+	box(outdoor,42.25,-.18,8,75.5,.27,5.16,"9bcd87")
 	box(outdoor,6,-.027,14,71,.04,2,"e8d6b8")
 	box(outdoor,6,-.035,17.5,90,.05,5,"8789a0")
 	for i in 27:box(outdoor,-29+i*2.7,.002,17.5,1.29,.02,.14,"ffebbf")
@@ -242,10 +246,9 @@ func garden():
 		var lamp=egg(outdoor,x,1.85,5,.54,.57,.54,"ffea9f")
 		lamp.material_override=moon_mat()
 		solid(x,5,.17,.17)
-	egg(outdoor,1,-.06,8,7.62,.34,5.6,"fff3cf")
-	water=egg(outdoor,1,.018,8,7.05,.27,5.03,"56c9d6")
+	water=box(outdoor,1,.068,8,7.08,.018,5.18,"56c9d6")
 	water.material_override=h.paint("5cd5e7",.18)
-	for i in 4:egg(outdoor,-1+i,.153,8+sin(i*4),.76,.025,.09,"bdf7ef")
+
 	cone=group(g.mora,.33,.72,.44)
 	var mesh=MeshInstance3D.new()
 	mesh.mesh=CylinderMesh.new()
@@ -306,21 +309,19 @@ func tick(dt):
 			for n in foam:n.position.y=1.1
 			g.mora.position=Vector3(-11.5,.055,0)
 			g.mora.pose("",0)
-	swimming=Vector2((p.x-1)/3.4,(p.z-8)/2.43).length()<1
-	if swimming:
-		g.mora.body.position.y-=.31+.063*sin(t*4)
-		g.mora.body.rotation.x=.65
-		for i in 2:g.mora.limbs[i].rotation.z=(1.1+.5*sin(t*5))*(1 if i else -1)
-		fun=1.
+
 	if care:
-		energy=1. if g.rest else maxf(.1,energy-dt/660)
+		energy=energy if g.rest else maxf(.1,energy-dt/660)
 		food=maxf(.1,food-dt/840)
 		fun=1. if g.mora.state=="Bailar" else maxf(.1,fun-dt/490)
 	g.rooms.room=zone(p)
 	if g.held!="":g.rooms.prop_room[g.held]=g.rooms.room
 	for pair in doors:
 		var d=pair[0].global_position.distance_to(p)
-		var open=d<2.65 or pair[0].global_position.distance_to(g.luma.position)<1.75
+		var open=bool(pair[0].get_meta("manual",false)) or d<1.86 or pair[0].global_position.distance_to(g.luma.position)<1.42
+		if open!=pair[1].get_meta("opened",false):
+			pair[1].set_meta("opened",open)
+			if d<2. and not g.sound.fx.playing:g.sound.play("madera")
 		pair[1].rotation.y=move_toward(pair[1].rotation.y,-1.53 if open else 0.,dt*5.)
 	for n in windows:n[0].rotation.y=move_toward(n[0].rotation.y,n[1]*.88 if g.garden else 0.,dt*2.)
 	for i in flowers.size():flowers[i].position.x+=.04*(sin(t*2+i)-sin((t-dt)*2+i))

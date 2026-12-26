@@ -117,7 +117,7 @@ func detail(name):
 			b.icon=v.icon(s)
 	if active:
 		if d.wait>0:v.btn(v.row(2),"Esperar   "+str(ceili(d.wait))+" s   ·   Actualizar",detail.bind(name))
-		else:v.btn(v.row(2),RECIPES[name][1][d.stage],advance,"ffcf7f")
+		else:v.btn(v.row(2),RECIPES[name][1][d.stage],g.house.prepare,"ffcf7f")
 		v.btn(v.row(3),"Cancelar y devolver",cancel)
 	elif not left and v.state.plate=="guardado" and not v.state.mix.size() and g.rooms.room=="Cocina" and g.mora.position.z<3.25:
 		v.btn(v.row(2),"Preparar",start.bind(name),"ffcf7f")
@@ -199,7 +199,7 @@ func finish():
 	v.close()
 func tick(dt):
 	scanner.visible=v.scanning and absf(v.c.checkout.position.x)<.39
-	heat.visible=d.wait>0 and d.recipe=="Pizza de Mora"
+	heat.visible=d.stage==6 and d.wait>0 and d.recipe=="Pizza de Mora"
 	laundry.visible=d.wash in ["Secando","Seca"]
 	if laundry.visible and laundry.get_child_count()==2:v.c.fruit(laundry,d.garment,0,0,0,2.4)
 	if not laundry.visible and laundry.get_child_count()>2:laundry.get_child(2).free()

@@ -52,11 +52,12 @@ func valid(d):
 
 func outfit_valid(o):
 	if not o is Dictionary:return false
+	if not o.get("pack",false) is bool:return false
 	if not o.get("hat",false) is bool:return false
 	for k in ["bow","glasses","boots","printed"]:
 		if not o.get(k) is bool:return false
 	for k in ["kind","primary","trim"]:
-		if not number(o,k,7 if k=="kind" else 6):return false
+		if not number(o,k,11 if k=="kind" else 6):return false
 	return true
 func number(d,k,maximum):
 	return (d is Array or d.has(k)) and typeof(d[k]) in [TYPE_FLOAT,TYPE_INT] and d[k]>=0 and d[k]<=maximum
@@ -76,7 +77,9 @@ func extra(d):
 func v4(d):
 	if not d.get("added") is Array or not d.get("rot") is Dictionary:return false
 	for a in d.added:
-		if not a is Dictionary or not number(a,"k",11) or not number(a,"c",4):return false
+		if not a is Dictionary or not number(a,"k",23) or not number(a,"c",4):return false
+		if not a.get("upper",false) is bool:return false
+		if a.has("finish") and (not number(a,"finish",2) or a.finish!=floor(a.finish)):return false
 		if a.k!=floor(a.k) or a.c!=floor(a.c):return false
 		for k in ["x","y","z","r"]:
 			if typeof(a.get(k)) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(a[k]) or abs(a[k])>Bounds.SAVE_LIMIT:return false

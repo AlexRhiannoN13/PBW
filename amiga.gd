@@ -116,7 +116,11 @@ func tick(dt,t,held):
 		var before=position
 		for step_axis in [Vector3(velocity.x,0,0),Vector3(0,0,velocity.y)]:
 			var candidate=position+step_axis*dt
-			if room.allowed(candidate,null,.28):position=candidate
+			if not cat and get_parent().get("house") and get_parent().house.upper:
+				var nav=get_parent().house.graph
+				var cell=Vector2i(roundi(candidate.x*5),roundi(candidate.z*5))
+				if nav.is_in_boundsv(cell) and not nav.is_point_solid(cell):position=candidate
+			elif room.allowed(candidate,null,.28):position=candidate
 		if moving:rotation.y=lerp_angle(rotation.y,atan2(velocity.x,velocity.y),minf(1,dt*13.))
 		var travel=before.distance_to(position)
 		phase+=travel*lerpf(6.8,4.4,sprint)

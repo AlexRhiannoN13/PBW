@@ -38,7 +38,11 @@ func tick(g):
 	recipe=d.recipe if d.recipe!="" else (d.last if d.last!="" else "Helado")
 	channel=g.rooms.channel
 	g.rooms.backlight.visible=leds and channel!=0
-	if channel<2 or g.mora.position.distance_to(g.home.items.Tele.position)>12:return
+	if channel<2 or (not g.house.upper and g.mora.position.distance_to(g.home.items.Tele.position)>12):return
+	if g.house.upper:
+		g.house.screen.material_override=mat
+		audio.global_position=g.house.screen.global_position
+	else:audio.position=Vector3.ZERO
 	if g.time-last<.062:return
 	last=g.time
 	t=g.time
