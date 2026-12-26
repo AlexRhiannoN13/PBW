@@ -1,0 +1,856 @@
+ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evidencia
+01.01,Base,Última rama funcional GitHub,Pendiente,—,No ejecutada,Sin evaluar,—
+01.02,Base,Commit,Pendiente,—,No ejecutada,Sin evaluar,—
+01.03,Base,Versión,Pendiente,—,No ejecutada,Sin evaluar,—
+01.04,Base,Build,Pendiente,—,No ejecutada,Sin evaluar,—
+01.05,Base,Matriz previa,Pendiente,—,No ejecutada,Sin evaluar,—
+01.06,Base,Actualizar durante desarrollo,Pendiente,—,No ejecutada,Sin evaluar,—
+01.07,Base,Probar individualmente en juego,Pendiente,—,No ejecutada,Sin evaluar,—
+01.08,Base,Investigar bloqueos,Pendiente,—,No ejecutada,Sin evaluar,—
+01.09,Base,Autorización de Alex para cambios,Pendiente,—,No ejecutada,Sin evaluar,—
+01.10,Base,Sin omisiones ni sustituciones,Pendiente,—,No ejecutada,Sin evaluar,—
+01.11,Base,Sin cierre parcial,Pendiente,—,No ejecutada,Sin evaluar,—
+02.01,Objetivo,Simulación doméstica prolongada,Pendiente,—,No ejecutada,Sin evaluar,—
+02.02,Objetivo,Interacción y creatividad Toca Boca,Pendiente,—,No ejecutada,Sin evaluar,—
+02.03,Objetivo,Personalización y profundidad Sims,Pendiente,—,No ejecutada,Sin evaluar,—
+02.04,Objetivo,Calidez Animal Crossing,Pendiente,—,No ejecutada,Sin evaluar,—
+02.05,Objetivo,Imágenes de Alex,Pendiente,—,No ejecutada,Sin evaluar,—
+02.06,Objetivo,Solo casa y jardín,Pendiente,—,No ejecutada,Sin evaluar,—
+03.01,Arquitectura,Ampliar atrás,Pendiente,—,No ejecutada,Sin evaluar,—
+03.02,Arquitectura,Ampliar lateralmente,Pendiente,—,No ejecutada,Sin evaluar,—
+03.03,Arquitectura,Planta baja,Pendiente,—,No ejecutada,Sin evaluar,—
+03.04,Arquitectura,Planta alta,Pendiente,—,No ejecutada,Sin evaluar,—
+03.05,Arquitectura,Cocina,Pendiente,—,No ejecutada,Sin evaluar,—
+03.06,Arquitectura,Dormitorio,Pendiente,—,No ejecutada,Sin evaluar,—
+03.07,Arquitectura,Baño,Pendiente,—,No ejecutada,Sin evaluar,—
+03.08,Arquitectura,Living,Pendiente,—,No ejecutada,Sin evaluar,—
+03.09,Arquitectura,Gimnasio,Pendiente,—,No ejecutada,Sin evaluar,—
+03.10,Arquitectura,Playroom,Pendiente,—,No ejecutada,Sin evaluar,—
+03.11,Arquitectura,Lugar para muebles,Pendiente,—,No ejecutada,Sin evaluar,—
+03.12,Arquitectura,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—
+03.13,Arquitectura,Actividades,Pendiente,—,No ejecutada,Sin evaluar,—
+03.14,Arquitectura,Pasos cómodos,Pendiente,—,No ejecutada,Sin evaluar,—
+03.15,Arquitectura,Sin saturación,Pendiente,—,No ejecutada,Sin evaluar,—
+03.16,Arquitectura,Exterior,Pendiente,—,No ejecutada,Sin evaluar,—
+03.17,Arquitectura,Interior,Pendiente,—,No ejecutada,Sin evaluar,—
+03.18,Arquitectura,Colisiones,Pendiente,—,No ejecutada,Sin evaluar,—
+03.19,Arquitectura,Navegación,Pendiente,—,No ejecutada,Sin evaluar,—
+03.20,Arquitectura,Coherencia vertical,Pendiente,—,No ejecutada,Sin evaluar,—
+03.21,Arquitectura,Lavadero funcional,Pendiente,—,No ejecutada,Sin evaluar,—
+03.22,Arquitectura,Preservar jardín,Pendiente,—,No ejecutada,Sin evaluar,—
+03.23,Arquitectura,Reorganizar jardín,Pendiente,—,No ejecutada,Sin evaluar,—
+03.24,Arquitectura,Materiales,Pendiente,—,No ejecutada,Sin evaluar,—
+03.25,Arquitectura,Acabados,Pendiente,—,No ejecutada,Sin evaluar,—
+03.26,Arquitectura,Detalles,Pendiente,—,No ejecutada,Sin evaluar,—
+03.27,Arquitectura,Ventanas transparentes,Pendiente,—,No ejecutada,Sin evaluar,—
+03.28,Arquitectura,Reflejos,Pendiente,—,No ejecutada,Sin evaluar,—
+03.29,Arquitectura,Apertura,Pendiente,—,No ejecutada,Sin evaluar,—
+03.30,Arquitectura,Quitar Living,Pendiente,—,No ejecutada,Sin evaluar,—
+03.31,Arquitectura,Quitar Cocina,Pendiente,—,No ejecutada,Sin evaluar,—
+03.32,Arquitectura,Quitar Subir,Pendiente,—,No ejecutada,Sin evaluar,—
+03.33,Arquitectura,Quitar Bajar,Pendiente,—,No ejecutada,Sin evaluar,—
+03.34,Arquitectura,Redistribución funcional,Pendiente,—,No ejecutada,Sin evaluar,—
+04.01,Cámara,Detección dinámica cámara-Mora,Pendiente,—,No ejecutada,Sin evaluar,—
+04.02,Cámara,Atenuar solo árboles interpuestos,Pendiente,—,No ejecutada,Sin evaluar,—
+04.03,Cámara,Vegetación interpuesta,Pendiente,—,No ejecutada,Sin evaluar,—
+04.04,Cámara,Restauración suave,Pendiente,—,No ejecutada,Sin evaluar,—
+04.05,Cámara,Muebles visibles,Pendiente,—,No ejecutada,Sin evaluar,—
+04.06,Cámara,Apoyo platos,Pendiente,—,No ejecutada,Sin evaluar,—
+04.07,Cámara,Apoyo vasos,Pendiente,—,No ejecutada,Sin evaluar,—
+04.08,Cámara,Apoyo otros objetos,Pendiente,—,No ejecutada,Sin evaluar,—
+04.09,Cámara,Exterior intacto desde fuera,Pendiente,—,No ejecutada,Sin evaluar,—
+04.10,Cámara,Corte al entrar,Pendiente,—,No ejecutada,Sin evaluar,—
+04.11,Cámara,Revisar PB,Pendiente,—,No ejecutada,Sin evaluar,—
+04.12,Cámara,Comparar PA,Pendiente,—,No ejecutada,Sin evaluar,—
+04.13,Cámara,Sin clipping,Pendiente,—,No ejecutada,Sin evaluar,—
+04.14,Cámara,Primera persona sin cabeza,Pendiente,—,No ejecutada,Sin evaluar,—
+04.15,Cámara,Sin cuerpo,Pendiente,—,No ejecutada,Sin evaluar,—
+04.16,Cámara,Transiciones suaves,Pendiente,—,No ejecutada,Sin evaluar,—
+04.17,Cámara,Todos los ambientes y ángulos,Pendiente,—,No ejecutada,Sin evaluar,—
+05.01,Navegación,Mismas reglas táctil y joystick,Pendiente,—,No ejecutada,Sin evaluar,—
+05.02,Navegación,Cercas,Pendiente,—,No ejecutada,Sin evaluar,—
+05.03,Navegación,Paredes,Pendiente,—,No ejecutada,Sin evaluar,—
+05.04,Navegación,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—
+05.05,Navegación,Otros sólidos,Pendiente,—,No ejecutada,Sin evaluar,—
+05.06,Navegación,Mora,Pendiente,—,No ejecutada,Sin evaluar,—
+05.07,Navegación,Luma,Pendiente,—,No ejecutada,Sin evaluar,—
+05.08,Navegación,Desvíos naturales,Pendiente,—,No ejecutada,Sin evaluar,—
+05.09,Navegación,Sin teletransporte,Pendiente,—,No ejecutada,Sin evaluar,—
+05.10,Navegación,Sin desplazamientos artificiales,Pendiente,—,No ejecutada,Sin evaluar,—
+05.11,Navegación,Recalcular tras edición,Pendiente,—,No ejecutada,Sin evaluar,—
+05.12,Navegación,Acceso a cada interacción,Pendiente,—,No ejecutada,Sin evaluar,—
+05.13,Navegación,Rodear pelota,Pendiente,—,No ejecutada,Sin evaluar,—
+05.14,Navegación,Alcanzar pesas desde posición válida,Pendiente,—,No ejecutada,Sin evaluar,—
+06.01,Escalera,Subir joystick,Pendiente,—,No ejecutada,Sin evaluar,—
+06.02,Escalera,Bajar joystick,Pendiente,—,No ejecutada,Sin evaluar,—
+06.03,Escalera,Subir táctil,Pendiente,—,No ejecutada,Sin evaluar,—
+06.04,Escalera,Bajar táctil,Pendiente,—,No ejecutada,Sin evaluar,—
+06.05,Escalera,Descender sin cambiar ambiente por menú,Pendiente,—,No ejecutada,Sin evaluar,—
+06.06,Escalera,Animación ascenso,Pendiente,—,No ejecutada,Sin evaluar,—
+06.07,Escalera,Animación descenso,Pendiente,—,No ejecutada,Sin evaluar,—
+06.08,Escalera,Pies en peldaños,Pendiente,—,No ejecutada,Sin evaluar,—
+06.09,Escalera,Sin textos,Pendiente,—,No ejecutada,Sin evaluar,—
+06.10,Escalera,Sin saltos,Pendiente,—,No ejecutada,Sin evaluar,—
+06.11,Escalera,Sin teletransporte,Pendiente,—,No ejecutada,Sin evaluar,—
+06.12,Escalera,Altura continua,Pendiente,—,No ejecutada,Sin evaluar,—
+06.13,Escalera,Cámara,Pendiente,—,No ejecutada,Sin evaluar,—
+06.14,Escalera,Navegación,Pendiente,—,No ejecutada,Sin evaluar,—
+07.01,Editor,Seleccionar individual,Pendiente,—,No ejecutada,Sin evaluar,—
+07.02,Editor,Mover,Pendiente,—,No ejecutada,Sin evaluar,—
+07.03,Editor,Rotar,Pendiente,—,No ejecutada,Sin evaluar,—
+07.04,Editor,Reubicar,Pendiente,—,No ejecutada,Sin evaluar,—
+07.05,Editor,Añadir,Pendiente,—,No ejecutada,Sin evaluar,—
+07.06,Editor,Retirar,Pendiente,—,No ejecutada,Sin evaluar,—
+07.07,Editor,Mesadas nuevas,Pendiente,—,No ejecutada,Sin evaluar,—
+07.08,Editor,Electrodomésticos independientes,Pendiente,—,No ejecutada,Sin evaluar,—
+07.09,Editor,Grupo microondas y soporte,Pendiente,—,No ejecutada,Sin evaluar,—
+07.10,Editor,Separar objetos apoyados,Pendiente,—,No ejecutada,Sin evaluar,—
+07.11,Editor,Color,Pendiente,—,No ejecutada,Sin evaluar,—
+07.12,Editor,Pintura,Pendiente,—,No ejecutada,Sin evaluar,—
+07.13,Editor,Revestimiento,Pendiente,—,No ejecutada,Sin evaluar,—
+07.14,Editor,Material paredes,Pendiente,—,No ejecutada,Sin evaluar,—
+07.15,Editor,Ladrillos,Pendiente,—,No ejecutada,Sin evaluar,—
+07.16,Editor,Pisos,Pendiente,—,No ejecutada,Sin evaluar,—
+07.17,Editor,Techos,Pendiente,—,No ejecutada,Sin evaluar,—
+07.18,Editor,Ventanas,Pendiente,—,No ejecutada,Sin evaluar,—
+07.19,Editor,Puertas,Pendiente,—,No ejecutada,Sin evaluar,—
+07.20,Editor,Iluminación,Pendiente,—,No ejecutada,Sin evaluar,—
+07.21,Editor,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—
+07.22,Editor,Distribución ambientes,Pendiente,—,No ejecutada,Sin evaluar,—
+07.23,Editor,Catálogo visual,Pendiente,—,No ejecutada,Sin evaluar,—
+07.24,Editor,Previsualizar,Pendiente,—,No ejecutada,Sin evaluar,—
+07.25,Editor,Confirmar,Pendiente,—,No ejecutada,Sin evaluar,—
+07.26,Editor,Deshacer,Pendiente,—,No ejecutada,Sin evaluar,—
+07.27,Editor,Rehacer,Pendiente,—,No ejecutada,Sin evaluar,—
+07.28,Editor,Validar colisiones,Pendiente,—,No ejecutada,Sin evaluar,—
+07.29,Editor,Apoyos,Pendiente,—,No ejecutada,Sin evaluar,—
+07.30,Editor,Accesibilidad,Pendiente,—,No ejecutada,Sin evaluar,—
+07.31,Editor,Navegación,Pendiente,—,No ejecutada,Sin evaluar,—
+07.32,Editor,Persistir todo,Pendiente,—,No ejecutada,Sin evaluar,—
+08.01,Interfaz,Referencias directas,Pendiente,—,No ejecutada,Sin evaluar,—
+08.02,Interfaz,Ilustraciones reconocibles,Pendiente,—,No ejecutada,Sin evaluar,—
+08.03,Interfaz,Iconos propios coloridos coherentes,Pendiente,—,No ejecutada,Sin evaluar,—
+08.04,Interfaz,Animar apertura,Pendiente,—,No ejecutada,Sin evaluar,—
+08.05,Interfaz,Animar cierre,Pendiente,—,No ejecutada,Sin evaluar,—
+08.06,Interfaz,Diseño por actividad,Pendiente,—,No ejecutada,Sin evaluar,—
+08.07,Interfaz,Alimentos grandes,Pendiente,—,No ejecutada,Sin evaluar,—
+08.08,Interfaz,Muebles grandes,Pendiente,—,No ejecutada,Sin evaluar,—
+08.09,Interfaz,Juguetes grandes,Pendiente,—,No ejecutada,Sin evaluar,—
+08.10,Interfaz,Herramientas grandes,Pendiente,—,No ejecutada,Sin evaluar,—
+08.11,Interfaz,Evitar panel administrativo,Pendiente,—,No ejecutada,Sin evaluar,—
+08.12,Interfaz,Sonidos suaves,Pendiente,—,No ejecutada,Sin evaluar,—
+08.13,Interfaz,Respuesta visual,Pendiente,—,No ejecutada,Sin evaluar,—
+08.14,Interfaz,Vertical,Pendiente,—,No ejecutada,Sin evaluar,—
+08.15,Interfaz,Horizontal,Pendiente,—,No ejecutada,Sin evaluar,—
+08.16,Interfaz,Sin recortes,Pendiente,—,No ejecutada,Sin evaluar,—
+08.17,Interfaz,Legibilidad,Pendiente,—,No ejecutada,Sin evaluar,—
+08.18,Interfaz,Accesibilidad táctil,Pendiente,—,No ejecutada,Sin evaluar,—
+08.19,Interfaz,Comprensión sin lectura a los seis años,Pendiente,—,No ejecutada,Sin evaluar,—
+09.01,Mochila,Icono ilustrado,Pendiente,—,No ejecutada,Sin evaluar,—
+09.02,Mochila,Abrir mochila grande,Pendiente,—,No ejecutada,Sin evaluar,—
+09.03,Mochila,Objetos dentro,Pendiente,—,No ejecutada,Sin evaluar,—
+09.04,Mochila,Alimentos dibujados,Pendiente,—,No ejecutada,Sin evaluar,—
+09.05,Mochila,Herramientas,Pendiente,—,No ejecutada,Sin evaluar,—
+09.06,Mochila,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—
+09.07,Mochila,Dispositivos,Pendiente,—,No ejecutada,Sin evaluar,—
+09.08,Mochila,Accesorios,Pendiente,—,No ejecutada,Sin evaluar,—
+09.09,Mochila,Elegir,Pendiente,—,No ejecutada,Sin evaluar,—
+09.10,Mochila,Guardar,Pendiente,—,No ejecutada,Sin evaluar,—
+09.11,Mochila,Retirar,Pendiente,—,No ejecutada,Sin evaluar,—
+09.12,Mochila,Usar,Pendiente,—,No ejecutada,Sin evaluar,—
+09.13,Mochila,Cantidades,Pendiente,—,No ejecutada,Sin evaluar,—
+09.14,Mochila,Sin duplicados,Pendiente,—,No ejecutada,Sin evaluar,—
+09.15,Mochila,Sin fantasmas,Pendiente,—,No ejecutada,Sin evaluar,—
+09.16,Mochila,Cocina,Pendiente,—,No ejecutada,Sin evaluar,—
+09.17,Mochila,Compras,Pendiente,—,No ejecutada,Sin evaluar,—
+09.18,Mochila,Jardinería,Pendiente,—,No ejecutada,Sin evaluar,—
+09.19,Mochila,Actividades,Pendiente,—,No ejecutada,Sin evaluar,—
+10.01,Cocina física visible interactiva animada,Elegir receta,Pendiente,—,No ejecutada,Sin evaluar,—
+10.02,Cocina física visible interactiva animada,Verificar ingredientes,Pendiente,—,No ejecutada,Sin evaluar,—
+10.03,Cocina física visible interactiva animada,Retirar de almacenamiento,Pendiente,—,No ejecutada,Sin evaluar,—
+10.04,Cocina física visible interactiva animada,Transportar a mesada,Pendiente,—,No ejecutada,Sin evaluar,—
+10.05,Cocina física visible interactiva animada,Lavar,Pendiente,—,No ejecutada,Sin evaluar,—
+10.06,Cocina física visible interactiva animada,Cortar,Pendiente,—,No ejecutada,Sin evaluar,—
+10.07,Cocina física visible interactiva animada,Mezclar,Pendiente,—,No ejecutada,Sin evaluar,—
+10.08,Cocina física visible interactiva animada,Amasar,Pendiente,—,No ejecutada,Sin evaluar,—
+10.09,Cocina física visible interactiva animada,Usar aparato correcto,Pendiente,—,No ejecutada,Sin evaluar,—
+10.10,Cocina física visible interactiva animada,Cocinar,Pendiente,—,No ejecutada,Sin evaluar,—
+10.11,Cocina física visible interactiva animada,Servir,Pendiente,—,No ejecutada,Sin evaluar,—
+10.12,Cocina física visible interactiva animada,Comer,Pendiente,—,No ejecutada,Sin evaluar,—
+10.13,Cocina física visible interactiva animada,Lavar utensilios,Pendiente,—,No ejecutada,Sin evaluar,—
+10.14,Cocina física visible interactiva animada,Secar,Pendiente,—,No ejecutada,Sin evaluar,—
+10.15,Cocina física visible interactiva animada,Guardar,Pendiente,—,No ejecutada,Sin evaluar,—
+10.16,Cocina física visible interactiva animada,Evitar botón único,Pendiente,—,No ejecutada,Sin evaluar,—
+11.01,Almacenamiento,Abrir puertas físicas,Pendiente,—,No ejecutada,Sin evaluar,—
+11.02,Almacenamiento,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—
+11.03,Almacenamiento,Interior detallado,Pendiente,—,No ejecutada,Sin evaluar,—
+11.04,Almacenamiento,Estantes poblados,Pendiente,—,No ejecutada,Sin evaluar,—
+11.05,Almacenamiento,Menú heladera abierta,Pendiente,—,No ejecutada,Sin evaluar,—
+11.06,Almacenamiento,Ilustraciones por alimento,Pendiente,—,No ejecutada,Sin evaluar,—
+11.07,Almacenamiento,Multiselección,Pendiente,—,No ejecutada,Sin evaluar,—
+11.08,Almacenamiento,Cantidades persistentes,Pendiente,—,No ejecutada,Sin evaluar,—
+11.09,Almacenamiento,Guardar compras,Pendiente,—,No ejecutada,Sin evaluar,—
+11.10,Almacenamiento,Cosechas,Pendiente,—,No ejecutada,Sin evaluar,—
+11.11,Almacenamiento,Preparaciones,Pendiente,—,No ejecutada,Sin evaluar,—
+11.12,Almacenamiento,Retirar animado,Pendiente,—,No ejecutada,Sin evaluar,—
+11.13,Almacenamiento,Modelar frutas,Pendiente,—,No ejecutada,Sin evaluar,—
+11.14,Almacenamiento,Verduras,Pendiente,—,No ejecutada,Sin evaluar,—
+11.15,Almacenamiento,Envases,Pendiente,—,No ejecutada,Sin evaluar,—
+11.16,Almacenamiento,Otros alimentos,Pendiente,—,No ejecutada,Sin evaluar,—
+11.17,Almacenamiento,Alacena de secos,Pendiente,—,No ejecutada,Sin evaluar,—
+12.01,Recetas,Pizza retirar,Pendiente,—,No ejecutada,Sin evaluar,—
+12.02,Recetas,Pizza harina,Pendiente,—,No ejecutada,Sin evaluar,—
+12.03,Recetas,Pizza agua,Pendiente,—,No ejecutada,Sin evaluar,—
+12.04,Recetas,Pizza levadura,Pendiente,—,No ejecutada,Sin evaluar,—
+12.05,Recetas,Pizza sal,Pendiente,—,No ejecutada,Sin evaluar,—
+12.06,Recetas,Pizza otros ingredientes,Pendiente,—,No ejecutada,Sin evaluar,—
+12.07,Recetas,Pizza mezclar,Pendiente,—,No ejecutada,Sin evaluar,—
+12.08,Recetas,Pizza amasar,Pendiente,—,No ejecutada,Sin evaluar,—
+12.09,Recetas,Pizza estirar en mesada,Pendiente,—,No ejecutada,Sin evaluar,—
+12.10,Recetas,Pizza salsa,Pendiente,—,No ejecutada,Sin evaluar,—
+12.11,Recetas,Pizza queso,Pendiente,—,No ejecutada,Sin evaluar,—
+12.12,Recetas,Pizza extras,Pendiente,—,No ejecutada,Sin evaluar,—
+12.13,Recetas,Pizza hornear,Pendiente,—,No ejecutada,Sin evaluar,—
+12.14,Recetas,Pizza cocción visible,Pendiente,—,No ejecutada,Sin evaluar,—
+12.15,Recetas,Pizza retirar,Pendiente,—,No ejecutada,Sin evaluar,—
+12.16,Recetas,Pizza cortar,Pendiente,—,No ejecutada,Sin evaluar,—
+12.17,Recetas,Pizza servir,Pendiente,—,No ejecutada,Sin evaluar,—
+12.18,Recetas,Pizza comer,Pendiente,—,No ejecutada,Sin evaluar,—
+12.19,Recetas,Hamburguesa preparar,Pendiente,—,No ejecutada,Sin evaluar,—
+12.20,Recetas,Hamburguesa cortar verduras,Pendiente,—,No ejecutada,Sin evaluar,—
+12.21,Recetas,Hamburguesa sartén,Pendiente,—,No ejecutada,Sin evaluar,—
+12.22,Recetas,Hamburguesa voltear,Pendiente,—,No ejecutada,Sin evaluar,—
+12.23,Recetas,Hamburguesa pan,Pendiente,—,No ejecutada,Sin evaluar,—
+12.24,Recetas,Hamburguesa agregar ingredientes,Pendiente,—,No ejecutada,Sin evaluar,—
+12.25,Recetas,Hamburguesa armar,Pendiente,—,No ejecutada,Sin evaluar,—
+12.26,Recetas,Hamburguesa servir,Pendiente,—,No ejecutada,Sin evaluar,—
+12.27,Recetas,Hamburguesa comer,Pendiente,—,No ejecutada,Sin evaluar,—
+12.28,Recetas,Fideos llenar olla,Pendiente,—,No ejecutada,Sin evaluar,—
+12.29,Recetas,Fideos apoyar en hornalla,Pendiente,—,No ejecutada,Sin evaluar,—
+12.30,Recetas,Fideos fuego,Pendiente,—,No ejecutada,Sin evaluar,—
+12.31,Recetas,Fideos hervor,Pendiente,—,No ejecutada,Sin evaluar,—
+12.32,Recetas,Fideos agregar,Pendiente,—,No ejecutada,Sin evaluar,—
+12.33,Recetas,Fideos cocer,Pendiente,—,No ejecutada,Sin evaluar,—
+12.34,Recetas,Fideos colar,Pendiente,—,No ejecutada,Sin evaluar,—
+12.35,Recetas,Fideos salsa,Pendiente,—,No ejecutada,Sin evaluar,—
+12.36,Recetas,Fideos servir,Pendiente,—,No ejecutada,Sin evaluar,—
+12.37,Recetas,Fideos comer,Pendiente,—,No ejecutada,Sin evaluar,—
+12.38,Recetas,Consumo real de ingredientes por receta,Pendiente,—,No ejecutada,Sin evaluar,—
+12.39,Recetas,Utensilios correctos por receta,Pendiente,—,No ejecutada,Sin evaluar,—
+13.01,Tabla,Apoyar alimentos,Pendiente,—,No ejecutada,Sin evaluar,—
+13.02,Tabla,Corte táctil frutas,Pendiente,—,No ejecutada,Sin evaluar,—
+13.03,Tabla,Corte táctil verduras,Pendiente,—,No ejecutada,Sin evaluar,—
+13.04,Tabla,Mora cortando,Pendiente,—,No ejecutada,Sin evaluar,—
+13.05,Tabla,Porciones visibles,Pendiente,—,No ejecutada,Sin evaluar,—
+13.06,Tabla,Recipientes,Pendiente,—,No ejecutada,Sin evaluar,—
+13.07,Tabla,Platos,Pendiente,—,No ejecutada,Sin evaluar,—
+13.08,Tabla,Utensilios,Pendiente,—,No ejecutada,Sin evaluar,—
+13.09,Tabla,Mezclar,Pendiente,—,No ejecutada,Sin evaluar,—
+13.10,Tabla,Manos,Pendiente,—,No ejecutada,Sin evaluar,—
+13.11,Tabla,Brazos,Pendiente,—,No ejecutada,Sin evaluar,—
+13.12,Tabla,Sin flotación ni desfase,Pendiente,—,No ejecutada,Sin evaluar,—
+13.13,Tabla,Minijuegos integrados,Pendiente,—,No ejecutada,Sin evaluar,—
+14.01,Hornallas,Encendido individual,Pendiente,—,No ejecutada,Sin evaluar,—
+14.02,Hornallas,Apagado individual,Pendiente,—,No ejecutada,Sin evaluar,—
+14.03,Hornallas,Llamas animadas,Pendiente,—,No ejecutada,Sin evaluar,—
+14.04,Hornallas,Sartenes físicas,Pendiente,—,No ejecutada,Sin evaluar,—
+14.05,Hornallas,Ollas físicas,Pendiente,—,No ejecutada,Sin evaluar,—
+14.06,Hornallas,Contenido visible,Pendiente,—,No ejecutada,Sin evaluar,—
+14.07,Hornallas,Hervor,Pendiente,—,No ejecutada,Sin evaluar,—
+14.08,Hornallas,Vapor,Pendiente,—,No ejecutada,Sin evaluar,—
+14.09,Hornallas,Humo,Pendiente,—,No ejecutada,Sin evaluar,—
+14.10,Hornallas,Sonidos,Pendiente,—,No ejecutada,Sin evaluar,—
+14.11,Hornallas,Revolver,Pendiente,—,No ejecutada,Sin evaluar,—
+14.12,Hornallas,Mezclar,Pendiente,—,No ejecutada,Sin evaluar,—
+14.13,Hornallas,Voltear,Pendiente,—,No ejecutada,Sin evaluar,—
+14.14,Hornallas,Estados de cocción,Pendiente,—,No ejecutada,Sin evaluar,—
+14.15,Hornallas,Campana interruptor,Pendiente,—,No ejecutada,Sin evaluar,—
+14.16,Hornallas,Campana audio,Pendiente,—,No ejecutada,Sin evaluar,—
+14.17,Hornallas,Campana reduce humo,Pendiente,—,No ejecutada,Sin evaluar,—
+14.18,Hornallas,Apto infantil,Pendiente,—,No ejecutada,Sin evaluar,—
+15.01,Horno,Puerta funcional,Pendiente,—,No ejecutada,Sin evaluar,—
+15.02,Horno,Vidrio transparente,Pendiente,—,No ejecutada,Sin evaluar,—
+15.03,Horno,Luz interior,Pendiente,—,No ejecutada,Sin evaluar,—
+15.04,Horno,Meter bandeja,Pendiente,—,No ejecutada,Sin evaluar,—
+15.05,Horno,Retirar bandeja,Pendiente,—,No ejecutada,Sin evaluar,—
+15.06,Horno,Alimento visible,Pendiente,—,No ejecutada,Sin evaluar,—
+15.07,Horno,4 o 5 estados específicos,Pendiente,—,No ejecutada,Sin evaluar,—
+15.08,Horno,Temporizador,Pendiente,—,No ejecutada,Sin evaluar,—
+15.09,Horno,Aviso sonoro,Pendiente,—,No ejecutada,Sin evaluar,—
+15.10,Horno,Margen de retiro,Pendiente,—,No ejecutada,Sin evaluar,—
+15.11,Horno,Quemado,Pendiente,—,No ejecutada,Sin evaluar,—
+15.12,Horno,Humo,Pendiente,—,No ejecutada,Sin evaluar,—
+15.13,Horno,Apagar,Pendiente,—,No ejecutada,Sin evaluar,—
+15.14,Horno,Vapor al retirar,Pendiente,—,No ejecutada,Sin evaluar,—
+16.01,Microondas,Interacción completa,Pendiente,—,No ejecutada,Sin evaluar,—
+16.02,Microondas,Diseño detallado,Pendiente,—,No ejecutada,Sin evaluar,—
+16.03,Microondas,Abrir,Pendiente,—,No ejecutada,Sin evaluar,—
+16.04,Microondas,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—
+16.05,Microondas,Introducir,Pendiente,—,No ejecutada,Sin evaluar,—
+16.06,Microondas,Elegir tiempo,Pendiente,—,No ejecutada,Sin evaluar,—
+16.07,Microondas,Luz,Pendiente,—,No ejecutada,Sin evaluar,—
+16.08,Microondas,Plato giratorio,Pendiente,—,No ejecutada,Sin evaluar,—
+16.09,Microondas,Temporizador visible,Pendiente,—,No ejecutada,Sin evaluar,—
+16.10,Microondas,Sonido activo,Pendiente,—,No ejecutada,Sin evaluar,—
+16.11,Microondas,Aviso final,Pendiente,—,No ejecutada,Sin evaluar,—
+16.12,Microondas,Retirar caliente con vapor,Pendiente,—,No ejecutada,Sin evaluar,—
+16.13,Microondas,Mover solo,Pendiente,—,No ejecutada,Sin evaluar,—
+16.14,Microondas,Mover con mueble,Pendiente,—,No ejecutada,Sin evaluar,—
+17.01,Bebidas,Circuito licuadora,Pendiente,—,No ejecutada,Sin evaluar,—
+17.02,Bebidas,Retirar fruta,Pendiente,—,No ejecutada,Sin evaluar,—
+17.03,Bebidas,Lavar,Pendiente,—,No ejecutada,Sin evaluar,—
+17.04,Bebidas,Cortar,Pendiente,—,No ejecutada,Sin evaluar,—
+17.05,Bebidas,Introducir,Pendiente,—,No ejecutada,Sin evaluar,—
+17.06,Bebidas,Líquidos,Pendiente,—,No ejecutada,Sin evaluar,—
+17.07,Bebidas,Tapa,Pendiente,—,No ejecutada,Sin evaluar,—
+17.08,Bebidas,Encender,Pendiente,—,No ejecutada,Sin evaluar,—
+17.09,Bebidas,Giro,Pendiente,—,No ejecutada,Sin evaluar,—
+17.10,Bebidas,Transformación líquida,Pendiente,—,No ejecutada,Sin evaluar,—
+17.11,Bebidas,Audio,Pendiente,—,No ejecutada,Sin evaluar,—
+17.12,Bebidas,Animación,Pendiente,—,No ejecutada,Sin evaluar,—
+17.13,Bebidas,Servir en vaso,Pendiente,—,No ejecutada,Sin evaluar,—
+17.14,Bebidas,Beber,Pendiente,—,No ejecutada,Sin evaluar,—
+17.15,Bebidas,Lavar componentes,Pendiente,—,No ejecutada,Sin evaluar,—
+17.16,Bebidas,Licuados,Pendiente,—,No ejecutada,Sin evaluar,—
+17.17,Bebidas,Jugos,Pendiente,—,No ejecutada,Sin evaluar,—
+17.18,Bebidas,Frutilla,Pendiente,—,No ejecutada,Sin evaluar,—
+17.19,Bebidas,Banana,Pendiente,—,No ejecutada,Sin evaluar,—
+17.20,Bebidas,Pera,Pendiente,—,No ejecutada,Sin evaluar,—
+17.21,Bebidas,Manzana,Pendiente,—,No ejecutada,Sin evaluar,—
+17.22,Bebidas,Naranja,Pendiente,—,No ejecutada,Sin evaluar,—
+17.23,Bebidas,Combinaciones,Pendiente,—,No ejecutada,Sin evaluar,—
+18.01,Vajilla,Preservar lavado,Pendiente,—,No ejecutada,Sin evaluar,—
+18.02,Vajilla,Abrir canilla,Pendiente,—,No ejecutada,Sin evaluar,—
+18.03,Vajilla,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—
+18.04,Vajilla,Flujo,Pendiente,—,No ejecutada,Sin evaluar,—
+18.05,Vajilla,Esponja,Pendiente,—,No ejecutada,Sin evaluar,—
+18.06,Vajilla,Espuma,Pendiente,—,No ejecutada,Sin evaluar,—
+18.07,Vajilla,Enjuagar platos,Pendiente,—,No ejecutada,Sin evaluar,—
+18.08,Vajilla,Vasos,Pendiente,—,No ejecutada,Sin evaluar,—
+18.09,Vajilla,Cubiertos,Pendiente,—,No ejecutada,Sin evaluar,—
+18.10,Vajilla,Utensilios,Pendiente,—,No ejecutada,Sin evaluar,—
+18.11,Vajilla,Escurridor,Pendiente,—,No ejecutada,Sin evaluar,—
+18.12,Vajilla,Secado visible,Pendiente,—,No ejecutada,Sin evaluar,—
+18.13,Vajilla,Recoger,Pendiente,—,No ejecutada,Sin evaluar,—
+18.14,Vajilla,Guardar en mueble,Pendiente,—,No ejecutada,Sin evaluar,—
+18.15,Vajilla,Estado limpio,Pendiente,—,No ejecutada,Sin evaluar,—
+18.16,Vajilla,Sucio,Pendiente,—,No ejecutada,Sin evaluar,—
+18.17,Vajilla,Húmedo,Pendiente,—,No ejecutada,Sin evaluar,—
+18.18,Vajilla,Guardado,Pendiente,—,No ejecutada,Sin evaluar,—
+19.01,Alimentación,Pera sin residuo,Pendiente,—,No ejecutada,Sin evaluar,—
+19.02,Alimentación,Auditar objetos sostenidos,Pendiente,—,No ejecutada,Sin evaluar,—
+19.03,Alimentación,Anclaje a manos,Pendiente,—,No ejecutada,Sin evaluar,—
+19.04,Alimentación,Liberar al guardar,Pendiente,—,No ejecutada,Sin evaluar,—
+19.05,Alimentación,Al soltar,Pendiente,—,No ejecutada,Sin evaluar,—
+19.06,Alimentación,Al consumir,Pendiente,—,No ejecutada,Sin evaluar,—
+19.07,Alimentación,Sin duplicados,Pendiente,—,No ejecutada,Sin evaluar,—
+19.08,Alimentación,Mordiscos animados,Pendiente,—,No ejecutada,Sin evaluar,—
+19.09,Alimentación,Reducción progresiva,Pendiente,—,No ejecutada,Sin evaluar,—
+19.10,Alimentación,Masticar audio,Pendiente,—,No ejecutada,Sin evaluar,—
+19.11,Alimentación,Movimiento masticación,Pendiente,—,No ejecutada,Sin evaluar,—
+19.12,Alimentación,Consumo gradual,Pendiente,—,No ejecutada,Sin evaluar,—
+19.13,Alimentación,Vasos animados,Pendiente,—,No ejecutada,Sin evaluar,—
+19.14,Alimentación,Cubiertos,Pendiente,—,No ejecutada,Sin evaluar,—
+19.15,Alimentación,Platos,Pendiente,—,No ejecutada,Sin evaluar,—
+19.16,Alimentación,Necesidades,Pendiente,—,No ejecutada,Sin evaluar,—
+20.01,Dormitorio,Dormir sobre cama,Pendiente,—,No ejecutada,Sin evaluar,—
+20.02,Dormitorio,Acostarse,Pendiente,—,No ejecutada,Sin evaluar,—
+20.03,Dormitorio,Levantarse,Pendiente,—,No ejecutada,Sin evaluar,—
+20.04,Dormitorio,Taparse,Pendiente,—,No ejecutada,Sin evaluar,—
+20.05,Dormitorio,Tender cama,Pendiente,—,No ejecutada,Sin evaluar,—
+20.06,Dormitorio,Sábanas,Pendiente,—,No ejecutada,Sin evaluar,—
+20.07,Dormitorio,Almohadas,Pendiente,—,No ejecutada,Sin evaluar,—
+20.08,Dormitorio,Pijamas,Pendiente,—,No ejecutada,Sin evaluar,—
+20.09,Dormitorio,Abrir cajones,Pendiente,—,No ejecutada,Sin evaluar,—
+20.10,Dormitorio,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—
+20.11,Dormitorio,Guardar ropa,Pendiente,—,No ejecutada,Sin evaluar,—
+20.12,Dormitorio,Despertador,Pendiente,—,No ejecutada,Sin evaluar,—
+20.13,Dormitorio,Iluminación,Pendiente,—,No ejecutada,Sin evaluar,—
+20.14,Dormitorio,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—
+20.15,Dormitorio,Manipulables,Pendiente,—,No ejecutada,Sin evaluar,—
+20.16,Dormitorio,Detalle muebles,Pendiente,—,No ejecutada,Sin evaluar,—
+20.17,Dormitorio,Reorganización total,Pendiente,—,No ejecutada,Sin evaluar,—
+21.01,Vestidor,Armario apertura física,Pendiente,—,No ejecutada,Sin evaluar,—
+21.02,Vestidor,Prendas visibles,Pendiente,—,No ejecutada,Sin evaluar,—
+21.03,Vestidor,Catálogo ilustrado,Pendiente,—,No ejecutada,Sin evaluar,—
+21.04,Vestidor,Vista sobre Mora,Pendiente,—,No ejecutada,Sin evaluar,—
+21.05,Vestidor,Colores,Pendiente,—,No ejecutada,Sin evaluar,—
+21.06,Vestidor,Diseños,Pendiente,—,No ejecutada,Sin evaluar,—
+21.07,Vestidor,Vestidos,Pendiente,—,No ejecutada,Sin evaluar,—
+21.08,Vestidor,Pantalones,Pendiente,—,No ejecutada,Sin evaluar,—
+21.09,Vestidor,Remeras,Pendiente,—,No ejecutada,Sin evaluar,—
+21.10,Vestidor,Calzado,Pendiente,—,No ejecutada,Sin evaluar,—
+21.11,Vestidor,Pijamas,Pendiente,—,No ejecutada,Sin evaluar,—
+21.12,Vestidor,Accesorios,Pendiente,—,No ejecutada,Sin evaluar,—
+21.13,Vestidor,Guardar conjuntos,Pendiente,—,No ejecutada,Sin evaluar,—
+21.14,Vestidor,Cambio animado,Pendiente,—,No ejecutada,Sin evaluar,—
+21.15,Vestidor,Compras,Pendiente,—,No ejecutada,Sin evaluar,—
+21.16,Vestidor,Lavado,Pendiente,—,No ejecutada,Sin evaluar,—
+21.17,Vestidor,Conservar diseños,Pendiente,—,No ejecutada,Sin evaluar,—
+22.01,Baño,Manos,Pendiente,—,No ejecutada,Sin evaluar,—
+22.02,Baño,Dientes,Pendiente,—,No ejecutada,Sin evaluar,—
+22.03,Baño,Reflejo real Mora,Pendiente,—,No ejecutada,Sin evaluar,—
+22.04,Baño,Ducha,Pendiente,—,No ejecutada,Sin evaluar,—
+22.05,Baño,Baño de inmersión,Pendiente,—,No ejecutada,Sin evaluar,—
+22.06,Baño,Agua,Pendiente,—,No ejecutada,Sin evaluar,—
+22.07,Baño,Espuma,Pendiente,—,No ejecutada,Sin evaluar,—
+22.08,Baño,Vapor,Pendiente,—,No ejecutada,Sin evaluar,—
+22.09,Baño,Abrir grifos,Pendiente,—,No ejecutada,Sin evaluar,—
+22.10,Baño,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—
+22.11,Baño,Jabón,Pendiente,—,No ejecutada,Sin evaluar,—
+22.12,Baño,Toallas,Pendiente,—,No ejecutada,Sin evaluar,—
+22.13,Baño,Peinarse,Pendiente,—,No ejecutada,Sin evaluar,—
+22.14,Baño,Secarse,Pendiente,—,No ejecutada,Sin evaluar,—
+22.15,Baño,Inodoro discreto infantil,Pendiente,—,No ejecutada,Sin evaluar,—
+22.16,Baño,Almacenamiento,Pendiente,—,No ejecutada,Sin evaluar,—
+22.17,Baño,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—
+22.18,Baño,Animaciones para cada acción,Pendiente,—,No ejecutada,Sin evaluar,—
+23.01,Lavadero,Puerta lavadora,Pendiente,—,No ejecutada,Sin evaluar,—
+23.02,Lavadero,Meter ropa,Pendiente,—,No ejecutada,Sin evaluar,—
+23.03,Lavadero,Detergente,Pendiente,—,No ejecutada,Sin evaluar,—
+23.04,Lavadero,Iniciar,Pendiente,—,No ejecutada,Sin evaluar,—
+23.05,Lavadero,Tambor girando,Pendiente,—,No ejecutada,Sin evaluar,—
+23.06,Lavadero,Temporizador,Pendiente,—,No ejecutada,Sin evaluar,—
+23.07,Lavadero,Aviso,Pendiente,—,No ejecutada,Sin evaluar,—
+23.08,Lavadero,Retirar húmeda,Pendiente,—,No ejecutada,Sin evaluar,—
+23.09,Lavadero,Tender,Pendiente,—,No ejecutada,Sin evaluar,—
+23.10,Lavadero,Secado visible,Pendiente,—,No ejecutada,Sin evaluar,—
+23.11,Lavadero,Recoger,Pendiente,—,No ejecutada,Sin evaluar,—
+23.12,Lavadero,Doblar,Pendiente,—,No ejecutada,Sin evaluar,—
+23.13,Lavadero,Guardar en armario,Pendiente,—,No ejecutada,Sin evaluar,—
+24.01,Limpieza,Barrer,Pendiente,—,No ejecutada,Sin evaluar,—
+24.02,Limpieza,Aspirar,Pendiente,—,No ejecutada,Sin evaluar,—
+24.03,Limpieza,Mesas,Pendiente,—,No ejecutada,Sin evaluar,—
+24.04,Limpieza,Ventanas,Pendiente,—,No ejecutada,Sin evaluar,—
+24.05,Limpieza,Pisos,Pendiente,—,No ejecutada,Sin evaluar,—
+24.06,Limpieza,Recoger objetos,Pendiente,—,No ejecutada,Sin evaluar,—
+24.07,Limpieza,Ordenar juguetes,Pendiente,—,No ejecutada,Sin evaluar,—
+24.08,Limpieza,Suciedad visible,Pendiente,—,No ejecutada,Sin evaluar,—
+24.09,Limpieza,Desaparición gradual,Pendiente,—,No ejecutada,Sin evaluar,—
+24.10,Limpieza,Frecuencia no obligatoria,Pendiente,—,No ejecutada,Sin evaluar,—
+25.01,Living,Diseño,Pendiente,—,No ejecutada,Sin evaluar,—
+25.02,Living,Distribución,Pendiente,—,No ejecutada,Sin evaluar,—
+25.03,Living,Sentarse bien,Pendiente,—,No ejecutada,Sin evaluar,—
+25.04,Living,Encender TV,Pendiente,—,No ejecutada,Sin evaluar,—
+25.05,Living,Apagar TV,Pendiente,—,No ejecutada,Sin evaluar,—
+25.06,Living,Cambiar canales,Pendiente,—,No ejecutada,Sin evaluar,—
+25.07,Living,Contenido infantil simulado,Pendiente,—,No ejecutada,Sin evaluar,—
+25.08,Living,Luz ambiental,Pendiente,—,No ejecutada,Sin evaluar,—
+25.09,Living,Música,Pendiente,—,No ejecutada,Sin evaluar,—
+25.10,Living,Lectura,Pendiente,—,No ejecutada,Sin evaluar,—
+25.11,Living,Actividades compartidas,Pendiente,—,No ejecutada,Sin evaluar,—
+25.12,Living,TV simultánea a otras tareas,Pendiente,—,No ejecutada,Sin evaluar,—
+25.13,Living,Independencia al encender,Pendiente,—,No ejecutada,Sin evaluar,—
+25.14,Living,Al apagar,Pendiente,—,No ejecutada,Sin evaluar,—
+25.15,Living,Al cambiar canal,Pendiente,—,No ejecutada,Sin evaluar,—
+26.01,Playroom,Ampliación,Pendiente,—,No ejecutada,Sin evaluar,—
+26.02,Playroom,Consola,Pendiente,—,No ejecutada,Sin evaluar,—
+26.03,Playroom,Controles,Pendiente,—,No ejecutada,Sin evaluar,—
+26.04,Playroom,Minijuegos jugables,Pendiente,—,No ejecutada,Sin evaluar,—
+26.05,Playroom,Mejorar existentes,Pendiente,—,No ejecutada,Sin evaluar,—
+26.06,Playroom,Rompecabezas,Pendiente,—,No ejecutada,Sin evaluar,—
+26.07,Playroom,Juguetes manipulables,Pendiente,—,No ejecutada,Sin evaluar,—
+26.08,Playroom,Levantar peluches,Pendiente,—,No ejecutada,Sin evaluar,—
+26.09,Playroom,Abrazar,Pendiente,—,No ejecutada,Sin evaluar,—
+26.10,Playroom,Instrumentos interactivos,Pendiente,—,No ejecutada,Sin evaluar,—
+26.11,Playroom,Bloques,Pendiente,—,No ejecutada,Sin evaluar,—
+26.12,Playroom,Almacenamiento,Pendiente,—,No ejecutada,Sin evaluar,—
+26.13,Playroom,Decoración editable,Pendiente,—,No ejecutada,Sin evaluar,—
+26.14,Playroom,Sillones,Pendiente,—,No ejecutada,Sin evaluar,—
+26.15,Playroom,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—
+26.16,Playroom,Pantallas,Pendiente,—,No ejecutada,Sin evaluar,—
+26.17,Playroom,Accesorios,Pendiente,—,No ejecutada,Sin evaluar,—
+27.01,Dibujo,Corregir recortes,Pendiente,—,No ejecutada,Sin evaluar,—
+27.02,Dibujo,Vertical lienzo arriba,Pendiente,—,No ejecutada,Sin evaluar,—
+27.03,Dibujo,Herramientas arriba,Pendiente,—,No ejecutada,Sin evaluar,—
+27.04,Dibujo,Mora dibujando abajo,Pendiente,—,No ejecutada,Sin evaluar,—
+27.05,Dibujo,Horizontal lienzo lateral,Pendiente,—,No ejecutada,Sin evaluar,—
+27.06,Dibujo,Herramientas laterales,Pendiente,—,No ejecutada,Sin evaluar,—
+27.07,Dibujo,Mora al otro lado,Pendiente,—,No ejecutada,Sin evaluar,—
+27.08,Dibujo,Caballete progresivo,Pendiente,—,No ejecutada,Sin evaluar,—
+27.09,Dibujo,Colores,Pendiente,—,No ejecutada,Sin evaluar,—
+27.10,Dibujo,Pinceles,Pendiente,—,No ejecutada,Sin evaluar,—
+27.11,Dibujo,Goma,Pendiente,—,No ejecutada,Sin evaluar,—
+27.12,Dibujo,Grosor,Pendiente,—,No ejecutada,Sin evaluar,—
+27.13,Dibujo,Sellos,Pendiente,—,No ejecutada,Sin evaluar,—
+27.14,Dibujo,Deshacer,Pendiente,—,No ejecutada,Sin evaluar,—
+27.15,Dibujo,Rehacer,Pendiente,—,No ejecutada,Sin evaluar,—
+27.16,Dibujo,Galería,Pendiente,—,No ejecutada,Sin evaluar,—
+27.17,Dibujo,Persistencia,Pendiente,—,No ejecutada,Sin evaluar,—
+27.18,Dibujo,Colgar cuadros,Pendiente,—,No ejecutada,Sin evaluar,—
+28.01,Gimnasio,Ampliación,Pendiente,—,No ejecutada,Sin evaluar,—
+28.02,Gimnasio,Circulación,Pendiente,—,No ejecutada,Sin evaluar,—
+28.03,Gimnasio,Modelo bicicleta,Pendiente,—,No ejecutada,Sin evaluar,—
+28.04,Gimnasio,Cinta,Pendiente,—,No ejecutada,Sin evaluar,—
+28.05,Gimnasio,Pesas,Pendiente,—,No ejecutada,Sin evaluar,—
+28.06,Gimnasio,Pelota,Pendiente,—,No ejecutada,Sin evaluar,—
+28.07,Gimnasio,Colchoneta,Pendiente,—,No ejecutada,Sin evaluar,—
+28.08,Gimnasio,Acercarse a pesas,Pendiente,—,No ejecutada,Sin evaluar,—
+28.09,Gimnasio,Levantamiento animado,Pendiente,—,No ejecutada,Sin evaluar,—
+28.10,Gimnasio,Bicicleta manos,Pendiente,—,No ejecutada,Sin evaluar,—
+28.11,Gimnasio,Pies,Pendiente,—,No ejecutada,Sin evaluar,—
+28.12,Gimnasio,Pedales,Pendiente,—,No ejecutada,Sin evaluar,—
+28.13,Gimnasio,Animación cinta,Pendiente,—,No ejecutada,Sin evaluar,—
+28.14,Gimnasio,Ejercicios colchoneta,Pendiente,—,No ejecutada,Sin evaluar,—
+28.15,Gimnasio,Usar pelota,Pendiente,—,No ejecutada,Sin evaluar,—
+28.16,Gimnasio,Navegación entre equipos,Pendiente,—,No ejecutada,Sin evaluar,—
+28.17,Gimnasio,Reflejo dinámico real de Mora,Pendiente,—,No ejecutada,Sin evaluar,—
+28.18,Gimnasio,Rendimiento espejo,Pendiente,—,No ejecutada,Sin evaluar,—
+29.01,Computadora,Sentarse,Pendiente,—,No ejecutada,Sin evaluar,—
+29.02,Computadora,Teclear animado,Pendiente,—,No ejecutada,Sin evaluar,—
+29.03,Computadora,Mouse animado,Pendiente,—,No ejecutada,Sin evaluar,—
+29.04,Computadora,Escritorio interactivo,Pendiente,—,No ejecutada,Sin evaluar,—
+29.05,Computadora,Apps visuales,Pendiente,—,No ejecutada,Sin evaluar,—
+29.06,Computadora,Minijuegos,Pendiente,—,No ejecutada,Sin evaluar,—
+29.07,Computadora,Tienda simulada,Pendiente,—,No ejecutada,Sin evaluar,—
+29.08,Computadora,Comprar muebles,Pendiente,—,No ejecutada,Sin evaluar,—
+29.09,Computadora,Alimentos,Pendiente,—,No ejecutada,Sin evaluar,—
+29.10,Computadora,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—
+29.11,Computadora,Ropa,Pendiente,—,No ejecutada,Sin evaluar,—
+29.12,Computadora,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—
+29.13,Computadora,Carrito,Pendiente,—,No ejecutada,Sin evaluar,—
+29.14,Computadora,Confirmación,Pendiente,—,No ejecutada,Sin evaluar,—
+29.15,Computadora,Entrega física,Pendiente,—,No ejecutada,Sin evaluar,—
+29.16,Computadora,Mensajes,Pendiente,—,No ejecutada,Sin evaluar,—
+29.17,Computadora,Correspondencia,Pendiente,—,No ejecutada,Sin evaluar,—
+29.18,Computadora,Solo moneda ficticia,Pendiente,—,No ejecutada,Sin evaluar,—
+30.01,Dispositivos,Fijo,Pendiente,—,No ejecutada,Sin evaluar,—
+30.02,Dispositivos,Celular,Pendiente,—,No ejecutada,Sin evaluar,—
+30.03,Dispositivos,Tablet,Pendiente,—,No ejecutada,Sin evaluar,—
+30.04,Dispositivos,Sostener animado,Pendiente,—,No ejecutada,Sin evaluar,—
+30.05,Dispositivos,Uso animado,Pendiente,—,No ejecutada,Sin evaluar,—
+30.06,Dispositivos,Interfaces propias,Pendiente,—,No ejecutada,Sin evaluar,—
+30.07,Dispositivos,Contactos ficticios,Pendiente,—,No ejecutada,Sin evaluar,—
+30.08,Dispositivos,Llamadas,Pendiente,—,No ejecutada,Sin evaluar,—
+30.09,Dispositivos,Mensajes,Pendiente,—,No ejecutada,Sin evaluar,—
+30.10,Dispositivos,Invitar,Pendiente,—,No ejecutada,Sin evaluar,—
+30.11,Dispositivos,Delivery,Pendiente,—,No ejecutada,Sin evaluar,—
+30.12,Dispositivos,Notificaciones,Pendiente,—,No ejecutada,Sin evaluar,—
+30.13,Dispositivos,Mochila celular,Pendiente,—,No ejecutada,Sin evaluar,—
+30.14,Dispositivos,Mochila tablet,Pendiente,—,No ejecutada,Sin evaluar,—
+30.15,Dispositivos,Ver YouTube simulado,Pendiente,—,No ejecutada,Sin evaluar,—
+30.16,Dispositivos,Jugar Roblox simulado,Pendiente,—,No ejecutada,Sin evaluar,—
+30.17,Dispositivos,Jugar Minecraft simulado,Pendiente,—,No ejecutada,Sin evaluar,—
+30.18,Dispositivos,Sin servicios reales,Pendiente,—,No ejecutada,Sin evaluar,—
+31.01,Pedidos,Elegir en PC,Pendiente,—,No ejecutada,Sin evaluar,—
+31.02,Pedidos,Tablet,Pendiente,—,No ejecutada,Sin evaluar,—
+31.03,Pedidos,Celular,Pendiente,—,No ejecutada,Sin evaluar,—
+31.04,Pedidos,Confirmar,Pendiente,—,No ejecutada,Sin evaluar,—
+31.05,Pedidos,Esperar,Pendiente,—,No ejecutada,Sin evaluar,—
+31.06,Pedidos,Repartidor llega,Pendiente,—,No ejecutada,Sin evaluar,—
+31.07,Pedidos,Aviso o timbre,Pendiente,—,No ejecutada,Sin evaluar,—
+31.08,Pedidos,Abrir acceso,Pendiente,—,No ejecutada,Sin evaluar,—
+31.09,Pedidos,Recibir paquete,Pendiente,—,No ejecutada,Sin evaluar,—
+31.10,Pedidos,Abrir físicamente,Pendiente,—,No ejecutada,Sin evaluar,—
+31.11,Pedidos,Ingresar inventario,Pendiente,—,No ejecutada,Sin evaluar,—
+31.12,Pedidos,Elegir comida,Pendiente,—,No ejecutada,Sin evaluar,—
+31.13,Pedidos,Recibir comida,Pendiente,—,No ejecutada,Sin evaluar,—
+31.14,Pedidos,Abrir envases,Pendiente,—,No ejecutada,Sin evaluar,—
+31.15,Pedidos,Servir,Pendiente,—,No ejecutada,Sin evaluar,—
+31.16,Pedidos,Comer animado,Pendiente,—,No ejecutada,Sin evaluar,—
+31.17,Pedidos,Desechar o limpiar,Pendiente,—,No ejecutada,Sin evaluar,—
+32.01,Entrada,Portón madera doble hoja,Pendiente,—,No ejecutada,Sin evaluar,—
+32.02,Entrada,Apertura lateral animada,Pendiente,—,No ejecutada,Sin evaluar,—
+32.03,Entrada,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—
+32.04,Entrada,Colisiones,Pendiente,—,No ejecutada,Sin evaluar,—
+32.05,Entrada,Paso Mora,Pendiente,—,No ejecutada,Sin evaluar,—
+32.06,Entrada,Luma,Pendiente,—,No ejecutada,Sin evaluar,—
+32.07,Entrada,Visitas,Pendiente,—,No ejecutada,Sin evaluar,—
+32.08,Entrada,Repartidores,Pendiente,—,No ejecutada,Sin evaluar,—
+32.09,Entrada,Sendero,Pendiente,—,No ejecutada,Sin evaluar,—
+32.10,Entrada,Timbre,Pendiente,—,No ejecutada,Sin evaluar,—
+32.11,Entrada,Buzón,Pendiente,—,No ejecutada,Sin evaluar,—
+32.12,Entrada,Plantas,Pendiente,—,No ejecutada,Sin evaluar,—
+32.13,Entrada,Detalles exteriores,Pendiente,—,No ejecutada,Sin evaluar,—
+33.01,Correo,Buzón usable,Pendiente,—,No ejecutada,Sin evaluar,—
+33.02,Correo,Recibir cartas,Pendiente,—,No ejecutada,Sin evaluar,—
+33.03,Correo,Abrir,Pendiente,—,No ejecutada,Sin evaluar,—
+33.04,Correo,Lectura visual,Pendiente,—,No ejecutada,Sin evaluar,—
+33.05,Correo,Enviar,Pendiente,—,No ejecutada,Sin evaluar,—
+33.06,Correo,Destinatarios ficticios,Pendiente,—,No ejecutada,Sin evaluar,—
+33.07,Correo,Cartero,Pendiente,—,No ejecutada,Sin evaluar,—
+33.08,Correo,Entrega animada,Pendiente,—,No ejecutada,Sin evaluar,—
+33.09,Correo,Recogida animada,Pendiente,—,No ejecutada,Sin evaluar,—
+33.10,Correo,Invitaciones,Pendiente,—,No ejecutada,Sin evaluar,—
+33.11,Correo,Guardar recibidas,Pendiente,—,No ejecutada,Sin evaluar,—
+34.01,Visitas,Personajes existentes sin ampliar ciudad,Pendiente,—,No ejecutada,Sin evaluar,—
+34.02,Visitas,Invitar teléfono,Pendiente,—,No ejecutada,Sin evaluar,—
+34.03,Visitas,Invitar carta,Pendiente,—,No ejecutada,Sin evaluar,—
+34.04,Visitas,Llegada portón,Pendiente,—,No ejecutada,Sin evaluar,—
+34.05,Visitas,Recibir,Pendiente,—,No ejecutada,Sin evaluar,—
+34.06,Visitas,Ingresar,Pendiente,—,No ejecutada,Sin evaluar,—
+34.07,Visitas,Compartir comida,Pendiente,—,No ejecutada,Sin evaluar,—
+34.08,Visitas,Jugar juntos,Pendiente,—,No ejecutada,Sin evaluar,—
+34.09,Visitas,TV,Pendiente,—,No ejecutada,Sin evaluar,—
+34.10,Visitas,Fiestas,Pendiente,—,No ejecutada,Sin evaluar,—
+34.11,Visitas,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—
+34.12,Visitas,Actividades,Pendiente,—,No ejecutada,Sin evaluar,—
+34.13,Visitas,Despedirse,Pendiente,—,No ejecutada,Sin evaluar,—
+34.14,Visitas,Salir,Pendiente,—,No ejecutada,Sin evaluar,—
+34.15,Visitas,Colisiones,Pendiente,—,No ejecutada,Sin evaluar,—
+34.16,Visitas,Rutas,Pendiente,—,No ejecutada,Sin evaluar,—
+34.17,Visitas,Espacios libres,Pendiente,—,No ejecutada,Sin evaluar,—
+35.01,Fiestas,Organización,Pendiente,—,No ejecutada,Sin evaluar,—
+35.02,Fiestas,Globos,Pendiente,—,No ejecutada,Sin evaluar,—
+35.03,Fiestas,Guirnaldas,Pendiente,—,No ejecutada,Sin evaluar,—
+35.04,Fiestas,Banderines,Pendiente,—,No ejecutada,Sin evaluar,—
+35.05,Fiestas,Luces,Pendiente,—,No ejecutada,Sin evaluar,—
+35.06,Fiestas,Mesas,Pendiente,—,No ejecutada,Sin evaluar,—
+35.07,Fiestas,Regalos,Pendiente,—,No ejecutada,Sin evaluar,—
+35.08,Fiestas,Tortas,Pendiente,—,No ejecutada,Sin evaluar,—
+35.09,Fiestas,Velas,Pendiente,—,No ejecutada,Sin evaluar,—
+35.10,Fiestas,Música,Pendiente,—,No ejecutada,Sin evaluar,—
+35.11,Fiestas,Invitaciones,Pendiente,—,No ejecutada,Sin evaluar,—
+35.12,Fiestas,Llegada amigos,Pendiente,—,No ejecutada,Sin evaluar,—
+35.13,Fiestas,Celebración animada,Pendiente,—,No ejecutada,Sin evaluar,—
+35.14,Fiestas,Soplar velas,Pendiente,—,No ejecutada,Sin evaluar,—
+35.15,Fiestas,Abrir regalos,Pendiente,—,No ejecutada,Sin evaluar,—
+35.16,Fiestas,Compartir comida,Pendiente,—,No ejecutada,Sin evaluar,—
+35.17,Fiestas,Cumpleaños,Pendiente,—,No ejecutada,Sin evaluar,—
+35.18,Fiestas,Navidad,Pendiente,—,No ejecutada,Sin evaluar,—
+35.19,Fiestas,Halloween,Pendiente,—,No ejecutada,Sin evaluar,—
+35.20,Fiestas,Año Nuevo,Pendiente,—,No ejecutada,Sin evaluar,—
+35.21,Fiestas,Editor colocar,Pendiente,—,No ejecutada,Sin evaluar,—
+35.22,Fiestas,Mover,Pendiente,—,No ejecutada,Sin evaluar,—
+35.23,Fiestas,Retirar,Pendiente,—,No ejecutada,Sin evaluar,—
+36.01,Jardín,Mejora general,Pendiente,—,No ejecutada,Sin evaluar,—
+36.02,Jardín,Identificar solo dos canchas añadidas,Pendiente,—,No ejecutada,Sin evaluar,—
+36.03,Jardín,Reemplazar una por hamaca,Pendiente,—,No ejecutada,Sin evaluar,—
+36.04,Jardín,Otra por tobogán,Pendiente,—,No ejecutada,Sin evaluar,—
+36.05,Jardín,Preservar dos originales,Pendiente,—,No ejecutada,Sin evaluar,—
+36.06,Jardín,Balanceo completo,Pendiente,—,No ejecutada,Sin evaluar,—
+36.07,Jardín,Subida,Pendiente,—,No ejecutada,Sin evaluar,—
+36.08,Jardín,Deslizamiento,Pendiente,—,No ejecutada,Sin evaluar,—
+36.09,Jardín,Césped,Pendiente,—,No ejecutada,Sin evaluar,—
+36.10,Jardín,Árboles,Pendiente,—,No ejecutada,Sin evaluar,—
+36.11,Jardín,Arbustos,Pendiente,—,No ejecutada,Sin evaluar,—
+36.12,Jardín,Flores,Pendiente,—,No ejecutada,Sin evaluar,—
+36.13,Jardín,Senderos,Pendiente,—,No ejecutada,Sin evaluar,—
+36.14,Jardín,Luz,Pendiente,—,No ejecutada,Sin evaluar,—
+36.15,Jardín,Mobiliario,Pendiente,—,No ejecutada,Sin evaluar,—
+36.16,Jardín,Picnic,Pendiente,—,No ejecutada,Sin evaluar,—
+36.17,Jardín,Recreación,Pendiente,—,No ejecutada,Sin evaluar,—
+37.01,Huerta,Regadera,Pendiente,—,No ejecutada,Sin evaluar,—
+37.02,Huerta,Regar animado,Pendiente,—,No ejecutada,Sin evaluar,—
+37.03,Huerta,Agua visible,Pendiente,—,No ejecutada,Sin evaluar,—
+37.04,Huerta,Sembrar,Pendiente,—,No ejecutada,Sin evaluar,—
+37.05,Huerta,Personalizar,Pendiente,—,No ejecutada,Sin evaluar,—
+37.06,Huerta,Elegir ubicación,Pendiente,—,No ejecutada,Sin evaluar,—
+37.07,Huerta,Crecimiento por etapas,Pendiente,—,No ejecutada,Sin evaluar,—
+37.08,Huerta,Floración,Pendiente,—,No ejecutada,Sin evaluar,—
+37.09,Huerta,Maduración,Pendiente,—,No ejecutada,Sin evaluar,—
+37.10,Huerta,Cosecha,Pendiente,—,No ejecutada,Sin evaluar,—
+37.11,Huerta,Persistencia individual,Pendiente,—,No ejecutada,Sin evaluar,—
+37.12,Huerta,Frutillas,Pendiente,—,No ejecutada,Sin evaluar,—
+37.13,Huerta,Tomates,Pendiente,—,No ejecutada,Sin evaluar,—
+37.14,Huerta,Zanahorias,Pendiente,—,No ejecutada,Sin evaluar,—
+37.15,Huerta,Lechugas,Pendiente,—,No ejecutada,Sin evaluar,—
+37.16,Huerta,Otras verduras de cocina,Pendiente,—,No ejecutada,Sin evaluar,—
+37.17,Huerta,Plantar manzano,Pendiente,—,No ejecutada,Sin evaluar,—
+37.18,Huerta,Naranjo,Pendiente,—,No ejecutada,Sin evaluar,—
+37.19,Huerta,Peral,Pendiente,—,No ejecutada,Sin evaluar,—
+37.20,Huerta,Frutos individuales en ramas,Pendiente,—,No ejecutada,Sin evaluar,—
+37.21,Huerta,Recoger,Pendiente,—,No ejecutada,Sin evaluar,—
+37.22,Huerta,Integrar mochila,Pendiente,—,No ejecutada,Sin evaluar,—
+37.23,Huerta,Heladera,Pendiente,—,No ejecutada,Sin evaluar,—
+37.24,Huerta,Cocina,Pendiente,—,No ejecutada,Sin evaluar,—
+37.25,Huerta,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—
+37.26,Huerta,Alimentación,Pendiente,—,No ejecutada,Sin evaluar,—
+38.01,Pileta,Preservar sistema,Pendiente,—,No ejecutada,Sin evaluar,—
+38.02,Pileta,Agua animada,Pendiente,—,No ejecutada,Sin evaluar,—
+38.03,Pileta,Fondo visible,Pendiente,—,No ejecutada,Sin evaluar,—
+38.04,Pileta,Reflejos,Pendiente,—,No ejecutada,Sin evaluar,—
+38.05,Pileta,Movimiento,Pendiente,—,No ejecutada,Sin evaluar,—
+38.06,Pileta,Flotadores sin atravesar borde,Pendiente,—,No ejecutada,Sin evaluar,—
+38.07,Pileta,Entrada animada,Pendiente,—,No ejecutada,Sin evaluar,—
+38.08,Pileta,Salida animada,Pendiente,—,No ejecutada,Sin evaluar,—
+38.09,Pileta,Escalera,Pendiente,—,No ejecutada,Sin evaluar,—
+38.10,Pileta,Nadar libre,Pendiente,—,No ejecutada,Sin evaluar,—
+38.11,Pileta,Usar flotadores,Pendiente,—,No ejecutada,Sin evaluar,—
+38.12,Pileta,Juguetes acuáticos,Pendiente,—,No ejecutada,Sin evaluar,—
+38.13,Pileta,Reposeras,Pendiente,—,No ejecutada,Sin evaluar,—
+38.14,Pileta,Sombrillas,Pendiente,—,No ejecutada,Sin evaluar,—
+38.15,Pileta,Toalla,Pendiente,—,No ejecutada,Sin evaluar,—
+38.16,Pileta,Ropa de baño,Pendiente,—,No ejecutada,Sin evaluar,—
+38.17,Pileta,Posiciones válidas,Pendiente,—,No ejecutada,Sin evaluar,—
+38.18,Pileta,Sin flotantes fuera,Pendiente,—,No ejecutada,Sin evaluar,—
+39.01,Mascotas,Acariciar,Pendiente,—,No ejecutada,Sin evaluar,—
+39.02,Mascotas,Alimentar,Pendiente,—,No ejecutada,Sin evaluar,—
+39.03,Mascotas,Agua,Pendiente,—,No ejecutada,Sin evaluar,—
+39.04,Mascotas,Bañar,Pendiente,—,No ejecutada,Sin evaluar,—
+39.05,Mascotas,Cepillar,Pendiente,—,No ejecutada,Sin evaluar,—
+39.06,Mascotas,Jugar,Pendiente,—,No ejecutada,Sin evaluar,—
+39.07,Mascotas,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—
+39.08,Mascotas,Preparar cama,Pendiente,—,No ejecutada,Sin evaluar,—
+39.09,Mascotas,Dormir,Pendiente,—,No ejecutada,Sin evaluar,—
+39.10,Mascotas,Animaciones,Pendiente,—,No ejecutada,Sin evaluar,—
+39.11,Mascotas,Paredes,Pendiente,—,No ejecutada,Sin evaluar,—
+39.12,Mascotas,Cercas,Pendiente,—,No ejecutada,Sin evaluar,—
+39.13,Mascotas,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—
+39.14,Mascotas,Recalcular al editar,Pendiente,—,No ejecutada,Sin evaluar,—
+39.15,Mascotas,Persistir nombres,Pendiente,—,No ejecutada,Sin evaluar,—
+39.16,Mascotas,Estados,Pendiente,—,No ejecutada,Sin evaluar,—
+40.01,Auditoría animaciones,Cada inicio,Pendiente,—,No ejecutada,Sin evaluar,—
+40.02,Auditoría animaciones,Ejecución,Pendiente,—,No ejecutada,Sin evaluar,—
+40.03,Auditoría animaciones,Final,Pendiente,—,No ejecutada,Sin evaluar,—
+40.04,Auditoría animaciones,Manos,Pendiente,—,No ejecutada,Sin evaluar,—
+40.05,Auditoría animaciones,Pies,Pendiente,—,No ejecutada,Sin evaluar,—
+40.06,Auditoría animaciones,Orientación,Pendiente,—,No ejecutada,Sin evaluar,—
+40.07,Auditoría animaciones,Sujeción,Pendiente,—,No ejecutada,Sin evaluar,—
+40.08,Auditoría animaciones,Contacto superficies,Pendiente,—,No ejecutada,Sin evaluar,—
+40.09,Auditoría animaciones,Sentarse,Pendiente,—,No ejecutada,Sin evaluar,—
+40.10,Auditoría animaciones,Levantarse,Pendiente,—,No ejecutada,Sin evaluar,—
+40.11,Auditoría animaciones,Caminar,Pendiente,—,No ejecutada,Sin evaluar,—
+40.12,Auditoría animaciones,Correr,Pendiente,—,No ejecutada,Sin evaluar,—
+40.13,Auditoría animaciones,Comer,Pendiente,—,No ejecutada,Sin evaluar,—
+40.14,Auditoría animaciones,Beber,Pendiente,—,No ejecutada,Sin evaluar,—
+40.15,Auditoría animaciones,Cocinar,Pendiente,—,No ejecutada,Sin evaluar,—
+40.16,Auditoría animaciones,Limpiar,Pendiente,—,No ejecutada,Sin evaluar,—
+40.17,Auditoría animaciones,Dibujar,Pendiente,—,No ejecutada,Sin evaluar,—
+40.18,Auditoría animaciones,Jugar,Pendiente,—,No ejecutada,Sin evaluar,—
+40.19,Auditoría animaciones,Dormir,Pendiente,—,No ejecutada,Sin evaluar,—
+40.20,Auditoría animaciones,Regar,Pendiente,—,No ejecutada,Sin evaluar,—
+40.21,Auditoría animaciones,Electrodomésticos,Pendiente,—,No ejecutada,Sin evaluar,—
+40.22,Auditoría animaciones,Electrónica,Pendiente,—,No ejecutada,Sin evaluar,—
+40.23,Auditoría animaciones,Sin rigidez,Pendiente,—,No ejecutada,Sin evaluar,—
+40.24,Auditoría animaciones,Sin flotación,Pendiente,—,No ejecutada,Sin evaluar,—
+40.25,Auditoría animaciones,Sin teletransporte,Pendiente,—,No ejecutada,Sin evaluar,—
+40.26,Auditoría animaciones,Sin reutilización inadecuada,Pendiente,—,No ejecutada,Sin evaluar,—
+41.01,Detalle visual,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—
+41.02,Detalle visual,Electrodomésticos,Pendiente,—,No ejecutada,Sin evaluar,—
+41.03,Detalle visual,Alimentos,Pendiente,—,No ejecutada,Sin evaluar,—
+41.04,Detalle visual,Utensilios,Pendiente,—,No ejecutada,Sin evaluar,—
+41.05,Detalle visual,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—
+41.06,Detalle visual,Plantas,Pendiente,—,No ejecutada,Sin evaluar,—
+41.07,Detalle visual,Árboles,Pendiente,—,No ejecutada,Sin evaluar,—
+41.08,Detalle visual,Ropa,Pendiente,—,No ejecutada,Sin evaluar,—
+41.09,Detalle visual,Decoraciones,Pendiente,—,No ejecutada,Sin evaluar,—
+41.10,Detalle visual,Dispositivos,Pendiente,—,No ejecutada,Sin evaluar,—
+41.11,Detalle visual,Materiales,Pendiente,—,No ejecutada,Sin evaluar,—
+41.12,Detalle visual,Iluminación,Pendiente,—,No ejecutada,Sin evaluar,—
+41.13,Detalle visual,Sombras,Pendiente,—,No ejecutada,Sin evaluar,—
+41.14,Detalle visual,Reflejos,Pendiente,—,No ejecutada,Sin evaluar,—
+41.15,Detalle visual,Partículas,Pendiente,—,No ejecutada,Sin evaluar,—
+41.16,Detalle visual,Agua,Pendiente,—,No ejecutada,Sin evaluar,—
+41.17,Detalle visual,Vapor,Pendiente,—,No ejecutada,Sin evaluar,—
+41.18,Detalle visual,Humo,Pendiente,—,No ejecutada,Sin evaluar,—
+41.19,Detalle visual,Identidad PBW,Pendiente,—,No ejecutada,Sin evaluar,—
+41.20,Detalle visual,Modelos reconocibles detallados,Pendiente,—,No ejecutada,Sin evaluar,—
+42.01,Audio sincronizado,Puertas,Pendiente,—,No ejecutada,Sin evaluar,—
+42.02,Audio sincronizado,Portón,Pendiente,—,No ejecutada,Sin evaluar,—
+42.03,Audio sincronizado,Timbre,Pendiente,—,No ejecutada,Sin evaluar,—
+42.04,Audio sincronizado,Pasos,Pendiente,—,No ejecutada,Sin evaluar,—
+42.05,Audio sincronizado,Agua,Pendiente,—,No ejecutada,Sin evaluar,—
+42.06,Audio sincronizado,Canilla,Pendiente,—,No ejecutada,Sin evaluar,—
+42.07,Audio sincronizado,Espuma,Pendiente,—,No ejecutada,Sin evaluar,—
+42.08,Audio sincronizado,Lavado,Pendiente,—,No ejecutada,Sin evaluar,—
+42.09,Audio sincronizado,Cocina,Pendiente,—,No ejecutada,Sin evaluar,—
+42.10,Audio sincronizado,Hornallas,Pendiente,—,No ejecutada,Sin evaluar,—
+42.11,Audio sincronizado,Horno,Pendiente,—,No ejecutada,Sin evaluar,—
+42.12,Audio sincronizado,Microondas,Pendiente,—,No ejecutada,Sin evaluar,—
+42.13,Audio sincronizado,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—
+42.14,Audio sincronizado,Extractor,Pendiente,—,No ejecutada,Sin evaluar,—
+42.15,Audio sincronizado,Mordiscos,Pendiente,—,No ejecutada,Sin evaluar,—
+42.16,Audio sincronizado,Lavadora,Pendiente,—,No ejecutada,Sin evaluar,—
+42.17,Audio sincronizado,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—
+42.18,Audio sincronizado,Instrumentos,Pendiente,—,No ejecutada,Sin evaluar,—
+42.19,Audio sincronizado,Gimnasio,Pendiente,—,No ejecutada,Sin evaluar,—
+42.20,Audio sincronizado,Teléfono,Pendiente,—,No ejecutada,Sin evaluar,—
+42.21,Audio sincronizado,Notificaciones,Pendiente,—,No ejecutada,Sin evaluar,—
+42.22,Audio sincronizado,Pileta,Pendiente,—,No ejecutada,Sin evaluar,—
+42.23,Audio sincronizado,Jardinería,Pendiente,—,No ejecutada,Sin evaluar,—
+42.24,Audio sincronizado,Fiestas,Pendiente,—,No ejecutada,Sin evaluar,—
+42.25,Audio sincronizado,Sin repetición molesta,Pendiente,—,No ejecutada,Sin evaluar,—
+42.26,Audio sincronizado,Sin estridencia,Pendiente,—,No ejecutada,Sin evaluar,—
+42.27,Audio sincronizado,Sin desfase,Pendiente,—,No ejecutada,Sin evaluar,—
+43.01,Persistencia,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—
+43.02,Persistencia,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—
+43.03,Persistencia,Materiales,Pendiente,—,No ejecutada,Sin evaluar,—
+43.04,Persistencia,Inventario,Pendiente,—,No ejecutada,Sin evaluar,—
+43.05,Persistencia,Alimentos,Pendiente,—,No ejecutada,Sin evaluar,—
+43.06,Persistencia,Ropa,Pendiente,—,No ejecutada,Sin evaluar,—
+43.07,Persistencia,Dibujos,Pendiente,—,No ejecutada,Sin evaluar,—
+43.08,Persistencia,Compras,Pendiente,—,No ejecutada,Sin evaluar,—
+43.09,Persistencia,Pedidos,Pendiente,—,No ejecutada,Sin evaluar,—
+43.10,Persistencia,Cartas,Pendiente,—,No ejecutada,Sin evaluar,—
+43.11,Persistencia,Cultivos,Pendiente,—,No ejecutada,Sin evaluar,—
+43.12,Persistencia,Árboles,Pendiente,—,No ejecutada,Sin evaluar,—
+43.13,Persistencia,Electrodomésticos,Pendiente,—,No ejecutada,Sin evaluar,—
+43.14,Persistencia,Recetas en curso,Pendiente,—,No ejecutada,Sin evaluar,—
+43.15,Persistencia,Limpieza,Pendiente,—,No ejecutada,Sin evaluar,—
+43.16,Persistencia,Mascotas,Pendiente,—,No ejecutada,Sin evaluar,—
+43.17,Persistencia,Configuraciones,Pendiente,—,No ejecutada,Sin evaluar,—
+43.18,Persistencia,Progreso general,Pendiente,—,No ejecutada,Sin evaluar,—
+43.19,Persistencia,Migración de partidas,Pendiente,—,No ejecutada,Sin evaluar,—
+44.01,Rendimiento,iPhone Safari servidor local,Pendiente,—,No ejecutada,Sin evaluar,—
+44.02,Rendimiento,60 FPS deseables,Pendiente,—,No ejecutada,Sin evaluar,—
+44.03,Rendimiento,30 FPS estables mínimos,Pendiente,—,No ejecutada,Sin evaluar,—
+44.04,Rendimiento,Optimizar modelos,Pendiente,—,No ejecutada,Sin evaluar,—
+44.05,Rendimiento,Sombras,Pendiente,—,No ejecutada,Sin evaluar,—
+44.06,Rendimiento,Reflejos,Pendiente,—,No ejecutada,Sin evaluar,—
+44.07,Rendimiento,Partículas,Pendiente,—,No ejecutada,Sin evaluar,—
+44.08,Rendimiento,Navegación,Pendiente,—,No ejecutada,Sin evaluar,—
+44.09,Rendimiento,Excluir trabajo fuera de vista,Pendiente,—,No ejecutada,Sin evaluar,—
+44.10,Rendimiento,Memoria,Pendiente,—,No ejecutada,Sin evaluar,—
+44.11,Rendimiento,Vertical,Pendiente,—,No ejecutada,Sin evaluar,—
+44.12,Rendimiento,Horizontal,Pendiente,—,No ejecutada,Sin evaluar,—
+44.13,Rendimiento,Tacto fluido,Pendiente,—,No ejecutada,Sin evaluar,—
+44.14,Rendimiento,Sin cierres,Pendiente,—,No ejecutada,Sin evaluar,—
+44.15,Rendimiento,Sin bloqueos,Pendiente,—,No ejecutada,Sin evaluar,—
+44.16,Rendimiento,Sin recortes funcionales,Pendiente,—,No ejecutada,Sin evaluar,—
+44.17,Rendimiento,Separar dispositivo de automatización,Pendiente,—,No ejecutada,Sin evaluar,—
+45.01,QA,Matriz individual,Pendiente,—,No ejecutada,Sin evaluar,—
+45.02,QA,Identificador,Pendiente,—,No ejecutada,Sin evaluar,—
+45.03,QA,Descripción,Pendiente,—,No ejecutada,Sin evaluar,—
+45.04,QA,Estado,Pendiente,—,No ejecutada,Sin evaluar,—
+45.05,QA,Archivos,Pendiente,—,No ejecutada,Sin evaluar,—
+45.06,QA,Prueba,Pendiente,—,No ejecutada,Sin evaluar,—
+45.07,QA,Resultado,Pendiente,—,No ejecutada,Sin evaluar,—
+45.08,QA,Evidencia,Pendiente,—,No ejecutada,Sin evaluar,—
+45.09,QA,Árboles cámara,Pendiente,—,No ejecutada,Sin evaluar,—
+45.10,QA,Mesas desaparecen,Pendiente,—,No ejecutada,Sin evaluar,—
+45.11,QA,Platos flotan,Pendiente,—,No ejecutada,Sin evaluar,—
+45.12,QA,Pared exterior prematura,Pendiente,—,No ejecutada,Sin evaluar,—
+45.13,QA,Cercas táctil,Pendiente,—,No ejecutada,Sin evaluar,—
+45.14,QA,Escaleras,Pendiente,—,No ejecutada,Sin evaluar,—
+45.15,QA,Primera persona,Pendiente,—,No ejecutada,Sin evaluar,—
+45.16,QA,Microondas,Pendiente,—,No ejecutada,Sin evaluar,—
+45.17,QA,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—
+45.18,QA,Pera persistente,Pendiente,—,No ejecutada,Sin evaluar,—
+45.19,QA,Espejo gimnasio,Pendiente,—,No ejecutada,Sin evaluar,—
+45.20,QA,Espacio,Pendiente,—,No ejecutada,Sin evaluar,—
+45.21,QA,Rodear obstáculos,Pendiente,—,No ejecutada,Sin evaluar,—
+45.22,QA,TV independientes,Pendiente,—,No ejecutada,Sin evaluar,—
+45.23,QA,Menús cortados,Pendiente,—,No ejecutada,Sin evaluar,—
+45.24,QA,Dibujo,Pendiente,—,No ejecutada,Sin evaluar,—
+45.25,QA,Cocina completa,Pendiente,—,No ejecutada,Sin evaluar,—
+45.26,QA,Editor,Pendiente,—,No ejecutada,Sin evaluar,—
+45.27,QA,Dos canchas correctas,Pendiente,—,No ejecutada,Sin evaluar,—
+45.28,QA,Regresión completa,Pendiente,—,No ejecutada,Sin evaluar,—
+45.29,QA,Resultados reales,Pendiente,—,No ejecutada,Sin evaluar,—
+45.30,QA,No atribuir iPhone sin prueba,Pendiente,—,No ejecutada,Sin evaluar,—
+46.01,Entrega,Proyecto Godot completo actualizado,Pendiente,—,No ejecutada,Sin evaluar,—
+46.02,Entrega,ZIP editable,Pendiente,—,No ejecutada,Sin evaluar,—
+46.03,Entrega,ZIP web funcional,Pendiente,—,No ejecutada,Sin evaluar,—
+46.04,Entrega,Changelog detallado,Pendiente,—,No ejecutada,Sin evaluar,—
+46.05,Entrega,Informe técnico,Pendiente,—,No ejecutada,Sin evaluar,—
+46.06,Entrega,Matriz completa,Pendiente,—,No ejecutada,Sin evaluar,—
+46.07,Entrega,Resultados,Pendiente,—,No ejecutada,Sin evaluar,—
+46.08,Entrega,Capturas,Pendiente,—,No ejecutada,Sin evaluar,—
+46.09,Entrega,Rama GitHub,Pendiente,—,No ejecutada,Sin evaluar,—
+46.10,Entrega,Commit GitHub,Pendiente,—,No ejecutada,Sin evaluar,—
+46.11,Entrega,Versión exacta,Pendiente,—,No ejecutada,Sin evaluar,—
+46.12,Entrega,Build exacta,Pendiente,—,No ejecutada,Sin evaluar,—
+46.13,Entrega,Instrucciones ejecución,Pendiente,—,No ejecutada,Sin evaluar,—
+46.14,Entrega,Commits organizados,Pendiente,—,No ejecutada,Sin evaluar,—
+46.15,Entrega,Base recuperable,Pendiente,—,No ejecutada,Sin evaluar,—
+47.01,Cierre,Profundidad jugable,Pendiente,—,No ejecutada,Sin evaluar,—
+47.02,Cierre,Sin selección parcial,Pendiente,—,No ejecutada,Sin evaluar,—
+47.03,Cierre,Verificar lo existente,Pendiente,—,No ejecutada,Sin evaluar,—
+47.04,Cierre,No ampliar ciudad,Pendiente,—,No ejecutada,Sin evaluar,—
+47.05,Cierre,Completar cada sistema iniciado,Pendiente,—,No ejecutada,Sin evaluar,—
+47.06,Cierre,Casa autosuficiente,Pendiente,—,No ejecutada,Sin evaluar,—
+47.07,Cierre,100 por ciento comprobado,Pendiente,—,No ejecutada,Sin evaluar,—
+47.08,Cierre,Comunicar impedimentos,Pendiente,—,No ejecutada,Sin evaluar,—
+47.09,Cierre,Autorización expresa de Alex para cambios,Pendiente,—,No ejecutada,Sin evaluar,—
+47.10,Cierre,Conservar observaciones manuales,Pendiente,—,No ejecutada,Sin evaluar,—
