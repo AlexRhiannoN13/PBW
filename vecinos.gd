@@ -14,8 +14,8 @@ var bolsa
 const CASA=Vector3(22,0,14)
 const VEREDA=Vector3(9.6,0,20)
 const ENTRADA=Vector3(-8,0,39)
-const GONDOLA=Vector3(-7,0,46)
-const CAJA=Vector3(1,0,39)
+const GONDOLA=Vector3(-16,0,44.6)
+const CAJA=Vector3(1,0,38.4)
 const TECHO=Vector3(14,0,25)
 
 func setup(game):
@@ -26,6 +26,13 @@ func actor() -> Array:
 	for r in g.city.people:
 		if r[4]=="Nina":return r
 	return []
+
+func route(a,goal):
+	var m=g.mora
+	var ids=m.graph.get_id_path(m.near(a[0].position),m.near(goal))
+	a[1]=[]
+	a[2]=0
+	for id in ids:a[1].append(Vector3(id.x*.2,.055,id.y*.2))
 
 func empezar():
 	i=0
@@ -41,8 +48,7 @@ func empezar():
 	fase=etapas[0][0]
 	var a=actor()
 	if a.size():
-		a[1]=[etapas[0][1]]
-		a[2]=0
+		route(a,etapas[0][1])
 
 func tick(_dt):
 	if not activa:return
@@ -50,15 +56,13 @@ func tick(_dt):
 	if a.is_empty() or etapas.is_empty():return
 	var nodo=a[0]
 	var meta=etapas[i][1]
-	a[1]=[meta]
-	a[2]=0
-	if nodo.position.distance_to(meta)>0.5:return
+	if a[1].is_empty() or nodo.position.distance_to(a[1].back())>.09:return
+	a[1]=[]
 	_efecto(etapas[i][0],nodo)
 	if i+1<etapas.size():
 		i+=1
 		fase=etapas[i][0]
-		a[1]=[etapas[i][1]]
-		a[2]=0
+		route(a,etapas[i][1])
 	else:
 		activa=false
 		fase="en_casa"

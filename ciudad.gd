@@ -10,7 +10,7 @@ const SECTORES={
  "Despensa":["Agua","Sal","Levadura","Aceite"],
  "Electro":["Licuadora","Tostadora","Cafetera","Radio"]}
 const TONOS=["ff8786","78cfc4","ffc862","bba1e6","8bc987","8ebfee","ffaabb","f09c66"]
-const DEST={"Casa":Vector3(9.6,0,4.4),"Plaza":Vector3(-5,0,26),"Súper":Vector3(-8,0,41),"Heladería":Vector3(16,0,25),"Veterinaria":Vector3(16,0,35),"Café":Vector3(16,0,48),"Calle":Vector3(9.6,0,14.5)}
+const DEST={"Jacarandás":Vector3(0,0,72),"Rosales":Vector3(0,0,86),"Casa":Vector3(9.6,0,4.4),"Plaza":Vector3(-5,0,26),"Súper":Vector3(-8,0,41),"Heladería":Vector3(16,0,25),"Veterinaria":Vector3(16,0,35),"Café":Vector3(16,0,48),"Calle":Vector3(9.6,0,14.5)}
 var g
 var h
 var w
@@ -211,7 +211,7 @@ func market():
 	b(bag,0,.24,0,.39,.49,.36,"f0c591")
 	e(bag,0,.53,0,.29,.23,.06,"a16048")
 	bag.hide()
-	person("Nina",-7,46,"db82a8",[Vector3(-7,0,46),Vector3(3.6,0,46),Vector3(3.6,0,52),Vector3(-7,0,52),Vector3(-7,0,46)])
+	person("Nina",22,14,"db82a8")
 func shopping(q):
 	for s in [-1,1]:
 		b(q,.36*s,.62,0,.05,.42,.72,"8bb8c5")
@@ -337,9 +337,7 @@ func build(game):
 	for x in [-34,26]:
 		for j in 13:
 			e(self,x,1.12,16+j*3.31,3.7,4.1+sin(j),4.1,"68a285")
-	for i in 11:
-		b(self,-30+i*5,2,73,3.9,4+i%3,3,TONOS[i%8])
-		e(self,-30+i*5,5,73,5,2.81,4.2,"c7796f")
+	residential()
 	for a in [g.mora,g.luma]:a.rebuild()
 func season(i):
 	if lastseason==i:return
@@ -351,6 +349,7 @@ func season(i):
 	for n in w.flowers:n.visible=i<2
 func tick(dt,l):
 	if g.vecinos:g.vecinos.tick(dt)
+	neighbors_tick(dt)
 	var t=g.time
 	var p=g.mora.position
 	season(l.state.season)
@@ -370,6 +369,9 @@ func tick(dt,l):
 		r[3][0][0].rotation.x=-1.4+.36*sin(t*12) if r[4]=="Vera" and l.scanning else .12*sin(t*2)
 	for pair in fronts:
 		var opened=p.distance_to(pair[2].global_position)<3.2
+		var owner=owners.get(pair[2])
+		if not opened and pair[2].global_position.z<68:opened=h.items.Nina.position.distance_to(pair[2].global_position)<2.3
+		if owner:opened=opened or owner.position.distance_to(pair[2].global_position)<2.3
 		pair[0].position.x=move_toward(pair[0].position.x,(2.27 if opened else .74)*pair[1],dt*5)
 	var outside=p.z>3.3 and not indoors(p)
 	umbrella.visible=l.state.umbrella and outside
@@ -381,7 +383,7 @@ func tick(dt,l):
 			g.mora.limbs[i].rotation.x=-1.19
 			g.mora.limbs[2+i].rotation.x=-1.18+(.36*sin(t*8+i*PI) if l.travel==1 else 0.)
 	cart.position=Vector3(1.28,0,0) if p.distance_to(sections.Caja)<.85 else Vector3(0,0,1.)
-	cart.visible=l.state.cart and p.z>36 and p.x<5.6
+	cart.visible=l.state.cart and p.z>36 and p.z<68 and p.x<5.6
 	bag.visible=l.state.bag.size()>0 and not cart.visible and g.held=="" and not w.swimming
 	kitten.visible=l.state.pet or p.distance_to(Vector3(15,0,35))<17
 	if l.state.pet:
@@ -467,3 +469,100 @@ func pool():
 		ROUGHNESS=0.24;
 	}"""
 	w.water.material_override=mat
+
+var owners={}
+var bells={}
+var residents={}
+func residential():
+	b(self,-4,-.065,85,58,.08,30,"93cd82")
+	for x in [8.3,-18.]:
+		b(self,x,-.008,83,5.6,.035,28,"8d8fa5")
+		for s in [-1,1]:b(self,x+s*3.45,.003,83,1.3,.028,28,"eadbc1")
+		for j in 14:b(self,x,.021,69+j*2,.12,.018,.83,"fff2b8")
+	for row in 2:
+		var z=72+14*row
+		b(self,-4,.021,z,56,.023,3.6,"8d8fa5")
+		for s in [-1,1]:b(self,-4,.027,z+s*2.44,56,.024,1.28,"f6ddc3")
+		for x in [8.3,-18.]:
+			for j in 8:b(self,x-2.38+j*.68,.044,z,.39,.015,3.23,"fff8dc")
+		for j in 5:
+			cottage(row*5+j,[-26.7,-11.,-4.,3.,18.2][j],z+8)
+
+func cottage(i,x,z):
+	var k=preload("res://acciones.gd").GENTE[i+3]
+	var street=("Jacarandás " if i<5 else "Rosales ")+str(101+i)
+	var color=TONOS[i%8]
+	var depth=6.+i%2
+	house(k,x,z,6.,depth,color,false)
+	var roof=buildings.back()[1]
+	var front=z-depth*.5
+	var tile=["71618d","bc645a","507a88"][i%3]
+	for side in [-1,1]:
+		var slope=node(roof,side*1.65,4.83,0)
+		b(slope,0,0,0,3.67,.21,depth+.72,tile)
+		slope.rotation.z=-side*.41
+		for j in int(depth):b(slope,0,.105,j-depth*.5+.5,3.67,.07,.09,"edac89" if i%3==1 else "9394b9")
+	for j in 6:b(roof,0,4.42+j*.2,0,5.7-j*.94,.21,depth+.1,"fff0ce")
+	if i%2:b(roof,1.95,5.17,1,.64,1.45,.7,"ad665d")
+	if i%5 in [0,4]:
+		var tree=node(self,x+(-3.9 if i%5==0 else 3.9),0,z-3)
+		trees.append(tree)
+		w.solid(tree.position.x,tree.position.z,.52,.52)
+		b(tree,0,1.4,0,.43,2.8,.43,"8c594b")
+		for j in 7:
+			var leaf=e(tree,cos(j)*.72,2.94+.47*sin(j*2),sin(j)*.79,2.,2.17,2.1,"91bd5f")
+			greens.append(leaf)
+	var room=buildings.back()[0]
+	e(room,0,.055,.1,3.3,.04,2.52,color)
+	e(room,0,.076,.1,2.88,.035,2.12,"ffe3ba")
+	for s in [-1,1]:
+		var seat=node(room,s*1.88,0,1.92)
+		b(seat,0,.37,0,1.38,.7,1.4,"98624a")
+		e(seat,0,.79,0,1.62,.44,1.59,color)
+		e(seat,0,1.22,.42,1.53,1,.58,"fff2cb")
+		w.solid(x+s*1.88,z+1.92,1.5,1.55)
+		var planter=node(room,s*2.36,0,-depth*.5-.33)
+		b(planter,0,.43,0,1.14,.7,.55,"b66e52")
+		w.solid(x+s*2.36,front-.33,1.14,.55)
+		for j in 4:
+			var dx=(j-1.5)*.26
+			e(planter,dx,.89,0,.36,.46,.39,"53996e")
+			e(planter,dx,1.1+.08*sin(j),0,.29,.24,.3,["fff1ac","ff88ae"][j%2])
+	for j in 3:b(room,0,.024,-depth*.5-.43-j*.65,1.94,.04,.56,"fff1ce")
+	var bell=prop(street,x-1.33,front-.67,.36,.32)
+	b(bell,0,.68,0,.13,1.36,.14,"966853")
+	b(bell,0,1.34,0,.44,.54,.31,color)
+	e(bell,0,1.33,-.18,.29,.29,.14,"ffdd78")
+	sections[street]=Vector3(x-1.33,0,front-1.52)
+	bells[street]=k
+	person(k,x,z+.36,color)
+	var actor=people.back()
+	owners[fronts.back()[2]]=actor[0]
+	residents[k]={"actor":actor,"home":Vector3(x,.055,z+.36),"door":Vector3(x,.055,front-.93),"wait":i+1.,"outside":false}
+
+func call_home(address):
+	var k=bells[address]
+	var r=residents[k]
+	r.outside=true
+	r.wait=16.
+	r.actor[1]=[r.door]
+	g.sound.play("timbre")
+	g.say(address+" · ¡Ya va "+k+"!")
+
+func neighbors_tick(dt):
+	for k in residents:
+		var r=residents[k]
+		var a=r.actor
+		var n=a[0]
+		var goal=r.door if r.outside else r.home
+		if n.position.distance_to(goal)>.05:continue
+		a[1]=[]
+		n.rotation.y=PI
+		for pair in a[3]:pair[1].rotation.x=0
+		if g.sheet and n.position.distance_to(g.mora.position)<3:continue
+		r.wait-=dt
+		if r.wait>0:continue
+		if not r.outside and (g.rain or g.hour<8 or g.hour>20):continue
+		r.outside=not r.outside
+		r.wait=5.+float(k.length())
+		a[1]=[r.door if r.outside else r.home]

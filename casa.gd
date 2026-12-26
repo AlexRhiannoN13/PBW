@@ -167,6 +167,7 @@ func save():
 	if studio.dirty and not studio.commit():last_ok=false;return
 	var data={"version":4,"art":studio.current,"room":rooms.room,"objects":rooms.prop_room,"stage":rooms.stage,"food":rooms.food,"tv":rooms.channel,"rug":decor.shape,"look":look.outfit,"favorite":look.favorite,"quality":quality,"ambient":ambient,"blooms":bouquet,"custom":custom,"previous":previous,"active":active,"items":loc,"mora":vec(mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting,"rest":rest,"cat_rest":cat_rest}
 	data["city"]=vida.state
+	data["amistades"]=vecinos.conocidos
 	data["tarde"]=vida.afternoon.d
 	data["added"]=furniture.data
 	data["weather"]=world.mode
@@ -183,6 +184,10 @@ func load_state():
 	var d=store.read_save()
 	if d.is_empty():return
 	vida.restore(d.get("city",{}))
+	vecinos.conocidos.clear()
+	if d.get("amistades") is Array:
+		for k in d.amistades:
+			if k in rueda.Acciones.GENTE and k not in vecinos.conocidos:vecinos.conocidos.append(k)
 	vida.afternoon.restore(d.get("tarde",{}))
 	for k in MOVABLE:
 		if d.items.has(k):home.items[k].position=from_vec(d.items[k])
@@ -425,7 +430,7 @@ func tapped(k,p):
 		rueda.g=self
 		rueda.abrir()
 		return
-	if k in ["Nina","Leo","Sol","Luma"] and p!=Vector2.ZERO:
+	if (k in rueda.Acciones.GENTE or k=="Luma") and p!=Vector2.ZERO:
 		rueda.g=self
 		rueda.abrir_objetivo(k)
 		return
