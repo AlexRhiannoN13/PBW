@@ -9,6 +9,8 @@ var pad=preload("res://mando.gd").new()
 var menu=preload("res://inicio.gd").new()
 var sensitivity=1.
 var free_cam=false
+var flight
+
 var scene_clock=0.
 var last_ok=true
 var home=preload("res://taller.gd").new()
@@ -275,6 +277,9 @@ func _process(dt):
 	v=v.rotated(-yaw)
 	if free_cam:
 		center+=Vector3(v.x,0,v.y)*dt*6.
+		center.y=clampf(center.y,.55,9.)
+	flight.visible=free_cam and sheet==null and not furniture.preview and not tray.visible
+	if free_cam:
 		v=Vector2.ZERO
 	if v.length_squared()>.001 and world.shower<=0.:
 		wake()
@@ -606,6 +611,8 @@ func line(parent,top_y):
 	bar.add_theme_constant_override("separation",13)
 	return bar
 
+func step_height(d):
+	center.y=clampf(center.y+d,.55,9.)
 func ui():
 	var layer=CanvasLayer.new()
 	add_child(layer)
@@ -641,6 +648,11 @@ func ui():
 	layer.add_child(opening)
 	opening.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu.install(self)
+	flight=line(hud,111)
+	button(flight,"Subir",step_height.bind(1.25),"fff0c9")
+	button(flight,"Bajar",step_height.bind(-1.25),"fff0c9")
+	button(flight,"Volver",act.bind("Centrar"))
+	flight.hide()
 	pad.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	hud.add_child(pad)
 	pad.layout()
@@ -838,6 +850,9 @@ func act(k):
 
 func modal(bg="382347ea"):
 	pad.reset()
+	top.hide()
+	actions.hide()
+	pad.hide()
 	touch.clear()
 	tray.hide()
 	sheet=ColorRect.new()
@@ -847,6 +862,9 @@ func modal(bg="382347ea"):
 
 func close_panel():
 	if sheet:sheet.queue_free()
+	top.show()
+	actions.show()
+	pad.show()
 	sheet=null
 func draw_panel():
 	if not sheet:studio.show_panel()
@@ -902,4 +920,8 @@ func backup():
 		if zip.write_file(bytes)!=OK:ok=false
 		zip.close_file()
 	if zip.close()!=OK:ok=false
+	if ok and OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(FileAccess.get_file_as_bytes(path),path.get_file(),"application/zip")
+		say("Copia preparada para descargar")
+		return
 	say("Copia en Archivos • "+path.get_file() if ok else "Copia incompleta")

@@ -1,4 +1,6 @@
-# 0.4.1 · 7
+# 0.4.2 · 8
+
+- Ajustes de cámara y menús 4:3, ocultamiento de copas, vuelo por altura y descarga web del ZIP.
 
 - Cuatro habitaciones transitables en un mismo espacio, patio, pileta y heladería. Las opciones de mapa ahora trazan recorridos.
 - Portada animada con versión, ajustes y selección de cuatro partidas.

@@ -146,8 +146,7 @@ func command(k):
 			if not ids.is_empty():open_art(ids[(ids.find(current)+1)%ids.size()])
 		"Listo","Estampar":
 			if not commit():return
-			g.sheet.queue_free()
-			g.sheet=null
+			g.close_panel()
 			g.save()
 			if k=="Estampar":
 				if g.rooms.room!="Dormitorio":g.rooms.switch_to("Dormitorio")
@@ -167,7 +166,7 @@ func show_panel():
 	paper.size=Vector2(832,520)
 	paper.position=(g.sheet.size-paper.size)/2
 	paper.gui_input.connect(mouse)
-	var row=g.line(g.sheet,14)
+	var row=g.line(g.sheet,paper.position.y-86)
 	for c in ["852ebe","ec447c","f47e35","ffcc35","51c58b","317fb5","522f41","ffffff"]:
 		g.button(row," ",select.bind(c),c).custom_minimum_size.x=68
 	for k in ["Deshacer","Rehacer","Listo"]:g.button(row,k,command.bind(k))
@@ -178,7 +177,7 @@ func show_panel():
 		col.add_theme_constant_override("separation",12)
 		for k in (["Pincel","Goma","Grosor","Flor","Corazón"] if not i else ["Espejo","Galería","Nueva","Estampar"]):g.button(col,k,command.bind(k))
 	label=Label.new()
-	g.line(g.sheet,624).add_child(label)
+	g.line(g.sheet,paper.position.y+paper.size.y+9).add_child(label)
 	label.add_theme_font_size_override("font_size",25)
 	command("Pincel")
 

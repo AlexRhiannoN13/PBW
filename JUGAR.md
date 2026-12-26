@@ -1,6 +1,6 @@
 # El mundo de Mora · Casa de las flores
 
-**PBW 0.4.1 · compilación 7** • iPhone, iPad y web horizontal.
+**PBW 0.4.2 · compilación 8** • iPhone, iPad y web horizontal.
 
 ## Antes de instalar en iPhone
 
@@ -19,4 +19,4 @@ Conservá una copia de la aplicación anterior y de la carpeta de documentos. La
 
 ## Safari
 
-El paquete web necesita alojamiento HTTPS, WebGL 2 y WebAssembly. Abrí el sitio desde Safari, en horizontal. En Compartir podés añadirlo a Inicio. La primera descarga necesita conexión. La versión privada exige acceso del propietario. La web y la IPA tienen guardados separados. En web, el ZIP de respaldo queda en el almacenamiento virtual del navegador. No hay botón de descarga del ZIP web ni sincronización automática. Evitá borrar datos del sitio si querés conservar avances.
+El paquete web necesita alojamiento HTTPS, WebGL 2 y WebAssembly. Abrí el sitio desde Safari, en horizontal. En Compartir podés añadirlo a Inicio. La primera descarga necesita conexión. La versión privada exige acceso del propietario. La web y la IPA tienen guardados separados. En web se solicita la descarga del ZIP. El navegador puede pedir confirmación. No hay sincronización automática. Evitá borrar datos del sitio si querés conservar avances.

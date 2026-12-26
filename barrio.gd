@@ -8,6 +8,7 @@ var walls=[]
 var rear=[]
 var breeze=[]
 var flowers=[]
+var close_trees=[]
 var clouds=[]
 var wet=[]
 var windows=[]
@@ -204,6 +205,7 @@ func bath():
 	egg(self,-9.55,.017,.91,3,.05,1.76,"beaceb")
 func tree(x,z,k):
 	var n=group(outdoor,x,0,z)
+	if z==10:close_trees.append(n)
 	box(n,0,1.13,0,.4,2.37,.4,"ab705a")
 	for i in 3:egg(n,(i-1)*.84,2.44+int(i==1)*.94,0,2.53,2.61,2.44,["71b590","a5cb78","e799ac","64a291"][(k+i/2)%4])
 	for i in 5:egg(n,sin(i*3.91)*1.29,2.41+.55*sin(i*7),1,.35,.38,.34,["ffd77e","fff1b7","fc9592"][k%3])
@@ -357,6 +359,11 @@ func tick(dt):
 			n.position=Vector3(p.x+fmod(i*7.71,20)-10,6.-fmod(t*(1.5 if mode else 9.)+i*1.41,6.),3.6+fmod(i*3.797,10.))
 			n.scale=Vector3(.07,.07,.07) if mode else Vector3(.025,.23,.025)
 func cutaway(camera,focus):
+	for n in close_trees:
+		var crown=n.position+Vector3.UP*2.77
+		var closest=Geometry3D.get_closest_point_to_segment(crown,camera,focus)
+		var avatar=Geometry3D.get_closest_point_to_segment(crown,camera,g.mora.position+Vector3.UP*.92)
+		n.visible=minf(crown.distance_to(closest),crown.distance_to(avatar))>2.32
 	for n in rear:n.visible=camera.z> -3.12 or abs(n.position.x-focus.x)>5.
 	for n in walls:n.visible=not ((camera.x-n.position.x)*(focus.x-n.position.x)<0 or abs(focus.x-n.position.x)<.82)
 	for n in canopy:n.visible=focus.z>4.55 and camera.z>4.2
@@ -366,7 +373,7 @@ func cutaway(camera,focus):
 func batch():
 	var bins={}
 	for n in outdoor.find_children("*","MeshInstance3D",true,false):
-		if n==water or n in flowers or n.material_override.emission_enabled:continue
+		if n.get_parent() in close_trees or n==water or n in flowers or n.material_override.emission_enabled:continue
 		var id=n.mesh.get_class()+str(floori(n.global_position.x/14.))+":"+str(floori(n.global_position.z/14.))
 		if not bins.has(id):bins[id]=[]
 		bins[id].append(n)

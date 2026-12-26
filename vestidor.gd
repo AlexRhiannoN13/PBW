@@ -121,9 +121,9 @@ func enter():
 	mirror_setup()
 	var col=VBoxContainer.new()
 	panel.add_child(col)
-	col.position=Vector2(panel.size.x-410,50)
+	col.position=Vector2(panel.size.x-410,(panel.size.y-515)*.5)
 	col.add_theme_constant_override("separation",10)
-	for keys in [["Vestido","Short"],["Buzo","Original"],["Moño","Botas"],["Lentes","Dibujo"],["Girar","Favorito"],["Guardar","Volver"],["Cancelar","Listo"]]:
+	for keys in [["Vestido","Short"],["Buzo","Original"],["Moño","Botas"],["Lentes","Dibujo"],["Girar","Favorito"],["Guardar","Quitar diseño"],["Cancelar","Listo"]]:
 		var row=HBoxContainer.new()
 		col.add_child(row)
 		for k in keys:
@@ -132,7 +132,7 @@ func enter():
 	for i in 2:
 		var row=HBoxContainer.new()
 		panel.add_child(row)
-		row.position=Vector2(90,510+i*85)
+		row.position=Vector2(80,panel.size.y-188+i*83)
 		g.button(row,"Tela" if i==0 else "Borde",pick.bind(i,5))
 		for j in colors.size():
 			g.button(row," ",pick.bind(i,j),colors[j]).custom_minimum_size=Vector2(74,74)
@@ -153,6 +153,7 @@ func choose(k):
 		"Botas":draft.boots=not draft.boots
 		"Lentes":draft.glasses=not draft.glasses
 		"Dibujo":draft.printed=not draft.printed
+		"Quitar diseño":draft.printed=false
 		"Girar":g.create_tween().tween_property(g.mora,"rotation:y",g.mora.rotation.y+PI/2,.35)
 		"Guardar":favorite=draft.duplicate();g.say("Conjunto guardado")
 		"Favorito":
@@ -162,8 +163,7 @@ func choose(k):
 			if k=="Listo":outfit=draft.duplicate()
 			opened=false
 			mirror=null
-			g.sheet.queue_free()
-			g.sheet=null
+			g.close_panel()
 			light.hide()
 			for hinge in doors:h.create_tween().tween_property(hinge,"rotation:y",0.,.38)
 			g.follow=saved[4]
