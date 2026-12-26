@@ -490,6 +490,7 @@ func tapped(k,p):
 		dst=luma.position if k=="Luma" else home.items[k].global_position
 		dst.z+=.53
 		if city.sections.has(k):dst=city.sections[k]
+		if k=="Portón" and mora.position.z>13.4:dst=Vector3(9.6,0,14.55)
 		if k=="Vera":dst=city.sections.Caja
 		if k=="Cama":dst=house.BED_EXIT
 		if k=="Ropa":dst=Vector3(-2.55,0,1.35)

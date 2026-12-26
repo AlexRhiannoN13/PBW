@@ -549,30 +549,30 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 31.15,Pedidos,Servir,Pendiente,—,No ejecutada,Sin evaluar,—
 31.16,Pedidos,Comer animado,Pendiente,—,No ejecutada,Sin evaluar,—
 31.17,Pedidos,Desechar o limpiar,Pendiente,—,No ejecutada,Sin evaluar,—
-32.01,Entrada,Portón madera doble hoja,Pendiente,—,No ejecutada,Sin evaluar,—
-32.02,Entrada,Apertura lateral animada,Pendiente,—,No ejecutada,Sin evaluar,—
-32.03,Entrada,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—
-32.04,Entrada,Colisiones,Pendiente,—,No ejecutada,Sin evaluar,—
-32.05,Entrada,Paso Mora,Pendiente,—,No ejecutada,Sin evaluar,—
-32.06,Entrada,Luma,Pendiente,—,No ejecutada,Sin evaluar,—
+32.01,Entrada,Portón madera doble hoja,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+32.02,Entrada,Apertura lateral animada,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+32.03,Entrada,Cerrar,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+32.04,Entrada,Colisiones,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+32.05,Entrada,Paso Mora,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+32.06,Entrada,Luma,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
 32.07,Entrada,Visitas,Pendiente,—,No ejecutada,Sin evaluar,—
 32.08,Entrada,Repartidores,Pendiente,—,No ejecutada,Sin evaluar,—
 32.09,Entrada,Sendero,Pendiente,—,No ejecutada,Sin evaluar,—
 32.10,Entrada,Timbre,Pendiente,—,No ejecutada,Sin evaluar,—
-32.11,Entrada,Buzón,Pendiente,—,No ejecutada,Sin evaluar,—
+32.11,Entrada,Buzón,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
 32.12,Entrada,Plantas,Pendiente,—,No ejecutada,Sin evaluar,—
 32.13,Entrada,Detalles exteriores,Pendiente,—,No ejecutada,Sin evaluar,—
-33.01,Correo,Buzón usable,Pendiente,—,No ejecutada,Sin evaluar,—
-33.02,Correo,Recibir cartas,Pendiente,—,No ejecutada,Sin evaluar,—
-33.03,Correo,Abrir,Pendiente,—,No ejecutada,Sin evaluar,—
+33.01,Correo,Buzón usable,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+33.02,Correo,Recibir cartas,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+33.03,Correo,Abrir,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
 33.04,Correo,Lectura visual,Pendiente,—,No ejecutada,Sin evaluar,—
-33.05,Correo,Enviar,Pendiente,—,No ejecutada,Sin evaluar,—
-33.06,Correo,Destinatarios ficticios,Pendiente,—,No ejecutada,Sin evaluar,—
-33.07,Correo,Cartero,Pendiente,—,No ejecutada,Sin evaluar,—
-33.08,Correo,Entrega animada,Pendiente,—,No ejecutada,Sin evaluar,—
-33.09,Correo,Recogida animada,Pendiente,—,No ejecutada,Sin evaluar,—
+33.05,Correo,Enviar,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+33.06,Correo,Destinatarios ficticios,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+33.07,Correo,Cartero,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+33.08,Correo,Entrega animada,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
+33.09,Correo,Recogida animada,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
 33.10,Correo,Invitaciones,Pendiente,—,No ejecutada,Sin evaluar,—
-33.11,Correo,Guardar recibidas,Pendiente,—,No ejecutada,Sin evaluar,—
+33.11,Correo,Guardar recibidas,Parcial,entrada.gd + amiga.gd + casa.gd + hogar.gd,entrada_test.gd,Prueba sin pantalla de cruce y correo,qa/evidencia/entrada_test.log
 34.01,Visitas,Personajes existentes sin ampliar ciudad,Pendiente,—,No ejecutada,Sin evaluar,—
 34.02,Visitas,Invitar teléfono,Pendiente,—,No ejecutada,Sin evaluar,—
 34.03,Visitas,Invitar carta,Pendiente,—,No ejecutada,Sin evaluar,—

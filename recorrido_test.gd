@@ -20,6 +20,7 @@ func test():
 			var crossed=false
 			for i in 1800:
 				var before=actor.position
+				g.house.entrance.tick(.04)
 				actor.tick(.04,i*.04,false)
 				if before.z<=13.4 and actor.position.z>13.4:
 					assert(abs(actor.position.x-9.6)<1.4)

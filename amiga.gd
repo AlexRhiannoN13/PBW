@@ -94,6 +94,11 @@ func go(p,fast=false):
 	for i in ids:path.append(Vector3(i.x*.2,.055,i.y*.2))
 	return not path.is_empty()
 
+func gate_allows(candidate):
+	var game=get_parent()
+	if not game.get("house"):return true
+	return game.house.entrance.request_passage(candidate,.21 if cat else .28)
+
 func can_step(candidate):
 	var game=get_parent()
 	if not cat and game.get("house") and game.house.upper:
@@ -129,7 +134,7 @@ func tick(dt,t,held):
 			for step_axis in [Vector3(velocity.x,0,0),Vector3(0,0,velocity.y)]:
 				var candidate=position+step_axis*dt/steps
 				if not cat and get_parent().get("house") and get_parent().house.walk_stairs(candidate):continue
-				if can_step(candidate):position=candidate
+				if can_step(candidate) and gate_allows(candidate):position=candidate
 		if moving:rotation.y=lerp_angle(rotation.y,atan2(velocity.x,velocity.y),minf(1,dt*13.))
 		var travel=before.distance_to(position)
 		phase+=travel*lerpf(6.8,4.4,sprint)
@@ -143,6 +148,7 @@ func tick(dt,t,held):
 		if v.length_squared()>.00001: rotation.y=lerp_angle(rotation.y,atan2(v.x,v.z),minf(1,dt*15))
 		var candidate=position.move_toward(target,speed*dt)
 		var stairs=not cat and get_parent().get("house") and get_parent().house.climbing
+		if not stairs and not gate_allows(candidate):return
 		if stairs or can_step(candidate) or not can_step(position):
 			position=candidate
 		else:

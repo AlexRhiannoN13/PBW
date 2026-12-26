@@ -8,6 +8,7 @@ var g
 var h
 var w
 var loft
+var entrance=preload("res://entrada.gd").new()
 var mirrors=preload("res://espejo.gd").new()
 var shell
 var dumbbells=[]
@@ -89,6 +90,7 @@ func setup(game):
 	architecture()
 	upstairs()
 	details()
+	entrance.install(g)
 	for a in [g.mora,g.luma]:a.rebuild()
 
 func bear(n,p,s):
@@ -507,6 +509,7 @@ func end_action():
 	g.mora.pose("",0)
 
 func use(k):
+	if entrance.use(k):return true
 	var m=g.mora
 	if k=="Microondas":
 		var v=g.vida
@@ -713,6 +716,7 @@ func pool_tick(dt):
 			waves[i].scale=Vector3(1+u*2,.29,1+u*2)
 
 func tick(dt):
+	entrance.tick(dt)
 	detail_tick(dt)
 	bed_tick(dt)
 	work(dt)
@@ -752,6 +756,7 @@ func cancel():
 	if rest_mix>0:g.rest=false
 
 func save_into(data):
+	entrance.save_into(data)
 	data["piso"]=upper
 	data["cine"]=g.cinema.channel
 	data["cine_luz"]=g.cinema.leds
@@ -762,6 +767,7 @@ func save_into(data):
 	elif activity!="" and last_room is Vector3:data.mora=g.vec(last_room)
 
 func restore(data):
+	entrance.restore(data)
 	g.cinema.channel=clampi(int(data.get("cine",0)),0,6)
 	g.cinema.leds=data.get("cine_luz",true)==true
 	var volume=data.get("cine_volumen",.5)
