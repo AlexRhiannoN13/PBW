@@ -85,12 +85,22 @@ func near(p):
 	return Vector2i.ZERO
 
 func go(p,fast=false):
+	velocity=Vector2.ZERO
 	state=""
 	timer=0
 	speed=3.65 if fast else (1.44 if cat else 2.12)
 	path.clear()
 	var ids=graph.get_id_path(near(position),near(p))
 	for i in ids:path.append(Vector3(i.x*.2,.055,i.y*.2))
+	return not path.is_empty()
+
+func can_step(candidate):
+	var game=get_parent()
+	if not cat and game.get("house") and game.house.upper:
+		var nav=game.house.graph
+		var cell=Vector2i(roundi(candidate.x*5),roundi(candidate.z*5))
+		return nav.is_in_boundsv(cell) and not nav.is_point_solid(cell)
+	return room.allowed(candidate,null,.21 if cat else .28)
 
 func pose(s,duration):
 	state=s
@@ -114,15 +124,12 @@ func tick(dt,t,held):
 		speed=velocity.length()
 		moving=speed>.07
 		var before=position
-		for step_axis in [Vector3(velocity.x,0,0),Vector3(0,0,velocity.y)]:
-			var candidate=position+step_axis*dt
-			if not cat and get_parent().get("house") and get_parent().house.walk_stairs(candidate):
-				continue
-			elif not cat and get_parent().get("house") and get_parent().house.upper:
-				var nav=get_parent().house.graph
-				var cell=Vector2i(roundi(candidate.x*5),roundi(candidate.z*5))
-				if nav.is_in_boundsv(cell) and not nav.is_point_solid(cell):position=candidate
-			elif room.allowed(candidate,null,.28):position=candidate
+		var steps=maxi(1,ceili(speed*dt/.09))
+		for i in steps:
+			for step_axis in [Vector3(velocity.x,0,0),Vector3(0,0,velocity.y)]:
+				var candidate=position+step_axis*dt/steps
+				if not cat and get_parent().get("house") and get_parent().house.walk_stairs(candidate):continue
+				if can_step(candidate):position=candidate
 		if moving:rotation.y=lerp_angle(rotation.y,atan2(velocity.x,velocity.y),minf(1,dt*13.))
 		var travel=before.distance_to(position)
 		phase+=travel*lerpf(6.8,4.4,sprint)
@@ -134,7 +141,14 @@ func tick(dt,t,held):
 		var target=path[0]
 		var v=target-position
 		if v.length_squared()>.00001: rotation.y=lerp_angle(rotation.y,atan2(v.x,v.z),minf(1,dt*15))
-		position=position.move_toward(target,speed*dt)
+		var candidate=position.move_toward(target,speed*dt)
+		var stairs=not cat and get_parent().get("house") and get_parent().house.climbing
+		if stairs or can_step(candidate) or not can_step(position):
+			position=candidate
+		else:
+			path.clear()
+			if not cat and get_parent().get("house"):get_parent().busy=""
+			return
 		if position.distance_to(target)<.001:path.remove_at(0)
 		phase+=dt*speed*(10 if cat else 6)
 	var sleep=state=="Dormir"

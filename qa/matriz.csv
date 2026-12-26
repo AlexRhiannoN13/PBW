@@ -67,19 +67,19 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 04.15,Cámara,Sin cuerpo,Pendiente,—,No ejecutada,Sin evaluar,—
 04.16,Cámara,Transiciones suaves,Pendiente,—,No ejecutada,Sin evaluar,—
 04.17,Cámara,Todos los ambientes y ángulos,Pendiente,—,No ejecutada,Sin evaluar,—
-05.01,Navegación,Mismas reglas táctil y joystick,Pendiente,—,No ejecutada,Sin evaluar,—
-05.02,Navegación,Cercas,Pendiente,—,No ejecutada,Sin evaluar,—
+05.01,Navegación,Mismas reglas táctil y joystick,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
+05.02,Navegación,Cercas,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
 05.03,Navegación,Paredes,Pendiente,—,No ejecutada,Sin evaluar,—
 05.04,Navegación,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—
 05.05,Navegación,Otros sólidos,Pendiente,—,No ejecutada,Sin evaluar,—
-05.06,Navegación,Mora,Pendiente,—,No ejecutada,Sin evaluar,—
-05.07,Navegación,Luma,Pendiente,—,No ejecutada,Sin evaluar,—
+05.06,Navegación,Mora,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
+05.07,Navegación,Luma,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
 05.08,Navegación,Desvíos naturales,Pendiente,—,No ejecutada,Sin evaluar,—
 05.09,Navegación,Sin teletransporte,Pendiente,—,No ejecutada,Sin evaluar,—
 05.10,Navegación,Sin desplazamientos artificiales,Pendiente,—,No ejecutada,Sin evaluar,—
 05.11,Navegación,Recalcular tras edición,Pendiente,—,No ejecutada,Sin evaluar,—
-05.12,Navegación,Acceso a cada interacción,Pendiente,—,No ejecutada,Sin evaluar,—
-05.13,Navegación,Rodear pelota,Pendiente,—,No ejecutada,Sin evaluar,—
+05.12,Navegación,Acceso a cada interacción,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
+05.13,Navegación,Rodear pelota,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
 05.14,Navegación,Alcanzar pesas desde posición válida,Pendiente,—,No ejecutada,Sin evaluar,—
 06.01,Escalera,Subir joystick,Pendiente,—,No ejecutada,Sin evaluar,—
 06.02,Escalera,Bajar joystick,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -481,7 +481,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 28.01,Gimnasio,Ampliación,Pendiente,—,No ejecutada,Sin evaluar,—
 28.02,Gimnasio,Circulación,Pendiente,—,No ejecutada,Sin evaluar,—
 28.03,Gimnasio,Modelo bicicleta,Pendiente,—,No ejecutada,Sin evaluar,—
-28.04,Gimnasio,Cinta,Pendiente,—,No ejecutada,Sin evaluar,—
+28.04,Gimnasio,Cinta,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
 28.05,Gimnasio,Pesas,Pendiente,—,No ejecutada,Sin evaluar,—
 28.06,Gimnasio,Pelota,Pendiente,—,No ejecutada,Sin evaluar,—
 28.07,Gimnasio,Colchoneta,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -811,7 +811,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.10,QA,Mesas desaparecen,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
 45.11,QA,Platos flotan,Pendiente,—,No ejecutada,Sin evaluar,—
 45.12,QA,Pared exterior prematura,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
-45.13,QA,Cercas táctil,Pendiente,—,No ejecutada,Sin evaluar,—
+45.13,QA,Cercas táctil,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
 45.14,QA,Escaleras,Pendiente,—,No ejecutada,Sin evaluar,—
 45.15,QA,Primera persona,Pendiente,—,No ejecutada,Sin evaluar,—
 45.16,QA,Microondas,Pendiente,—,No ejecutada,Sin evaluar,—

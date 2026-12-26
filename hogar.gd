@@ -212,7 +212,11 @@ func kitchen():
 
 func bed_tick(dt):
 	var asleep=g.rest and not g.sitting
+	var waking=rest_mix>0 and not asleep
 	rest_mix=move_toward(rest_mix,1. if asleep else 0.,dt*1.02)
+	if waking and rest_mix==0:
+		g.mora.position=BED_EXIT
+		if not g.mora.path.is_empty():g.mora.go(g.mora.path[-1],g.mora.speed>3.)
 	var u=smoothstep(0.,.77,rest_mix)
 	var cover=smoothstep(.56,1.,rest_mix)
 	var q=g.decor.blankets
@@ -417,7 +421,6 @@ func upstairs():
 		dumbbells.append(hand)
 	n=station("Bajar",9.6,3.08,0.,0.,-.68)
 	b(n,0,.06,0,1.18,.11,.52,"db8664")
-	w.sign_at(n,"Bajar",0,.39,0,.007)
 	update_navigation()
 	loft.hide()
 
@@ -447,6 +450,7 @@ func go_top(k,p):
 	var ids=graph.get_id_path(start,end)
 	if ids.is_empty():return
 	m.pose("",0)
+	m.velocity=Vector2.ZERO
 	for id in ids:m.path.append(Vector3(id.x*.2,Y+.055,id.y*.2))
 	m.speed=3.4
 	g.busy=k

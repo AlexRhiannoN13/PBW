@@ -227,7 +227,7 @@ func tree(x,z,k):
 	for i in 5:egg(n,sin(i*3.91)*1.29,2.41+.55*sin(i*7),1,.35,.38,.34,["ffd77e","fff1b7","fc9592"][k%3])
 func garden():
 	solid(-23.4,3.2,18.,.2)
-	solid(-23.4,13.4,18.,.13)
+	solid(-23.,13.4,18.8,.13)
 	box(outdoor,-23.4,.48,3.2,18.,1.1,.16,"fff0db")
 	for j in 6:tree(-31,4+j*1.65,j)
 	# Leave an actual opening for the pool.

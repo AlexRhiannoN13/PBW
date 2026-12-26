@@ -497,7 +497,7 @@ func tapped(k,p):
 	elif not home.allowed(dst):return
 	follow=true
 	free_cam=false
-	mora.go(dst,run or time-last_tap<.33)
+	if not mora.go(dst,run or time-last_tap<.33):busy=""
 	last_tap=time
 
 func sit_now():
