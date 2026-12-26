@@ -338,7 +338,7 @@ func _process(dt):
 	flight.visible=free_cam and sheet==null and not furniture.preview and not tray.visible
 	if free_cam:
 		v=Vector2.ZERO
-	if house.climbing:v=Vector2.ZERO
+	if house.climbing or house.playing():v=Vector2.ZERO
 	if v.length_squared()>.001 and world.shower<=0.:
 		wake()
 		follow=true
@@ -457,7 +457,7 @@ func wake():
 
 func tapped(k,p):
 	if house.on_steps: say("Seguí con el mando hasta el descanso");return
-	if house.climbing or house.practice>0:return
+	if house.climbing or house.playing() or house.practice>0:return
 	if house.upper and k=="":
 		var ix=furniture.pick(p)
 		if ix>=0:
@@ -845,7 +845,7 @@ func set_program(number, upstairs=house.upper):
 		channel.tick(self)
 
 func act(k):
-	if house.climbing or house.on_steps:return
+	if house.climbing or house.playing() or house.on_steps:return
 	if house.upper and k in ["Dormir","Dormitorio","Cocina","Living","Baño","Jardín","Pileta","Heladería","Ropa","Luma","Manos"]:
 		house.travel(k)
 		return

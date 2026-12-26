@@ -498,6 +498,7 @@ func landing():
 	elif k!="":g.vida.go(k)
 
 func end_action():
+	if activity=="Hamaca":swing.rotation.x=0
 	if activity!="" and last_room is Vector3:g.mora.position=last_room
 	if activity=="Rebote":
 		ball.scale.y=1.26
@@ -537,15 +538,15 @@ func use(k):
 		m.rotation.y=PI+h.items[workstation()].rotation.y
 		g.sound.play("madera")
 		return true
-	if k in ["Patear","Arco","Lanzar","Aro"]:
-		var i=int(k in ["Lanzar","Aro"])
-		if fields[i][2]>0:return true
-		m.rotation.y=0
-		fields[i][2]=.001
-		m.pose("Saltar" if i else "Bailar",.64)
+	if k in ["Hamaca","Tobogán"]:
+		if m.position.distance_to(g.city.sections[k])>.38:return true
+		activity=k
+		clock=0.
+		next_key=1.
+		last_room=m.position
+		m.pose("",0)
+		m.velocity=Vector2.ZERO
 		g.sound.play("madera")
-		g.world.fun=1.
-		g.yaw=PI
 		return true
 	if k=="Xilófono":
 		var bar=toys[int(note)%7]
@@ -716,6 +717,7 @@ func tick(dt):
 	bed_tick(dt)
 	work(dt)
 	exercise()
+	play_tick()
 	pool_tick(dt)
 	for i in sway.size():sway[i].rotation.z=.048*sin(g.time*1.48+i)
 	if upper:
@@ -799,7 +801,7 @@ var utensil
 var toys=[]
 var doors={}
 
-var fields=[]
+var swing
 var practice=0.
 
 var note=0.
@@ -912,35 +914,109 @@ func details():
 		doors[k]=pair
 		h.items[k]=pair[0]
 		pair[0].set_meta("manual",false)
-	sports()
+	playground()
 
-func sports():
-	for i in 2:
-		var x=16.4+4.51*i
-		var k=["Arco","Aro"][i]
-		var n=h.group(k,Vector3(x,0,11.88),3.24,.29)
-		var ball_key=["Patear","Lanzar"][i]
-		var orb=h.group(ball_key,Vector3(x,.29,8.62))
-		e(orb,0,0,0,.54,.54,.54,"f78b45" if i else "fff8e1")
-		for j in 3:
-			var band=hoop(orb,Vector3.ZERO,.267,.014,"513d55")
-			band.rotation.z=PI*j/3.
-		for key in [k,ball_key]:g.city.sections[key]=Vector3(x,0,8.)
-		fields.append([orb,x,0.])
-		if i==0:
-			for s in [-1,1]:b(n,s*1.58,.89,0,.093,1.78,.095,"fff7d8")
-			b(n,0,1.78,0,3.24,.11,.1,"fff7d8")
-			for j in 15:b(n,-1.4+.2*j,.85,.08,.019,1.7,.018,"dde5d9")
-			for j in 8:b(n,0,.2*j+.11,.08,3.1,.02,.02,"dde5d9")
+func playground():
+	var n=h.group("Hamaca",Vector3(16.4,0,9.6),2.9,3.65)
+	g.city.sections.Hamaca=Vector3(16.4,.055,11.86)
+	for s in [-1,1]:
+		for d in [-1,1]:
+			b(n,s*1.25,1.58,d*.57,.17,3.38,.18,"ce8757").rotation.x=-d*.35
+			e(n,s*1.25,.11,d*1.14,.38,.24,.45,"65b8b5")
+		b(n,s*1.25,1.33,0,.12,.16,1.43,"ffd468")
+		e(n,s*1.25,3.16,0,.36,.34,.35,"ffb650")
+	b(n,0,3.16,0,2.84,.18,.2,"b16b49")
+	swing=node(n,0,3.08,0)
+	for s in [-1,1]:
+		hoop(swing,Vector3(s*.44,0,0),.125,.032,"638899")
+		b(swing,s*.44,-1.29,0,.047,2.49,.047,"f7cf87")
+		for j in 3:e(swing,s*.44,-2.36+j*.14,0,.113,.125,.113,accent[j])
+	b(swing,0,-2.56,0,1.06,.13,.52,"f48698")
+	for s in [-1,1]:b(swing,0,-2.54,s*.22,1.09,.12,.07,"ffcf79")
+	n=h.group("Tobogán",Vector3(20.37,0,9.4),1.68,4.6)
+	g.city.sections["Tobogán"]=Vector3(20.37,.055,6.6)
+	for s in [-1,1]:
+		b(n,s*.58,1.22,-1.73,.13,2.61,.13,"559aa9").rotation.x=.29
+		b(n,s*.58,1.25,-.89,.14,2.48,.14,"559aa9")
+		b(n,s*.58,2.45,-1.13,.14,.14,.69,"68cdbc")
+		e(n,s*.58,2.52,-.89,.23,.23,.23,"ffc854")
+	for j in 7:b(n,0,.25+j*.25,-2.03+j*.083,1.13,.11,.22,"ffb357")
+	b(n,0,1.77,-1.16,1.22,.15,.76,"54c2bb")
+	for j in 24:
+		var a=slide_point(j/24.)
+		var along=slide_point((j+1)/24.)-a
+		var mid=a+along*.5
+		var piece=node(n,0,mid.y-.06,mid.z)
+		piece.rotation.x=atan2(-along.y,along.z)
+		b(piece,0,0,0,1.04,.12,along.length()+.027,"69d6d3")
+		for s in [-1,1]:
+			b(piece,s*.55,.095,0,.13,.3,along.length()+.035,"ff8573")
+			e(piece,s*.55,.23,0,.145,.105,along.length()+.06,"ffac77")
+
+func slide_point(u):
+	return Vector3(0,lerpf(1.84,.19,smoothstep(0.,1.,u)),-.8+3.*u)
+
+func playing():
+	return activity in ["Hamaca","Tobogán"]
+
+func play_tick():
+	if not playing():return
+	var m=g.mora
+	var t=clock
+	var origin=h.items[activity].position
+	var stop=0.
+	var sit=0.
+	if activity=="Hamaca":
+		var u=clampf((t-1.1)/7.,0.,1.)
+		var angle=.77*sin(u*TAU*3)*sin(PI*u)
+		swing.rotation.x=angle
+		var seat=swing.to_global(Vector3(0,-2.46,0))
+		var approach=smoothstep(0.,1.1,t)-smoothstep(8.1,9.2,t)
+		m.position=last_room.lerp(seat,approach)
+		m.rotation.y=PI*(1.-smoothstep(.48,1.1,t))
+		sit=approach
+		m.body.rotation.x=-angle*.55
+		for i in 2:
+			m.limbs[i].rotation.x=(-3.03-angle)*approach
+			m.limbs[i].rotation.z=(1 if i else -1)*.56*approach
+			m.limbs[i+2].rotation.x=(-1.09+angle*.61)*approach
+		stop=9.2
+	else:
+		m.rotation.y=0
+		if t<3.5:
+			var step=clampf((t-.45)/.42,0.,7.)
+			var rise=floor(step)+smoothstep(.1,.9,fmod(step,1.))
+			var foot=origin+Vector3(0,.055+.25*rise,-2.25+.084*rise)
+			m.position=last_room.lerp(foot,smoothstep(0.,.45,t))
+			for i in 2:
+				var wave=sin(step*PI+i*PI)
+				m.limbs[i].rotation.x=-2.23+.64*wave
+				m.limbs[i+2].rotation.x=-.55-.53*wave
+			if step>=next_key:
+				next_key+=1.
+				g.sound.play("madera")
+		elif t<4.45:
+			var u=smoothstep(3.5,4.45,t)
+			m.position=origin+Vector3(0,1.805,-1.662).lerp(slide_point(0.),u)
+			sit=u
 		else:
-			b(n,0,1.27,0,.15,2.54,.14,"574a65")
-			b(n,0,2.47,-.1,1.72,1.04,.11,"fff0c5")
-			b(n,0,2.46,-.19,.76,.54,.04,"eb6b51")
-			hoop(n,Vector3(0,2.16,-.62),.44,.049,"dd4a32")
-			for j in 12:b(n,.37*sin(j*PI/6),1.92,-.62+.37*cos(j*PI/6),.026,.47,.025,"fff3d6")
-		for s in [-1,1]:b(self,x+s*1.8,.008,9.53,.052,.016,5.45,"fff7d7")
-		b(self,x,.008,6.8,3.6,.016,.049,"fff7d7")
-		b(self,x,.008,12.22,3.6,.016,.049,"fff7d7")
+			var u=clampf((t-4.45)/1.55,0.,1.)
+			var exit=smoothstep(6.,6.87,t)
+			m.position=origin+slide_point(u*u*(2.-u)).lerp(Vector3(0,.055,2.86),exit)
+			sit=1.-exit
+			m.body.rotation.x=-.28*sin(PI*u)
+		if t>=3.5:
+			for i in 2:
+				m.limbs[i].rotation.z=(1 if i else -1)*2.38*sit
+				m.limbs[i+2].rotation.x=-1.36*sit
+		stop=6.87
+	m.body.position.y=m.base.y-.36*sit
+	if t>=stop:
+		activity=""
+		m.body.rotation.x=0.
+		m.pose("",0)
+		g.world.fun=1.
+		g.sound.play("timbre")
 
 func detail_tick(dt):
 	var a=g.vida.afternoon.d
@@ -1029,17 +1105,6 @@ func detail_tick(dt):
 			if g.sheet and a.recipe!="":
 				g.close_panel()
 				if a.wait<=0:g.say(g.vida.afternoon.RECIPES[a.recipe][1][a.stage]+" · "+workstation())
-	for i in 2:
-		var shot=fields[i]
-		if shot[2]<=0:continue
-		var t=minf(1.,shot[2])
-		var u=clampf(shot[2]-1.,0.,1.)
-		var y=.29+sin(t*PI)*.72 if i==0 else .29+8.38*t-6.51*t*t
-		if u>0:y=.29+abs(sin(u*TAU*1.5))*(1.-u)*(.38 if i==0 else 1.36)
-		shot[0].position=Vector3(shot[1],y,8.62+(2.64 if i else 3.02)*(t-u))
-		shot[0].rotate_x(dt*7.)
-		if shot[2]<1. and shot[2]+dt>=1.:g.sound.play("madera")
-		shot[2]=0. if shot[2]>=2. else shot[2]+dt
 
 func workstation():
 	var a=g.vida.afternoon.d

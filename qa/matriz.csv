@@ -614,13 +614,13 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 35.22,Fiestas,Mover,Pendiente,—,No ejecutada,Sin evaluar,—
 35.23,Fiestas,Retirar,Pendiente,—,No ejecutada,Sin evaluar,—
 36.01,Jardín,Mejora general,Pendiente,—,No ejecutada,Sin evaluar,—
-36.02,Jardín,Identificar solo dos canchas añadidas,Pendiente,—,No ejecutada,Sin evaluar,—
-36.03,Jardín,Reemplazar una por hamaca,Pendiente,—,No ejecutada,Sin evaluar,—
-36.04,Jardín,Otra por tobogán,Pendiente,—,No ejecutada,Sin evaluar,—
-36.05,Jardín,Preservar dos originales,Pendiente,—,No ejecutada,Sin evaluar,—
-36.06,Jardín,Balanceo completo,Pendiente,—,No ejecutada,Sin evaluar,—
-36.07,Jardín,Subida,Pendiente,—,No ejecutada,Sin evaluar,—
-36.08,Jardín,Deslizamiento,Pendiente,—,No ejecutada,Sin evaluar,—
+36.02,Jardín,Identificar solo dos canchas añadidas,Parcial,hogar.gd + barrio.gd + casa.gd,casa_test.gd y render Linux,Secuencias completas y presencia de originales,capturas/hamaca.png + capturas/tobogan.png
+36.03,Jardín,Reemplazar una por hamaca,Parcial,hogar.gd + barrio.gd + casa.gd,casa_test.gd y render Linux,Secuencias completas y presencia de originales,capturas/hamaca.png + capturas/tobogan.png
+36.04,Jardín,Otra por tobogán,Parcial,hogar.gd + barrio.gd + casa.gd,casa_test.gd y render Linux,Secuencias completas y presencia de originales,capturas/hamaca.png + capturas/tobogan.png
+36.05,Jardín,Preservar dos originales,Parcial,hogar.gd + barrio.gd + casa.gd,casa_test.gd y render Linux,Secuencias completas y presencia de originales,capturas/hamaca.png + capturas/tobogan.png
+36.06,Jardín,Balanceo completo,Parcial,hogar.gd + barrio.gd + casa.gd,casa_test.gd y render Linux,Secuencias completas y presencia de originales,capturas/hamaca.png + capturas/tobogan.png
+36.07,Jardín,Subida,Parcial,hogar.gd + barrio.gd + casa.gd,casa_test.gd y render Linux,Secuencias completas y presencia de originales,capturas/hamaca.png + capturas/tobogan.png
+36.08,Jardín,Deslizamiento,Parcial,hogar.gd + barrio.gd + casa.gd,casa_test.gd y render Linux,Secuencias completas y presencia de originales,capturas/hamaca.png + capturas/tobogan.png
 36.09,Jardín,Césped,Pendiente,—,No ejecutada,Sin evaluar,—
 36.10,Jardín,Árboles,Pendiente,—,No ejecutada,Sin evaluar,—
 36.11,Jardín,Arbustos,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -825,7 +825,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.24,QA,Dibujo,Pendiente,—,No ejecutada,Sin evaluar,—
 45.25,QA,Cocina completa,Pendiente,—,No ejecutada,Sin evaluar,—
 45.26,QA,Editor,Pendiente,—,No ejecutada,Sin evaluar,—
-45.27,QA,Dos canchas correctas,Pendiente,—,No ejecutada,Sin evaluar,—
+45.27,QA,Dos canchas correctas,Parcial,hogar.gd + barrio.gd + casa.gd,casa_test.gd y render Linux,Secuencias completas y presencia de originales,capturas/hamaca.png + capturas/tobogan.png
 45.28,QA,Regresión completa,Pendiente,—,No ejecutada,Sin evaluar,—
 45.29,QA,Resultados reales,Pendiente,—,No ejecutada,Sin evaluar,—
 45.30,QA,No atribuir iPhone sin prueba,Pendiente,—,No ejecutada,Sin evaluar,—

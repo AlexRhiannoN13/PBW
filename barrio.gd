@@ -254,7 +254,7 @@ func garden():
 		var z=12.6+.27*sin(i)
 		egg(outdoor,x,.22,z,.86,.56,.76,"66ac76")
 		flowers.append(egg(outdoor,x,.45,z,.3,.27,.26,g.palette[i%5]))
-	for x in [-12.,6.3,12.8,22.]:
+	for x in [-12.,6.3,12.8,23.65]:
 		tree(x,10,2)
 		solid(x,10,.53,.53)
 		box(outdoor,x,.88,5,.1,1.76,.1,"866276")

@@ -114,12 +114,22 @@ func run():
 	print("PERSONALIZACIÓN OK")
 	g.vida.go("Jardín")
 	arrive()
-	for k in ["Arco","Aro"]:
+	for k in ["Fútbol","Básquet"]:assert(g.home.items.has(k))
+	for k in ["Arco","Aro","Patear","Lanzar"]:assert(not g.home.items.has(k))
+	for k in ["Hamaca","Tobogán"]:
 		g.tapped(k,Vector2.ZERO)
 		arrive()
-		step(12)
-		assert(g.house.fields[int(k=="Aro")][0].position.z>9.)
-		step(48)
+		assert(g.house.activity==k)
+		var peak=0.
+		var previous=g.mora.position
+		for i in 250:
+			step(1)
+			peak=maxf(peak,g.mora.position.y)
+			assert(g.mora.position.distance_to(previous)<.25)
+			previous=g.mora.position
+		assert(peak>(.85 if k=="Hamaca" else 1.8))
+		assert(not g.house.playing() and g.mora.position.y<.1)
+	print("JUEGOS EXTERIORES OK")
 	g.vida.go("Cocina")
 	arrive()
 	var a=g.vida.afternoon
