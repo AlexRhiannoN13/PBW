@@ -43,5 +43,44 @@ func run():
 	g.act("Noche")
 	g.act("Lluvia")
 	await photo("08-noche")
+	root.size=Vector2i(1200,900)
+	await process_frame
+	g.act("Inicio ▸")
+	g.menu.settings()
+	await photo("09-tablet-ajustes")
+	g.menu.profiles()
+	await photo("10-tablet-mundos")
+	g.act("Inicio")
+	g.act("Dormitorio")
+	for i in 180:g._process(.033)
+	g.act("Pintar")
+	await process_frame
+	var paper=g.studio.paper
+	var start=paper.global_position
+	for corner in [Vector2(7,7),Vector2(824,7),Vector2(824,512),Vector2(7,512),Vector2(7,7)]:
+		g.studio.stroke(start+corner,corner==Vector2(7,7) and g.last.x<0)
+	await photo("11-tablet-dibujo")
+	g.studio.command("Listo")
+	g.follow=false
+	g.center=Vector3(-2.5,2.42,-2.9)
+	g.pitch=.08
+	g.radius=2.7
+	g.yaw=0
+	await photo("12-tablet-cuadro")
+	g.autofocus()
+	g.act("Ropa")
+	for i in 155:g._process(.033)
+	await photo("13-tablet-ropa")
+	g.look.choose("Listo")
+	for i in 52:g._process(.033)
+	g.act("Cocina")
+	for i in 330:g._process(.033)
+	g.interact("Heladera")
+	await photo("14-tablet-cocina")
+	g.act("Mapa")
+	await photo("15-tablet-mapa")
+	g.set_process(false)
+	for player in [g.sound.music,g.sound.fx,g.sound.weather,g.channel.audio]:player.stop()
+	await create_timer(.85).timeout
 	print("FOTOS OK")
 	quit()
