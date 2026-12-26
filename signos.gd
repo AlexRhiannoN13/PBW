@@ -1,5 +1,15 @@
 extends RefCounted
 const ICONS={
+"Charlar":'<path fill="#fff6d6" d="M7 29C7 2 57 2 57 29Q57 48 34 48L19 57L21 46Q7 43 7 29Z"/><path stroke-width="6" d="M20 29h1M31 29h1M42 29h1"/>',
+"Jugar":'<circle fill="#fff" cx="32" cy="32" r="26"/><path fill="#7663ab" d="M32 20L44 29L39 42H25L20 29Z"/><path d="M32 20V7M44 29L57 24M39 42L47 52M25 42L17 52M20 29L7 24"/>',
+"Bailar":'<path fill="#ff77a5" d="M19 42V15L53 6V42C53 54 34 55 34 44Q34 34 46 36V20L26 26V48C26 60 6 61 6 50Q6 40 19 42Z"/>',
+"Acariciar":'<path fill="#ff759a" d="M32 55C-21 24 17 -5 32 20C47 -5 85 24 32 55Z"/><path stroke="white" d="M14 25Q14 19 19 19"/>',
+"Saludar":'<path fill="#ffc18b" d="M17 47L6 32Q4 22 13 27L20 33L14 15Q14 7 21 11L27 26L25 8Q27 1 32 8L35 25L39 10Q45 5 46 13L43 29L50 20Q58 17 56 26L49 46Q35 64 17 47Z"/>',
+"Carrito":'<path fill="#76ded6" d="M5 10H14L23 43H49L57 20H18Z"/><circle fill="#fff" cx="24" cy="52" r="5"/><circle fill="#fff" cx="47" cy="52" r="5"/><path d="M30 20L32 42M43 20L40 42M20 31H53"/>',
+"Descansar":'<path fill="#ffe080" d="M43 7A26 26 0 1 0 58 41Q25 49 43 7Z"/><path d="M45 17H58L45 30H58"/>',
+"TV":'<rect x="6" y="12" width="52" height="37" rx="7" fill="#84c5ff"/><path fill="#fff" d="M26 20L43 31L26 41Z"/><path d="M19 56H45"/>',
+"Más":'<path stroke="#764898" stroke-width="12" d="M12 32h1M31 32h1M50 32h1"/>',
+
 "Decorar":'<path fill="#ff98ab" d="M11 38V20Q11 10 21 10H43Q53 10 53 20V38Z"/><path fill="#ffd37c" d="M6 45V33Q6 23 17 30V38H47V30Q58 23 58 33V50H6Z"/><path d="M13 50V56M51 50V56"/>',
 "Casa":'<path fill="#FF8898" d="M8 31L32 8L56 31V55H8Z"/><path d="M3 32L32 6L61 32"/><path fill="#ffedbd" d="M24 55V35H40V55Z"/>',
 "Vista":'<rect x="6" y="17" width="52" height="36" rx="9" fill="#74d8da"/><circle cx="32" cy="35" r="12" fill="#fff"/><path d="M20 16L24 9H40L44 16"/>',

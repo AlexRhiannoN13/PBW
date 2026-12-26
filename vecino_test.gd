@@ -52,4 +52,6 @@ func start():
 	g.rain=true
 	g.vecinos.empezar()
 	ok(g.vecinos.fase=="techo","con lluvia busca techo antes de salir")
+	for player in [g.sound.music,g.sound.fx,g.sound.weather]:player.stop()
+	await create_timer(.4).timeout
 	quit(fallas)

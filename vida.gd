@@ -92,6 +92,8 @@ func ui():
 	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	pause_button.position+=Vector2(-34,18)
 	bag_button=g.button(g.hud,"Mochila",bag,"ffdf9b")
+	bag_button.icon=g.signs.get_icon("Manos")
+	bag_button.add_theme_constant_override("icon_max_width",46)
 	bag_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	bag_button.position-=Vector2(38,30)
 	var row=HBoxContainer.new()
@@ -238,6 +240,7 @@ func mapa():
 	for j in 3:btn(r,["Caminar","Bici","Pedir auto"][j],ride.bind(j),"9eead6" if travel==j else "ffefda")
 	var end=row(4)
 	btn(end,"Canchita",go.bind("Canchita"),"b6f0dc")
+	for k in ["Jacarandás","Rosales"]:btn(end,k,go.bind(k),"ffceb9")
 	btn(end,"Cerrar",close)
 func ride(j):
 	travel=j
@@ -248,7 +251,7 @@ func go(k):
 	g.wake()
 	g.autofocus()
 	if k in c.DEST:
-		g.yaw=PI if k in ["Plaza","Calle","Súper"] else -PI/2
+		g.yaw=PI if k in ["Plaza","Calle","Súper","Jacarandás","Rosales"] else -PI/2
 		g.mora.go(c.DEST[k],true)
 		g.say("Vamos a "+k)
 	else:g.rooms.switch_to(k)
@@ -323,8 +326,18 @@ func nearby():
 	var key=nearest()
 	if key!="":g.tapped(key,Vector2.ZERO)
 func interact(k):
+	if k=="Sofá":
+		g.rueda.sofa()
+		return true
+	if k in c.bells:
+		c.call_home(k)
+		return true
+	if k in g.rueda.Acciones.GENTE:
+		g.rueda.abrir_objetivo(k)
+		return true
 	if k in c.SECTORES:
-		department(k)
+		if scanning or state.paid or afternoon.d.due:checkout()
+		else:g.rueda.gondola(k)
 		return true
 	if k.begins_with("Banco") or k in ["Café-1","Café1","Heladería1","Heladería-1"]:
 		g.mora.pose("Sentarse",5.)
@@ -488,11 +501,98 @@ func dest(s):
 	if s in c.SECTORES.Electro:return "Cocina"
 	if s in g.world.flavors:return "Freezer"
 	return "Heladera"
-func bag():inventory("Mochila",0)
+var chosen=[]
+var category="Todo"
+var choosing=false
+func bag():
+	chosen.clear()
+	category="Todo"
+	choosing=false
+	inventory("Mochila",0)
+
+func filter_bag(k):
+	category=k
+	inventory("Mochila",0)
+
+func toggle_choose():
+	choosing=not choosing
+	chosen.clear()
+	inventory("Mochila",page)
+
+func pick_stack(s):
+	if not choosing:
+		select(s)
+		return
+	if s in chosen:chosen.erase(s)
+	else:chosen.append(s)
+	inventory("Mochila",page)
+
+func transfer():
+	if not choosing or g.mora.position.z>=3.25:return
+	for s in chosen:
+		if s in state.bag:
+			state.bag.erase(s)
+			state.stock.append(s)
+	g.save()
+	bag()
+
+func backpack():
+	var counts={}
+	for s in state.bag:
+		var group="Comida" if dest(s) in ["Heladera","Alacena","Freezer"] else ("Ropa" if dest(s)=="Placard" else "Otros")
+		if category=="Todo" or group==category:counts[s]=counts.get(s,0)+1
+	page=clampi(page,0,maxi(0,ceili(counts.size()/8.)-1))
+	panel("Mochila de Mora   ·   "+str(state.bag.size()),"361e51ad")
+	var cover=g.sheet.get_child(0)
+	var style=g.skin("9c66b9")
+	style.set_corner_radius_all(76)
+	style.set_border_width_all(6)
+	style.border_color=Color("ffe2f7")
+	cover.add_theme_stylebox_override("panel",style)
+	var bar=row(0)
+	for k in ["Todo","Comida","Ropa","Otros"]:
+		var tab=btn(bar,k,filter_bag.bind(k),"ffdb83" if category==k else "ffeaf9")
+		tab.icon=g.signs.get_icon("Manos" if k=="Todo" else "Ropa") if k in ["Todo","Ropa"] else icon("Pera" if k=="Comida" else "Champú")
+		tab.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	if counts.is_empty():
+		var empty=Label.new()
+		empty.text="Este bolsillo está vacío"
+		empty.add_theme_font_size_override("font_size",24)
+		row(1).add_child(empty)
+	for j in 2:
+		bar=row(j+1)
+		for s in counts.keys().slice(page*8+j*4,page*8+j*4+4):
+			var b=btn(bar,s+" ×"+str(counts[s]),pick_stack.bind(s),"a6f4d5" if s in chosen else "fff6ec")
+			b.icon=icon(s)
+			b.add_theme_font_size_override("font_size",18)
+			b.custom_minimum_size=Vector2(195,80)
+	bar=row(3)
+	if page>0:btn(bar,"‹",inventory.bind("Mochila",page-1))
+	if g.mora.position.z<3.25:
+		btn(bar,"Cancelar" if choosing else "Elegir varios",toggle_choose,"cfeaff")
+		if choosing:
+			btn(bar,"Guardar uno de cada · "+str(chosen.size()),transfer,"a6f4d5").disabled=chosen.is_empty()
+		else:btn(bar,"Guardar todo",unpack)
+	else:
+		btn(bar,"Paraguas",umbrella,"ffcae1")
+		if state.basket.size():btn(bar,"Caja",cash)
+	if counts.size()>(page+1)*8:btn(bar,"›",inventory.bind("Mochila",page+1))
+	bar=row(4)
+	btn(bar,"Recetario",afternoon.book,"ffda95")
+	if g.mora.position.z<3.25:
+		btn(bar,"Lavadero",afternoon.wash_menu,"acf1df")
+		btn(bar,"Heladera",fridge)
+		btn(bar,"Paraguas",umbrella)
+	btn(bar,"Cerrar",close,"b7f0d9")
+
 func fridge():inventory("Heladera",0)
 func inventory(k,p):
 	place=k
-	var a=state.bag if k=="Mochila" else state.stock.filter(func(s):return dest(s)==k)
+	if k=="Mochila":
+		page=p
+		backpack()
+		return
+	var a=state.stock.filter(func(s):return dest(s)==k)
 	page=clampi(p,0,maxi(0,ceili(a.size()/8.)-1))
 	panel(k+"  ·  "+str(a.size())+("   ·   Tocá para retirar" if k!="Mochila" else "   ·   Elegí un objeto"))
 	for j in 2:
@@ -500,11 +600,7 @@ func inventory(k,p):
 		for s in a.slice(page*8+j*4,page*8+j*4+4):card(r,s,select.bind(s))
 	var bar=row(2)
 	if page>0:btn(bar,"‹",inventory.bind(k,page-1))
-	if k=="Mochila":
-		btn(bar,"Paraguas",umbrella,"ffcae1")
-		if state.basket.size():btn(bar,"Caja",cash)
-		if g.mora.position.z<3.25:btn(bar,"Guardar todo",unpack)
-	elif k=="Heladera":
+	if k=="Heladera":
 		for s in g.rooms.recipes:btn(bar,s,g.act.bind(s))
 		btn(bar,"Mezclar",kitchen)
 		if state.plate=="limpio":btn(bar,"Guardar plato",store_dish)
@@ -525,9 +621,11 @@ func umbrella():
 	state.umbrella=not state.umbrella
 	close()
 func unpack():
+	if g.mora.position.z>=3.25:return
 	state.stock.append_array(state.bag)
 	state.bag.clear()
-	inventory("Mochila",0)
+	g.save()
+	bag()
 func select(s):
 	if place!="Mochila":
 		state.stock.erase(s)
@@ -545,10 +643,12 @@ func wear(s):
 	g.look.enter()
 	g.look.choose(s)
 func put(s):
+	if s not in state.bag:return
 	state.bag.erase(s)
 	state.stock.append(s)
 	bag()
 func consume(s):
+	if s not in state.bag:return
 	state.bag.erase(s)
 	snack(s)
 func kitchen(p=0):
@@ -624,7 +724,10 @@ func tick(dt):
 	if speaker.visible:
 		var key=nearest()
 		speaker.visible=key!=""
-		if key!="":speaker.text=key if not key.begins_with("Banco") else "Banco"
+		if key!="":
+			speaker.text=key if not key.begins_with("Banco") else "Banco"
+			speaker.reset_size()
+			speaker.position.x=g.hud.size.x-speaker.size.x-34
 	if watching:
 		if g.rooms.room!="Living" or g.rooms.channel==0:watching=false
 		else:
