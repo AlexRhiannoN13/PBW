@@ -460,14 +460,14 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 26.15,Playroom,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—
 26.16,Playroom,Pantallas,Pendiente,—,No ejecutada,Sin evaluar,—
 26.17,Playroom,Accesorios,Pendiente,—,No ejecutada,Sin evaluar,—
-27.01,Dibujo,Corregir recortes,Pendiente,—,No ejecutada,Sin evaluar,—
-27.02,Dibujo,Vertical lienzo arriba,Pendiente,—,No ejecutada,Sin evaluar,—
-27.03,Dibujo,Herramientas arriba,Pendiente,—,No ejecutada,Sin evaluar,—
-27.04,Dibujo,Mora dibujando abajo,Pendiente,—,No ejecutada,Sin evaluar,—
-27.05,Dibujo,Horizontal lienzo lateral,Pendiente,—,No ejecutada,Sin evaluar,—
-27.06,Dibujo,Herramientas laterales,Pendiente,—,No ejecutada,Sin evaluar,—
-27.07,Dibujo,Mora al otro lado,Pendiente,—,No ejecutada,Sin evaluar,—
-27.08,Dibujo,Caballete progresivo,Pendiente,—,No ejecutada,Sin evaluar,—
+27.01,Dibujo,Corregir recortes,Parcial,estudio.gd + signos.gd + casa.gd,dibujo_test y render OpenGL en Linux,Controles y trazo visibles en ambas orientaciones,capturas/draw390.png + capturas/draw844.png
+27.02,Dibujo,Vertical lienzo arriba,Parcial,estudio.gd + signos.gd + casa.gd,dibujo_test y render OpenGL en Linux,Controles y trazo visibles en ambas orientaciones,capturas/draw390.png + capturas/draw844.png
+27.03,Dibujo,Herramientas arriba,Parcial,estudio.gd + signos.gd + casa.gd,dibujo_test y render OpenGL en Linux,Controles y trazo visibles en ambas orientaciones,capturas/draw390.png + capturas/draw844.png
+27.04,Dibujo,Mora dibujando abajo,Parcial,estudio.gd + signos.gd + casa.gd,dibujo_test y render OpenGL en Linux,Controles y trazo visibles en ambas orientaciones,capturas/draw390.png + capturas/draw844.png
+27.05,Dibujo,Horizontal lienzo lateral,Parcial,estudio.gd + signos.gd + casa.gd,dibujo_test y render OpenGL en Linux,Controles y trazo visibles en ambas orientaciones,capturas/draw390.png + capturas/draw844.png
+27.06,Dibujo,Herramientas laterales,Parcial,estudio.gd + signos.gd + casa.gd,dibujo_test y render OpenGL en Linux,Controles y trazo visibles en ambas orientaciones,capturas/draw390.png + capturas/draw844.png
+27.07,Dibujo,Mora al otro lado,Parcial,estudio.gd + signos.gd + casa.gd,dibujo_test y render OpenGL en Linux,Controles y trazo visibles en ambas orientaciones,capturas/draw390.png + capturas/draw844.png
+27.08,Dibujo,Caballete progresivo,Parcial,estudio.gd + signos.gd + casa.gd,dibujo_test y render OpenGL en Linux,Controles y trazo visibles en ambas orientaciones,capturas/draw390.png + capturas/draw844.png
 27.09,Dibujo,Colores,Pendiente,—,No ejecutada,Sin evaluar,—
 27.10,Dibujo,Pinceles,Pendiente,—,No ejecutada,Sin evaluar,—
 27.11,Dibujo,Goma,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -476,16 +476,16 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 27.14,Dibujo,Deshacer,Pendiente,—,No ejecutada,Sin evaluar,—
 27.15,Dibujo,Rehacer,Pendiente,—,No ejecutada,Sin evaluar,—
 27.16,Dibujo,Galería,Pendiente,—,No ejecutada,Sin evaluar,—
-27.17,Dibujo,Persistencia,Pendiente,—,No ejecutada,Sin evaluar,—
-27.18,Dibujo,Colgar cuadros,Pendiente,—,No ejecutada,Sin evaluar,—
+27.17,Dibujo,Persistencia,Parcial,estudio.gd + casa.gd,dibujo_test,ID guardado y marco creado,qa/evidencia/dibujo_test.log
+27.18,Dibujo,Colgar cuadros,Parcial,estudio.gd + casa.gd,dibujo_test,ID guardado y marco creado,qa/evidencia/dibujo_test.log
 28.01,Gimnasio,Ampliación,Pendiente,—,No ejecutada,Sin evaluar,—
 28.02,Gimnasio,Circulación,Pendiente,—,No ejecutada,Sin evaluar,—
 28.03,Gimnasio,Modelo bicicleta,Pendiente,—,No ejecutada,Sin evaluar,—
-28.04,Gimnasio,Cinta,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
+28.04,Gimnasio,Cinta,Pendiente,—,No ejecutada,Sin evaluar,—
 28.05,Gimnasio,Pesas,Pendiente,—,No ejecutada,Sin evaluar,—
 28.06,Gimnasio,Pelota,Pendiente,—,No ejecutada,Sin evaluar,—
 28.07,Gimnasio,Colchoneta,Pendiente,—,No ejecutada,Sin evaluar,—
-28.08,Gimnasio,Acercarse a pesas,Pendiente,—,No ejecutada,Sin evaluar,—
+28.08,Gimnasio,Acercarse a pesas,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
 28.09,Gimnasio,Levantamiento animado,Pendiente,—,No ejecutada,Sin evaluar,—
 28.10,Gimnasio,Bicicleta manos,Pendiente,—,No ejecutada,Sin evaluar,—
 28.11,Gimnasio,Pies,Pendiente,—,No ejecutada,Sin evaluar,—

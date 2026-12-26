@@ -188,6 +188,7 @@ func save():
 	data["care"]=[world.care,world.energy,world.food,world.fun]
 	data["unlocked"]=world.unlocked
 	data["settings"]=[pad.left,pad.mult,sensitivity,channel.leds,channel.volume]
+	data["cuadro"]=studio.painting
 	data["pera_consumida"]=pear_spent
 	data["rot"]={}
 	for k in MOVABLE:data.rot[k]=home.items[k].rotation.y
@@ -281,6 +282,7 @@ func load_state():
 		carry_motion.kill()
 		home.items[held].position=Vector3(0,.41,.37)
 	house.restore(d)
+	studio.hang(d.get("cuadro",""))
 	if d.rest:
 		if d.get("sitting",false):
 			if rooms.room=="Living":rooms.interact("Sofá")
@@ -388,13 +390,14 @@ func camera(dt):
 		view_pitch=maxf(pitch,.41+.52*smoothstep(-.1,.78,cos(yaw)))
 	cam.position=center+Vector3(sin(yaw)*cos(view_pitch),sin(view_pitch),cos(yaw)*cos(view_pitch))*radius
 	cam.look_at(center)
-	var eyes=vida.first and not opening.visible and not free_cam and not look.opened
+	var eyes=not studio.active() and vida.first and not opening.visible and not free_cam and not look.opened
 	mora.visible=not eyes
 	mora.head.visible=not eyes
 	cam.fov=73. if eyes else vida.fov
 	if eyes:
 		cam.position=mora.position+Vector3.UP*(.79 if world.swimming or sitting else 1.38)
 		cam.rotation=Vector3(vida.tilt,yaw,0)
+	if studio.active():studio.paint_view(dt)
 	world.cutaway(cam.position,center,dt,eyes)
 	city.cut(cam.position,center,eyes)
 	home.items.Flor.scale=Vector3.ONE*(1.+minf(.36,bouquet*.07))
@@ -1033,6 +1036,7 @@ func modal(bg="382347ea"):
 	sheet.color=Color(bg)
 
 func close_panel():
+	if studio.active():studio.finish()
 	if sheet:sheet.hide();sheet.queue_free()
 	top.show()
 	actions.show()

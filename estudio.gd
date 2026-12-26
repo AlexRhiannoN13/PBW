@@ -118,6 +118,7 @@ func dot(p):
 	else:disc(p,width,Color("fff7e8") if tool=="Goma" else ink)
 
 func stroke(p,first):
+	paint_time=.52
 	var uv=(p-paper.global_position)/paper.size
 	var pt=Vector2i(clampi(int(uv.x*1280),0,1279),clampi(int(uv.y*800),0,799))
 	if first:
@@ -136,6 +137,12 @@ func stroke(p,first):
 
 func command(k):
 	match k:
+		"Guardar","Colgar":
+			if not commit():return
+			if k=="Colgar":hang(current)
+			g.save()
+			label.text="¡Cuadro en el playroom!" if k=="Colgar" and painting!="" else "Guardá un dibujo" if current=="" else "¡Guardado!"
+			return
 		"Deshacer":undo()
 		"Rehacer":undo(false)
 		"Espejo":symmetry=not symmetry
@@ -157,29 +164,127 @@ func command(k):
 		_:tool=k
 	label.text=tool+"   •   "+str(width)+("   + espejo" if symmetry else "")+"   •   "+str(ids.find(current)+1)+" / "+str(ids.size())
 
+var tools=[]
+var panel
+var scene_rect=Rect2()
+var paint_time=0.
+var brush
+var brush_tip
+var painting=""
+var frame
+var framed_art
+
+func active():
+	return is_instance_valid(paper) and paper.get_parent()==g.sheet and g.sheet!=null
+
+func hang(file):
+	if not file in ids:return
+	var saved=Image.load_from_file("user://"+file)
+	if not saved or saved.is_empty():return
+	if not is_instance_valid(frame):
+		frame=Node3D.new()
+		g.house.loft.add_child(frame)
+		frame.position=Vector3(1.94,1.95,-2.94)
+		g.home.box(frame,0,0,0,1.54,1.05,.09,"ae6044")
+		g.home.box(frame,0,0,.05,1.43,.94,.04,"fff5d8")
+		framed_art=face(frame,1.32,.83,Vector3(0,0,.08))
+	painting=file
+	framed_art.material_override.albedo_texture=ImageTexture.create_from_image(saved)
+
+func layout():
+	if not active():return
+	var size=g.sheet.size
+	var tall=size.y>size.x
+	var area=Vector2(size.x,minf(size.y*.56,size.x*1.055)) if tall else Vector2(size.x*.58,size.y)
+	panel.size=area
+	scene_rect=Rect2(Vector2(0,area.y),Vector2(size.x,size.y-area.y)) if tall else Rect2(Vector2(area.x,0),Vector2(size.x-area.x,size.y))
+	var cell=minf((area.x-32)/8.,area.y*.119)
+	var width_px=minf(area.x-36,(area.y-3*cell-68)*1.6)
+	paper.size=Vector2(width_px,width_px/1.6)
+	paper.position=Vector2((area.x-width_px)*.5,cell+18)
+	for i in tools.size():
+		var row=0 if i<8 else 1+int((i-8)/7.)
+		var col=i if row==0 else (i-8)%7
+		var count=8 if row==0 else 7
+		var b=tools[i]
+		b.custom_minimum_size=Vector2.ONE*(cell-9)
+		b.size=b.custom_minimum_size
+		b.position=Vector2((area.x-count*cell)*.5+col*cell+4,10 if row==0 else paper.position.y+paper.size.y+12+(row-1)*cell)
+		b.add_theme_constant_override("icon_max_width",int(cell*.7))
+	label.size=Vector2(area.x,36)
+	label.position=Vector2(0,paper.position.y+paper.size.y+2*cell+11)
+
 func show_panel():
-	g.modal()
+	g.modal("00000000")
+	panel=Panel.new()
+	panel.add_theme_stylebox_override("panel",g.skin("ffe5d9"))
+	g.sheet.add_child(panel)
 	paper=TextureRect.new()
 	g.sheet.add_child(paper)
 	paper.texture=tex
 	paper.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	paper.size=Vector2(832,520)
-	paper.position=(g.sheet.size-paper.size)/2
 	paper.gui_input.connect(mouse)
-	var row=g.line(g.sheet,paper.position.y-86)
+	tools.clear()
 	for c in ["852ebe","ec447c","f47e35","ffcc35","51c58b","317fb5","522f41","ffffff"]:
-		g.button(row," ",select.bind(c),c).custom_minimum_size.x=68
-	for k in ["Deshacer","Rehacer","Listo"]:g.button(row,k,command.bind(k))
-	for i in 2:
-		var col=VBoxContainer.new()
-		g.sheet.add_child(col)
-		col.position=Vector2(paper.position.x-161 if not i else paper.position.x+849,paper.position.y+35)
-		col.add_theme_constant_override("separation",12)
-		for k in (["Pincel","Goma","Grosor","Flor","Corazón"] if not i else ["Espejo","Galería","Nueva","Estampar"]):g.button(col,k,command.bind(k))
+		tools.append(g.button(g.sheet,"",select.bind(c),c))
+	for k in ["Pincel","Goma","Grosor","Flor","Corazón","Espejo","Nueva","Deshacer","Rehacer","Galería","Estampar","Colgar","Guardar","Listo"]:
+		var btn=g.button(g.sheet,"",command.bind(k),"aeedd8" if k=="Listo" else "fffcf5")
+		btn.icon=g.signs.get_icon({"Pincel":"Pintar","Corazón":"Acariciar","Estampar":"Ropa"}.get(k,k))
+		btn.expand_icon=true
+		btn.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		btn.tooltip_text=k
+		tools.append(btn)
+	for b in tools:
+		for mode in ["normal","hover","pressed","focus"]:
+			var box=b.get_theme_stylebox(mode)
+			box.content_margin_left=5
+			box.content_margin_right=5
 	label=Label.new()
-	g.line(g.sheet,paper.position.y+paper.size.y+9).add_child(label)
-	label.add_theme_font_size_override("font_size",25)
+	g.sheet.add_child(label)
+	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color",Color("51365e"))
+	label.add_theme_font_size_override("font_size",27)
+	g.sheet.resized.connect(layout)
+	layout()
 	command("Pincel")
+	if g.house.upper:
+		g.mora.rotation.y=PI
+		brush=Node3D.new()
+		g.mora.limbs[0].add_child(brush)
+		brush.position=Vector3(0,-.43,0)
+		g.home.box(brush,0,-.18,0,.046,.48,.046,"f6b84a")
+		brush_tip=g.home.pod(brush,0,-.46,0,.083,.15,.083,"7c4674")
+
+func finish():
+	if is_instance_valid(brush):brush.queue_free()
+	brush=null
+	tools.clear()
+	paint_time=0.
+
+func paint_view(dt):
+	var actor=g.mora
+	paint_time=maxf(0.,paint_time-dt)
+	var lift=clampf(paint_time*4.,0.,1.)
+	if g.house.upper:
+		actor.rotation.y=PI
+		actor.limbs[0].rotation.x=-1.36-lift*(.55+.26*sin(g.time*13))
+		actor.limbs[0].rotation.z=-.17+.26*lift*sin(g.time*8)
+		if is_instance_valid(brush):
+			var uv=Vector2(last)/Vector2(1280,800)-Vector2(.5,.5)
+			var target=g.house.stations.Caballete.to_global(Vector3(uv.x*1.46,1.42-uv.y*.91,.17))
+			target=brush.global_position.lerp(target,lift)+Vector3.UP*.24*(1.-lift)
+			brush.look_at(target,Vector3.RIGHT if absf(brush.global_position.direction_to(target).y)>.99 else Vector3.UP)
+			brush.rotate_object_local(Vector3.RIGHT,PI*.5)
+			brush.scale.y=maxf(.5,brush.global_position.distance_to(target)/.51)
+			brush_tip.material_override=g.home.paint(ink.to_html(false))
+		actor.head.rotation.z=.09*sin(g.time*4)
+	var aim=actor.position+Vector3(0,1.,-.5)
+	var span=minf(scene_rect.size.x/3.6,scene_rect.size.y/2.9)
+	var distance=g.sheet.size.y/(2.*span*tan(deg_to_rad(g.cam.fov*.5)))
+	g.cam.position=aim+Vector3(1.35,.38,1.).normalized()*distance
+	g.cam.look_at(aim)
+	var delta=scene_rect.get_center()-g.sheet.size*.5
+	g.cam.position+=(-g.cam.basis.x*delta.x+g.cam.basis.y*delta.y)/span
 
 func select(c):
 	ink=Color(c)

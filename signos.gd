@@ -1,5 +1,15 @@
 extends RefCounted
 const ICONS={
+"Goma":'<path fill="#f39abc" d="M6 39L34 8L57 29L34 55H23Z"/><path fill="#a9d7fa" d="M19 25L34 8L57 29L42 46Z"/><path d="M24 55H56"/>',
+"Grosor":'<path d="M10 12H54M10 30H54" stroke="#8850ad" stroke-width="5"/><path d="M14 49H50" stroke="#d85b80" stroke-width="14"/>',
+"Flor":'<path fill="#ff85a9" d="M23 20C15 1 49 1 41 20C60 6 68 37 47 35C66 53 32 66 32 45C30 67 0 51 17 35C-4 37 5 7 23 20Z"/><circle cx="32" cy="31" r="9" fill="#ffd340"/>',
+"Espejo":'<path fill="#85dce5" d="M24 9L5 49H24ZM40 9L59 49H40Z"/><path d="M32 6V57" stroke-dasharray="5 6"/>',
+"Nueva":'<path fill="#fff" d="M10 5H41L54 18V58H10Z"/><path d="M40 5V19H54M20 37H44M32 25V49" stroke="#49ac95" stroke-width="5"/>',
+"Deshacer":'<path fill="#ec89ac" d="M5 25L28 7V18Q61 17 55 54Q48 31 28 34V44Z"/>',
+"Rehacer":'<path fill="#8dcdec" d="M59 25L36 7V18Q3 17 9 54Q16 31 36 34V44Z"/>',
+"Galería":'<path fill="#fdb974" d="M6 9H46V44H6Z"/><path fill="#95ddf0" d="M15 18H58V55H15Z"/><path fill="#6cca89" d="M15 48L31 31L41 43L49 36L58 47V55H15Z"/><circle fill="#ffe66f" cx="47" cy="27" r="5"/>',
+"Colgar":'<path d="M12 24L32 6L52 24"/><rect fill="#f2ad5b" x="5" y="22" width="54" height="35" rx="4"/><path fill="#fff9df" d="M12 29H52V50H12Z"/><path fill="#f789ab" d="M32 47Q12 31 32 35Q52 31 32 47Z"/>',
+"Guardar":'<path fill="#ae97ef" d="M7 7H47L57 17V57H7Z"/><path fill="#fffbdf" d="M17 7H42V24H17ZM16 34H48V57H16Z"/><path d="M24 44H41"/>',
 "Pijama":'<path fill="#9b92ef" d="M20 6L32 11L44 6L58 16L53 33L44 27V56H35L32 40L28 56H19V28L10 33L5 16Z"/><path d="M28 19H35M28 26H35M20 34H44" stroke="white"/>',
 "Tutú":'<path fill="#ee8fba" d="M21 6L32 16L43 6V30L59 45Q53 57 32 54Q10 57 5 45L21 30Z"/><path d="M18 32H46M25 34L19 51M39 34L45 51" stroke="white"/>',
 "Capa":'<path fill="#f66078" d="M20 9L32 15L44 9L59 54L32 47L5 54Z"/><circle fill="#ffda6a" cx="32" cy="19" r="6"/>',
