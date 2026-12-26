@@ -100,6 +100,7 @@ func start():
 	g.act("Living");advance(400)
 	assert(g.held=="Pera")
 	g.act("Comer")
+	advance(150)
 	assert(g.rooms.stage==4)
 	g.act("Cocina");advance(500)
 	g.interact("Bacha")

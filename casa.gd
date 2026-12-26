@@ -42,6 +42,10 @@ var dress=0
 var bow=false
 var color=0
 var held=""
+var pear_spent=false
+var bite_time=0.
+var bites=0
+var pear_scale=Vector3.ONE
 var busy=""
 var next_cat=0.
 var next_step=0.
@@ -114,6 +118,7 @@ func _ready():
 	studio.face(home.art.get_parent(),1.08,.675,home.art.position+Vector3(0,0,.023))
 	look.init(self)
 	rooms.init(self)
+	pear_scale=rooms.pear.scale
 	decor.init(self)
 	add_child(world)
 	world.build(self)
@@ -183,6 +188,7 @@ func save():
 	data["care"]=[world.care,world.energy,world.food,world.fun]
 	data["unlocked"]=world.unlocked
 	data["settings"]=[pad.left,pad.mult,sensitivity,channel.leds,channel.volume]
+	data["pera_consumida"]=pear_spent
 	data["rot"]={}
 	for k in MOVABLE:data.rot[k]=home.items[k].rotation.y
 	last_ok=store.write_save(data)
@@ -266,7 +272,11 @@ func load_state():
 			if actor.position.z>36 and not home.allowed(actor.position):
 				var cell=actor.near(actor.position)
 				actor.position=Vector3(cell.x*.2,.055,cell.y*.2)
-	if d.held in TOYS:
+	pear_spent=d.get("pera_consumida",false)==true and d.held!="Pera"
+	rooms.pear.visible=not pear_spent
+	if d.held=="Pera" and rooms.stage==4:
+		put_dish_away()
+	elif d.held in TOYS:
 		hold(d.held)
 		carry_motion.kill()
 		home.items[held].position=Vector3(0,.41,.37)
@@ -333,6 +343,7 @@ func _process(dt):
 		mora.stick=v
 	else:mora.stick=Vector2.ZERO
 	if house.climbing or not house.locked():mora.tick(dt,time,held!="")
+	update_bites(dt)
 	luma.tick(dt,time,false)
 	if busy!="" and mora.path.is_empty() and (not house.locked() or busy=="Llegada"):
 		var k=busy
@@ -544,7 +555,48 @@ func interact(k):
 		_:if k in TOYS:hold(k)
 	save()
 
+func put_dish_away():
+	if held=="Pera":drop(home.items.Comedor.global_position+Vector3.UP*.93)
+	rooms.pear.position=home.items.Comedor.global_position+Vector3.UP*.93
+	rooms.prop_room.Pera="Cocina"
+	rooms.stage=4
+	rooms.show_food()
+
+func update_bites(dt):
+	if bite_time<=0:return
+	bite_time=maxf(0.,bite_time-dt)
+	var phase=(1.8-bite_time)/.6
+	var lift=sin(PI*fmod(phase,1.))
+	var fruit=rooms.pear
+	fruit.position=Vector3(0,.67+.31*lift,.41-.06*lift)
+	for arm in mora.limbs.slice(0,2):arm.rotation.x=-1.17-.85*lift
+	mora.head.rotation.x=.16+.12*lift+.04*sin(phase*TAU*3)
+	if phase>=bites+.48 and bites<3:
+		bites+=1
+		sound.play("comer")
+		world.food=lerpf(world.food,1.,1./(4-bites))
+		if rooms.stage==3:
+			var parts=rooms.dish.get_children().slice(2)
+			for i in parts.size():
+				if rooms.food==0:parts[i].visible=i>=bites
+				else:parts[i].scale.y*=.57
+		else:fruit.scale=pear_scale*(1.-.29*bites)
+	if bite_time>0:return
+	fruit.scale=pear_scale
+	if rooms.stage==3:
+		put_dish_away()
+		say("¡A lavar el plato!")
+	else:
+		drop(mora.position)
+		fruit.hide()
+		pear_spent=true
+		rooms.stage=0
+
 func hold(k):
+	if bite_time>0:return
+	if k=="Pera" and pear_spent:
+		say("Buscá otra fruta en la heladera")
+		return
 	if held!="":drop(mora.position+Vector3(.49,.03,0))
 	held=k
 	rooms.prop_room[k]=rooms.room
@@ -557,6 +609,7 @@ func hold(k):
 	carry_motion.tween_property(o,"position",Vector3(0,.41,.37),.32).set_trans(Tween.TRANS_SINE)
 	say("Tocá el juguete para soltarlo" if k!="Pera" else "Tocá la pera para comer")
 func drop(p):
+	if bite_time>0:return
 	if carry_motion:carry_motion.kill()
 	if held=="":return
 	var n=home.items[held]
@@ -933,6 +986,8 @@ func act(k):
 				if rooms.fridge_anim:rooms.fridge_anim.kill()
 				rooms.fridge_anim=create_tween()
 				rooms.fridge_anim.tween_property(rooms.fridge,"rotation:y",0.,.45)
+				if bite_time>0:return
+				pear_spent=false
 				rooms.stage=0
 				rooms.show_food()
 				hold("Pera")
@@ -942,18 +997,14 @@ func act(k):
 				tapped(k,Vector2.ZERO)
 		"Soltar":drop(mora.position+Vector3(.29,.0,.42))
 		"Comer":
-			if held=="Pera":
-				world.food=1.
-				mora.pose("Comer",1.2)
-				sound.play("comer")
-				if rooms.stage==3:
-					rooms.stage=4
-					rooms.show_food()
-					say("¡A lavar el plato!")
-				elif rooms.stage==4:say("A la bacha")
-				else:
-					drop(mora.position+Vector3(.38,0,.29))
-					say("¡Otra pera para después!")
+			if held=="Pera" and bite_time<=0:
+				if rooms.stage==4:
+					say("A la bacha")
+					return
+				if carry_motion:carry_motion.kill()
+				bites=0
+				bite_time=1.8
+				mora.pose("Comer",bite_time)
 		"Jugar":
 			var toy=held if held!="" else "Pelota"
 			var dst=mora.position+Vector3(1.58,.04,1.09)

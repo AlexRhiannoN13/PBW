@@ -173,6 +173,7 @@ func show_food():
 			h.pod(dish,0,.28,0,.34,.13,.32,"fff8dc")
 
 func interact(k):
+	if g.bite_time>0 and k in ["Bacha","Tabla","Batidora","Comedor","Heladera"]:return
 	match k:
 		"Heladera":
 			open=not open
@@ -184,7 +185,12 @@ func interact(k):
 			water.show()
 			flow=1.4
 			g.sound.play("lluvia")
-			if stage==4:stage=0;g.drop(Vector3(17.6,1.11,-2.22));g.say("¡Todo limpio!")
+			if stage==4:
+				if g.held=="Pera":g.drop(pear.global_position)
+				stage=0
+				g.pear_spent=true
+				pear.hide()
+				g.say("¡Todo limpio!")
 			elif g.held=="Pera":stage=1;g.say("Ahora a la tabla")
 			else:g.say("Traé la fruta")
 		"Tabla":

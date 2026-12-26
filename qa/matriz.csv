@@ -337,18 +337,18 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 18.16,Vajilla,Sucio,Pendiente,—,No ejecutada,Sin evaluar,—
 18.17,Vajilla,Húmedo,Pendiente,—,No ejecutada,Sin evaluar,—
 18.18,Vajilla,Guardado,Pendiente,—,No ejecutada,Sin evaluar,—
-19.01,Alimentación,Pera sin residuo,Pendiente,—,No ejecutada,Sin evaluar,—
+19.01,Alimentación,Pera sin residuo,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
 19.02,Alimentación,Auditar objetos sostenidos,Pendiente,—,No ejecutada,Sin evaluar,—
 19.03,Alimentación,Anclaje a manos,Pendiente,—,No ejecutada,Sin evaluar,—
 19.04,Alimentación,Liberar al guardar,Pendiente,—,No ejecutada,Sin evaluar,—
 19.05,Alimentación,Al soltar,Pendiente,—,No ejecutada,Sin evaluar,—
-19.06,Alimentación,Al consumir,Pendiente,—,No ejecutada,Sin evaluar,—
+19.06,Alimentación,Al consumir,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
 19.07,Alimentación,Sin duplicados,Pendiente,—,No ejecutada,Sin evaluar,—
-19.08,Alimentación,Mordiscos animados,Pendiente,—,No ejecutada,Sin evaluar,—
-19.09,Alimentación,Reducción progresiva,Pendiente,—,No ejecutada,Sin evaluar,—
+19.08,Alimentación,Mordiscos animados,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
+19.09,Alimentación,Reducción progresiva,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
 19.10,Alimentación,Masticar audio,Pendiente,—,No ejecutada,Sin evaluar,—
-19.11,Alimentación,Movimiento masticación,Pendiente,—,No ejecutada,Sin evaluar,—
-19.12,Alimentación,Consumo gradual,Pendiente,—,No ejecutada,Sin evaluar,—
+19.11,Alimentación,Movimiento masticación,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
+19.12,Alimentación,Consumo gradual,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
 19.13,Alimentación,Vasos animados,Pendiente,—,No ejecutada,Sin evaluar,—
 19.14,Alimentación,Cubiertos,Pendiente,—,No ejecutada,Sin evaluar,—
 19.15,Alimentación,Platos,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -817,7 +817,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.16,QA,Microondas,Pendiente,—,No ejecutada,Sin evaluar,—
 45.17,QA,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—
 45.18,QA,Pera persistente,Pendiente,—,No ejecutada,Sin evaluar,—
-45.19,QA,Espejo gimnasio,Pendiente,—,No ejecutada,Sin evaluar,—
+45.19,QA,Espejo gimnasio,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
 45.20,QA,Espacio,Pendiente,—,No ejecutada,Sin evaluar,—
 45.21,QA,Rodear obstáculos,Pendiente,—,No ejecutada,Sin evaluar,—
 45.22,QA,TV independientes,Prueba automatizada,canal.gd + casa.gd + hogar.gd,televisores_test.gd Godot 4.5.1,OK sin pantalla,qa/evidencia/tv.log

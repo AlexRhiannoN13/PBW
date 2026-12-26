@@ -39,6 +39,9 @@ func start():
 	await foto("rueda")
 	var b=petalo("Comer")
 	if b:await tap(b.get_global_rect().get_center())
+	ok(g.world.food<.9 and g.bite_time>0,"consumo progresivo")
+	await create_timer(2.1).timeout
+	ok(g.held=="" and not g.rooms.pear.visible,"sin pera tras masticar")
 	print("food=",g.world.food," held=",g.held," sheet=",g.sheet)
 	ok(g.world.food>.9 and g.sheet==null,"toque 2 come")
 	g.close_panel()
