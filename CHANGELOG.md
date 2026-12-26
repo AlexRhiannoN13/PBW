@@ -1,3 +1,10 @@
+# PBW 0.8.0 · build 14
+
+- Jacarandás y Rosales con diez timbres, habitantes y viviendas visitables.
+- Ruta de Nina por la cuadrícula de navegación, memoria de conocidos y mallas compartidas.
+- Rueda ilustrada, acciones de sofá, precios en góndolas y mochila con categorías y cantidades.
+- Pruebas y guía en [ESTADO_08.md](ESTADO_08.md).
+
 # PBW 0.6.0 · compilación 11
 
 Se amplían plaza, patio y mercado, con nueve sectores. Se incorpora pago de juguete, seis recetas guiadas, lavado por fases, cancha, aro, escritorio, autitos, cuatro cortes, sombrero, loro y tortuga. Ver ESTADO_06.md para las limitaciones y las pruebas.
