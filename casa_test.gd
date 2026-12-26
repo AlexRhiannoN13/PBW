@@ -80,7 +80,7 @@ func run():
 		step(10)
 		print(k," ",g.mora.position," ",g.house.activity)
 		if k not in ["Cine","Oso"]:assert(g.house.activity==k)
-		if k=="Cine":assert(g.house.screen.material_override==g.channel.mat)
+		if k=="Cine":assert(g.house.screen.material_override==g.cinema.mat and g.channel.mat!=g.cinema.mat)
 	g.vida.go("Dormitorio")
 	arrive()
 	assert(not g.house.upper and g.mora.position.length()<.5)
@@ -126,7 +126,7 @@ func run():
 	var pizza="Pizza de Mora"
 	g.vida.state.stock.append_array(a.missing(pizza))
 	a.start(pizza)
-	for i in 7:
+	for i in a.RECIPES["Pizza de Mora"][1].size():
 		g.house.prepare()
 		arrive()
 		step(34)
@@ -139,6 +139,9 @@ func run():
 	assert(g.vida.state.plate=="sucio")
 	g.tapped("Bacha",Vector2.ZERO)
 	arrive()
+	for i in 4:
+		step(12)
+		g.interact("Bacha")
 	assert(g.vida.state.plate=="limpio")
 	print("PATIO Y COCINA OK")
 	for player in [g.sound.music,g.sound.fx,g.sound.weather]:player.stop()

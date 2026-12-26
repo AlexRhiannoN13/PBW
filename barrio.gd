@@ -164,21 +164,32 @@ func interior(x,r):
 	light.omni_range=6.
 	light.light_color=Color("ffcd98")
 	lamps.append(light)
+var panes=[]
 func facade(x,r):
 	var n=group(self,x,0,3.2)
 	canopy.append(n)
 	for s in [-1,1]:
 		solid(x+s*2.94,3.2,3.72,.14)
-		box(n,s*2.94,1.94,0,3.72,3.88,.14,"ffe4bc")
-		for j in 9:box(n,s*(1.23+j*.42),1.95,.08,.13,3.76,.04,"ffd6b7")
-		box(n,s*2.96,1.96,.16,2.35,1.84,.13,"fff8df")
-		for a in [-1,1]:
-			for b in [-1,1]:box(n,s*2.96+a*.53,1.96+b*.41,.24,1,.75,.04,"ffd385" if x!=0 else "adcde4")
+		var cx=s*2.96
+		for side in [-1,1]:
+			box(n,cx+side*1.47,1.94,0,.74,3.88,.14,"ffe4bc")
+			box(n,cx,1.96+side*1.42,0,2.22,1.04,.14,"ffe4bc")
+			box(n,cx+side*1.12,1.96,.08,.12,1.93,.22,"fff8df")
+			box(n,cx,1.96+side*.92,.08,2.35,.12,.22,"fff8df")
+			var pane=group(n,cx+side*1.07,1.96,.12)
+			panes.append([pane,side])
+			var glass=box(pane,-side*.53,0,0,1.06,1.76,.04,"8ed9ed")
+			var mat=h.paint("8ed9ed66",.13)
+			mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+			glass.material_override=mat
+			box(pane,-side*.53,0,.04,1.06,.08,.08,"fff6df")
+			box(pane,-side*1.02,0,.04,.08,1.76,.08,"fff6df")
+			egg(pane,-side*.94,-.15,.13,.09,.18,.1,"db9344")
 		box(n,s*2.96,1.02,.3,2.47,.28,.42,"ce8267")
 		for i in 7:egg(n,s*2.96+i*.32-.96,1.27+.08*cos(i),.36,.37,.36,.32,["fb7b87","ffc55a","76b888"][i%3])
 	box(n,0,3.55,0,2.2,.9,.18,"ffd9ad")
 	door(n,0,0,false)
-	sign_at(n,r,0,3.46,.14,.006)
+
 	for s in [-1,1]:
 		var roof=box(n,0,4.61,-3.2+s*1.77,9.65,.26,4.1,"ce6872")
 		roof.rotation.x=s*.4
@@ -300,6 +311,10 @@ func treat(k):
 	food=1.
 	g.say("¡"+k+"!")
 func tick(dt):
+	for pane in panes:
+		var rel=g.mora.position-pane[0].global_position
+		var near=abs(rel.z)<1.85 and abs(rel.x+pane[1]*1.07)<1.42 and abs(rel.y)<2.
+		pane[0].rotation.y=move_toward(pane[0].rotation.y,pane[1]*1.16 if near else 0.,dt*2.4)
 	var p=g.mora.position
 	var t=g.time
 	if shower>0:
@@ -357,7 +372,7 @@ func cutaway(camera,focus):
 		n.visible=minf(crown.distance_to(closest),crown.distance_to(avatar))>2.32
 	for n in rear:n.visible=camera.z> -3.12 or abs(n.position.x-focus.x)>5.
 	for n in walls:n.visible=not ((camera.x-n.position.x)*(focus.x-n.position.x)<0 or abs(focus.x-n.position.x)<.82)
-	for n in canopy:n.visible=focus.z>4.55 and camera.z>4.2
+	for n in canopy:n.visible=(focus.z>4.55 and camera.z>4.2) or g.vida.first
 	h.wall.visible=camera.z> -3.12 or focus.x>4.8 or focus.x< -4.8
 
 # Agrupar únicamente partes inmóviles del paisaje. Los interactivos mantienen sus nodos.

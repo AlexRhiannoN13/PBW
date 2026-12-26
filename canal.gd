@@ -13,12 +13,14 @@ var volume=.5
 var leds=true
 var last=-1.
 var beat=-1
-func install(g):
+var upstairs=false
+func install(g,second=false):
+	upstairs=second
 	viewport=SubViewport.new()
 	viewport.disable_3d=true
-	var panel=g.rooms.screen
+	var panel=g.house.screen if upstairs else g.rooms.screen
 	panel.mesh=QuadMesh.new()
-	panel.mesh.size=Vector2(3.28,1.96)
+	panel.mesh.size=Vector2(2.94,1.67) if upstairs else Vector2(3.28,1.96)
 	panel.scale=Vector3.ONE
 	panel.position.z=.108
 	viewport.size=Vector2i(480,288)
@@ -30,27 +32,29 @@ func install(g):
 	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_texture=viewport.get_texture()
 	audio=AudioStreamPlayer3D.new()
-	g.rooms.screen.add_child(audio)
+	panel.add_child(audio)
 	audio.max_distance=9.
 	audio.unit_size=2.
 func tick(g):
 	var d=g.vida.afternoon.d
 	recipe=d.recipe if d.recipe!="" else (d.last if d.last!="" else "Helado")
-	channel=g.rooms.channel
-	g.rooms.backlight.visible=leds and channel!=0
-	if channel<2 or (not g.house.upper and g.mora.position.distance_to(g.home.items.Tele.position)>12):return
-	if g.house.upper:
-		g.house.screen.material_override=mat
-		audio.global_position=g.house.screen.global_position
-	else:audio.position=Vector3.ZERO
+	if not upstairs:
+		channel=g.rooms.channel
+		g.rooms.backlight.visible=leds and channel!=0
+	var panel=g.house.screen if upstairs else g.rooms.screen
+	if channel<2:
+		if upstairs:panel.material_override=g.home.paint("373650")
+		audio.stop()
+		return
+	panel.material_override=mat
+	if g.mora.position.distance_to(panel.global_position)>12:return
 	if g.time-last<.062:return
 	last=g.time
 	t=g.time
 	score=g.count
 	night=g.hour>19 or g.hour<6
 	rain=g.rain
-	g.rooms.screen.material_override=mat
-	g.rooms.backlight.light_color=Color.from_hsv(fmod(.07*t+.14*channel,1.),.61,1.)
+	if not upstairs:g.rooms.backlight.light_color=Color.from_hsv(fmod(.07*t+.14*channel,1.),.61,1.)
 	if int(t/3.)!=beat:
 		beat=int(t/3.)
 		if volume>0:

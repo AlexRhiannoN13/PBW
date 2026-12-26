@@ -104,8 +104,9 @@ func kitchen():
 			for j in 4:h.pod(n,-.34+j*.235,1.24,.08,.2,.19,.19,"fdb560")
 		if i==2:
 			h.pod(n,0,1.25,0,.64,.45,.54,"ee7793")
-			h.box(n,0,1.7,0,.49,.61,.43,"acdadd")
-			h.pod(n,0,2.03,0,.61,.135,.51,"ec738e")
+			var glass=h.box(n,0,1.7,0,.49,.61,.43,"acdadd")
+			glass.material_override=h.paint("acdadd55",.18)
+			glass.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 			h.pod(n,0,1.26,.26,.125,.125,.1,"ffe786")
 	n=add("Comedor",Vector3(2.55,0,1.26),Vector2(2.05,1.28))
 	h.pod(n,0,.37,1.12,.72,.68,.7,"d88973")

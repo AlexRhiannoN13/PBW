@@ -90,7 +90,7 @@ func adjust(k):
 func notes():
 	clear()
 	title("La casa de Mora")
-	for line in ["Mapa → Playroom o Gimnasio para subir.","Tocá un objeto para acercarte y usarlo.","Poné muebles y tocá uno para volver a editarlo.","Tocá Mochila → Recetario para preparar pizza.","Para Mora, con amor de tu tío Alex  ♥","PBW   •   Godot Engine   •   godotengine.org/license"]:
+	for line in ["Subí y bajá con el mando por la escalera del patio.","Tocá un objeto para acercarte y usarlo.","Poné muebles y tocá uno para volver a editarlo.","Tocá Mochila → Recetario para preparar pizza.","Para Mora, con amor de tu tío Alex  ♥","PBW   •   Godot Engine   •   godotengine.org/license"]:
 		var l=label(card,line,20,"fff2e1")
 		l.add_theme_stylebox_override("normal",g.skin("49355bef"))
 	g.button(card,"Volver",main)

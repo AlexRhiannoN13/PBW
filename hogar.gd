@@ -9,7 +9,29 @@ var h
 var w
 var loft
 var shell
+var dumbbells=[]
+var weights
 var stairs
+var on_steps=false
+
+func walk_stairs(p):
+	if climbing:return false
+	if not on_steps:
+		if upper:
+			if p.z<=2.8 or abs(p.x-9.6)>.43:return false
+		elif abs(p.z-4.5)>.43 or p.x>15.61 or g.mora.position.x<15.55:return false
+		on_steps=true
+		pending=""
+	if p.z>4.94 or p.x<9.16:return true
+	if p.z<4.06 and p.x>10.03:return true
+	var progress=clampf((15.41-p.x)/5.16,0.,1.)
+	p.y=.055+Y*progress
+	g.mora.position=p
+	if p.z<=2.8 or p.x>=15.62:
+		upper=p.z<=2.8
+		on_steps=false
+	return true
+
 var upper=false
 var climbing=false
 var pending=""
@@ -385,6 +407,14 @@ func upstairs():
 	n=station("Baile",6.78,1.84,0.,0.,0.)
 	e(n,0,.069,0,2.2,.08,2.2,"ffe38e")
 	star(n,Vector3(0,.117,0),.25).rotation.x=PI/2
+	weights=station("Pesas",13.5,.47,.67,.45,.73)
+	b(weights,0,.24,0,.7,.47,.39,"638697")
+	for i in 2:
+		var hand=node(g.mora.limbs[i],0,-.43,0)
+		for parent in [node(weights,0,.57,.19*i-.09),hand]:
+			b(parent,0,0,0,.46,.055,.06,"b3c5ce")
+			for side in [-1,1]:e(parent,side*.17,0,0,.11,.18,.18,"f38468")
+		dumbbells.append(hand)
 	n=station("Bajar",9.6,3.08,0.,0.,-.68)
 	b(n,0,.06,0,1.18,.11,.52,"db8664")
 	w.sign_at(n,"Bajar",0,.39,0,.007)
@@ -472,6 +502,26 @@ func end_action():
 
 func use(k):
 	var m=g.mora
+	if k=="Microondas":
+		var v=g.vida
+		if v.state.plate!="servido" or v.eating>0:
+			g.say("Primero prepará un plato")
+			return true
+		match microwave:
+			0:microwave=1;g.say("Tocá para poner el plato")
+			1:
+				v.tray.reparent(h.items.Microondas,false)
+				v.tray.position=Vector3(0,1.17,0)
+				microwave=2
+				g.say("Tocá para calentar")
+			2:microwave=3;remaining=6.
+			3:g.say("Faltan "+str(ceili(remaining))+" segundos")
+			4:
+				microwave=0
+				v.refresh()
+				warm=9.
+				g.say("¡A la mesa!")
+		return true
 	if k in doors:
 		var frame=doors[k][0]
 		frame.set_meta("manual",not frame.get_meta("manual"))
@@ -479,7 +529,7 @@ func use(k):
 		return true
 	if k=="Preparar pizza":
 		practice=1.2
-		m.rotation.y=PI/2 if g.vida.afternoon.d.stage>=5 else PI
+		m.rotation.y=PI+h.items[workstation()].rotation.y
 		g.sound.play("madera")
 		return true
 	if k in ["Patear","Arco","Lanzar","Aro"]:
@@ -510,10 +560,9 @@ func use(k):
 	if k=="Caballete":g.draw_panel();return true
 	if k=="Cine":
 		m.rotation.y=PI
-		g.rooms.channel=2+posmod(g.rooms.channel-1,5)
-		g.rooms.update_tv()
-		screen.material_override=g.channel.mat
-		g.channel.last=-1.
+		g.cinema.channel=0 if g.cinema.channel==6 else maxi(2,g.cinema.channel+1)
+		g.cinema.last=-1.
+		g.cinema.tick(g)
 		return true
 	if k=="Oso":
 		var toy=stations[k]
@@ -534,7 +583,10 @@ func use(k):
 	match k:
 		"Compu":m.position=Vector3(9,.54,-1.72)
 		"Reposera":m.position=Vector3(-4.14,.44,8.)
-		"Sillón":m.position=Vector3(.24,Y+.78,1.85);g.rooms.channel=2;screen.material_override=g.channel.mat
+		"Sillón":
+			m.position=Vector3(.24,Y+.78,1.85)
+			if g.cinema.channel==0:g.cinema.channel=2
+		"Pesas":m.position=goals.Pesas;m.pose("",8.)
 		"Pedales":m.position=stations[k].global_position+Vector3(0,.95,.43)
 		"Rebote":m.position=stations[k].global_position+Vector3.UP*1.18
 		_:
@@ -546,7 +598,14 @@ func use(k):
 func exercise():
 	var m=g.mora
 	var a=clock*5.
+	for i in 2:
+		dumbbells[i].visible=activity=="Pesas"
+		weights.get_child(i+1).visible=activity!="Pesas"
 	match activity:
+		"Pesas":
+			for i in 2:
+				m.limbs[i].rotation.x=-1.28+.97*cos(clock*3.4+i*PI)
+				m.limbs[i].rotation.z=.17 if i else -.17
 		"Pedales":
 			crank.rotation.x=-a
 			for i in 2:
@@ -568,7 +627,7 @@ func exercise():
 	if activity in ["Pedales","Rebote","Cinta"] and clock>=next_key:
 		next_key=clock+.61
 		g.sound.play("pasto")
-	if clock>8 and activity in ["Pedales","Cinta","Yoga","Rebote","Baile"]:
+	if clock>8 and activity in ["Pesas","Pedales","Cinta","Yoga","Rebote","Baile"]:
 		end_action()
 		ball.scale.y=1.26
 		ball.position.y=.63
@@ -652,18 +711,23 @@ func tick(dt):
 	exercise()
 	pool_tick(dt)
 	for i in sway.size():sway[i].rotation.z=.048*sin(g.time*1.48+i)
-	if upper:g.next_cat=g.time+2.
+	if upper:
+		g.next_cat=g.time+2.
+		if not climbing and activity=="" and g.busy=="" and g.mora.stick.length()>.1 and g.mora.position.distance_to(goals.Pesas)<.27:
+			g.mora.velocity=Vector2.ZERO
+			g.pad.value=Vector2.ZERO
+			use("Pesas")
 	for light in patio_lights:light.light_energy=.86 if g.lamp or g.hour<7 or g.hour>18 else 0.
 
 func cut():
 	var p=g.mora.position
 	var external=p.z>5.65 and g.cam.position.z>4. and not upper
-	loft.visible=upper or (climbing and p.y>1.84)
-	shell.visible=external and not climbing
+	loft.visible=upper or ((climbing or on_steps) and p.y>1.84)
+	shell.visible=external and not climbing and not on_steps
 	if shell.visible:
 		for canopy in w.canopy:canopy.show()
 	stairs.visible=upper or climbing or p.z>3.1 or g.free_cam
-	if upper or climbing:
+	if upper or climbing or on_steps:
 		for n in w.canopy:n.hide()
 		for n in w.walls:n.hide()
 		h.wall.hide()
@@ -680,13 +744,18 @@ func cancel():
 
 func save_into(data):
 	data["piso"]=upper
+	data["cine"]=g.cinema.channel
 	data["manta"]=bed_color
-	if climbing:data.mora=g.vec(goals.Bajar if upper else FOOT)
+	if on_steps:data["escalon"]=true
+	elif climbing:data.mora=g.vec(goals.Bajar if upper else FOOT)
 	elif activity!="" and last_room is Vector3:data.mora=g.vec(last_room)
 
 func restore(data):
+	g.cinema.channel=clampi(int(data.get("cine",0)),0,6)
 	upper=data.get("piso",false)==true
-	if upper:g.mora.position.y=Y+.055
+	on_steps=data.get("escalon",false)==true
+	if on_steps:g.mora.position.y=.055+Y*clampf((15.41-g.mora.position.x)/5.16,0.,1.)
+	elif upper:g.mora.position.y=Y+.055
 	bed_color=clampi(int(data.get("manta",0)),0,4)
 	g.decor.blankets.material_override=h.paint(accent[bed_color])
 
@@ -694,6 +763,23 @@ var prep
 var dough
 var sauce
 var cheese
+var blender_top
+var smoothie
+var pieces
+var microwave_door
+var display
+var light_panel
+var warm=0.
+var microwave=0
+var remaining=0.
+var crust
+var steam=[]
+var sandwich=[]
+var pot
+var noodles
+var broth
+var pasta_sauce
+var ingredients=[]
 var oven_pie
 var utensil
 
@@ -745,6 +831,32 @@ func details():
 		var c=node(loft,13.51+s*.22,.19,1.64)
 		b(c,0,0,0,.065,.09,.57,"e6739b")
 		for t in [-1,1]:e(c,0,0,.23*t,.19,.22,.21,"8461ab")
+	var blender=h.items.Batidora
+	blender_top=node(blender,-.26,2.03,0)
+	e(blender_top,.26,0,0,.61,.135,.51,"ec738e")
+	e(blender_top,.26,.09,0,.21,.13,.21,"ffd881")
+	smoothie=e(blender,0,1.62,0,.45,.41,.41,"fff1ae")
+	pieces=node(blender,0,1.61,0)
+	for i in 6:e(pieces,.12*sin(i*2),i*.046-.11,.12*cos(i*2),.14,.105,.13,"ffcc4a")
+	var micro=h.group("Microondas",Vector3(17.83,0,2.49),1.,1.34)
+	micro.rotation.y=PI
+	g.city.sections.Microondas=micro.to_global(Vector3(0,0,1.05))
+	b(micro,0,.51,0,1.31,1.02,.97,"85bdb1")
+	b(micro,0,1.46,-.39,1.31,.93,.16,"36576a")
+	for s in [-1,1]:
+		b(micro,.59*s,1.46,0,.13,.92,.94,"f2d5ab")
+		b(micro,0,1.46+.4*s,0,1.31,.13,.94,"fff4db")
+	light_panel=b(micro,0,1.46,-.29,1.05,.69,.04,"ffd26e")
+	microwave_door=node(micro,-.59,1.46,.51)
+	var window=b(microwave_door,.59,0,0,1.18,.72,.07,"9fddff")
+	window.material_override=h.paint("9fddff52",.16)
+	window.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	b(microwave_door,1.06,0,.08,.08,.51,.11,"627693")
+	display=Label3D.new()
+	micro.add_child(display)
+	display.position=Vector3(0,.85,.51)
+	display.pixel_size=.005
+	display.font_size=48
 	var board=h.items.Tabla
 	for child in board.get_children():
 		if child is MeshInstance3D and is_equal_approx(child.position.y,1.24):child.hide()
@@ -758,9 +870,25 @@ func details():
 	utensil=node(prep,0,.23,0)
 	b(utensil,0,.13,0,.086,.49,.079,"995b43")
 	e(utensil,0,-.16,0,.19,.27,.1,"ffc794")
-	oven_pie=node(h.items.Horno,0,.5,.604)
-	e(oven_pie,0,0,0,.97,.18,.11,"ffab35")
-	for i in 5:e(oven_pie,(i-2)*.17,.037,.058,.123,.063,.045,"f95a35")
+	oven_pie=node(h.items.Horno,0,.49,.11)
+	b(oven_pie,0,-.095,0,1.07,.045,.81,"a8b4c1")
+	crust=e(oven_pie,0,0,0,1.,.19,.78,"ffab35")
+	for i in 5:e(oven_pie,(i-2)*.17,.081,.12*cos(i*3),.123,.063,.14,"f95a35")
+	for i in 6:steam.append(e(h.items.Horno,0,0,0,.084,.13,.078,"fff1dd"))
+	for i in 8:
+		var n=node(board,-.76+.215*i,1.1,-.45)
+		g.city.fruit(n,g.vida.afternoon.RECIPES["Pizza de Mora"][0][i],0,0,0,.56)
+		ingredients.append(n)
+	for i in 5:
+		var layer=e(board,0,1.21+i*.084,0,.68,.13,.61,["eba054","944730","ffce50","e3463e","f8b361"][i])
+		sandwich.append(layer)
+	pot=node(board,0,1.18,0)
+	b(pot,0,.1,0,.83,.22,.76,"6888a1")
+	for s in [-1,1]:b(pot,s*.49,.17,0,.24,.07,.11,"41405e")
+	broth=e(pot,0,.22,0,.76,.065,.72,"8cd4eb")
+	noodles=node(pot,0,.26,0)
+	for i in 8:hoop(noodles,Vector3(.17*cos(i),.015*i,.14*sin(i)),.155,.023,"ffe28b")
+	pasta_sauce=e(pot,0,.41,0,.45,.068,.43,"e65337")
 	for i in 4:
 		var ring=hoop(h.items.Horno,Vector3(.31*(1 if i%2 else -1),1.32,.24*(1 if i>1 else -1)),.16,.03,"212139")
 		ring.material_override=h.paint("35425c",.22)
@@ -802,17 +930,80 @@ func sports():
 
 func detail_tick(dt):
 	var a=g.vida.afternoon.d
+	blender_top.rotation.z=move_toward(blender_top.rotation.z,1.68 if a.recipe=="Licuado" and a.stage in [1,2,3] else 0.,dt*4)
+	pieces.visible=a.recipe=="Licuado" and a.stage>=2 and (a.stage<5 or a.wait>1)
+	smoothie.visible=a.recipe=="Licuado" and a.stage>=3
+	if smoothie.visible:
+		smoothie.scale.y=.77+.1*sin(g.time*21) if a.wait>0 else 1.
+		if a.wait>0:
+			pieces.rotate_y(dt*15)
+			if int(a.wait*4)!=int((a.wait+dt)*4):g.sound.play("madera")
+	microwave_door.rotation.y=move_toward(microwave_door.rotation.y,-1.57 if microwave in [1,2,4] else 0.,dt*4.)
+	light_panel.visible=microwave==3
+	if microwave==3:
+		g.vida.tray.rotate_y(dt*1.5)
+		remaining=maxf(0.,remaining-dt)
+		if remaining<=0:
+			microwave=4
+			g.sound.play("timbre")
+			g.say("¡Listo! Tocá el microondas")
+	var digits="0:0"+str(ceili(remaining))
+	if display.text!=digits:display.text=digits
+	warm=maxf(0.,warm-dt)
 	var active=a.recipe=="Pizza de Mora"
 	var stage=int(a.stage)
-	prep.visible=active and stage<6
-	oven_pie.visible=active and stage==6
+	prep.visible=active and stage not in [12,13,14]
+	oven_pie.visible=active and stage in [12,13,14]
+	if oven_pie.visible:
+		var level=4 if a.over>=20 else (3 if stage==14 and a.wait<=0 else (2 if stage==14 and a.wait<6 else (1 if stage==14 and a.wait<10 else 0)))
+		crust.material_override=h.paint(["ffe0ae","ffd086","eda052","c8762f","542d29"][level])
+		oven_pie.position.z=move_toward(oven_pie.position.z,.09,dt*1.5)
+	else:oven_pie.position.z=1.
+	for i in steam.size():
+		var cloud=steam[i]
+		cloud.visible=(active and stage==14 and a.wait<6) or (warm>0 and g.vida.state.plate=="servido")
+		if warm>0 and cloud.visible:
+			cloud.global_position=g.vida.tray.global_position+Vector3(.16*sin(i),.22+fmod(g.time*.6+i*.21,.58),.11*cos(i))
+			cloud.material_override=h.paint("fffaea")
+			cloud.scale=Vector3.ONE*.74
+			continue
+		if cloud.visible:
+			var t=fmod(g.time*.73+i*.19,1.)
+			cloud.position=Vector3(.22*sin(i+t*4),1.32+t,.12*cos(i))
+			cloud.scale=Vector3.ONE*sin(t*PI)*(2. if a.over>=20 else 1.)
+			cloud.material_override=h.paint("897887" if a.over>=20 else "fff1dd")
+	for i in ingredients.size():
+		var item=ingredients[i]
+		item.visible=active and stage<=[0,2,2,1,1,2,7,8][i]
+		item.rotation.z=sin(practice*2.62) if stage==[0,2,2,1,1,2,7,8][i] else 0.
+	for i in sandwich.size():
+		var layer=sandwich[i]
+		if i==1:
+			var grill=a.recipe=="Hamburguesa" and stage in [2,3]
+			var target=h.items.Horno if grill else h.items.Tabla
+			if layer.get_parent()!=target:layer.reparent(target,false)
+		layer.visible=a.recipe=="Hamburguesa" and stage>=[4,1,5,6,6][i]
+		layer.position.y=(1.43 if i==1 and stage in [2,3] else 1.23+i*.091)+.14*abs(sin(practice*5.24))
+		if i==1:layer.material_override=h.paint("c55252" if stage<3 or a.wait>3 else "88432e")
+	pot.visible=a.recipe=="Fideos"
+	var boiling=pot.visible and stage in [4,5,6]
+	var counter=h.items.Horno if boiling else h.items.Tabla
+	if pot.get_parent()!=counter:pot.reparent(counter,false)
+	pot.position.y=1.36 if boiling else 1.18
+	broth.visible=stage>=3 and stage<7
+	noodles.visible=stage>=5
+	pasta_sauce.visible=stage>=8
+	if pot.visible:
+		broth.scale.y=1.+.46*sin(g.time*19) if a.wait>0 else 1.
+		noodles.rotation.y=g.time if a.wait>0 else 0.
 	if prep.visible:
-		var rise=1.-a.wait/9. if stage==3 else 0.
-		dough.scale=Vector3(1.02,.103,.95) if stage>=4 else Vector3(.62+.31*rise,.24+.23*rise,.56+.23*rise)
+		var rise=1.-a.wait/9. if stage==6 else 0.
+		dough.visible=stage>0
+		dough.scale=Vector3(1.02,.103,.95) if stage>=7 else Vector3(.62+.31*rise,.24+.23*rise+.08*sin(practice*10),.56+.23*rise)
 		dough.position.y=(dough.scale.y-.11)*.5
-		sauce.visible=stage>=5
-		cheese.visible=stage>=5
-		utensil.visible=stage<2
+		sauce.visible=stage>=8
+		cheese.visible=stage>=9
+		utensil.visible=stage<5
 		utensil.position.x=.17*sin(g.time*6)
 		utensil.rotation.z=.33*cos(g.time*6)
 	if practice>0:
@@ -821,7 +1012,9 @@ func detail_tick(dt):
 		g.mora.limbs[1].rotation.x=-1.22-.31*sin(practice*16)
 		if practice<=0:
 			g.vida.afternoon.advance()
-			if g.sheet and a.recipe=="Pizza de Mora":g.close_panel()
+			if g.sheet and a.recipe!="":
+				g.close_panel()
+				if a.wait<=0:g.say(g.vida.afternoon.RECIPES[a.recipe][1][a.stage]+" · "+workstation())
 	for i in 2:
 		var shot=fields[i]
 		if shot[2]<=0:continue
@@ -834,10 +1027,18 @@ func detail_tick(dt):
 		if shot[2]<1. and shot[2]+dt>=1.:g.sound.play("madera")
 		shot[2]=0. if shot[2]>=2. else shot[2]+dt
 
+func workstation():
+	var a=g.vida.afternoon.d
+	if a.recipe=="Licuado":return "Batidora"
+	if a.recipe=="Pizza de Mora" and a.stage in [10,11,12,13,14]:return "Horno"
+	if a.recipe=="Hamburguesa" and a.stage in [1,2]:return "Horno"
+	if a.recipe=="Fideos" and a.stage in [3,4,5]:return "Horno"
+	return "Tabla"
+
 func prepare():
-	if g.vida.afternoon.d.recipe!="Pizza de Mora":g.vida.afternoon.advance();return
+	if g.vida.afternoon.d.recipe not in ["Pizza de Mora","Hamburguesa","Fideos","Licuado"]:g.vida.afternoon.advance();return
 	g.close_panel()
 	var stage=g.vida.afternoon.d.stage
 	g.wake()
-	g.mora.go(Vector3(22.26,0,-.87) if stage>=5 else Vector3(19.74,0,-1.28))
+	g.mora.go(g.city.sections[workstation()])
 	g.busy="Preparar pizza"

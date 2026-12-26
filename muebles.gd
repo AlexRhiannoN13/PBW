@@ -7,6 +7,9 @@ const GROUPS={
 	"Juguetes":[4,17,19],"Mascotas":[18,4,15],"Adornos":[2,8,20,21],"Accesorios":[23,21,15]}
 
 const SIZES=[1.36,1.34,.65,.54,.42,.26,1.68,1.9,.58,.39,2.,.98,.81,.91,1.16,.83,1.,.44,1.45,.84,.42,.96,.56,1.4]
+const EQUIPMENT={"Microondas":Vector2(1.34,1.),"Heladera":Vector2(1.51,1.48),"Bacha":Vector2(2.1,1.18),"Tabla":Vector2(2.1,1.18),"Batidora":Vector2(2.1,1.18),"Horno":Vector2(1.36,1.15)}
+var equipment=""
+var layout={}
 var data=[]
 var nodes=[]
 var undo=[]
@@ -24,6 +27,104 @@ var marker
 func install(game):
 	g=game
 	h=g.home
+	for k in EQUIPMENT:
+		var n=h.items[k]
+		layout[k]=[n.position.x,n.position.z,n.rotation.y]
+	apply_layout(layout)
+
+func apply_layout(saved):
+	if not saved is Dictionary:return
+	for k in EQUIPMENT:
+		var a=saved.get(k)
+		if not a is Array or a.size()!=3:continue
+		if not a.all(func(x):return typeof(x) in [TYPE_FLOAT,TYPE_INT] and is_finite(x)):continue
+		if not Rect2(14.4,-3.2,9.6,6.4).has_point(Vector2(a[0],a[1])):continue
+		layout[k]=a.duplicate()
+		var n=h.items[k]
+		n.position=Vector3(a[0],0,a[1])
+		n.rotation.y=a[2]
+		for pair in h.blocks:
+			if pair[0]==n:pair[1]=EQUIPMENT[k].rotated(a[2]).abs()
+		g.city.sections[k]=n.to_global(Vector3(0,.055,EQUIPMENT[k].y*.5+.54))
+
+func fixtures():
+	g.close_panel()
+	g.vida.panel("Mi cocina")
+	for i in 2:
+		var r=g.vida.row(i+1)
+		for k in EQUIPMENT.keys().slice(i*3,i*3+3):
+			g.vida.btn(r,k,start_fixture.bind(k))
+	g.vida.btn(g.vida.row(4),"Volver",toggle.bind(0))
+
+func start_fixture(k):
+	g.close_panel()
+	g.wake()
+	g.free_cam=false
+	g.follow=false
+	g.center=Vector3(19.2,.5,0)
+	g.pitch=1.21
+	g.yaw=0
+	g.radius=14.
+	equipment=k
+	var source=h.items[k]
+	preview=source.duplicate(0)
+	h.add_child(preview)
+	source.hide()
+	marker=h.box(preview,0,.06,0,EQUIPMENT[k].x+.12,.04,EQUIPMENT[k].y+.12,"93efb4")
+	for n in [g.pad,g.actions,g.top,g.tray]:n.hide()
+	bar=g.line(g.hud,610)
+	for key in ["Girar","Grilla","Cancelar","Listo"]:g.button(bar,key,command.bind(key))
+	move(preview.position)
+
+func place_fixture(p):
+	p.y=0
+	preview.position=p
+	var size=EQUIPMENT[equipment].rotated(preview.rotation.y).abs()
+	var footprint=Rect2(Vector2(p.x,p.z)-size*.5,size)
+	valid=Rect2(14.53,-3.08,9.34,6.1).encloses(footprint)
+	var goal=preview.to_global(Vector3(0,.055,EQUIPMENT[equipment].y*.5+.54))
+	if not h.allowed(goal,h.items[equipment],.31):valid=false
+	for pair in h.blocks:
+		if pair[0]==h.items[equipment]:continue
+		var q=pair[0].global_position
+		if footprint.intersects(Rect2(Vector2(q.x,q.z)-pair[1]*.5,pair[1])):valid=false
+	for key in EQUIPMENT:
+		if key==equipment:continue
+		var q=g.city.sections[key]
+		if footprint.grow(.35).has_point(Vector2(q.x,q.z)):valid=false
+	for q in [g.mora.position,g.luma.position,Vector3(15,0,0),Vector3(19.2,0,2.65)]:
+		if footprint.grow(.5).has_point(Vector2(q.x,q.z)):valid=false
+	marker.material_override=h.paint("65e998" if valid else "ff435f")
+
+func fixture_command(k):
+	match k:
+		"Girar":preview.rotate_y(PI/2);move(preview.position);return
+		"Grilla":grid=not grid;bar.get_child(1).text="Grilla ✓" if grid else "Grilla";move(preview.position);return
+		"Listo":
+			if not valid:g.say("Buscá un lugar libre");return
+			var old=layout.duplicate(true)
+			var next=layout.duplicate(true)
+			next[equipment]=[preview.position.x,preview.position.z,preview.rotation.y]
+			apply_layout(next)
+			g.mora.rebuild()
+			for target in EQUIPMENT:
+				var end=g.mora.near(g.city.sections[target])
+				if g.mora.graph.get_id_path(g.mora.near(g.mora.position),end).is_empty():
+					apply_layout(old)
+					g.mora.rebuild()
+					g.say("Dejá un pasillo libre")
+					return
+			snapshot(old)
+	h.items[equipment].show()
+	equipment=""
+	preview.free()
+	preview=null
+	bar.queue_free()
+	for n in [g.pad,g.actions,g.top]:n.show()
+	g.autofocus()
+	refresh()
+	g.save()
+
 func build(d,parent):
 	var n=Node3D.new()
 	parent.add_child(n)
@@ -154,8 +255,8 @@ func build(d,parent):
 	n.position=Vector3(d.x,d.y,d.z)
 	n.rotation.y=d.r
 	return n
-func snapshot():
-	undo.append(data.duplicate(true))
+func snapshot(previous=layout):
+	undo.append([data.duplicate(true),previous.duplicate(true)])
 	if undo.size()>24:undo.pop_front()
 	redo.clear()
 func refresh():
@@ -177,8 +278,10 @@ func refresh():
 func history(back):
 	var src=undo if back else redo
 	if src.is_empty():return
-	(redo if back else undo).append(data.duplicate(true))
-	data=src.pop_back()
+	(redo if back else undo).append([data.duplicate(true),layout.duplicate(true)])
+	var saved=src.pop_back()
+	data=saved[0]
+	apply_layout(saved[1])
 	refresh()
 	g.save()
 func catalog():
@@ -230,6 +333,7 @@ func catalog():
 		label.add_theme_color_override("font_color",Color("583457"))
 	row=g.line(g.sheet,y+560)
 	g.button(row,"Alfombra",rug)
+	if not g.house.upper:g.button(row,"Mover cocina",fixtures,"99e0cc")
 	for k in ["Deshacer","Rehacer","Listo"]:g.button(row,k,finish_menu.bind(k))
 func finish_menu(k):
 	if k!="Listo":history(k=="Deshacer")
@@ -265,6 +369,7 @@ func remake():
 	move(preview.position)
 func move(p):
 	if grid:p=p.snapped(Vector3(.5,1,.5))
+	if equipment!="":place_fixture(p);return
 	p.y=.01
 	var w=SIZES[int(draft.k)]
 	var skip=nodes[current] if current>=0 else null
@@ -299,6 +404,7 @@ func move(p):
 	draft.y=p.y
 	draft.z=p.z
 func command(k):
+	if equipment!="":fixture_command(k);return
 	match k:
 		"Acabado":draft.finish=(int(draft.get("finish",0))+1)%3;remake();return
 		"Color":draft.c=(int(draft.c)+1)%5;remake();return

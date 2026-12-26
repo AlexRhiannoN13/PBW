@@ -1,7 +1,7 @@
 extends Node3D
 const SECTORES={
  "Verdulería":["Pera","Banana","Frutilla","Tomate"],
- "Lácteos":["Leche","Yogur","Queso","Manteca"],
+ "Lácteos":["Leche","Yogur","Queso","Manteca","Carne"],
  "Kiosco":["Caramelo","Chocolate","Galleta","Alfajor"],
  "Panadería":["Pan","Harina","Medialuna","Huevo"],
  "Higiene":["Champú","Jabón","Cepillo","Toalla"],
@@ -120,6 +120,9 @@ func fruit(n,k,x,y,z,s=1.):
 	q.scale=Vector3.ONE*s
 	var c=color(k)
 	match k:
+		"Carne":e(q,0,.075,0,.45,.15,.43,"c75049")
+		"Hamburguesa":
+			for i in 5:e(q,0,.04+.063*i,0,.47,.11,.44,["e69d56","783b33","ffcd45","e64a39","ffba57"][i])
 		"Pizza de Mora":
 			e(q,0,.06,0,.52,.11,.52,"db8d44")
 			e(q,0,.105,0,.46,.06,.46,"ffdd75")

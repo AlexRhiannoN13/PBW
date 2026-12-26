@@ -10,6 +10,7 @@ var house=preload("res://hogar.gd").new()
 var rueda=preload("res://rueda.gd").new()
 var vecinos=preload("res://vecinos.gd").new()
 var world=preload("res://barrio.gd").new()
+var cinema=preload("res://canal.gd").new()
 var channel=preload("res://canal.gd").new()
 var furniture=preload("res://muebles.gd").new()
 var pad=preload("res://mando.gd").new()
@@ -125,6 +126,7 @@ func _ready():
 	channel.install(self)
 	add_child(house)
 	house.setup(self)
+	cinema.install(self,true)
 	furniture.install(self)
 	heart=Label3D.new()
 	heart.text="♥"
@@ -174,6 +176,7 @@ func save():
 	data["conjunto"]=look.group
 	data["city"]=vida.state
 	data["amistades"]=vecinos.conocidos
+	data["cocina16"]=furniture.layout
 	data["tarde"]=vida.afternoon.d
 	data["added"]=furniture.data
 	data["weather"]=world.mode
@@ -242,6 +245,7 @@ func load_state():
 		luma.position.x+=world.X[d.room]
 		for k in TOYS:home.items[k].position.x+=world.X[d.objects[k]]
 	if d.version==4:
+		furniture.apply_layout(d.get("cocina16",{}))
 		furniture.data=d.added
 		furniture.refresh()
 		pad.left=d.settings[0]
@@ -338,6 +342,7 @@ func _process(dt):
 	vida.tick(dt)
 	house.tick(dt)
 	channel.tick(self)
+	cinema.tick(self)
 	if not house.upper and not house.climbing and time>next_cat and luma.path.is_empty():
 		cat_rest=false
 		next_cat=time+randf_range(2.4,5.)
@@ -373,6 +378,7 @@ func camera(dt):
 	cam.position=center+Vector3(sin(yaw)*cos(view_pitch),sin(view_pitch),cos(yaw)*cos(view_pitch))*radius
 	cam.look_at(center)
 	var eyes=vida.first and not opening.visible and not free_cam and not look.opened
+	mora.visible=not eyes
 	mora.head.visible=not eyes
 	cam.fov=73. if eyes else vida.fov
 	if eyes:
@@ -435,6 +441,7 @@ func wake():
 	busy=""
 
 func tapped(k,p):
+	if house.on_steps: say("Seguí con el mando hasta el descanso");return
 	if house.climbing or house.practice>0:return
 	if house.upper and k=="":
 		var ix=furniture.pick(p)
@@ -770,7 +777,7 @@ func autofocus():
 	pitch=.51
 	radius=10.4
 func act(k):
-	if house.climbing:return
+	if house.climbing or house.on_steps:return
 	if house.upper and k in ["Dormir","Dormitorio","Cocina","Living","Baño","Jardín","Pileta","Heladería","Ropa","Luma","Manos","TV"]:
 		house.travel(k)
 		return

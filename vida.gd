@@ -5,7 +5,9 @@ const HAIR=["6d3829","302338","d78344","f6ce7b","9f65ba","ed709b"]
 const EYES=["402639","347888","427452","815038","52488c","242333"]
 const SEASONS=["Primavera","Verano","Otoño","Invierno"]
 var afternoon=preload("res://tarde.gd").new()
-var state={"season":1,"pet":false,"umbrella":false,"cart":false,"bag":[],"basket":[],"stock":["Pera","Leche","Tomate","Huevo","Harina","Queso"],"skin":0,"hair":0,"eyes":0,"mix":[],"meal":[],"plate":"guardado","paid":false}
+var sponge
+var rack
+var state={"sink":0,"season":1,"pet":false,"umbrella":false,"cart":false,"bag":[],"basket":[],"stock":["Pera","Leche","Tomate","Huevo","Harina","Queso"],"skin":0,"hair":0,"eyes":0,"mix":[],"meal":[],"plate":"guardado","paid":false}
 var g
 var c
 var first=false
@@ -53,6 +55,13 @@ func setup(game):
 	tray=c.node(h.items.Comedor,0,1.01,0)
 	h.pod(tray,0,0,0,.95,.08,.82,"fff5dd")
 	dish=c.node(tray,0,.035,0)
+	var sink=h.items.Bacha
+	sponge=c.node(sink,.73,1.17,.15)
+	h.box(sponge,0,0,0,.33,.12,.21,"ffd755")
+	h.box(sponge,0,.073,0,.33,.034,.21,"62b49c")
+	rack=c.node(sink,-.74,1.14,0)
+	for i in 5:h.box(rack,0,0,i*.16-.32,.4,.06,.035,"91aabe")
+	for side in [-1,1]:h.box(rack,side*.18,.11,0,.03,.23,.76,"70919f")
 	refresh()
 func restore(data):
 	if data is Dictionary:
@@ -102,14 +111,19 @@ func ui():
 	for i in 3:
 		var box=VBoxContainer.new()
 		row.add_child(box)
-		var t=Label.new()
-		t.text=["Sueño","Comida","Juego"][i]
+		var t=TextureRect.new()
+		t.texture=icon(["Sueño","Pera","Juego"][i])
+		t.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size=Vector2(59,48)
+		t.tooltip_text=["Sueño","Comida","Juego"][i]
+		t.pivot_offset=Vector2(30,24)
 		t.add_theme_font_size_override("font_size",17)
 		t.add_theme_color_override("font_outline_color",Color("432c5f"))
 		t.add_theme_constant_override("outline_size",6)
 		box.add_child(t)
 		var p=ProgressBar.new()
-		p.custom_minimum_size=Vector2(73,16)
+		p.custom_minimum_size=Vector2(59,13)
 		p.show_percentage=false
 		for key in ["background","fill"]:
 			var style=StyleBoxFlat.new()
@@ -128,12 +142,23 @@ func panel(title,bg="352144c9"):
 	g.sheet.add_child(box)
 	box.size=Vector2(944,584)
 	box.position=Vector2(g.hud.size.x*.5-472,y)
+	var kind="bolso" if title.begins_with("Mochila de Mora") else ("frio" if title.begins_with("Heladera  ") else "")
+	if title.begins_with("Mini Chef") or title.get_slice("    •",0) in afternoon.RECIPES:kind="chef"
 	var style=g.skin("4d3964fa")
 	style.set_corner_radius_all(46)
 	style.set_border_width_all(4)
 	style.border_color=Color("e9c8ed")
 	style.shadow_size=18
 	box.add_theme_stylebox_override("panel",style)
+	if kind:
+		var art=preload("res://panel_casa.gd").new()
+		art.kind=kind
+		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		box.add_child(art)
+		box.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+		box.pivot_offset=Vector2(472,530)
+		box.scale=Vector2(.94,.73)
+		box.create_tween().tween_property(box,"scale",Vector2.ONE,.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	g.sheet.modulate.a=.64
 	g.sheet.create_tween().tween_property(g.sheet,"modulate:a",1.,.12)
 	var label=Label.new()
@@ -299,6 +324,13 @@ func icon(k):
 	if icons.has(k):return icons[k]
 	var path=""
 	match k:
+		"Sueño":path='<path fill="#ffdf76" d="M39 4C-6 3 -4 60 32 59Q54 58 60 37C32 49 20 19 39 4Z"/><path d="M12 31Q16 37 21 31"/><path fill="#fff" d="M47 7L51 16L60 17L53 23L54 31L47 27L39 31L41 22L34 16L44 15Z"/>'
+		"Juego":path='<circle cx="32" cy="32" r="28" fill="#fff3da"/><path fill="#f07e66" d="M30 22Q4 18 4 36Q4 7 30 4Z"/><path fill="#54bfbd" d="M30 22Q48 26 59 42Q54 59 37 59Q45 37 30 22Z"/><circle cx="30" cy="22" r="7" fill="#ffd465"/>'
+		"Pizza de Mora":path='<circle cx="32" cy="32" r="28" fill="#eda05b"/><circle cx="32" cy="32" r="22" fill="#ffdd72"/><g fill="#e35a48" stroke="none"><circle cx="22" cy="21" r="6"/><circle cx="42" cy="28" r="6"/><circle cx="27" cy="43" r="6"/></g>'
+		"Hamburguesa":path='<rect x="6" y="31" width="52" height="17" rx="8" fill="#995241"/><path fill="#ffc060" d="M6 27C6 1 58 1 58 27ZM7 45H57Q57 56 47 56H17Q7 56 7 45Z"/><path fill="#86bb61" d="M5 28H59L53 37L43 32L27 40L14 33L6 36Z"/>'
+		"Carne":path='<ellipse cx="32" cy="34" rx="27" ry="16" fill="#ee8275"/><ellipse cx="23" cy="31" rx="8" ry="6" fill="#fff1db"/>'
+		"Fideos","Ensalada":path='<path fill="#ffcd51" d="M10 32Q10 11 22 18Q29 1 39 16Q54 9 54 32Z"/><path d="M17 31Q25 6 31 31Q39 3 46 31"/><path fill="#6ec4ba" d="M3 30H61Q54 56 32 56Q10 56 3 30Z"/>'
+		"Panqueques":path='<g fill="#ffbf5e"><ellipse cx="32" cy="43" rx="27" ry="12"/><ellipse cx="32" cy="33" rx="27" ry="12"/><ellipse cx="32" cy="23" rx="27" ry="12"/></g><rect x="22" y="17" width="18" height="10" fill="#ffef98"/>'
 		"Pera":path='<path d="M33 18Q31 10 38 4M32 14Q16 14 16 5Q28 4 32 14" fill="#569851"/><path d="M21 24Q23 13 32 14Q42 15 43 26C47 36 60 41 50 54C42 64 19 62 13 53C4 40 19 36 21 24Z"/>'
 		"Vestido":path='<path d="M20 5Q32 17 44 5L54 18L44 23L40 19L56 54Q32 65 8 54L24 19L20 23L10 18Z"/><path d="M21 28H43"/>'
 		"Buzo","Original":path='<path d="M20 9Q32 20 44 9L60 19L53 34L46 30V55H18V30L11 34L4 19Z"/>'
@@ -362,7 +394,7 @@ func interact(k):
 		"Consola":games.console()
 		"Fútbol","Básquet":games.court(k)
 		"Horno":
-			if afternoon.d.recipe=="Pizza de Mora" and afternoon.d.wait<=0:g.house.prepare()
+			if afternoon.d.recipe in ["Pizza de Mora","Hamburguesa","Fideos","Licuado"] and afternoon.d.wait<=0:g.house.prepare()
 			else:afternoon.book()
 		"Lavadora","Tendedero":afternoon.wash_menu()
 		"Carritos":state.cart=true;g.say("¡A llenar el carrito! Tocá una góndola")
@@ -381,18 +413,27 @@ func interact(k):
 			g.say({"Sol":"Sol · ¡Bailemos!","Leo":"Leo · ¿Conocés a Coco?","Nina":"Nina · La caja está al lado de la entrada","Fuente":"¡Pedí un deseo!"}[k])
 		"Tabla","Batidora":
 			if g.held=="Pera":return false
-			if afternoon.d.recipe=="Pizza de Mora" and afternoon.d.wait<=0:g.house.prepare()
+			if afternoon.d.recipe in ["Pizza de Mora","Hamburguesa","Fideos","Licuado"] and afternoon.d.wait<=0:g.house.prepare()
+			elif not state.mix and state.plate=="guardado":afternoon.book()
 			else:kitchen()
 		"Comedor":
-			if state.plate=="servido":eat()
+			if g.house.microwave!=0:g.say("Tocá el microondas")
+			elif state.plate=="servido":eat()
 			elif state.plate=="sucio":g.say("Tocá la bacha para lavar")
 			else:return false
 		"Bacha":
 			if state.plate!="sucio":return false
-			state.plate="limpio"
-			g.rooms.flow=3.
-			g.sound.play("lluvia")
-			g.say("¡Limpio! Tocá la heladera para guardar")
+			state.sink+=1
+			match state.sink:
+				1:g.say("Tocá la pileta para abrir el agua")
+				2:g.sound.play("lluvia");g.say("Otra vez para frotar")
+				3:g.say("Tocá para enjuagar")
+				4:g.say("Tocá para cerrar y escurrir")
+				5:
+					g.rooms.flow=0.
+					state.plate="limpio"
+					state.sink=0
+					g.say("¡Limpio! Tocá la heladera para guardar")
 			refresh()
 		_:return false
 	return true
@@ -442,7 +483,10 @@ func department(k):
 	panel(k+"  ·  Carrito "+str(state.basket.size()))
 	var r=row(1)
 	g.sheet.set_meta("sector",k)
-	for s in c.SECTORES[k]:card(r,s,add.bind(k,s))
+	for i in c.SECTORES[k].size():
+		var s=c.SECTORES[k][i]
+		if i==4:r=row(2)
+		card(r,s,add.bind(k,s))
 	var a=row(3)
 	if state.basket.size():
 		btn(a,"Quitar último",undo.bind(k))
@@ -559,12 +603,6 @@ func backpack():
 		if category=="Todo" or group==category:counts[s]=counts.get(s,0)+1
 	page=clampi(page,0,maxi(0,ceili(counts.size()/8.)-1))
 	panel("Mochila de Mora   ·   "+str(state.bag.size()),"361e51ad")
-	var cover=g.sheet.get_child(0)
-	var style=g.skin("9c66b9")
-	style.set_corner_radius_all(76)
-	style.set_border_width_all(6)
-	style.border_color=Color("ffe2f7")
-	cover.add_theme_stylebox_override("panel",style)
 	var bar=row(0)
 	for k in ["Todo","Comida","Ropa","Otros"]:
 		var tab=btn(bar,k,filter_bag.bind(k),"ffdb83" if category==k else "ffeaf9")
@@ -608,12 +646,17 @@ func inventory(k,p):
 		page=p
 		backpack()
 		return
-	var a=state.stock.filter(func(s):return dest(s)==k)
+	var all=state.stock.filter(func(s):return dest(s)==k)
+	var a=[]
+	for food in all:
+		if food not in a:a.append(food)
 	page=clampi(p,0,maxi(0,ceili(a.size()/8.)-1))
-	panel(k+"  ·  "+str(a.size())+("   ·   Tocá para retirar" if k!="Mochila" else "   ·   Elegí un objeto"))
+	panel(k+"  ·  "+str(all.size())+("   ·   Tocá para retirar" if k!="Mochila" else "   ·   Elegí un objeto"))
 	for j in 2:
 		var r=row(j)
-		for s in a.slice(page*8+j*4,page*8+j*4+4):card(r,s,select.bind(s))
+		for s in a.slice(page*8+j*4,page*8+j*4+4):
+			card(r,s,select.bind(s))
+			r.get_child(-1).text+=" ×"+str(all.count(s))
 	var bar=row(2)
 	if page>0:btn(bar,"‹",inventory.bind(k,page-1))
 	if k=="Heladera":
@@ -631,6 +674,8 @@ func inventory(k,p):
 	btn(end,"Cerrar",close,"b7f0d9")
 func store_dish():
 	state.plate="guardado"
+	refresh()
+	g.save()
 	close()
 	g.say("¡Plato en la alacena!")
 func umbrella():
@@ -646,6 +691,7 @@ func select(s):
 	if place!="Mochila":
 		state.stock.erase(s)
 		state.bag.append(s)
+		g.save()
 		inventory(place,page)
 		return
 	panel(s)
@@ -684,6 +730,7 @@ func kitchen(p=0):
 	if foods.size()>(p+1)*8:btn(a,"›",kitchen.bind(p+1))
 	if state.mix.size()==2:btn(a,"Cocinar",start_cook,"ffcc80")
 	if state.mix.size():btn(a,"Devolver",cancel_mix)
+	btn(row(3),"Recetario",afternoon.book)
 	btn(row(4),"Cerrar",close)
 func ingredient(s):
 	if state.mix.size()<2:
@@ -713,7 +760,14 @@ func serve():
 	g.say("¡A la mesa! Tocá el comedor")
 	g.save()
 func refresh():
-	tray.visible=state.plate in ["servido","sucio"]
+	tray.rotation.y=0
+	tray.visible=state.plate!="guardado"
+	if state.plate!="sucio":state.sink=0
+	var target=rack if state.plate=="limpio" else (g.home.items.Bacha if state.sink else g.home.items.Comedor)
+	if tray.get_parent()!=target:tray.reparent(target,false)
+	tray.position=Vector3(0,.35,0) if target==rack else Vector3(0,1.16 if state.sink else 1.01,0)
+	tray.rotation.z=1.32 if target==rack else 0.
+	tray.scale=Vector3.ONE*(.73 if target==rack or state.sink else 1.)
 	for n in dish.get_children():n.free()
 	if state.plate=="servido" and state.meal==["Pizza de Mora","Pizza de Mora"]:
 		for j in 4:
@@ -724,7 +778,7 @@ func refresh():
 			g.home.pod(slice_node,.18,.08,.18,.13,.03,.13,"c94238")
 	elif state.plate=="servido" and state.meal.size()==2:
 		for j in 4:c.fruit(dish,state.meal[j%2],.19*cos(j*PI/2),0,.18*sin(j*PI/2),.71)
-	if state.plate=="sucio":
+	if state.plate=="sucio" and state.sink<4:
 		for j in 6:g.home.pod(dish,.24*cos(j),.015,.24*sin(j),.085,.025,.093,"b36c40")
 func eat():
 	g.mora.pose("Sentarse",4.)
@@ -732,6 +786,10 @@ func eat():
 	g.mora.position=Vector3(21.75,.59,2.36)
 	eating=4.
 func tick(dt):
+	if state.sink>=2:
+		g.rooms.flow=.16
+		g.rooms.water.scale.x=.061+.012*sin(g.time*17)
+	sponge.position=Vector3(.23*sin(g.time*7),1.27,.13*cos(g.time*5)) if state.sink==3 else Vector3(.73,1.17,.15)
 	c.tick(dt,self)
 	afternoon.tick(dt)
 	games.tick(dt)
@@ -758,7 +816,12 @@ func tick(dt):
 			g.next_cat=g.time+2.
 			g.luma.rotation.y=PI
 	meters[0].get_parent().get_parent().visible=pause_button.visible and g.world.care
-	for i in 3:meters[i].value=[g.world.energy,g.world.food,g.world.fun][i]*100
+	for i in 3:
+		var level=[g.world.energy,g.world.food,g.world.fun][i]
+		meters[i].value=move_toward(meters[i].value,level*100,dt*99)
+		var badge=meters[i].get_parent().get_child(0)
+		badge.rotation=.1*sin(g.time*4+i) if level<.3 else 0.
+		badge.scale=Vector2.ONE*(1.+(.12 if level<.3 else .027)*sin(g.time*3+i))
 	if old_count!=state.basket.size():
 		old_count=state.basket.size()
 		for n in cart_goods.get_children():n.free()

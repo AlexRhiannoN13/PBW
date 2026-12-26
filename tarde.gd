@@ -1,18 +1,20 @@
 extends RefCounted
 const RECIPES={
-	"Pizza de Mora":[["Harina","Huevo","Sal","Levadura","Agua","Aceite","Tomate","Queso"],["Mezclar","Amasar","Dejar levar","Estirar","Salsa y queso","Hornear","Cortar y servir"]],
+	"Pizza de Mora":[["Harina","Huevo","Sal","Levadura","Agua","Aceite","Tomate","Queso"],["Harina","Agua y levadura","Sal, aceite y huevo","Mezclar","Amasar","Dejar levar","Estirar","Salsa","Queso","A la bandeja","Abrir horno","Meter pizza","Cerrar horno","Hornear","Retirar","Cortar y servir"]],
 	"Panqueques":[["Harina","Huevo","Leche"],["Batir","A la sartén","Dar vuelta","Servir"]],
 	"Ensalada":[["Pera","Banana","Frutilla"],["Lavar","Cortar","Mezclar","Servir"]],
-	"Licuado":[["Banana","Leche"],["Pelar","Licuar","Servir"]],
+	"Licuado":[["Banana","Leche"],["Abrir tapa","Banana","Leche","Cerrar tapa","Licuar","Servir"]],
 	"Helado":[["Leche","Frutilla"],["Batir","Congelar","Servir"]],
-	"Fideos":[["Harina","Huevo","Agua"],["Amasar","Cortar","Hervir","Servir"]]}
-const TIMES={"Dejar levar":9,"Hornear":12,"Congelar":8,"Hervir":7,"A la sartén":5}
+	"Hamburguesa":[["Pan","Carne","Queso","Tomate"],["Cortar tomate","A la plancha","Dorar","Armar el pan","Queso","Tomate y salsa","Servir"]],
+	"Fideos":[["Harina","Huevo","Agua","Tomate"],["Amasar","Cortar","Llenar olla","Hervir","Agregar fideos","Cocer","Escurrir","Salsa","Servir"]]}
+const TIMES={"Licuar":4,"Dorar":6,"Cocer":7,"Dejar levar":9,"Hornear":12,"Congelar":8,"Hervir":7,"A la sartén":5}
 var v
 var g
-var d={"due":false,"recipe":"","last":"","stage":0,"wait":0.,"wash":"","garment":"","left":0.,"cat":"Luma","friend":"Coco","races":0,"Loro":"Pipo","Tortuga":"Menta","hasLoro":false,"hasTortuga":false,"goals":0,"baskets":0}
+var d={"schema":2,"over":0.,"reserved":[],"due":false,"recipe":"","last":"","stage":0,"wait":0.,"wash":"","garment":"","left":0.,"cat":"Luma","friend":"Coco","races":0,"Loro":"Pipo","Tortuga":"Menta","hasLoro":false,"hasTortuga":false,"goals":0,"baskets":0}
 var drum
 var laundry
 var oven
+var hatch
 var heat
 var label
 var scanner
@@ -33,9 +35,17 @@ func setup(owner):
 	for i in [-1,1]:c.b(laundry,i*.24,.97,0,.06,.17,.09,"ffb64e")
 	oven=c.prop("Horno",23.38,-.95,1.1,1.)
 	oven.rotation.y=-PI/2
-	c.b(oven,0,.65,0,1.36,1.3,1.05,"47506b")
-	heat=c.b(oven,0,.53,.54,1.14,.72,.06,"f38b44")
-	c.b(oven,0,.95,.61,1.16,.07,.1,"f4d7bc")
+	c.b(oven,0,.65,-.45,1.36,1.3,.14,"47506b")
+	for s in [-1,1]:
+		c.b(oven,s*.625,.65,0,.11,1.3,1.05,"47506b")
+		c.b(oven,0,.65+s*.53,0,1.18,.24,1.05,"47506b")
+	heat=c.b(oven,0,.53,-.36,1.14,.72,.06,"f38b44")
+	hatch=c.node(oven,0,.19,.55)
+	var glass=c.b(hatch,0,.41,0,1.17,.82,.06,"8cbfda")
+	var mat=c.h.paint("8cbfda48",.14)
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.material_override=mat
+	c.b(hatch,0,.78,.09,1.16,.07,.1,"f4d7bc")
 	for i in 4:c.e(oven,-.45+.3*i,1.15,.56,.15,.15,.09,"fff1d6")
 	scanner=c.b(c.h.items.Caja,0,1.122,0,.19,.015,1.14,"ffdb74")
 	scanner.hide()
@@ -58,6 +68,12 @@ func restore(save):
 		var x=save.get(k)
 		if typeof(x)==typeof(d[k]):d[k]=x
 		elif d[k] is int and x is float:d[k]=int(x)
+	if not save.has("schema"):
+		if d.recipe=="Pizza de Mora":d.stage=[3,4,5,6,7,10,14][clampi(d.stage,0,6)]
+		if d.recipe=="Licuado":d.stage=[0,3,5][clampi(d.stage,0,2)]
+		if d.recipe=="Fideos":
+			d.reserved=["Harina","Huevo","Agua"]
+			d.stage=[0,1,2,4][clampi(d.stage,0,3)]
 	if d.recipe not in RECIPES:d.recipe=""
 	if d.recipe=="":d.wait=0.
 	if d.recipe!="":d.stage=clampi(d.stage,0,RECIPES[d.recipe][1].size()-1)
@@ -92,14 +108,18 @@ func pay(amount):
 func book():
 	if d.recipe!="":detail(d.recipe);return
 	v.panel("Mini Chef   •   Mi recetario")
-	for i in 3:
+	for i in 4:
 		var r=v.row(i)
 		for name in RECIPES.keys().slice(i*2,i*2+2):
 			var left=missing(name).size()
-			v.btn(r,name+("  ·  faltan "+str(left) if left else "   ✓"),detail.bind(name),"ffe1ac" if left else "9eead6")
-	v.btn(v.row(4),"Cerrar",v.close)
+			var card=v.btn(r,name+("   −"+str(left) if left else "   ✓"),detail.bind(name),"ffdfae" if left else "9eead6")
+			card.icon=v.icon(name)
+			card.custom_minimum_size=Vector2(347,78)
+	var footer=v.row(4)
+	v.btn(footer,"Mezcla libre",v.kitchen)
+	v.btn(footer,"Cerrar",v.close)
 func missing(name):
-	var stock=v.state.stock.duplicate()
+	var stock=v.state.stock+v.state.bag
 	var out=[]
 	for s in RECIPES[name][0]:
 		if s in stock:stock.erase(s)
@@ -121,6 +141,8 @@ func detail(name):
 		v.btn(v.row(3),"Cancelar y devolver",cancel)
 	elif not left and v.state.plate=="guardado" and not v.state.mix.size() and g.rooms.room=="Cocina" and g.mora.position.z<3.25:
 		v.btn(v.row(2),"Preparar",start.bind(name),"ffcf7f")
+	elif v.state.plate=="limpio":v.btn(v.row(2),"Guardar plato",v.store_dish)
+	elif v.state.plate!="guardado" or v.state.mix:v.btn(v.row(2),"Terminar lo anterior",v.kitchen)
 	elif left:v.btn(v.row(2),"Ir al súper",v.go.bind("Súper"))
 	else:v.btn(v.row(2),"Ir a la cocina",v.go.bind("Cocina"))
 	var r=v.row(4)
@@ -131,19 +153,29 @@ func locate(s):
 		if s in v.c.SECTORES[k]:g.say(s+"   •   "+k)
 func start(name):
 	if d.recipe!="" or missing(name).size() or v.state.mix.size() or v.state.plate!="guardado":return
-	for s in RECIPES[name][0]:v.state.stock.erase(s)
+	d.reserved=RECIPES[name][0].duplicate()
+	d.over=0.
+	for s in d.reserved:
+		if s in v.state.stock:v.state.stock.erase(s)
+		else:v.state.bag.erase(s)
 	d.recipe=name
 	d.stage=0
 	g.save()
 	detail(name)
 func cancel():
 	if d.recipe=="":return
-	v.state.stock.append_array(RECIPES[d.recipe][0])
+	if d.over<20:v.state.stock.append_array(d.reserved if d.reserved else RECIPES[d.recipe][0])
+	d.reserved=[]
+	d.over=0.
 	d.recipe=""
 	d.wait=0.
 	v.close()
 func advance():
 	if d.recipe=="" or d.wait>0:return
+	if d.over>=20:
+		cancel()
+		g.say("Se tostó demasiado. ¡Probemos otra vez!")
+		return
 	var steps=RECIPES[d.recipe][1]
 	d.wait=float(TIMES.get(steps[d.stage],0))
 	d.stage+=1
@@ -174,7 +206,9 @@ func wash_menu():
 	elif d.left>0:v.btn(v.row(1),str(ceili(d.left))+" segundos   ·   Actualizar",wash_menu)
 	else:v.btn(v.row(1),{"Lista":"Jabón e iniciar","Húmeda":"Colgar afuera","Seca":"Guardar en placard"}.get(d.wash,"Seguir"),cycle)
 	if d.wash!="":v.btn(v.row(3),"Devolver al placard",finish)
-	v.btn(v.row(4),"Cerrar",v.close)
+	var footer=v.row(4)
+	v.btn(footer,"Mezcla libre",v.kitchen)
+	v.btn(footer,"Cerrar",v.close)
 func quick():
 	v.close()
 	g.world.interact("Lavadora")
@@ -199,7 +233,13 @@ func finish():
 	v.close()
 func tick(dt):
 	scanner.visible=v.scanning and absf(v.c.checkout.position.x)<.39
-	heat.visible=d.stage==6 and d.wait>0 and d.recipe=="Pizza de Mora"
+	var pizza=d.recipe=="Pizza de Mora"
+	heat.visible=pizza and d.stage==14 and d.wait>0
+	hatch.rotation.x=move_toward(hatch.rotation.x,1.47 if pizza and d.stage in [11,12,15] else 0.,dt*3.)
+	if pizza and d.stage==14 and d.wait<=0:
+		var was=d.over
+		d.over+=dt
+		if was<20 and d.over>=20:g.say("¡Uy, se tostó! Tocá el horno para retirar")
 	laundry.visible=d.wash in ["Secando","Seca"]
 	if laundry.visible and laundry.get_child_count()==2:v.c.fruit(laundry,d.garment,0,0,0,2.4)
 	if not laundry.visible and laundry.get_child_count()>2:laundry.get_child(2).free()
