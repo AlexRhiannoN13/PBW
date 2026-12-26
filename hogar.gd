@@ -560,9 +560,7 @@ func use(k):
 	if k=="Caballete":g.draw_panel();return true
 	if k=="Cine":
 		m.rotation.y=PI
-		g.cinema.channel=0 if g.cinema.channel==6 else maxi(2,g.cinema.channel+1)
-		g.cinema.last=-1.
-		g.cinema.tick(g)
+		g.set_program(0 if g.cinema.channel==6 else maxi(2,g.cinema.channel+1),true)
 		return true
 	if k=="Oso":
 		var toy=stations[k]
@@ -745,6 +743,8 @@ func cancel():
 func save_into(data):
 	data["piso"]=upper
 	data["cine"]=g.cinema.channel
+	data["cine_luz"]=g.cinema.leds
+	data["cine_volumen"]=g.cinema.volume
 	data["manta"]=bed_color
 	if on_steps:data["escalon"]=true
 	elif climbing:data.mora=g.vec(goals.Bajar if upper else FOOT)
@@ -752,6 +752,9 @@ func save_into(data):
 
 func restore(data):
 	g.cinema.channel=clampi(int(data.get("cine",0)),0,6)
+	g.cinema.leds=data.get("cine_luz",true)==true
+	var volume=data.get("cine_volumen",.5)
+	g.cinema.volume=clampf(volume,0.,1.) if volume is float or volume is int else .5
 	upper=data.get("piso",false)==true
 	on_steps=data.get("escalon",false)==true
 	if on_steps:g.mora.position.y=.055+Y*clampf((15.41-g.mora.position.x)/5.16,0.,1.)

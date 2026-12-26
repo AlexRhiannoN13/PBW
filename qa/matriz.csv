@@ -440,9 +440,9 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 25.10,Living,Lectura,Pendiente,—,No ejecutada,Sin evaluar,—
 25.11,Living,Actividades compartidas,Pendiente,—,No ejecutada,Sin evaluar,—
 25.12,Living,TV simultánea a otras tareas,Pendiente,—,No ejecutada,Sin evaluar,—
-25.13,Living,Independencia al encender,Pendiente,—,No ejecutada,Sin evaluar,—
-25.14,Living,Al apagar,Pendiente,—,No ejecutada,Sin evaluar,—
-25.15,Living,Al cambiar canal,Pendiente,—,No ejecutada,Sin evaluar,—
+25.13,Living,Independencia al encender,Prueba automatizada,canal.gd + casa.gd + hogar.gd,televisores_test.gd Godot 4.5.1,OK sin pantalla,qa/evidencia/tv.log
+25.14,Living,Al apagar,Prueba automatizada,canal.gd + casa.gd + hogar.gd,televisores_test.gd Godot 4.5.1,OK sin pantalla,qa/evidencia/tv.log
+25.15,Living,Al cambiar canal,Prueba automatizada,canal.gd + casa.gd + hogar.gd,televisores_test.gd Godot 4.5.1,OK sin pantalla,qa/evidencia/tv.log
 26.01,Playroom,Ampliación,Pendiente,—,No ejecutada,Sin evaluar,—
 26.02,Playroom,Consola,Pendiente,—,No ejecutada,Sin evaluar,—
 26.03,Playroom,Controles,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -820,7 +820,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.19,QA,Espejo gimnasio,Pendiente,—,No ejecutada,Sin evaluar,—
 45.20,QA,Espacio,Pendiente,—,No ejecutada,Sin evaluar,—
 45.21,QA,Rodear obstáculos,Pendiente,—,No ejecutada,Sin evaluar,—
-45.22,QA,TV independientes,Pendiente,—,No ejecutada,Sin evaluar,—
+45.22,QA,TV independientes,Prueba automatizada,canal.gd + casa.gd + hogar.gd,televisores_test.gd Godot 4.5.1,OK sin pantalla,qa/evidencia/tv.log
 45.23,QA,Menús cortados,Pendiente,—,No ejecutada,Sin evaluar,—
 45.24,QA,Dibujo,Pendiente,—,No ejecutada,Sin evaluar,—
 45.25,QA,Cocina completa,Pendiente,—,No ejecutada,Sin evaluar,—

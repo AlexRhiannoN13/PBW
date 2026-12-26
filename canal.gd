@@ -14,11 +14,20 @@ var leds=true
 var last=-1.
 var beat=-1
 var upstairs=false
+var light
 func install(g,second=false):
 	upstairs=second
 	viewport=SubViewport.new()
 	viewport.disable_3d=true
 	var panel=g.house.screen if upstairs else g.rooms.screen
+	if upstairs:
+		light=OmniLight3D.new()
+		panel.add_child(light)
+		light.position.z=.42
+		light.omni_range=2.8
+		light.light_energy=1.4
+		light.hide()
+	else:light=g.rooms.backlight
 	panel.mesh=QuadMesh.new()
 	panel.mesh.size=Vector2(2.94,1.67) if upstairs else Vector2(3.28,1.96)
 	panel.scale=Vector3.ONE
@@ -40,7 +49,8 @@ func tick(g):
 	recipe=d.recipe if d.recipe!="" else (d.last if d.last!="" else "Helado")
 	if not upstairs:
 		channel=g.rooms.channel
-		g.rooms.backlight.visible=leds and channel!=0
+	light.visible=leds and channel!=0
+	audio.volume_db=linear_to_db(volume*g.fx*.29+.00001)
 	var panel=g.house.screen if upstairs else g.rooms.screen
 	if channel<2:
 		if upstairs:panel.material_override=g.home.paint("373650")
@@ -54,12 +64,11 @@ func tick(g):
 	score=g.count
 	night=g.hour>19 or g.hour<6
 	rain=g.rain
-	if not upstairs:g.rooms.backlight.light_color=Color.from_hsv(fmod(.07*t+.14*channel,1.),.61,1.)
+	light.light_color=Color.from_hsv(fmod(.07*t+.14*channel,1.),.61,1.)
 	if int(t/3.)!=beat:
 		beat=int(t/3.)
 		if volume>0:
 			audio.stream=g.sound.bank[["gato","lluvia","clic","madera","paso"][channel-2]]
-			audio.volume_db=linear_to_db(volume*g.fx*.29+.00001)
 			if channel!=3:audio.play()
 	queue_redraw()
 	viewport.render_target_update_mode=SubViewport.UPDATE_ONCE

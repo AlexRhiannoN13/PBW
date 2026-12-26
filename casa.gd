@@ -776,9 +776,20 @@ func autofocus():
 	yaw=-.09
 	pitch=.51
 	radius=10.4
+func set_program(number, upstairs=house.upper):
+	if upstairs:
+		cinema.channel=number
+		cinema.last=-1.
+		cinema.tick(self)
+	else:
+		rooms.channel=number
+		rooms.update_tv()
+		channel.last=-1.
+		channel.tick(self)
+
 func act(k):
 	if house.climbing or house.on_steps:return
-	if house.upper and k in ["Dormir","Dormitorio","Cocina","Living","Baño","Jardín","Pileta","Heladería","Ropa","Luma","Manos","TV"]:
+	if house.upper and k in ["Dormir","Dormitorio","Cocina","Living","Baño","Jardín","Pileta","Heladería","Ropa","Luma","Manos"]:
 		house.travel(k)
 		return
 	tray.hide()
@@ -799,14 +810,20 @@ func act(k):
 		"Decorar":furniture.catalog()
 		"Ventanas":garden=not garden
 		"Nieve":world.mode=1-world.mode;rain=false
-		"TV":options("Mora TV",["Canales","Con Luma","Mi arte","Luces","Volumen","Apagar"])
+		"TV":
+			if house.upper:options("TV del playroom",["Canales","Luces","Volumen","Apagar"])
+			else:options("Mora TV",["Canales","Con Luma","Mi arte","Luces","Volumen","Apagar"])
 		"Canales":options("Elegí un programa",["Luma TV","El tiempo","Mini Chef","Galería","Noticias"])
 		"Luma TV","El tiempo","Mini Chef","Galería","Noticias":
-			rooms.channel=2+["Luma TV","El tiempo","Mini Chef","Galería","Noticias"].find(k)
-			rooms.update_tv()
-			if rooms.room!="Living":rooms.switch_to("Living")
-		"Luces":channel.leds=not channel.leds
-		"Volumen":channel.volume=fmod(channel.volume+.25,1.25);say("TV %d %%"%int(channel.volume*100))
+			set_program(2+["Luma TV","El tiempo","Mini Chef","Galería","Noticias"].find(k))
+			if not house.upper and rooms.room!="Living":rooms.switch_to("Living")
+		"Luces","Volumen":
+			var receiver=cinema if house.upper else channel
+			if k=="Luces":receiver.leds=not receiver.leds
+			else:
+				receiver.volume=fmod(receiver.volume+.25,1.25)
+				say("TV %d %%"%int(receiver.volume*100))
+			receiver.tick(self)
 		"Inicio":
 			opening.hide()
 			hud.show()
@@ -876,8 +893,7 @@ func act(k):
 			if held=="Pera" and rooms.stage==2:rooms.stage=3;rooms.show_food();say("¡A merendar!")
 		"Batidora":tapped(k,Vector2.ZERO)
 		"Apagar","Mi arte","Cielo":
-			rooms.channel=["Apagar","Mi arte","Cielo"].find(k)
-			rooms.update_tv()
+			set_program(["Apagar","Mi arte","Cielo"].find(k))
 		"Ambiente":rooms.backlight.light_color=Color(palette[randi()%5])
 		"Fondo":ambient=fmod(floor(ambient*4)+1,5)/4;say("Ambiente %d %%"%int(ambient*100))
 		"Ropa":
