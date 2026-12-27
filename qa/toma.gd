@@ -706,3 +706,35 @@ func personajes():
 	g.mora.position=Vector3(-20,.055,17.4)
 	look(-18.,1.,22.8,10.5,.3,PI)
 	steps(1)
+func hud_casa():
+	g.house.upper=false
+	g.hour=11.
+	g.hud.show()
+	g.mora.position=Vector3(9.,.055,.6)
+	g.autofocus()
+	steps(40)
+func rueda():
+	hud_casa()
+	g.rueda.abrir()
+	steps(50)
+func mora_frente():
+	hud_casa()
+	g.hud.hide()
+	g.mora.rotation.y=0.
+	g.mora.gesture=-1
+	g.mora.rest_time=99.
+	look(g.mora.position.x,.85,g.mora.position.z,3.6,.12,.35)
+	steps(1)
+func mora_espalda():
+	mora_frente()
+	look(g.mora.position.x,.85,g.mora.position.z,3.6,.2,PI-.5)
+	steps(1)
+func mora_vestido():
+	mora_frente()
+	g.look.build_outfit(g.mora,{"kind":1,"primary":1,"trim":2,"bow":true,"glasses":true,"printed":false,"boots":false})
+	look(g.mora.position.x,.85,g.mora.position.z,3.6,.12,-.5)
+	steps(1)
+func sofa():
+	hud_casa()
+	g.rueda.sofa()
+	steps(5)

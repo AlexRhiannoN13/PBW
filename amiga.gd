@@ -1,5 +1,6 @@
 extends Node3D
 const Bounds=preload("res://limites.gd")
+const Modelo=preload("res://mora.gd")
 var body
 var head
 var eyes
@@ -29,6 +30,7 @@ func setup(home,is_cat,p):
 	model.reparent(self,false)
 	model.transform=Transform3D.IDENTITY
 	body=model.get_node("Cadera")
+	if not is_cat:Modelo.armar(body)
 	base=body.position
 	head=body.get_node("Cabeza")
 	eyes=head.get_node("Ojos")
@@ -117,6 +119,7 @@ func dress(index,bow):
 	var tint=["ffffff","88fff8","cba1ff","ffda70","86baff"][index]
 	hat.visible=bow
 	skirt.visible=index!=0
+	Modelo.ropa(body,index)
 	skirt.material_override=room.paint(tint)
 	cloth.material_override=room.paint(["ffeaff","69cfbd","ad8be4","f7bc54","699ee6"][index]) if index else limbs[0].material_override
 
@@ -126,6 +129,16 @@ var gesture_time=0.
 var rest_time=4.
 func live(dt,t,occupied):
 	var game=get_parent()
+	if not cat and game and game.get("rueda") and game.rueda.saludo>0.:
+		# Presentación de la rueda: brazos abiertos y un saludo.
+		var u=game.rueda.saludo
+		for i in 2:
+			limbs[i].rotation.z=(1 if i else -1)*lerpf(0.,1.05+(.55*maxf(0.,sin(t*1.3))*(1.+.35*sin(t*9.)) if i else 0.),u)
+			limbs[i].rotation.x=-.42*u
+		head.rotation.z=.09*sin(t*1.6)
+		head.rotation.x=-.05
+		gesture=-1
+		return
 	var chef=game.get("chef") if game else null
 	if chef!=null and chef.active() and not chef.low():
 		# Mientras se cocina o se limpia, las manos trabajan.
@@ -225,7 +238,7 @@ func tick(dt,t,held):
 	if sleep and not cat:
 		body.rotation.x=-PI/2
 		body.position=Vector3(0,.32+.013*sin(t*3),0)
-	if sit:body.position.y-=.23
+	if sit:body.position.y-=.23 if cat else .23+Modelo.ALTO
 	if state=="Saltar":body.position.y+=.62*sin(PI*timer/.64)
 	if state=="Mimos":body.position.y+=.11*abs(sin(timer*7))
 	for i in 4:

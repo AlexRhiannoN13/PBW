@@ -276,3 +276,11 @@ Texto completo:
 ### Forma de trabajo que quiere Alex más adelante
 
 Dirección artística (Alex diseña personajes, casas, comercios, ropa) → modelos 3D con Meshy o Tripo → biblioteca de recursos reutilizable en carpetas → integración y desarrollo → pruebas. «Este método vamos a empezar a implementar, por ahora terminá todo lo que tenés pendiente».
+
+### Diseños oficiales que mandó Alex (27/12)
+
+- Las nueve láminas: «Exactamente esas imágenes vamos a tener de referencia para el restyling de diseños». «Sepáralas de forma individual los cuadros, los diseños guardá en forma limpia con fondo gris para que resalte, para después implementar los que son en 2D más fácil y los personajes y demás los hacés 3D».
+- La rueda con Mora en el centro (lámina 4): «Amo este diseño de Mora, ese menú y esos botones alrededor, eso lo quiero igual, es hora de implementar el diseño avanzado».
+- `disenos/3d/casas/vecinos`: cinco casas «para que las renderices en 3D y las implementes de forma aleatoria a los vecinos».
+- `disenos/3d/negocios`: cafetería, súper, veterinaria y heladería.
+- `disenos/3d/casas/mora`: cuatro diseños «para implementar en la casa de Mora» (dos de frente, uno de atrás con pileta y galería, uno en esquina).

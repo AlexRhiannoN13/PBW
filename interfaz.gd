@@ -1,5 +1,6 @@
 extends RefCounted
 # Aspecto común de todos los menús y del tablero principal.
+const Arte=preload("res://arte.gd")
 const LILA="8a63d2"
 const TINTA="4c2b69"
 var g
@@ -70,12 +71,15 @@ func round_button(parent,k,fn,c,box=92):
 	var b=g.button(parent,k,fn,c)
 	b.text=""
 	b.tooltip_text=k
+	var drawn=Arte.icono(k)
+	if drawn:b.icon=drawn
+	for mode in ["normal","hover","pressed","focus"]:b.add_theme_stylebox_override(mode,Arte.azulejo(g,"ffdaa9" if mode=="pressed" else ("e4dcff" if k!="Cerrar" and k!="Listo" else c)))
 	b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	b.add_theme_constant_override("icon_max_width",int(box*.62))
+	b.add_theme_constant_override("icon_max_width",int(box*.78))
 	b.custom_minimum_size=Vector2(box,box)
 	for mode in ["normal","hover","pressed","focus"]:
 		var s=b.get_theme_stylebox(mode)
-		s.set_corner_radius_all(int(box*.5))
+		s.set_corner_radius_all(int(box*.29))
 		s.content_margin_left=6
 		s.content_margin_right=6
 	return b
@@ -148,7 +152,7 @@ func layout():
 	var box=92 if wide else 116
 	for b in side.get_children():
 		b.custom_minimum_size=Vector2(box,box)
-		b.add_theme_constant_override("icon_max_width",int(box*.62))
+		b.add_theme_constant_override("icon_max_width",int(box*.76))
 	var width=side.columns*box+(side.columns-1)*12
 	var left=not g.pad.left
 	side.position=Vector2(26 if left else g.hud.size.x-width-26,118 if not left or not wide else 232)

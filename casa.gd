@@ -382,6 +382,8 @@ func _process(dt):
 	decor.root.show()
 	for lamp_node in decor.marks:lamp_node.visible=lamp
 	look.tick(dt)
+	rueda.g=self
+	rueda.tick(dt)
 	dt=minf(dt,.06)
 	time+=dt
 	hour=fmod(hour+dt/48.,24.)

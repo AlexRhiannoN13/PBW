@@ -66,6 +66,59 @@ func techo(x,y,z,w,h,d,c,front="fff0ce"):
 		caja(x+s*w*.25,y+h*.5+.05,z,len_now+.34,.16,d+.5,c,Vector3(0,0,-s*tilt))
 	for j in int(d*1.2):
 		for s in [-1,1]:caja(x+s*w*.25,y+h*.5+.14,z-d*.5+.4+j/1.2,len_now+.3,.05,.07,Color(c).lightened(.16),Vector3(0,0,-s*tilt))
+# Tira redonda que sigue una curva: mechones, enredaderas, arcos, manijas.
+func tira(points,r0,r1,c,flat=1.,seg=8,steps=5):
+	var path=[]
+	var n=points.size()
+	for i in n-1:
+		var a=points[maxi(0,i-1)]
+		var d=points[mini(n-1,i+2)]
+		for j in steps:path.append(points[i].cubic_interpolate(points[i+1],a,d,j/float(steps)))
+	path.append(points[n-1])
+	var start=vert.size()
+	var tint=Color(c)
+	var side=Vector3.RIGHT
+	for i in path.size():
+		var dir=(path[mini(i+1,path.size()-1)]-path[maxi(0,i-1)]).normalized()
+		var up=dir.cross(side)
+		if up.length()<.05:up=dir.cross(Vector3.FORWARD)
+		up=up.normalized()
+		side=up.cross(dir).normalized()
+		var u=i/float(path.size()-1)
+		var r=lerpf(r0,r1,u)*(1. if r1>.012 else sqrt(maxf(0.,1.-u*u)) if r1>0. else 1.)
+		for k in seg:
+			var a=TAU*k/seg
+			var out=side*cos(a)+up*sin(a)*flat
+			vert.append(path[i]+out*r)
+			norm.append((side*cos(a)*flat+up*sin(a)).normalized())
+			col.append(tint)
+	for i in path.size()-1:
+		for k in seg:
+			var a=start+i*seg+k
+			var b=start+i*seg+(k+1)%seg
+			for v in [a,a+seg,b,b,a+seg,b+seg]:idx.append(v)
+	for end in [0,path.size()-1]:
+		var mid=vert.size()
+		vert.append(path[end])
+		norm.append((path[end]-path[1 if end==0 else end-1]).normalized())
+		col.append(tint)
+		for k in seg:
+			var a=start+end*seg+k
+			var b=start+end*seg+(k+1)%seg
+			for v in ([mid,a,b] if end==0 else [mid,b,a]):idx.append(v)
+func estrella(x,y,z,r,c,depth=.04):
+	var ring=[]
+	for i in 10:
+		var a=PI/2+TAU*i/10.
+		ring.append(Vector3(x+cos(a)*r*(1. if i%2==0 else .48),y+sin(a)*r*(1. if i%2==0 else .48),z))
+	var top=Vector3(x,y,z+depth)
+	for i in 10:cara([top,ring[(i+1)%10],ring[i]],c)
+func flor(pos,r,c,heart="ffd257",rot=Vector3.ZERO):
+	var basis=Basis.from_euler(rot)
+	for i in 5:
+		var a=TAU*i/5.
+		pieza("bola",pos+basis*Vector3(cos(a)*r*.62,sin(a)*r*.62,0),Vector3(r*.9,r*.9,r*.36),c,rot)
+	pieza("bola",pos+basis*Vector3(0,0,r*.12),Vector3(r*.55,r*.55,r*.36),heart,rot)
 func malla():
 	var arrays=[]
 	arrays.resize(Mesh.ARRAY_MAX)

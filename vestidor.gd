@@ -1,8 +1,9 @@
 extends RefCounted
+const Modelo=preload("res://mora.gd")
 var g
 var h
 var doors=[]
-var outfit={"kind":0,"primary":0,"trim":2,"bow":false,"glasses":false,"printed":false,"boots":false}
+var outfit={"kind":0,"primary":0,"trim":1,"bow":false,"glasses":false,"printed":false,"boots":false,"pack":true}
 var draft={}
 var favorite={}
 var sets=[{},{},{}]
@@ -62,6 +63,7 @@ func build_outfit(a,d):
 	root.name="Costura"
 	a.body.add_child(root)
 	a.dress(0,d.bow)
+	Modelo.ropa(a.body,int(d.kind),colors[int(d.primary)],d.get("hat",false)==true or d.get("corona",false)==true)
 	var color=colors[int(d.primary)]
 	var trim=colors[int(d.trim)]
 	var kind=int(d.kind)
@@ -156,7 +158,7 @@ func build_outfit(a,d):
 		var leg=a.limbs[i]
 		for n in leg.get_children():
 			if n.has_meta("boot"):n.free()
-		if d.boots:h.pod(leg,0,-.288,.033,.22,.236,.307,trim).set_meta("boot",true)
+		if d.boots:h.pod(leg,0,-.383,.033,.22,.236,.307,trim).set_meta("boot",true)
 
 func preview():
 	build_outfit(g.mora,draft)

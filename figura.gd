@@ -147,7 +147,7 @@ static func armar(parent,k,seed_now=0):
 		m.bola(s*.25,.06,.315,.17,.1,.06,"ff9c93")
 	pelo(m,style,hair,hat)
 	m.bola(0,.12,.39,.08,.07,.07,Color(skin).darkened(.08).to_html(false))
-	for i in 5:m.bola((i-2)*.036,.02+.012*absf(i-2.),.363-.004*absf(i-2.),.045,.03,.03,"a8434f")
+	preload("res://mora.gd").sonrisa(m,func(x,y):return .38*sqrt(maxf(0.,1.-pow(x/.43,2.)-pow((y-.2)/.4,2.))),.075,.045,.85)
 	for s in [-1,1]:m.caja(s*.17,.36,.345,.15,.03,.03,hair,Vector3(0,s*.35,-s*.12))
 	for x in extra:
 		match x:
@@ -182,11 +182,12 @@ static func armar(parent,k,seed_now=0):
 	eyes.position=Vector3(0,.2,0)
 	m=Molde.new()
 	for s in [-1,1]:
-		m.bola(s*.17,0,.325,.17,.21,.08,"ffffff",Vector3(0,s*.35,0))
-		m.bola(s*.165,-.01,.35,.125,.165,.06,["5b3a22","3f6f4a","3a5f8f"][absi(hash(k))%3],Vector3(0,s*.35,0))
-		m.bola(s*.165,-.015,.367,.08,.11,.04,"251a28",Vector3(0,s*.35,0))
+		m.bola(s*.17,0,.325,.19,.24,.08,"ffffff",Vector3(0,s*.35,0))
+		m.bola(s*.165,-.01,.352,.145,.19,.06,["5b3a22","3f6f4a","3a5f8f"][absi(hash(k))%3],Vector3(0,s*.35,0))
+		m.bola(s*.165,-.015,.369,.085,.12,.04,"251a28",Vector3(0,s*.35,0))
 		m.bola(s*.165+.03,.035,.383,.042,.05,.02,"ffffff")
 		m.bola(s*.165-.025,-.045,.383,.022,.026,.02,"ffffff")
+		m.tira([Vector3(s*.08,.075,.375),Vector3(s*.16,.115,.365),Vector3(s*.25,.085,.33),Vector3(s*.285,.1,.3)],.009,.012,"3a2028")
 	m.poner(eyes)
 	if "anteojos" in extra:
 		m=Molde.new()

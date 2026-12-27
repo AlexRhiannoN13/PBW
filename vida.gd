@@ -2,7 +2,7 @@ extends Node
 var games=preload("res://juegos.gd").new()
 const SKIN=["ffbd97","ffe0c6","e39c70","b36f50","824a38","522f29"]
 const HAIR=["6d3829","302338","d78344","f6ce7b","9f65ba","ed709b"]
-const EYES=["402639","347888","427452","815038","52488c","242333"]
+const EYES=["6b4028","347888","427452","815038","52488c","242333"]
 const SEASONS=["Primavera","Verano","Otoño","Invierno"]
 var afternoon=preload("res://tarde.gd").new()
 var sponge
@@ -55,7 +55,7 @@ func setup(game):
 	c.sections.Comedor=h.items.Comedor.global_transform*Vector3(0,.055,-1.95)
 	c.fruit(h.items.Pera,"Pera",0,0,0,1.13)
 	for m in g.mora.body.find_children("*","MeshInstance3D",true,false):
-		if m.name in ["Cara","Peinado","Ojos","Brazo","Brazo2","Pierna","Pierna2"] and m.mesh is ArrayMesh:
+		if m.name in ["Cara","Peinado","Rodete","Ojos","Brazo","Brazo2","Pierna","Pierna2"] and m.mesh is ArrayMesh:
 			faces.append([m,m.mesh])
 	cart_goods=c.node(c.cart,0,.78,0)
 	tray=c.node(h.items.Comedor,0,1.01,0)
@@ -88,26 +88,10 @@ func restore(data):
 	sync_fridge()
 	refresh()
 # El dibujo usa el mismo tono con que se ve Mora en la casa.
-func skin_color():return Color(SKIN[state.skin]).srgb_to_linear().lightened(.12)
-func hair_color():return Color(HAIR[state.hair]).srgb_to_linear().lightened(.1)
+func skin_color():return Color(SKIN[state.skin])
+func hair_color():return Color(HAIR[state.hair])
 func paint():
-	for pair in faces:
-		var m=pair[0]
-		var a=pair[1].surface_get_arrays(0)
-		var colors=a[Mesh.ARRAY_COLOR]
-		if colors==null:continue
-		for i in colors.size():
-			var col=colors[i]
-			var lin=col
-			if m.name=="Peinado":colors[i]=Color(HAIR[state.hair]).srgb_to_linear().darkened(clampf(1.-lin.r/.154,0,.18))
-			elif m.name=="Ojos":
-				if lin.r<.2:colors[i]=Color(EYES[state.eyes]).srgb_to_linear()
-			elif lin.r>.72 and abs(lin.g/lin.r-.52)<.05 and abs(lin.b/lin.r-.31)<.05:
-				colors[i]=Color(SKIN[state.skin]).srgb_to_linear().darkened((1.-lin.r)*.5)
-		a[Mesh.ARRAY_COLOR]=colors
-		var mesh=ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-		m.mesh=mesh
+	for pair in faces:pair[0].mesh=preload("res://mora.gd").pieza(pair[0].name,SKIN[state.skin],HAIR[state.hair],EYES[state.eyes])
 func ui():
 	speaker=g.button(g.hud,"Usar",nearby,"b5f5df")
 	speaker.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
@@ -132,7 +116,7 @@ func ui():
 	var whole=HBoxContainer.new()
 	needs.add_child(whole)
 	var face_art=TextureRect.new()
-	face_art.texture=g.signs.get_icon("Mora")
+	face_art.texture=preload("res://arte.gd").icono("Mora")
 	face_art.custom_minimum_size=Vector2(104,104)
 	face_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	face_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -145,7 +129,7 @@ func ui():
 		var box=HBoxContainer.new()
 		row.add_child(box)
 		var t=TextureRect.new()
-		t.texture=icon(["Sueño","Pera","Juego"][i])
+		t.texture=preload("res://arte.gd").icono(["Sueño","Comida","Juego"][i])
 		t.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size=Vector2(38,36)
@@ -161,7 +145,7 @@ func ui():
 		p.show_percentage=false
 		for key in ["background","fill"]:
 			var style=StyleBoxFlat.new()
-			style.bg_color=Color("5b3a96" if key=="background" else ["c5a5ff","ffbb64","62dfbe"][i])
+			style.bg_color=Color("5b3a96" if key=="background" else ["7fb8f5","8fd86f","f2707f"][i])
 			style.set_corner_radius_all(10)
 			p.add_theme_stylebox_override(key,style)
 		box.add_child(p)

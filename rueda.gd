@@ -19,30 +19,33 @@ func abrir():
 	_abrir("Mora",_de_mora())
 
 func abrir_objetivo(k):
-	if k=="Luma":_abrir("Luma",[["Acariciar",accion.bind("Acariciar"),"ffd0ea"],["Llamar",accion.bind("Llamar"),"fff6eb"],["Jugar",accion.bind("Jugar"),"b6f0c2"]])
+	if k=="Luma":_abrir("Luma",[["Acariciar",accion.bind("Acariciar"),"f07fb4"],["Llamar",accion.bind("Llamar"),"f0a544"],["Jugar",accion.bind("Jugar"),"58c0a0"],["Siesta",accion.bind("Siesta"),"7f9cf0"]])
 	elif k in Acciones.GENTE:g.amigos.meet(k)
 	else:abrir()
 
-# Ocho pétalos: lo rico primero y después una familia de acciones por pétalo.
+# Los ocho pétalos de la lámina oficial, en el mismo orden y color.
 func _de_mora():
-	var lista=[]
-	if g.held=="Pera":lista.append(["Comer",comer_mano,"ffdf9b"])
-	elif g.held in BEBIDAS:lista.append(["Beber",beber_mano,"c9ecff"])
-	var vistas=[]
+	var rico=["Comer y\nbeber",comer_beber,"f0a544"]
+	var tipos=[]
 	for s in comidas():
-		if s in vistas or lista.size()>=2:continue
-		vistas.append(s)
-		lista.append([verbo(s)+"\n"+s,comer_mochila.bind(s),"c9ecff" if verbo(s)=="Beber" else "ffdf9b"])
-	if lista.is_empty():lista.append(["Comer y\nbeber",buscar_comida,"ffdf9b"])
+		if s not in tipos:tipos.append(s)
+	if g.held=="Pera":rico=["Comer",comer_mano,"f0a544"]
+	elif g.held in BEBIDAS:rico=["Beber",beber_mano,"f0a544"]
+	elif tipos.size()==1:rico=[verbo(tipos[0])+"\n"+tipos[0],comer_mochila.bind(tipos[0]),"f0a544"]
+	return [["Interactuar",interactuar,"a873e8"],["Vestir",accion.bind("Ropa"),"7f9cf0"],["Decorar",accion.bind("Decorar"),"74c97c"],["Actividades",actividades,"c87be8"],["Acciones",mas,"a262dc"],["Mascotas",mascotas,"f07fb4"],["Jugar",jugar_solo,"58c0a0"],rico]
+
+func interactuar():
 	var cerca=g.vida.nearest()
-	if lista.size()<2 and cerca!="" and not g.house.upper:lista.append(["Interactuar",tocar.bind(cerca),"c8f0d2"])
-	lista.append(["Vestir",accion.bind("Ropa"),"ffcfe2"])
-	lista.append(["Decorar",accion.bind("Decorar"),"ffd9a8"])
-	lista.append(["Jugar",jugar_solo,"c9ecff"])
-	lista.append(["Mascotas",mascotas,"ffe6a8"])
-	lista.append(["Actividades",actividades,"c8f0d2"])
-	lista.append(["Acciones",mas,"e3d3ff"])
-	return lista
+	if cerca!="" and not g.house.upper:tocar(cerca)
+	else:accion("Amigos")
+
+func comer_beber():
+	var lista=[]
+	for s in comidas():
+		if lista.size()<7 and not lista.any(func(l):return l[0].ends_with("\n"+s)):lista.append([verbo(s)+"\n"+s,comer_mochila.bind(s)])
+	if lista.is_empty():buscar_comida();return
+	lista.append(["Buscar más",buscar_comida])
+	otra("Comer",lista)
 
 func otra(titulo,lista):
 	cerrar()
@@ -74,73 +77,104 @@ func ir(k):
 	cerrar()
 	g.vida.go(k)
 
+const Arte=preload("res://arte.gd")
+const COLORES=["a873e8","7f9cf0","74c97c","c87be8","f07fb4","58c0a0","f0a544"]
+# Con la rueda abierta Mora queda en el centro, de frente, y saluda.
+var saludo=0.
+var antes=[]
+func mirando():return g!=null and g.sheet!=null and g.sheet.has_meta("rueda")
+func encuadrar():
+	if g.vida.first or g.free_cam or g.sitting or g.world.swimming:return false
+	if antes.is_empty():
+		antes=[g.yaw,g.pitch,g.radius,g.follow,g.center]
+		g.mora.path.clear()
+		g.mora.rotation.y=g.yaw
+		if not g.house.upper and g.luma.position.distance_to(g.mora.position)<14. and g.luma.state!="Dormir":
+			g.luma.go(g.mora.position+Vector3(cos(g.yaw),0,-sin(g.yaw))*.95+Vector3(sin(g.yaw),0,cos(g.yaw))*.25,true)
+	return true
+func tick(dt):
+	if g==null:return
+	if mirando() and not antes.is_empty():
+		saludo=minf(1.,saludo+dt*2.6)
+		var u=smoothstep(0.,1.,saludo)
+		var share=.455*minf(g.hud.size.x,g.hud.size.y)/g.hud.size.y
+		g.pitch=lerpf(antes[1],.1,u)
+		g.radius=lerpf(antes[2],1.72/(share*2.*tan(deg_to_rad(g.vida.fov*.5))),u)
+		g.center=g.center.lerp(g.mora.position+Vector3.UP*.86,1.-exp(-dt*9.))
+		g.follow=false
+		if g.luma.path.is_empty() and g.luma.position.distance_to(g.mora.position)<1.6:g.luma.rotation.y=lerp_angle(g.luma.rotation.y,g.yaw,1.-exp(-dt*6.))
+	elif not antes.is_empty():
+		g.pitch=antes[1]
+		g.radius=antes[2]
+		g.follow=antes[3]
+		antes=[]
+		saludo=0.
+
 func _abrir(titulo,lista):
 	if g.sheet!=null:return
-	g.modal("38234766")
+	g.modal("2a164a1c")
 	g.sheet.set_meta("reabrir",_abrir.bind(titulo,lista))
+	g.sheet.set_meta("rueda",true)
+	g.sheet.gui_input.connect(func(e):
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and not e.pressed:cerrar())
 	var vista=g.hud.size
 	g.sound.play("clic")
-	var z=1.52 if g.face.tall() else 1.
-	var radio=(212. if lista.size()>6 else 190.)*z
-	var borde=Vector2(radio+82*z,radio+82*z)
+	var corto=minf(vista.x,vista.y)
+	var radio=corto*.363
+	var n=lista.size()
+	var ancho=minf(corto*.25,2.*radio*sin(PI/n)*.9)
+	if n>8:ancho=minf(ancho,corto*.2)
 	var centro=vista*.5
-	if titulo=="Mora" and not g.vida.first:
-		centro=g.cam.unproject_position(g.mora.position+Vector3.UP*.6)
-	elif titulo in Acciones.GENTE:
-		centro=g.cam.unproject_position(g.home.items[titulo].global_position+Vector3.UP*1.2)
-	elif titulo=="Luma":
-		centro=g.cam.unproject_position(g.luma.position+Vector3.UP*.8)
+	if not encuadrar():centro=g.cam.unproject_position(g.mora.position+Vector3.UP*.6)
+	var borde=Vector2.ONE*(radio+ancho*.5+4.)
 	centro=centro.clamp(borde,(vista-borde).max(borde))
 	var ring=Control.new()
 	ring.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	ring.position=centro
 	g.sheet.add_child(ring)
+	var u=corto/720.
 	ring.draw.connect(func():
-		ring.draw_arc(Vector2.ZERO,radio,0,TAU,112,Color("4a2f6a88"),34*z,true)
-		ring.draw_arc(Vector2.ZERO,radio,0,TAU,112,Color("ffffff"),22*z,true)
-		ring.draw_arc(Vector2.ZERO,radio,0,TAU,112,Color("b99bf0"),12*z,true))
-	var x=g.button(g.sheet,"Cerrar",cerrar)
-	x.text=titulo+"  ×"
-	x.add_theme_font_size_override("font_size",21)
-	x.icon=null
-	x.add_theme_font_size_override("font_size",int(21*z))
-	x.size=Vector2(156,56)*z
-	x.position=centro+Vector2(-78,62)*z
-	var colors=["ffdf94","a4ecdf","f9b8db","b9d6ff","e2bdff","f8d1a4"]
-	for i in lista.size():
+		ring.draw_arc(Vector2.ZERO,radio,0,TAU,128,Color("e0a94c66"),104*u,true)
+		ring.draw_arc(Vector2.ZERO,radio,0,TAU,128,Color("f7cf7a88"),70*u,true)
+		for j in 5:ring.draw_arc(Vector2.ZERO,radio-(54-j*2.4)*u,0,TAU,128,Color(1.,.93,.66,.2+.16*j),(9-j*1.6)*u,true)
+		ring.draw_arc(Vector2.ZERO,radio+51*u,0,TAU,128,Color("fff0c0cc"),4*u,true))
+	for i in n:
 		var title=lista[i][0]
 		var b=g.button(g.sheet,title,lista[i][1])
-		b.text=title
-		b.icon=illustration(title)
-		b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
-		b.add_theme_constant_override("icon_max_width",int((54 if "\n" in title else 66)*z))
-		b.add_theme_font_size_override("font_size",int(18*z))
-		for mode in ["normal","hover","pressed"]:
-			var style=g.skin(lista[i][2] if lista[i].size()>2 else colors[i%colors.size()])
-			style.set_corner_radius_all(int(58*z))
-			style.set_content_margin_all(6)
-			style.content_margin_top=13*z
-			style.border_color=Color("ffffff")
-			style.set_border_width_all(5)
-			style.shadow_color=Color("55235e77")
-			if mode=="hover":style.bg_color=style.bg_color.lightened(.23)
-			if mode=="pressed":style.bg_color=Color("ffba68")
-			b.add_theme_stylebox_override(mode,style)
-		b.custom_minimum_size=Vector2(142,146 if "\n" in title else 134)*z
+		var chico=ancho*(.9 if title=="Acciones" else 1.)
+		b.custom_minimum_size=Vector2.ONE*chico
 		b.size=b.custom_minimum_size
-		b.position=centro+Vector2.from_angle(-PI/2+TAU*i/lista.size())*radio-b.size*.5
+		b.position=centro+Vector2.from_angle(-PI/2+TAU*i/n)*radio-b.size*.5
+		Arte.burbuja(b,lista[i][2] if lista[i].size()>2 else COLORES[i%COLORES.size()],illustration(title),title,g.face.letter,centro if n<=8 else Vector2.ZERO,title=="Acciones")
 		b.pivot_offset=b.size*.5
-		b.scale=Vector2.ONE*.76
-		b.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(b,"scale",Vector2.ONE,.22)
-	if not cola.is_empty():
-		var q=Label.new()
-		q.text="Cola  "+str(cola.size())
-		q.position=Vector2(24,24)
-		q.size=Vector2(220,40)
-		g.sheet.add_child(q)
+		b.scale=Vector2.ONE*.6
+		b.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(b,"scale",Vector2.ONE,.2+.03*i)
+	var x=g.face.round_button(g.sheet,"Cerrar",cerrar,"ffc4cf",int(76*(1.35 if g.face.tall() else 1.)))
+	x.size=x.custom_minimum_size
+	x.position=(centro+Vector2(-x.size.x*.5,radio+ancho*.5+26*u)) if g.face.tall() else (centro+Vector2(radio+ancho*.5+34*u,-x.size.y*.5))
+	if titulo=="Mora":costado()
+
+# Accesos rápidos a la izquierda, como en la lámina; con el teléfono parado van arriba.
+func costado():
+	var tall=g.face.tall()
+	var box=GridContainer.new()
+	g.sheet.add_child(box)
+	box.columns=6 if tall else 1
+	box.add_theme_constant_override("h_separation",12)
+	box.add_theme_constant_override("v_separation",10)
+	var lado=104 if tall else 92
+	for k in ["Mochila","Mapa","Casa","Ropa","Editar","Luma"]:
+		var b=g.face.round_button(box,k,func():
+			cerrar()
+			if k=="Mochila":g.vida.bag()
+			else:g.act(k),"e4dcff",lado)
+		b.icon=Arte.icono(k)
+	box.reset_size()
+	var full=Vector2(lado*box.columns+12*(box.columns-1),lado*ceili(6./box.columns)+10*(ceili(6./box.columns)-1))
+	box.position=Vector2((g.hud.size.x-full.x)*.5,190.) if tall else Vector2(28.,(g.hud.size.y-full.y)*.5)
 
 func illustration(title):
+	if Arte.icono(title):return Arte.icono(title)
 	if "  $" in title:return g.vida.icon(title.get_slice("  $",0))
 	if title=="Comer y beber" or title=="Comer y\nbeber":return g.signs.get_icon("Comer y beber")
 	var parts=title.split("\n")
@@ -150,7 +184,46 @@ func illustration(title):
 	return icon if icon else g.vida.icon(key)
 
 func sofa():
-	_abrir("Sofá",[["Sentarse",sentar.bind("Sentarse")],["Descansar",sentar.bind("Descansar")],["TV",sentar.bind("TV")],["Con Luma",sentar.bind("Con Luma")]])
+	objeto("Sofá",[["Sentarse",sentar.bind("Sentarse")],["Descansar",sentar.bind("Descansar")],["TV",sentar.bind("TV"),"Ver tele"],["Con Luma",sentar.bind("Con Luma"),"Mimar a Luma"]])
+
+# Tarjeta «acciones de este objeto»: sirve para cualquier mueble con más de un uso.
+func objeto(titulo,lista):
+	if g.sheet!=null:return
+	g.modal("2a164a22")
+	g.sheet.set_meta("reabrir",objeto.bind(titulo,lista))
+	g.sheet.gui_input.connect(func(e):
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and not e.pressed:cerrar())
+	g.sound.play("clic")
+	var z=1.4 if g.face.tall() else 1.
+	var w=400.*z
+	var h=(96.+lista.size()*84.)*z
+	var card=Panel.new()
+	g.sheet.add_child(card)
+	card.size=Vector2(w,h)
+	card.position=Vector2((g.hud.size.x-w)*.5,g.hud.size.y-h-60.) if g.face.tall() else Vector2(g.hud.size.x-w-40.,(g.hud.size.y-h)*.5)
+	card.add_theme_stylebox_override("panel",g.face.panel_box("f4eeff","cbb8f5"))
+	g.sheet.set_meta("caja",Rect2(card.position,card.size))
+	var head=Label.new()
+	card.add_child(head)
+	head.text=titulo
+	head.size=Vector2(w,78*z)
+	head.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	head.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size",int(32*z))
+	head.add_theme_color_override("font_color",Color("4c2b69"))
+	for i in lista.size():
+		var b=g.button(g.sheet,lista[i][0],lista[i][1],"e4dcff")
+		b.text=lista[i][2] if lista[i].size()>2 else lista[i][0]
+		b.icon=illustration(lista[i][0])
+		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		b.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_constant_override("icon_max_width",int(54*z))
+		b.add_theme_constant_override("h_separation",int(16*z))
+		b.add_theme_font_size_override("font_size",int(27*z))
+		b.custom_minimum_size=Vector2(w-44*z,74*z)
+		b.size=b.custom_minimum_size
+		b.position=card.position+Vector2(22*z,(80+i*84)*z)
+	g.face.corner("Cerrar",cerrar)
 
 func sentar(k):
 	cerrar()
