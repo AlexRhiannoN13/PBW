@@ -207,6 +207,7 @@ func load_state():
 		for k in d.amistades:
 			if k in rueda.Acciones.GENTE and k not in vecinos.conocidos:vecinos.conocidos.append(k)
 	vida.afternoon.restore(d.get("tarde",{}))
+	if vida.afternoon.d.dirty_jar:vida.refresh()
 	for k in MOVABLE:
 		if d.items.has(k):home.items[k].position=from_vec(d.items[k])
 	mora.position=from_vec(d.mora)
@@ -996,6 +997,7 @@ func act(k):
 				rooms.fridge_anim=create_tween()
 				rooms.fridge_anim.tween_property(rooms.fridge,"rotation:y",0.,.45)
 				if bite_time>0:return
+				if k=="Licuado":vida.afternoon.choose_drink();return
 				pear_spent=false
 				rooms.stage=0
 				rooms.show_food()

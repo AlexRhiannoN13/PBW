@@ -13,7 +13,7 @@ run_test() {
   if grep -Eq 'SCRIPT ERROR|FALLA |^ERROR:' "$logs/$name.log"; then code=1; fi
   echo "$name $code" | tee -a "$logs/estado.txt"
 }
-for name in arquitectura_test lavadero_test mesada_test microondas_test entrada_test espejo_test dibujo_test camara_test recorrido_test televisores_test pera_test rueda_test build16_test casa_test expansion_test tarde_test vecino_test comprobar prueba; do
+for name in bebidas_test arquitectura_test lavadero_test mesada_test microondas_test entrada_test espejo_test dibujo_test camara_test recorrido_test televisores_test pera_test rueda_test build16_test casa_test expansion_test tarde_test vecino_test comprobar prueba; do
   run_test "$name" "$base/$name" 105
 done
 for version in 5 15; do

@@ -105,6 +105,7 @@ func kitchen():
 		if i==2:
 			h.pod(n,0,1.25,0,.64,.45,.54,"ee7793")
 			var glass=h.box(n,0,1.7,0,.49,.61,.43,"acdadd")
+			glass.name="Jarra"
 			glass.material_override=h.paint("acdadd55",.18)
 			glass.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 			h.pod(n,0,1.26,.26,.125,.125,.1,"ffe786")
@@ -198,8 +199,24 @@ func interact(k):
 			else:g.say("Lavá la fruta en la bacha")
 		"Batidora":
 			if stage==2 and g.held=="Pera":
-				food=maxi(food,1)
-				g.options("¡Listo para el vaso!",["Servir"])
+				var chef=g.vida.afternoon
+				if chef.d.recipe!="" or g.vida.state.plate!="guardado" or g.vida.state.mix:
+					g.say("Terminá la receta anterior")
+					return
+				var liquid="Leche" if "Leche" in g.vida.state.stock or "Leche" in g.vida.state.bag else "Agua"
+				if liquid not in g.vida.state.stock and liquid not in g.vida.state.bag:
+					g.say("Falta leche o agua")
+					return
+				g.drop(g.mora.position)
+				g.pear_spent=true
+				pear.hide()
+				stage=0
+				g.vida.state.stock.append("Pera")
+				chef.d.blend=["Pera",liquid]
+				chef.start("Licuado")
+				chef.d.stage=3
+				g.save()
+				chef.detail("Licuado")
 			else:g.say("Primero lavá y cortá")
 		"Comedor":
 			if g.held=="Pera":g.drop(Vector3(21.75,.96,1.26))

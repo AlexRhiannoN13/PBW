@@ -521,6 +521,7 @@ func use(k):
 		g.sound.play("madera")
 		return true
 	if k=="Preparar pizza":
+		if m.position.distance_to(g.city.sections[workstation()])>.6:g.say("Despejá el camino");return true
 		practice=1.2
 		m.rotation.y=PI+h.items[workstation()].rotation.y
 		g.sound.play("madera")
@@ -851,6 +852,9 @@ func details():
 		var c=node(loft,13.51+s*.22,.19,1.64)
 		b(c,0,0,0,.065,.09,.57,"e6739b")
 		for t in [-1,1]:e(c,0,0,.23*t,.19,.22,.21,"8461ab")
+	blade=node(h.items.Tabla,0,1.4,0)
+	b(blade,0,0,0,.043,.17,.52,"c1dfe8")
+	b(blade,0,.04,.34,.078,.11,.24,"f48572")
 	var blender=h.items.Batidora
 	blender_top=node(blender,-.26,2.03,0)
 	e(blender_top,.26,0,0,.61,.135,.51,"ec738e")
@@ -1121,16 +1125,69 @@ func tick_microwave(dt):
 	if display.text!=digits:display.text=digits
 	warm=maxf(0.,warm-dt)
 
+var fruit_batch
+var blade
+var last_blend=[]
+func blend_tick(a,dt):
+	var blending=a.recipe=="Licuado"
+	var stage=a.stage if blending else -1
+	var running=stage==8 and a.wait>0
+	var washing=a.dirty_jar and g.vida.state.sink>0
+	h.items.Batidora.get_node("Jarra").visible=not washing
+	blender_top.visible=not washing
+	blender_top.rotation.z=move_toward(blender_top.rotation.z,1.68 if stage in [4,5,6] else 0.,dt*4.)
+	g.sound.motor("licuadora",running,g.mora.position.distance_to(pieces.global_position))
+	if blending and last_blend!=a.blend:
+		last_blend=a.blend.duplicate()
+		if is_instance_valid(fruit_batch):fruit_batch.free()
+		fruit_batch=node(h.items.Bacha,0,1.17,0)
+		var count=a.blend.size()-1
+		for i in count:g.city.fruit(fruit_batch,a.blend[i],(i-(count-1)*.5)*.21,0,0,.78)
+		var tint=Color(g.city.color(a.blend[0]))
+		for i in pieces.get_child_count():
+			var color=g.city.color(a.blend[i%count])
+			pieces.get_child(i).material_override=h.paint(color)
+			tint=tint.lerp(Color(color),.3)
+		smoothie.material_override=h.paint(tint.lerp(Color.WHITE,.44 if a.blend[-1]=="Leche" else .13).to_html(false))
+	if is_instance_valid(fruit_batch):
+		fruit_batch.visible=stage in [1,2]
+		if fruit_batch.visible:
+			var target=h.items.Bacha if stage==1 else h.items.Tabla
+			var carrying=practice<=0
+			if carrying:target=g.mora
+			if fruit_batch.get_parent()!=target:fruit_batch.reparent(target)
+			var destination=Vector3(0,.52,.42) if carrying else Vector3(0,1.17+.045*sin(g.time*10),0)
+			fruit_batch.position=fruit_batch.position.lerp(destination,1.-exp(-dt*13.))
+			if carrying:
+				for arm in g.mora.limbs.slice(0,2):arm.rotation.x=-1.17
+	if stage==0 and practice>0:g.rooms.fridge.rotation.y=-1.61*sin(PI*practice/1.2)
+	if stage==1 and practice>0:g.rooms.flow=.18
+	blade.visible=stage==2 and practice>0
+	if blade.visible:blade.position=Vector3(.43-.76*practice,1.39+.12*cos(practice*19),.1)
+	pieces.visible=stage in [3,4,5,6,7] or running
+	if pieces.visible:
+		var at_board=stage in [3,4]
+		var parent=h.items.Tabla if at_board else h.items.Batidora
+		if at_board:parent=g.mora
+		if pieces.get_parent()!=parent:pieces.reparent(parent)
+		var goal=Vector3(0,.56,.43) if at_board else Vector3(0,1.61,0)
+		if stage==4 and practice>0:
+			goal=g.mora.to_local(h.items.Batidora.to_global(Vector3(0,2.21,0)))
+		pieces.position=pieces.position.lerp(goal,1.-exp(-dt*9.))
+		if at_board and practice<=0:
+			for arm in g.mora.limbs.slice(0,2):arm.rotation.x=-1.17
+		pieces.scale=Vector3(2.4,.34,1.45) if at_board else Vector3.ONE*(maxf(.06,a.wait/4.) if running else 1.)
+		if running:pieces.rotate_y(dt*15)
+	smoothie.visible=stage>=6
+	if smoothie.visible:
+		var height=.13 if stage<8 else .41-.07*a.wait
+		if stage==8 and practice>0:height*=practice/1.2
+		smoothie.scale.y=maxf(.01,height)
+		smoothie.position.y=1.43+height*.5
+
 func detail_tick(dt):
 	var a=g.vida.afternoon.d
-	blender_top.rotation.z=move_toward(blender_top.rotation.z,1.68 if a.recipe=="Licuado" and a.stage in [1,2,3] else 0.,dt*4)
-	pieces.visible=a.recipe=="Licuado" and a.stage>=2 and (a.stage<5 or a.wait>1)
-	smoothie.visible=a.recipe=="Licuado" and a.stage>=3
-	if smoothie.visible:
-		smoothie.scale.y=.77+.1*sin(g.time*21) if a.wait>0 else 1.
-		if a.wait>0:
-			pieces.rotate_y(dt*15)
-			if int(a.wait*4)!=int((a.wait+dt)*4):g.sound.play("madera")
+	blend_tick(a,dt)
 	tick_microwave(dt)
 	var active=a.recipe=="Pizza de Mora"
 	var stage=int(a.stage)
@@ -1200,7 +1257,7 @@ func detail_tick(dt):
 
 func workstation():
 	var a=g.vida.afternoon.d
-	if a.recipe=="Licuado":return "Batidora"
+	if a.recipe=="Licuado":return ["Heladera","Bacha","Tabla"][a.stage] if a.stage<3 else "Batidora"
 	if a.recipe=="Pizza de Mora" and a.stage in [10,11,12,13,14]:return "Horno"
 	if a.recipe=="Hamburguesa" and a.stage in [1,2]:return "Horno"
 	if a.recipe=="Fideos" and a.stage in [3,4,5]:return "Horno"
@@ -1211,5 +1268,5 @@ func prepare():
 	g.close_panel()
 	var stage=g.vida.afternoon.d.stage
 	g.wake()
-	g.mora.go(g.city.sections[workstation()])
+	if not g.mora.go(g.city.sections[workstation()]):g.say("Despejá el camino");return
 	g.busy="Preparar pizza"

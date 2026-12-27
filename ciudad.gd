@@ -1,6 +1,6 @@
 extends Node3D
 const SECTORES={
- "Verdulería":["Pera","Banana","Frutilla","Tomate"],
+ "Verdulería":["Pera","Banana","Frutilla","Tomate","Manzana","Naranja"],
  "Lácteos":["Leche","Yogur","Queso","Manteca","Carne"],
  "Kiosco":["Caramelo","Chocolate","Galleta","Alfajor"],
  "Panadería":["Pan","Harina","Medialuna","Huevo"],
@@ -130,7 +130,7 @@ func fruit(n,k,x,y,z,s=1.):
 		"Ensalada","Licuado","Fideos","Panqueques":
 			e(q,0,.085,0,.44,.16,.44,"ffc766")
 			for i in 4:e(q,.12*cos(i*1.57),.16,.12*sin(i*1.57),.13,.1,.13,TONOS[i])
-		"Pera","Tomate","Frutilla":
+		"Pera","Tomate","Frutilla","Manzana","Naranja":
 			e(q,0,.14,0,.33,.32,.31,c)
 			if k=="Pera":e(q,0,.26,0,.22,.29,.22,c)
 			b(q,0,.35,0,.038,.17,.034,"75452e").rotation.z=-.2
@@ -161,6 +161,8 @@ func fruit(n,k,x,y,z,s=1.):
 			b(q,0,.14,0,.33,.068,.19,"ffe7a5")
 	return q
 func color(k):
+	if k=="Manzana":return "e64948"
+	if k=="Naranja":return "ff9828"
 	var keys=["Pera","Banana","Frutilla","Tomate","Leche","Yogur","Queso","Manteca","Caramelo","Chocolate","Galleta","Alfajor","Pan","Harina","Medialuna","Huevo"]
 	var i=keys.find(k)
 	if i>=0:return ["add53c","ffcd36","ef385a","fa5131","b4daef","ea7daf","ffbd52","ffdc84","f96793","834834","c58350","c26f47","d08c4f","ffe5bb","e49342","fff2d8"][i]

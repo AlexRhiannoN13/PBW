@@ -3,14 +3,14 @@ const RECIPES={
 	"Pizza de Mora":[["Harina","Huevo","Sal","Levadura","Agua","Aceite","Tomate","Queso"],["Harina","Agua y levadura","Sal, aceite y huevo","Mezclar","Amasar","Dejar levar","Estirar","Salsa","Queso","A la bandeja","Abrir horno","Meter pizza","Cerrar horno","Hornear","Retirar","Cortar y servir"]],
 	"Panqueques":[["Harina","Huevo","Leche"],["Batir","A la sartén","Dar vuelta","Servir"]],
 	"Ensalada":[["Pera","Banana","Frutilla"],["Lavar","Cortar","Mezclar","Servir"]],
-	"Licuado":[["Banana","Leche"],["Abrir tapa","Banana","Leche","Cerrar tapa","Licuar","Servir"]],
+	"Licuado":[["Banana","Leche"],["Retirar fruta","Lavar","Cortar","Abrir tapa","Volcar fruta","Agregar líquido","Cerrar tapa","Licuar","Servir en vaso"]],
 	"Helado":[["Leche","Frutilla"],["Batir","Congelar","Servir"]],
 	"Hamburguesa":[["Pan","Carne","Queso","Tomate"],["Cortar tomate","A la plancha","Dorar","Armar el pan","Queso","Tomate y salsa","Servir"]],
 	"Fideos":[["Harina","Huevo","Agua","Tomate"],["Amasar","Cortar","Llenar olla","Hervir","Agregar fideos","Cocer","Escurrir","Salsa","Servir"]]}
 const TIMES={"Licuar":4,"Dorar":6,"Cocer":7,"Dejar levar":9,"Hornear":12,"Congelar":8,"Hervir":7,"A la sartén":5}
 var v
 var g
-var d={"schema":2,"over":0.,"reserved":[],"due":false,"recipe":"","last":"","stage":0,"wait":0.,"open":false,"doses":6,"wash":"","garment":"","left":0.,"cat":"Luma","friend":"Coco","races":0,"Loro":"Pipo","Tortuga":"Menta","hasLoro":false,"hasTortuga":false,"goals":0,"baskets":0}
+var d={"schema":3,"blend":["Banana","Leche"],"dirty_jar":false,"over":0.,"reserved":[],"due":false,"recipe":"","last":"","stage":0,"wait":0.,"open":false,"doses":6,"wash":"","garment":"","left":0.,"cat":"Luma","friend":"Coco","races":0,"Loro":"Pipo","Tortuga":"Menta","hasLoro":false,"hasTortuga":false,"goals":0,"baskets":0}
 var lid
 var cloth
 var bottle
@@ -90,6 +90,9 @@ func restore(save):
 		if d.recipe=="Fideos":
 			d.reserved=["Harina","Huevo","Agua"]
 			d.stage=[0,1,2,4][clampi(d.stage,0,3)]
+	if int(save.get("schema",1))<3 and d.recipe=="Licuado":d.stage+=3
+	d.schema=3
+	if d.blend.size()<2 or d.blend.size()>6 or d.blend[-1] not in ["Agua","Leche"] or not d.blend.slice(0,-1).all(func(x):return x in FRUITS):d.blend=["Banana","Leche"]
 	if d.recipe not in RECIPES:d.recipe=""
 	if d.recipe=="":d.wait=0.
 	if d.recipe!="":d.stage=clampi(d.stage,0,RECIPES[d.recipe][1].size()-1)
@@ -121,6 +124,32 @@ func pay(amount):
 		swipe.tween_callback(card_mesh.hide)
 	v.checkout()
 	g.say("Vuelto $"+str(amount-total()) if amount else "¡Tarjeta aceptada!")
+const FRUITS=["Banana","Frutilla","Pera","Manzana","Naranja"]
+func ingredients(name):
+	return d.blend if name=="Licuado" else RECIPES[name][0]
+
+func choose_drink():
+	if d.recipe!="":return
+	v.panel("Mi bebida   •   Elegí las frutas")
+	for i in 2:
+		var r=v.row(i)
+		for fruit in FRUITS.slice(i*3,i*3+3):
+			var b=v.btn(r,fruit,toggle_fruit.bind(fruit),"91e8bc" if fruit in d.blend else "fff8eb")
+			b.icon=v.icon(fruit)
+	var row=v.row(2)
+	for liquid in ["Agua","Leche"]:
+		v.btn(row,"Jugo" if liquid=="Agua" else "Licuado",toggle_fruit.bind(liquid),"91e8bc" if liquid in d.blend else "fff8eb").icon=v.icon(liquid)
+	v.btn(v.row(3),"Ver ingredientes",detail.bind("Licuado"))
+	v.btn(v.row(4),"Volver",book)
+
+func toggle_fruit(item):
+	if d.recipe!="":return
+	if item in ["Leche","Agua"]:d.blend[-1]=item
+	elif item in FRUITS:
+		if item not in d.blend:d.blend.insert(d.blend.size()-1,item)
+		elif d.blend.size()>2:d.blend.erase(item)
+	choose_drink()
+
 func book():
 	if d.recipe!="":detail(d.recipe);return
 	v.panel("Mini Chef   •   Mi recetario")
@@ -128,7 +157,7 @@ func book():
 		var r=v.row(i)
 		for name in RECIPES.keys().slice(i*2,i*2+2):
 			var left=missing(name).size()
-			var card=v.btn(r,name+("   −"+str(left) if left else "   ✓"),detail.bind(name),"ffdfae" if left else "9eead6")
+			var card=v.btn(r,name+("   −"+str(left) if left else "   ✓"),choose_drink if name=="Licuado" else detail.bind(name),"ffdfae" if left else "9eead6")
 			card.icon=v.icon(name)
 			card.custom_minimum_size=Vector2(347,78)
 	var footer=v.row(4)
@@ -137,13 +166,13 @@ func book():
 func missing(name):
 	var stock=v.state.stock+v.state.bag
 	var out=[]
-	for s in RECIPES[name][0]:
+	for s in ingredients(name):
 		if s in stock:stock.erase(s)
 		else:out.append(s)
 	return out
 func detail(name):
 	var active=d.recipe!=""
-	var needs=RECIPES[name][0]
+	var needs=ingredients(name)
 	var left=missing(name)
 	v.panel(name+("    •    Paso "+str(d.stage+1)+" de "+str(RECIPES[name][1].size()) if active else "    •    "+("¡Tenemos todo!" if not left else "En rosa, lo que falta")))
 	for i in 2:
@@ -169,7 +198,7 @@ func locate(s):
 		if s in v.c.SECTORES[k]:g.say(s+"   •   "+k)
 func start(name):
 	if d.recipe!="" or missing(name).size() or v.state.mix.size() or v.state.plate!="guardado":return
-	d.reserved=RECIPES[name][0].duplicate()
+	d.reserved=ingredients(name).duplicate()
 	d.over=0.
 	for s in d.reserved:
 		if s in v.state.stock:v.state.stock.erase(s)
@@ -198,6 +227,7 @@ func advance():
 	g.sound.play("clic")
 	g.mora.pose("Comer",1.)
 	if d.stage==steps.size():
+		d.dirty_jar=d.recipe=="Licuado"
 		d.last=d.recipe
 		v.state.meal=[d.recipe,d.recipe]
 		v.state.plate="servido"

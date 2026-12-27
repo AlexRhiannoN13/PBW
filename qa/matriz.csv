@@ -118,10 +118,10 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 07.21,Editor,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 07.22,Editor,Distribución ambientes,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 07.23,Editor,Catálogo visual,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.24,Editor,Previsualizar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.25,Editor,Confirmar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.26,Editor,Deshacer,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.27,Editor,Rehacer,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+07.24,Editor,Previsualizar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar en juego,Sin probar
+07.25,Editor,Confirmar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar en juego,Sin probar
+07.26,Editor,Deshacer,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar en juego,Sin probar
+07.27,Editor,Rehacer,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar en juego,Sin probar
 07.28,Editor,Validar colisiones,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 07.29,Editor,Apoyos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 07.30,Editor,Accesibilidad,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
@@ -296,29 +296,29 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 16.12,Microondas,Retirar caliente con vapor,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log,Completar y verificar,Sin probar
 16.13,Microondas,Mover solo,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
 16.14,Microondas,Mover con mueble,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
-17.01,Bebidas,Circuito licuadora,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.02,Bebidas,Retirar fruta,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.03,Bebidas,Lavar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.04,Bebidas,Cortar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.05,Bebidas,Introducir,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.06,Bebidas,Líquidos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.07,Bebidas,Tapa,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.08,Bebidas,Encender,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.09,Bebidas,Giro,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.10,Bebidas,Transformación líquida,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.11,Bebidas,Audio,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.12,Bebidas,Animación,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.13,Bebidas,Servir en vaso,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.14,Bebidas,Beber,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.15,Bebidas,Lavar componentes,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.16,Bebidas,Licuados,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.17,Bebidas,Jugos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.18,Bebidas,Frutilla,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.19,Bebidas,Banana,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.20,Bebidas,Pera,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.21,Bebidas,Manzana,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.22,Bebidas,Naranja,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-17.23,Bebidas,Combinaciones,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+17.01,Bebidas,Circuito licuadora,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
+17.02,Bebidas,Retirar fruta,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
+17.03,Bebidas,Lavar,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.04,Bebidas,Cortar,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
+17.05,Bebidas,Introducir,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
+17.06,Bebidas,Líquidos,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
+17.07,Bebidas,Tapa,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.08,Bebidas,Encender,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.09,Bebidas,Giro,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.10,Bebidas,Transformación líquida,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.11,Bebidas,Audio,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.12,Bebidas,Animación,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
+17.13,Bebidas,Servir en vaso,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
+17.14,Bebidas,Beber,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.15,Bebidas,Lavar componentes,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
+17.16,Bebidas,Licuados,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.17,Bebidas,Jugos,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.18,Bebidas,Frutilla,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.19,Bebidas,Banana,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.20,Bebidas,Pera,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.21,Bebidas,Manzana,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.22,Bebidas,Naranja,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.23,Bebidas,Combinaciones,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
 18.01,Vajilla,Preservar lavado,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 18.02,Vajilla,Abrir canilla,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 18.03,Vajilla,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
@@ -748,7 +748,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 42.10,Audio sincronizado,Hornallas,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 42.11,Audio sincronizado,Horno,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 42.12,Audio sincronizado,Microondas,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-42.13,Audio sincronizado,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+42.13,Audio sincronizado,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar audio y sincronización,Sin probar
 42.14,Audio sincronizado,Extractor,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 42.15,Audio sincronizado,Mordiscos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 42.16,Audio sincronizado,Lavadora,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar audio y sincronización,Sin probar

@@ -18,6 +18,8 @@ var scanning=false
 var elapsed=0.
 var step=0
 var cook=-1.
+var glass
+var juice
 var eating=0.
 var tray
 var dish
@@ -332,6 +334,7 @@ func icon(k):
 		"Carne":path='<ellipse cx="32" cy="34" rx="27" ry="16" fill="#ee8275"/><ellipse cx="23" cy="31" rx="8" ry="6" fill="#fff1db"/>'
 		"Fideos","Ensalada":path='<path fill="#ffcd51" d="M10 32Q10 11 22 18Q29 1 39 16Q54 9 54 32Z"/><path d="M17 31Q25 6 31 31Q39 3 46 31"/><path fill="#6ec4ba" d="M3 30H61Q54 56 32 56Q10 56 3 30Z"/>'
 		"Panqueques":path='<g fill="#ffbf5e"><ellipse cx="32" cy="43" rx="27" ry="12"/><ellipse cx="32" cy="33" rx="27" ry="12"/><ellipse cx="32" cy="23" rx="27" ry="12"/></g><rect x="22" y="17" width="18" height="10" fill="#ffef98"/>'
+		"Manzana","Naranja":path='<circle cx="32" cy="36" r="23"/><path d="M31 15Q30 3 18 6Q18 15 31 15L36 4" fill="#73ac48"/><path d="M14 37Q14 28 21 25" stroke="#fff4c7"/>'
 		"Pera":path='<path d="M33 18Q31 10 38 4M32 14Q16 14 16 5Q28 4 32 14" fill="#569851"/><path d="M21 24Q23 13 32 14Q42 15 43 26C47 36 60 41 50 54C42 64 19 62 13 53C4 40 19 36 21 24Z"/>'
 		"Vestido":path='<path d="M20 5Q32 17 44 5L54 18L44 23L40 19L56 54Q32 65 8 54L24 19L20 23L10 18Z"/><path d="M21 28H43"/>'
 		"Buzo","Original":path='<path d="M20 9Q32 20 44 9L60 19L53 34L46 30V55H18V30L11 34L4 19Z"/>'
@@ -372,6 +375,10 @@ func nearby():
 	var key=nearest()
 	if key!="":g.tapped(key,Vector2.ZERO)
 func interact(k):
+	if afternoon.d.recipe=="Licuado" and k==g.house.workstation():
+		if afternoon.d.wait<=0:g.house.prepare()
+		else:afternoon.detail("Licuado")
+		return true
 	if k=="Sofá":
 		g.rueda.sofa()
 		return true
@@ -432,6 +439,7 @@ func interact(k):
 				4:g.say("Tocá para cerrar y escurrir")
 				5:
 					g.rooms.flow=0.
+					afternoon.d.dirty_jar=false
 					state.plate="limpio"
 					state.sink=0
 					g.say("¡Limpio! Tocá la heladera para guardar")
@@ -777,6 +785,20 @@ func refresh():
 			g.home.pod(slice_node,.16,0,.16,.42,.086,.42,"e99847")
 			g.home.pod(slice_node,.16,.045,.16,.37,.055,.37,"ffdc78")
 			g.home.pod(slice_node,.18,.08,.18,.13,.03,.13,"c94238")
+	elif afternoon.d.dirty_jar and state.plate in ["servido","sucio"]:
+		glass=c.node(dish,0,0,0)
+		var wall=g.home.box(glass,0,.23,0,.32,.46,.32,"96d7ed")
+		wall.material_override=g.home.paint("99ddee55",.13)
+		wall.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		g.home.box(glass,0,.026,0,.31,.052,.31,"92ced4")
+		if state.plate=="servido":
+			juice=g.home.box(glass,0,.22,0,.29,.35,.29,c.color(afternoon.d.blend[0]))
+		elif state.sink>0:
+			var jar=g.home.items.Batidora.get_node("Jarra")
+			var duplicate_jar=jar.duplicate()
+			dish.add_child(duplicate_jar)
+			duplicate_jar.position=Vector3(-.34,.33,0)
+			glass.position.x=.29
 	elif state.plate=="servido" and state.meal.size()==2:
 		for j in 4:c.fruit(dish,state.meal[j%2],.19*cos(j*PI/2),0,.18*sin(j*PI/2),.71)
 	if state.plate=="sucio" and state.sink<4:
@@ -855,7 +877,14 @@ func tick(dt):
 		eating-=dt
 		g.mora.limbs[0].rotation.x=-1.2-.77*sin(eating*TAU)
 		g.mora.head.rotation.x=.19+.11*sin(eating*TAU)
-		if dish.get_child_count()>ceili(eating):
+		if afternoon.d.dirty_jar and is_instance_valid(glass) and is_instance_valid(juice):
+			var sip=sin(PI*clampf((4.-eating)/4.,0.,1.))
+			glass.global_position=dish.global_position.lerp(g.mora.to_global(Vector3(.06,.71,.42)),sip)
+			glass.rotation.x=-.76*sip
+			juice.scale.y=.35*maxf(.01,eating*.25)
+			juice.position.y=.05+juice.scale.y*.5
+			if ceili(eating)!=ceili(eating+dt):g.sound.play("agua")
+		elif dish.get_child_count()>ceili(eating):
 			dish.get_child(0).free()
 			g.sound.play("comer")
 		if eating<=0:
