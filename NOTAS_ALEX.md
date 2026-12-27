@@ -86,3 +86,185 @@ Tandas:
 4. Baño y lavadero juntos: los dos se resuelven dividiendo ambientes.
 
 Las divisiones nuevas tienen que salir de una sola regla para paredes, puertas, oclusión, navegación y guardado, sin casos sueltos por habitación.
+
+## 11. Prompt de Alex: finalización de la casa y "Un barrio vivo" (27/12/2026)
+
+Reparto que decidí: vestidor delante del baño, taller delante del lavadero, cine arriba separado del playroom, música en el estudio de baile, terraza con biblioteca y telescopio sobre el lavadero, invernadero en el jardín junto a la cocina.
+
+Orden: A) casa completa. B) vecinos autónomos y amistades. C) súper, cafetería y heladería. D) plaza, veterinaria, casas de vecinos y calles.
+
+Texto completo:
+
+> PBW — Finalización de la casa y expansión: Un barrio vivo
+> 
+> Continuá desde la versión más reciente de tu rama, conservando todas las mejoras, mecánicas, animaciones y dirección artística alcanzadas. No retrocedas ni modifiques la rama casa-integral.
+> 
+> 1. Completar la casa
+> 
+> Terminá la tanda actual y aprovechá las dos salas libres. Completá los ambientes pendientes, distribuyéndolos inteligentemente sin sacrificar la circulación:
+> 
+> * Invernadero interactivo con plantación, riego, crecimiento y cuidado de plantas.
+> * Cine privado con preparación de pochoclos, selección de películas, iluminación ambiental y asientos.
+> * Estudio musical con instrumentos realmente interactivos.
+> * Taller creativo, biblioteca, vestidor y terraza.
+> * Rediseño de las interfaces de la televisión y la computadora con el nuevo lenguaje visual.
+> 
+> Mantené la profundidad de interacción conseguida con la cocina. No quiero muebles que solamente sean decorativos: cada actividad debe ofrecer una experiencia divertida.
+> 
+> 2. Un barrio vivo
+> 
+> Llevá al exterior el mismo nivel de calidad visual, detalle, interacción y personalidad alcanzado dentro de la casa.
+> 
+> Que Mora salga de su casa y encuentre un mundo que ya está viviendo.
+> 
+> Calles y veredas
+> 
+> Rediseñá profundamente el entorno urbano:
+> 
+> * Veredas amplias, variadas y detalladas.
+> * Árboles, jardines, flores, bancos, faroles, papeleras y señalización.
+> * Cruces peatonales y accesos naturales a los establecimientos.
+> * Vecinos caminando, conversando, paseando mascotas y realizando sus actividades.
+> * Fachadas diferenciadas, escaparates, cartelería y decoración exterior.
+> * Iluminación y comportamiento ambiental vinculados al horario, clima y estaciones.
+> 
+> El barrio debe sentirse acogedor, alegre, divertido y lleno de vida.
+> 
+> Supermercado
+> 
+> Convertí el supermercado en un establecimiento grande, organizado, funcional y realmente vivo.
+> 
+> * Entrada frontal amplia, carritos y canastos utilizables.
+> * Góndolas diferenciadas físicamente, con productos reconocibles y señalización visual por categorías.
+> * Verdulería, frutas, panadería, lácteos refrigerados, bebidas, congelados, golosinas, limpieza, higiene, ropa y electrodomésticos.
+> * Evitar pasillos idénticos y productos genéricos repetidos.
+> * Varios cajeros atendiendo simultáneamente.
+> * Filas dinámicas de clientes en las cajas.
+> * Clientes autónomos recorriendo góndolas, seleccionando productos, llenando carritos, esperando y pagando.
+> * Empleados reponiendo mercadería y atendiendo consultas.
+> * Mora debe poder recorrer libremente el establecimiento, elegir productos, colocarlos en su carrito, seleccionar una caja, esperar su turno y pagar.
+> * Incorporar animaciones de escaneo, embolsado y entrega de compras.
+> * Integrar las compras con el inventario, almacenamiento y recetas existentes.
+> 
+> Comprar tiene que ser una actividad divertida, no simplemente seleccionar elementos de un menú.
+> 
+> Cafetería
+> 
+> Creá una cafetería acogedora, con mesas interiores y exteriores, mostrador, vitrinas y personal.
+> 
+> * Clientes entrando, haciendo pedidos, sentándose, conversando y consumiendo.
+> * Preparación animada de bebidas y alimentos.
+> * Café, chocolate, jugos, tortas, medialunas y otros productos.
+> * Mora puede elegir, pedir, pagar, sentarse, consumir y compartir una merienda con sus amistades.
+> * Animaciones naturales de beber y comer, con reducción progresiva del contenido.
+> 
+> Heladería
+> 
+> Ampliá y detallá la heladería existente.
+> 
+> * Vitrinas con sabores visualmente diferenciados.
+> * Cucuruchos, vasitos, combinaciones y diferentes tamaños.
+> * Preparación animada de pedidos.
+> * Clientes esperando, comprando y tomando helado.
+> * Mesas, sillas y espacios exteriores.
+> * Mora puede consumir allí, llevar su helado o compartir una salida con amigos.
+> 
+> Plaza
+> 
+> Ampliá considerablemente la plaza. Debe convertirse en uno de los principales puntos de encuentro del barrio.
+> 
+> * Vegetación abundante, caminos, jardines, fuentes y zonas de descanso.
+> * Toboganes, hamacas, subibajas, trepadores y juegos infantiles funcionales.
+> * Sectores deportivos, espacios para bicicletas y actividades grupales.
+> * Familias paseando, niños jugando, vecinos conversando y mascotas acompañando a sus dueños.
+> * Posibilidad de conocer amistades y jugar con ellas.
+> * Eventos comunitarios y actividades que varíen según el horario.
+> 
+> No quiero una plaza vacía con objetos estáticos: quiero una plaza donde siempre esté pasando algo.
+> 
+> Veterinaria
+> 
+> Desarrollá una veterinaria funcional y detallada.
+> 
+> * Recepción, sala de espera, consultorios y personal.
+> * Vecinos llegando con sus mascotas.
+> * Revisiones, pesaje, cuidado, alimentación y tratamientos infantiles simplificados.
+> * Compra de accesorios, alimentos y juguetes.
+> * Sistema de adopción y rescate con pequeñas historias.
+> * Posibilidad de nombrar, cuidar y desarrollar vínculos con las mascotas adoptadas.
+> 
+> Casas de vecinos
+> 
+> Construí diferentes hogares visitables, evitando repetir la misma distribución y decoración.
+> 
+> Cada hogar debe tener:
+> 
+> * Arquitectura y personalidad propias.
+> * Familias o personajes residentes.
+> * Muebles y ambientes funcionales.
+> * Rutinas domésticas.
+> * Gustos, actividades y horarios particulares.
+> * Posibilidad de recibir visitas de Mora e invitarla a compartir actividades.
+> 
+> Los vecinos también deben poder visitar la casa de Mora.
+> 
+> 3. Personajes autónomos y simulación social
+> 
+> Este sistema es fundamental para toda la expansión.
+> 
+> Cada personaje debe tener nombre, personalidad, gustos, hogar, relaciones y rutinas propias.
+> 
+> Los personajes deben poder:
+> 
+> * Despertarse, salir de casa y desplazarse por el barrio.
+> * Comprar en el supermercado.
+> * Visitar cafeterías y heladerías.
+> * Sentarse, comer, beber y conversar.
+> * Pasear mascotas.
+> * Visitar amigos y familiares.
+> * Jugar en la plaza.
+> * Regresar a sus hogares y descansar.
+> 
+> No deben existir únicamente para reaccionar a Mora. Deben desarrollar sus propias actividades e interactuar entre ellos.
+> 
+> Implementá navegación, reservas de espacios y objetos, gestión de filas y estados de comportamiento para evitar superposiciones, bloqueos y movimientos absurdos.
+> 
+> 4. Amistades y relaciones
+> 
+> Implementá un sistema persistente de relaciones:
+> 
+> * Desconocidos.
+> * Conocidos.
+> * Amigos.
+> * Mejores amigos.
+> 
+> Los vínculos deben evolucionar naturalmente mediante conversaciones, juegos, visitas, regalos, meriendas y experiencias compartidas.
+> 
+> Mora debe poder invitar amigos a su casa, visitar sus hogares, jugar a los minijuegos con ellos, compartir comidas y participar en cumpleaños, fiestas y encuentros comunitarios.
+> 
+> Diseñá una interfaz visual de amistades con retratos, nombres, gustos y nivel de relación, coherente con la nueva estética.
+> 
+> Que sea un sistema positivo, infantil y divertido, sin penalizaciones agresivas ni obligaciones constantes.
+> 
+> 5. Calidad visual y técnica
+> 
+> * Conservá la identidad artística actual.
+> * Mejorá geometría, materiales, iluminación, decoración y animaciones.
+> * Aplicá el sistema inteligente de oclusión en todos los nuevos ambientes.
+> * Priorizá controles táctiles cómodos y animaciones fluidas.
+> * Utilizá carga inteligente de escenarios, niveles de detalle y simulación simplificada para personajes alejados.
+> * Conservá la persistencia de partidas, inventarios, decoración, amistades y progreso.
+> * Evitá regresiones en la casa y sus minijuegos.
+> * Priorizá mantener el objetivo de 60 FPS en el iPhone sin sacrificar innecesariamente la calidad visual.
+> 
+> 6. Ejecución y entrega
+> 
+> Trabajá autónomamente por tandas, con commits verificables y puntos de recuperación. No te detengas después de elaborar un plan: implementá, probá, corregí y continuá.
+> 
+> Realizá pruebas automáticas y visuales de las actividades, navegación, filas, compras, relaciones, persistencia y comportamiento autónomo.
+> 
+> Si detectás problemas de jugabilidad, corregilos como hiciste con el metegol. No adaptes los tests simplemente para ocultar errores.
+> 
+> Entregá el proyecto editable, exportación web, capturas reales, registro de cambios y listado transparente de funcionalidades terminadas, pendientes y pruebas que requieren el iPhone físico.
+> 
+> Objetivo final: que El mundo de Mora deje de sentirse como una colección de escenarios y se convierta en un auténtico mundo de vida, exploración, amistad y diversión.
