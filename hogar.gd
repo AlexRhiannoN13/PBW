@@ -512,24 +512,7 @@ func use(k):
 	if entrance.use(k):return true
 	var m=g.mora
 	if k=="Microondas":
-		var v=g.vida
-		if v.state.plate!="servido" or v.eating>0:
-			g.say("Primero prepará un plato")
-			return true
-		match microwave:
-			0:microwave=1;g.say("Tocá para poner el plato")
-			1:
-				v.tray.reparent(h.items.Microondas,false)
-				v.tray.position=Vector3(0,1.17,0)
-				microwave=2
-				g.say("Tocá para calentar")
-			2:microwave=3;remaining=6.
-			3:g.say("Faltan "+str(ceili(remaining))+" segundos")
-			4:
-				microwave=0
-				v.refresh()
-				warm=9.
-				g.say("¡A la mesa!")
+		use_microwave()
 		return true
 	if k in doors:
 		var frame=doors[k][0]
@@ -757,6 +740,7 @@ func cancel():
 
 func save_into(data):
 	entrance.save_into(data)
+	data["micro17"]=[microwave,remaining,warm,turntable.rotation.y]
 	data["piso"]=upper
 	data["cine"]=g.cinema.channel
 	data["cine_luz"]=g.cinema.leds
@@ -768,6 +752,17 @@ func save_into(data):
 
 func restore(data):
 	entrance.restore(data)
+	var oven=data.get("micro17")
+	if oven is Array and oven.size()==4 and oven.all(func(x):return (x is int or x is float) and is_finite(x)):
+		microwave=clampi(int(oven[0]),0,4)
+		remaining=clampf(oven[1],0.,20.)
+		warm=clampf(oven[2],0.,9.)
+		turntable.rotation.y=oven[3]
+		if microwave>=2:
+			if g.vida.state.plate=="servido":load_plate()
+			else:
+				microwave=0
+				remaining=0.
 	g.cinema.channel=clampi(int(data.get("cine",0)),0,6)
 	g.cinema.leds=data.get("cine_luz",true)==true
 	var volume=data.get("cine_volumen",.5)
@@ -786,6 +781,8 @@ var cheese
 var blender_top
 var smoothie
 var pieces
+var turntable
+var hum
 var microwave_door
 var display
 var light_panel
@@ -874,10 +871,21 @@ func details():
 	window.material_override=h.paint("9fddff52",.16)
 	window.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	b(microwave_door,1.06,0,.08,.08,.51,.11,"627693")
+	turntable=node(micro,0,1.15,.063)
+	e(turntable,0,0,0,.78,.037,.72,"b6d8df")
+	hoop(turntable,Vector3.ZERO,.32,.02,"fff3c9")
+	hum=AudioStreamPlayer3D.new()
+	micro.add_child(hum)
+	hum.stream=g.sound.bank.microondas
+	hum.max_distance=6.
+	b(micro,0,.86,.5,1.16,.3,.062,"355066")
+	for side in [-1,1]:
+		e(micro,side*.43,.87,.549,.15,.15,.07,"fb9a82" if side<0 else "92efad")
+	for y in [-.32,.32]:b(microwave_door,.59,y,.048,1.2,.07,.03,"fff3c1")
 	display=Label3D.new()
 	micro.add_child(display)
-	display.position=Vector3(0,.85,.51)
-	display.pixel_size=.005
+	display.position=Vector3(0,.85,.55)
+	display.pixel_size=.0038
 	display.font_size=48
 	var board=h.items.Tabla
 	for child in board.get_children():
@@ -1024,6 +1032,95 @@ func play_tick():
 		g.world.fun=1.
 		g.sound.play("timbre")
 
+func microwave_menu():
+	var v=g.vida
+	v.panel("¿Cuánto tiempo?")
+	var row=v.row(1)
+	for seconds in [3,6,12,20]:
+		v.btn(row,str(seconds)+" s",heat_for.bind(seconds),"ffe394")
+	v.btn(v.row(2),"Retirar",remove_plate,"ffbfad")
+	v.btn(v.row(3),"Volver",v.close)
+
+func heat_for(seconds):
+	if microwave!=2 or not seconds in [3,6,12,20]:return
+	g.close_panel()
+	remaining=float(seconds)
+	microwave=3
+	g.sound.play("clic")
+	g.save()
+
+func load_plate():
+	var tray=g.vida.tray
+	if tray.get_parent()!=turntable:tray.reparent(turntable,false)
+	tray.scale=Vector3.ONE*.7
+	tray.rotation=Vector3.ZERO
+	tray.position=Vector3(0,.045,0)
+
+func remove_plate():
+	if microwave not in [2,4]:return
+	if g.sheet:g.close_panel()
+	warm=9. if microwave==4 else 0.
+	microwave=0
+	remaining=0.
+	g.vida.refresh()
+	g.sound.play("madera")
+	g.say("¡A la mesa!")
+	g.save()
+
+func use_microwave():
+	var v=g.vida
+	match microwave:
+		0:
+			microwave=1
+			g.sound.play("madera")
+			g.say("Tocá para poner el plato" if v.state.plate=="servido" else "¡Prepará un plato y traelo!")
+		1:
+			if v.state.plate!="servido" or v.eating>0:
+				microwave=0
+				g.sound.play("madera")
+				return
+			load_plate()
+			microwave=2
+			g.say("Elegí el tiempo")
+			microwave_menu()
+		2:microwave_menu()
+		3:
+			g.vida.panel("Faltan "+str(ceili(remaining))+" segundos")
+			g.sheet.set_meta("micro",true)
+			g.vida.btn(g.vida.row(1),"Detener",stop_heating,"ffbdaf")
+			g.vida.btn(g.vida.row(2),"Seguir",g.vida.close)
+		4:remove_plate()
+
+func stop_heating():
+	if microwave!=3:return
+	g.close_panel()
+	remaining=0.
+	microwave=2
+	hum.stop()
+	g.save()
+
+func tick_microwave(dt):
+	var open=microwave in [1,2,4]
+	microwave_door.rotation.y=move_toward(microwave_door.rotation.y,-1.57 if open else 0.,dt*4.)
+	var heating=microwave==3 and is_zero_approx(microwave_door.rotation.y)
+	light_panel.visible=heating
+	if heating:
+		if not hum.playing:hum.play()
+		hum.volume_db=linear_to_db(maxf(.00001,g.fx*.35))
+		turntable.rotate_y(dt*1.5)
+		remaining=maxf(0.,remaining-dt)
+		if remaining<=0:
+			microwave=4
+			hum.stop()
+			if g.sheet and g.sheet.has_meta("micro"):g.close_panel()
+			g.sound.play("timbre")
+			g.say("¡Listo! Tocá el microondas")
+			g.save()
+	elif hum.playing:hum.stop()
+	var digits="0:%02d"%ceili(remaining)
+	if display.text!=digits:display.text=digits
+	warm=maxf(0.,warm-dt)
+
 func detail_tick(dt):
 	var a=g.vida.afternoon.d
 	blender_top.rotation.z=move_toward(blender_top.rotation.z,1.68 if a.recipe=="Licuado" and a.stage in [1,2,3] else 0.,dt*4)
@@ -1034,18 +1131,7 @@ func detail_tick(dt):
 		if a.wait>0:
 			pieces.rotate_y(dt*15)
 			if int(a.wait*4)!=int((a.wait+dt)*4):g.sound.play("madera")
-	microwave_door.rotation.y=move_toward(microwave_door.rotation.y,-1.57 if microwave in [1,2,4] else 0.,dt*4.)
-	light_panel.visible=microwave==3
-	if microwave==3:
-		g.vida.tray.rotate_y(dt*1.5)
-		remaining=maxf(0.,remaining-dt)
-		if remaining<=0:
-			microwave=4
-			g.sound.play("timbre")
-			g.say("¡Listo! Tocá el microondas")
-	var digits="0:0"+str(ceili(remaining))
-	if display.text!=digits:display.text=digits
-	warm=maxf(0.,warm-dt)
+	tick_microwave(dt)
 	var active=a.recipe=="Pizza de Mora"
 	var stage=int(a.stage)
 	prep.visible=active and stage not in [12,13,14]

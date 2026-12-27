@@ -11,8 +11,8 @@ func setup():
 	music.stream=load("res://luna.ogg")
 	music.stream.loop=true
 	music.play()
-	for k in ["paso","pasto","gato","clic","lluvia","madera","comer","timbre","tecla","agua"]:
-		var samples=22050 if k=="lluvia" else (8200 if k in ["gato","timbre"] else 2700)
+	for k in ["microondas","paso","pasto","gato","clic","lluvia","madera","comer","timbre","tecla","agua"]:
+		var samples=22050 if k in ["lluvia","microondas"] else (8200 if k in ["gato","timbre"] else 2700)
 		var bytes=PackedByteArray()
 		bytes.resize(samples*2)
 		var phase=0.
@@ -23,6 +23,7 @@ func setup():
 			low=lerpf(low,noise,.22)
 			var a=noise*.18
 			match k:
+				"microondas":a=.13*sin(TAU*x*97)+.06*sin(TAU*x*194)+.035*low
 				"paso":a=low*.095*sin(PI*x)**2
 				"pasto":a=(.012*noise+.04*low)*sin(PI*x)**2
 				"gato":
@@ -34,13 +35,13 @@ func setup():
 				"timbre":a=.26*sin(.22*i)+.11*sin(.444*i)
 				"madera":a=.35*sin(.068*i)+low*.25
 				"lluvia":a=.19*low+.046*noise
-			if k!="lluvia":a*=sin(PI*x) if k=="gato" else (1-x)**3
+			if k not in ["lluvia","microondas"]:a*=sin(PI*x) if k=="gato" else (1-x)**3
 			bytes.encode_s16(i*2,int(a*29000))
 		var s=AudioStreamWAV.new()
 		s.mix_rate=22050
 		s.format=AudioStreamWAV.FORMAT_16_BITS
 		s.data=bytes
-		if k=="lluvia":
+		if k in ["lluvia","microondas"]:
 			s.loop_mode=AudioStreamWAV.LOOP_FORWARD
 			s.loop_end=samples
 		bank[k]=s

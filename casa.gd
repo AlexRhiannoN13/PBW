@@ -305,7 +305,8 @@ func _process(dt):
 	if not ready_game:return
 	if opening.visible:
 		scene_clock+=dt
-		center=mora.position+Vector3(-1.29,.89,0)
+		var offset=-.65 if get_window().size.y>get_window().size.x else -1.29
+		center=mora.position+Vector3(offset,.89,0)
 		yaw=-.18+.09*sin(scene_clock*.27)
 		pitch=.31
 		radius=8.3

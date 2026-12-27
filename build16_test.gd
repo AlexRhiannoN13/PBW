@@ -91,7 +91,9 @@ func run():
 			while chef.d.wait>0:g._process(.05)
 		if recipe!="Pizza de Mora":
 			assert(state.plate=="servido")
-			for j in 3:g.interact("Microondas")
+			for j in 2:g.interact("Microondas")
+			assert(g.sheet and g.house.microwave==2)
+			g.house.heat_for(6)
 			for j in 130:g._process(.05)
 			assert(g.house.microwave==4)
 			g.interact("Microondas")
