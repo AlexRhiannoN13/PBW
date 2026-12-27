@@ -156,13 +156,23 @@ func libre(p):
 	return graph.is_in_boundsv(cell) and not graph.is_point_solid(cell)
 func ir(a,p):
 	a.pide=p
+# Para la gente cruzar por cualquier lado cuesta más que caminar hasta la senda. A Mora no se le cambia el camino.
+func peso_calle(cost):
+	var graph=g.mora.graph
+	for list in [[g.city.CALZADAS,cost],[g.city.SENDAS,1.]]:
+		for r in list[0]:
+			var zone=Rect2i(Vector2i((r.position*5.).ceil()),Vector2i((r.size*5.).floor())).intersection(graph.region)
+			if zone.has_area():graph.fill_weight_scale_region(zone,list[1])
 func camino(a,p):
 	var m=g.mora
 	a.path=[]
 	a.i=0
 	a.trabado=0.
 	a.tramo=-1
-	for id in m.graph.get_id_path(m.near(a.n.position),m.near(p)):a.path.append(Vector3(id.x*.2,.055,id.y*.2))
+	peso_calle(5.)
+	var ids=m.graph.get_id_path(m.near(a.n.position),m.near(p))
+	peso_calle(1.)
+	for id in ids:a.path.append(Vector3(id.x*.2,.055,id.y*.2))
 	a.pide=null
 	return not a.path.is_empty()
 
@@ -218,6 +228,8 @@ func cercanos(n):
 	var out=[]
 	for r in g.city.people:
 		if r[0]!=n and r[0].visible and absf(r[0].position.x-n.position.x)<1. and absf(r[0].position.z-n.position.z)<1.:out.append([r[0].position,Vector2(sin(r[0].rotation.y),cos(r[0].rotation.y))])
+	for a in g.vivo.paseantes:
+		if a.n!=n and a.n.visible and absf(a.n.position.x-n.position.x)<1. and absf(a.n.position.z-n.position.z)<1.:out.append([a.n.position,Vector2(sin(a.n.rotation.y),cos(a.n.rotation.y))])
 	if not g.house.upper and g.mora.position.distance_to(n.position)<1.:out.append([g.mora.position,Vector2(sin(g.mora.rotation.y),cos(g.mora.rotation.y))])
 	return out
 func caminar(arms,t):

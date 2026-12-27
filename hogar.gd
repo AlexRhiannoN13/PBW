@@ -834,6 +834,7 @@ func tick(dt):
 	g.vivo.tick(dt)
 	g.calles.tick(dt)
 	g.luces.tick(dt)
+	g.fuente.tick(dt)
 	g.obras.tick(dt)
 	detail_tick(dt)
 	bed_tick(dt)

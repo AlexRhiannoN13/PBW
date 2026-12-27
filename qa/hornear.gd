@@ -22,6 +22,7 @@ func _init():
 	V.extras(bin)
 	preload("res://parque.gd").extras(bin)
 	preload("res://gondolas.gd").extras(bin)
+	preload("res://fuente.gd").extras(bin)
 	DirAccess.make_dir_recursive_absolute("res://mallas")
 	var total=0
 	for key in V.listas:

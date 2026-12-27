@@ -884,3 +884,22 @@ func super_b():
 	g.mora.position=Vector3(-11,.055,53.6)
 	g.hour=21.
 	steps(60)
+func fuente_a(h=11.,fiesta=0.):
+	vista(-8.,30.6,.6,7.,.3,h)
+	g.hud.hide()
+	g.fuente.fiesta=fiesta
+	steps(70)
+	look(-5.,1.,28.,5.2,.36,.5)
+	steps(1)
+func fuente_b():fuente_a(21.5,9.)
+func peatones_a(lluvia=false,h=12.,secs=900):
+	vista(6.4,33.,2.4,12.,.45,h)
+	g.hud.hide()
+	g.rain=lluvia
+	for i in secs:
+		g.vivo.tick(.05)
+	steps(5)
+	look(9.,1.,34.,13.,.5,.5)
+	steps(1)
+func peatones_b():peatones_a(true,12.,300)
+func peatones_c():peatones_a(false,16.,1500)

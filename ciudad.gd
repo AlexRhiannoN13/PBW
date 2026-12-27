@@ -14,6 +14,9 @@ const Viviendas=preload("res://viviendas.gd")
 const Gondolas=preload("res://gondolas.gd")
 const Importada=preload("res://importada.gd")
 const CALLE=10.6
+# Calzadas y sendas peatonales (x, z, ancho, largo): el dibujo, los caminos y las bicis usan estas mismas listas.
+const CALZADAS=[Rect2(7.8,19.,5.6,78.),Rect2(-20.8,69.,5.6,28.),Rect2(-42.,70.2,66.,3.6),Rect2(-42.,87.2,66.,3.6)]
+const SENDAS=[Rect2(7.8,19.4,5.6,2.3),Rect2(7.8,33.95,5.6,2.3),Rect2(7.8,50.8,5.6,2.3),Rect2(7.8,70.4,5.6,3.2),Rect2(-20.8,70.4,5.6,3.2),Rect2(7.8,87.4,5.6,3.2),Rect2(-20.8,87.4,5.6,3.2),Rect2(5.3,70.2,2.2,3.6),Rect2(5.3,87.2,2.2,3.6),Rect2(-14.9,70.2,2.2,3.6),Rect2(-14.9,87.2,2.2,3.6)]
 const TONOS=["ff8786","78cfc4","ffc862","bba1e6","8bc987","8ebfee","ffaabb","f09c66"]
 const DEST={"Jacarandás":Vector3(0,0,72),"Rosales":Vector3(0,0,89),"Casa":Vector3(9.6,0,4.4),"Plaza":Vector3(-5,0,26),"Súper":Vector3(-8,0,41),"Heladería":Vector3(22,0,25),"Veterinaria":Vector3(22,0,35),"Café":Vector3(22,0,48),"Calle":Vector3(9.6,0,14.5)}
 var g
@@ -29,7 +32,6 @@ var bikes=[]
 var checkout
 var cart
 var bag
-var water=[]
 var umbrella
 var kitten
 var trees=[]
@@ -356,10 +358,6 @@ func park():
 			var leaf=Viviendas.plantar(n,1)
 			leaf.rotation.y=x+z
 			copas.append([leaf,[0,1,2,3] if int(absf(x))%2 else [0,1,1,3]])
-	var pond_base=prop("Fuente",-5,28,3.,3.)
-	e(pond_base,0,.25,0,3.2,.6,3.2,"f6c499")
-	e(pond_base,0,.43,0,2.89,.47,2.89,"62cedf")
-	for i in 9:water.append(e(pond_base,0,0,0,.11,.2,.11,"bff8ff"))
 	for x in [-27.,-18.,-10.,.5]:
 		var bench=prop("Banco"+str(x),x,27,2.51,.85)
 		for j in 3:b(bench,0,.64+j*.19,.31,2.5,.13,.1,"e29c68")
@@ -417,6 +415,12 @@ func build(game):
 		b(self,-20,.021,z,80,.034,2.57,"e9cead")
 		for j in 8:b(self,CALLE-2.35+j*.68,.046,z,.4,.023,2.22,"fff6d7")
 	for i in 8:b(self,9.6,.03,15.25+i*.6,2.55,.035,.3,"fff4de")
+	for q in SENDAS:
+		# Las de las esquinas y las dos primeras ya están pintadas.
+		if q.position.y==50.8:
+			for j in 8:b(self,CALLE-2.35+j*.68,.046,q.get_center().y,.4,.023,2.22,"fff6d7")
+		elif q.size.x<3.:
+			for j in 5:b(self,q.get_center().x,.045,q.position.y+.36+j*.72,2.,.016,.38,"fff8dc")
 	market()
 	cafe("Heladería",25,"f38da9","Lola")
 	cafe("Veterinaria",35,"7dc2ae","Ada")
@@ -453,9 +457,6 @@ func tick(dt,l):
 	var p=g.mora.position
 	season(l.state.season)
 	w.water.material_override.set_shader_parameter("reloj",t)
-	for i in water.size():
-		var v=fmod(t+i*.28,1.)
-		water[i].position=Vector3(sin(i*2.)*v,.68+3.9*v*(1.-v),cos(i*2.)*v)
 	for r in people:
 		var a=r[0]
 		if r[1].size():
@@ -505,6 +506,14 @@ func tick(dt,l):
 			var u=fmod(t*1.55+j*.31,1.)
 			n.position=Vector3(p.x+cos(j*4.)*(.32+u),.19+u*(1.-u)*1.78,p.z+sin(j*4.)*(.32+u))
 			n.scale=Vector3.ONE*(.13-.11*u)
+func en_calle(p):
+	for q in CALZADAS:
+		if q.has_point(Vector2(p.x,p.z)):return true
+	return false
+func en_senda(p):
+	for q in SENDAS:
+		if q.has_point(Vector2(p.x,p.z)):return true
+	return false
 func indoors(p):
 	for r in buildings:
 		if abs(p.x-r[0].position.x)<r[2]*.5 and abs(p.z-r[0].position.z)<r[3]*.5:return true

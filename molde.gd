@@ -129,6 +129,23 @@ func tira(points,r0,r1,c,flat=1.,seg=8,steps=5):
 			var a=start+end*seg+k
 			var b=start+end*seg+(k+1)%seg
 			for v in ([mid,a,b] if end==0 else [mid,b,a]):idx.append(v)
+# Pieza torneada: un perfil (radio, altura) que gira alrededor del eje, de abajo hacia arriba por fuera.
+func torno(profile,c,seg=36,at=Vector3.ZERO):
+	var tint=Color(c)
+	for i in profile.size()-1:
+		var a=profile[i]
+		var b=profile[i+1]
+		var d=(b-a).normalized()
+		var start=vert.size()
+		for j in seg+1:
+			var out=Vector3(cos(j*TAU/seg),0,sin(j*TAU/seg))
+			for p in [a,b]:
+				vert.append(at+out*p.x+Vector3.UP*p.y)
+				norm.append(out*d.y-Vector3.UP*d.x)
+				col.append(tint)
+		for j in seg:
+			var q=start+j*2
+			for v in [q,q+2,q+1,q+1,q+2,q+3]:idx.append(v)
 func estrella(x,y,z,r,c,depth=.04):
 	var ring=[]
 	for i in 10:

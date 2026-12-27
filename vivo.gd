@@ -5,14 +5,12 @@ const P=preload("res://parque.gd")
 const V=preload("res://viviendas.gd")
 const Figura=preload("res://figura.gd")
 const LAGUNA=Vector3(-46,0,28)
-const RECORRIDOS={
-	"vereda":[Vector3(6.1,.055,21.6),Vector3(6.1,.055,66.)],
-	"locales":[Vector3(14.5,.055,20.6),Vector3(14.5,.055,66.)],
-	"parque":[Vector3(3.,.055,35.1),Vector3(-34.5,.055,35.1),Vector3(-59.,.055,35.1)],
-	"paseo":[Vector3(-59.,.055,20.6),Vector3(3.,.055,20.6)],
-	"calle":[Vector3(9.3,.055,21.5),Vector3(9.3,.055,66.),Vector3(11.9,.055,66.),Vector3(11.9,.055,21.5)],
-	"barrio":[Vector3(5.2,.055,74.44),Vector3(-13.4,.055,74.44)]}
-const GENTE_DE_PASO=[["perro","vereda",0,0.],["perro","parque",1,.3],["perro","barrio",2,.5],["bici","calle",0,.1],["monopatin","paseo",0,.4],["monopatin","vereda",1,.6],["perro","locales",3,.2],["bici","calle",1,.62]]
+const Peatones=preload("res://peatones.gd")
+# Las bicis dan la vuelta por la calle; el resto elige su camino (peatones.gd).
+const VUELTA=[Vector3(9.3,.055,21.5),Vector3(9.3,.055,66.),Vector3(11.9,.055,66.),Vector3(11.9,.055,21.5)]
+# Qué lleva, variante y tramo inicial de la vuelta.
+const GENTE_DE_PASO=[["perro",0,0.],["perro",1,0.],["perro",2,0.],["bici",0,.1],["monopatin",0,0.],["monopatin",1,0.],["perro",3,0.],["bici",1,.62],["pie",0,0.],["pie",1,0.],["pie",2,0.],["pie",3,0.]]
+var peatones=Peatones.new()
 var g
 var paseantes=[]
 var patos=[]
@@ -62,24 +60,25 @@ func build():
 		miga[i].hide()
 	for i in GENTE_DE_PASO.size():
 		var r=GENTE_DE_PASO[i]
-		var walker=c.node(c,0,0,0)
+		var walker=c.prop("Paseante %d"%i,0,0)
 		var made=Figura.armar(walker,"paseante%d"%i,i*7)
-		var a={"n":walker,"arms":made.arms,"look":made.look,"tipo":r[0],"ruta":RECORRIDOS[r[1]],"tramo":0,"sentido":1,"paso":i*2.,"vel":{"perro":1.15,"bici":3.6,"monopatin":2.3}[r[0]]*(1.+.07*(i%3)),"extra":null,"correa":null,"freno":0.}
+		var a={"n":walker,"arms":made.arms,"look":made.look,"tipo":r[0],"ruta":VUELTA,"tramo":0,"sentido":1,"paso":i*2.,"vel":{"perro":1.15,"pie":1.2,"bici":3.6,"monopatin":2.3}[r[0]]*(1.+.07*(i%3)),"extra":null,"correa":null,"freno":0.}
 		var path=a.ruta
-		walker.position=path[0].lerp(path[1],r[3])
+		walker.position=path[0].lerp(path[1],r[2])
 		a.tramo=1
 		match r[0]:
 			"perro":
 				a.extra=c.node(c,walker.position.x+.7,.055,walker.position.z)
-				P.perro(a.extra,r[2])
+				P.perro(a.extra,r[1])
 				a.correa=cuerda()
 			"bici":
 				a.extra=c.node(c,0,0,0)
-				P.bicicleta(a.extra,["a566cf","5fc4b0"][r[2]])
+				P.bicicleta(a.extra,["a566cf","5fc4b0"][r[1]])
 			"monopatin":
 				a.extra=c.node(c,0,0,0)
-				P.monopatin(a.extra,["ff6fae","6fb4f0"][r[2]])
+				P.monopatin(a.extra,["ff6fae","6fb4f0"][r[1]])
 		paseantes.append(a)
+	peatones.setup(g,paseantes.filter(func(a):return a.tipo!="bici"))
 	for r in [["helado","Lola"],["cafe","Bruno"]]:
 		var f=g.gente.filas[r[0]]
 		var stand=c.node(c,24.75,1.12,f.puntos[0].z+.05)
@@ -129,13 +128,15 @@ func seguir(pet,owner,rope,arm,dt,moving):
 		pet.rotation.y=lerp_angle(pet.rotation.y,atan2(d.x,d.z) if d.length()>.25 else owner.rotation.y,minf(1.,dt*6.))
 	pet.position.y=.03+(.07*absf(sin(reloj*9.)) if moving else .012*sin(reloj*3.))
 	if rope:tender(rope,owner.to_global(Vector3(.34,.62,.12)),pet.to_global(Vector3(0,.5,.12)))
-	if arm:arm.rotation=Vector3(-.55,0,.12)
+	if arm and moving:arm.rotation=Vector3(-.55,0,.12)
 
 func de_dia():return g.hour>7.5 and g.hour<21.5 and not g.rain
 func tick(dt):
 	reloj+=dt
 	var me=g.mora.position
-	for a in paseantes:andar(a,dt,me)
+	peatones.tick(dt)
+	for a in paseantes:
+		if a.tipo=="bici":andar(a,dt,me)
 	laguna(dt,me)
 	for k in mostradores:preparar(mostradores[k],dt)
 	mascotas(dt)
@@ -154,10 +155,7 @@ func andar(a,dt,me):
 	var way=goal-n.position
 	way.y=0.
 	if way.length()<.15:
-		if a.ruta.size()==4:a.tramo=(a.tramo+1)%4
-		else:
-			if a.tramo+a.sentido<0 or a.tramo+a.sentido>=a.ruta.size():a.sentido=-a.sentido
-			a.tramo+=a.sentido
+		a.tramo=(a.tramo+1)%4
 		return
 	way=way.normalized()
 	# Frenan si alguien se cruza adelante; nadie empuja a nadie.
@@ -165,47 +163,38 @@ func andar(a,dt,me):
 	var spots=[me]
 	for r in g.city.people:
 		if r[0].visible and r[0].position.distance_squared_to(n.position)<9.:spots.append(r[0].position)
+	for q in peatones.todos:
+		if q.n.visible and q.n.position.distance_squared_to(n.position)<9.:spots.append(q.n.position)
 	for p in spots:
 		var d=p-n.position
 		d.y=0.
-		if d.length()<(1.3 if a.tipo=="perro" else 1.9) and d.normalized().dot(way)>.55:stop=true
+		if d.length()<1.9 and d.normalized().dot(way)>.55:stop=true
+	# Antes de la senda cede el paso a quien esté cruzando.
+	for q in g.city.SENDAS:
+		var mid=q.get_center()
+		var to=(Vector3(mid.x,0,mid.y)-Vector3(n.position.x,0,n.position.z)).dot(way)
+		if to<1.2 or to>3.4 or absf(mid.x-n.position.x)>3.:continue
+		for who in [me]+peatones.todos.filter(func(r):return r.n.visible).map(func(r):return r.n.position):
+			if q.has_point(Vector2(who.x,who.z)):stop=true
 	a.freno=move_toward(a.freno,0. if stop else 1.,dt*2.5)
 	# Si queda frente a frente un rato, rodea por el costado.
 	a.espera=a.get("espera",0.)+dt if stop else 0.
 	var side=Vector3(way.z,0,-way.x)
 	var move=way*a.vel*a.freno
 	if a.espera>1.5:move=side*.8+way*.25
-	else:
-		var a0=a.ruta[(a.tramo-a.sentido+a.ruta.size())%a.ruta.size()]
-		var off=(n.position-a0).dot(side)
-		move-=side*clampf(off,-1.,1.)*.6*a.freno if a.ruta.size()<4 else Vector3.ZERO
 	n.position+=move*dt
 	n.rotation.y=lerp_angle(n.rotation.y,atan2(way.x,way.z),minf(1.,dt*5.))
 	if not n.visible:
-		if a.extra and a.tipo=="perro":a.extra.position=n.position+side*.72
 		return
 	var moving=move.length()>.2
 	a.paso+=dt*7.*a.vel/1.15
 	Figura.vivir(a.look,reloj+a.vel*9.,false)
-	match a.tipo:
-		"perro":
-			if moving:g.gente.caminar(a.arms,a.paso)
-			else:g.gente.quieto(a.arms)
-			seguir(a.extra,n,a.correa,a.arms[1][0],dt,moving)
-		"bici":
-			n.position.y=.4
-			a.extra.position=Vector3(n.position.x,.02,n.position.z)
-			a.extra.rotation.y=n.rotation.y-PI/2
-			for i in 2:
-				a.arms[i][0].rotation=Vector3(-1.05,0,(1 if i else -1)*.1)
-				a.arms[i][1].rotation.x=-.85+(.4*sin(a.paso+i*PI) if moving else 0.)
-		"monopatin":
-			n.position.y=.2
-			a.extra.position=Vector3(n.position.x,.02,n.position.z)+way*.12
-			a.extra.rotation.y=n.rotation.y
-			for i in 2:a.arms[i][0].rotation=Vector3(-1.15,0,0)
-			a.arms[0][1].rotation.x=0.
-			a.arms[1][1].rotation.x=.55*sin(a.paso*.6) if moving else 0.
+	n.position.y=.4
+	a.extra.position=Vector3(n.position.x,.02,n.position.z)
+	a.extra.rotation.y=n.rotation.y-PI/2
+	for i in 2:
+		a.arms[i][0].rotation=Vector3(-1.05,0,(1 if i else -1)*.1)
+		a.arms[i][1].rotation.x=-.85+(.4*sin(a.paso+i*PI) if moving else 0.)
 
 # ---- Laguna ----
 func laguna(dt,me):
@@ -316,6 +305,7 @@ func escuchar(me):
 	if me.distance_to(LAGUNA)<12. and randf()<(.35 if migas>0. else .04):g.sound.suelto("pato",.45)
 
 func use(k):
+	if k.begins_with("Paseante"):return peatones.usar(k)
 	match k:
 		"Patos":
 			migas=8.

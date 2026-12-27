@@ -427,9 +427,7 @@ func interact(k):
 		"Lola","Heladería":counter("Heladería")
 		"Bruno","Café":counter("Café")
 		"Fuente":
-			g.mora.pose("Bailar",3.)
-			g.world.fun=1.
-			g.say("¡Pedí un deseo!")
+			g.fuente.deseo()
 		"Tabla","Batidora":
 			if g.held=="Pera":return false
 			if afternoon.d.recipe!="" and afternoon.d.wait<=0:g.house.prepare()
