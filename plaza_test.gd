@@ -110,6 +110,13 @@ func vet():
 	check(v.active() and v.modo=="lista","veterinaria")
 	press(v,v.casilla(2).get_center())
 	check(v.quien=="Perro" and v.modo=="ficha","ficha")
+	steps(2)
+	var dog=v.cuerpo("Perro")
+	check(dog.visible and dog.global_position.distance_to(g.mora.position)<1.4,"el animal no está al lado")
+	v.leave()
+	steps(2)
+	check(not dog.visible,"sigue ahí sin adoptarlo")
+	v.abrir("Perro")
 	press(v,v.boton(0).get_center())
 	for i in 400:
 		if v.modo!="revisar":break

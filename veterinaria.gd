@@ -37,8 +37,33 @@ func use(k):
 	elif k in ["Veterinaria-1","Veterinaria1"]:abrir()
 	else:g.turno.pedir(g.gente.filas.vete,abrir)
 	return true
+# El animal elegido está de verdad al lado de Mora y reacciona a lo que se le hace.
+func cuerpo(id):
+	if id=="cat":return g.luma
+	return g.city.kitten if id=="friend" else g.vida.games.pets.get(id)
+func al_lado():
+	var m=g.mora.position
+	for s in [1,-1]:
+		var p=m+Vector3(cos(g.yaw),0,-sin(g.yaw))*s*.95+Vector3(sin(g.yaw),0,cos(g.yaw))*.2
+		if g.gente.libre(p):return p
+	return m+Vector3(sin(g.yaw),0,cos(g.yaw))*.95
+func presente():
+	for id in BICHOS:
+		if id!=quien and id!="cat" and not en_casa(id) and id!="friend":cuerpo(id).hide()
+	if quien=="" or modo=="lista":return
+	var n=cuerpo(quien)
+	var p=al_lado()
+	n.show()
+	n.position=Vector3(p.x,(.4 if quien=="Loro" else .055)+.22*absf(sin(clock*7.))*minf(1.,feliz),p.z)
+	n.rotation=Vector3(0,g.yaw+.25*sin(clock*2.),0)
+func foco():
+	if quien=="" or modo=="lista":return null
+	return (g.mora.position+cuerpo(quien).position)*.5
 func closed():
 	g.turno.soltar()
+	if not g.vida.state.pet:
+		g.city.kitten.position=Vector3(15,0,35)
+		g.city.kitten.rotation=Vector3.ZERO
 	g.autofocus()
 func casilla(i):return Rect2(2+(i%3)*53,2+floori(i/3.)*49,50,46)
 func boton(i):return Rect2(62+(i%2)*49,34+floori(i/2.)*32,46,29)
@@ -133,6 +158,7 @@ func adoptar():
 	g.save()
 func late(dt):
 	feliz=maxf(0.,feliz-dt*.7)
+	presente()
 	if modo=="revisar":latido+=dt*.9
 	if modo=="jugar":
 		bicho=bicho.move_toward(meta,dt*70.)
