@@ -860,7 +860,6 @@ func details():
 	var micro=h.group("Microondas",Vector3(17.83,0,2.49),1.,1.34)
 	micro.rotation.y=PI
 	g.city.sections.Microondas=micro.to_global(Vector3(0,0,1.05))
-	b(micro,0,.51,0,1.31,1.02,.97,"85bdb1")
 	b(micro,0,1.46,-.39,1.31,.93,.16,"36576a")
 	for s in [-1,1]:
 		b(micro,.59*s,1.46,0,.13,.92,.94,"f2d5ab")

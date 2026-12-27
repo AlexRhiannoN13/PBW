@@ -1,12 +1,12 @@
 extends RefCounted
-const LIST=["Butaca","Mesita","Planta","Lámpara","Peluche","Taza","Biblioteca","Banco","Maceta","Velador","Cama","Puf","Tostadora","Silla","Monitor","Canasto","Pesas","Patito","Casita","Bloques","Jarrón","Espejo","Farol","Perchero"]
+const LIST=["Butaca","Mesita","Planta","Lámpara","Peluche","Taza","Biblioteca","Banco","Maceta","Velador","Cama","Puf","Tostadora","Silla","Monitor","Canasto","Pesas","Patito","Casita","Bloques","Jarrón","Espejo","Farol","Perchero","Mesada"]
 const GROUPS={
-	"Cocina":[12,5,20,1],"Comedor":[13,1,5,20],"Living":[0,1,2,6,9,14],"Dormitorio":[10,9,11,4,23],
+	"Cocina":[12,5,20,1,24],"Comedor":[13,1,5,20],"Living":[0,1,2,6,9,14],"Dormitorio":[10,9,11,4,23],
 	"Baño":[21,15,8,17],"Lavadero":[15,23,6],"Playroom":[19,4,11,14,6],"Gimnasio":[16,21,7],
 	"Jardín":[7,8,22,2,13],"Piscina":[17,7,15,22],"Iluminación":[3,9,22],"Tecnología":[12,14],
 	"Juguetes":[4,17,19],"Mascotas":[18,4,15],"Adornos":[2,8,20,21],"Accesorios":[23,21,15]}
 
-const SIZES=[1.36,1.34,.65,.54,.42,.26,1.68,1.9,.58,.39,2.,.98,.81,.91,1.16,.83,1.,.44,1.45,.84,.42,.96,.56,1.4]
+const SIZES=[1.36,1.34,.65,.54,.42,.26,1.68,1.9,.58,.39,2.,.98,.81,.91,1.16,.83,1.,.44,1.45,.84,.42,.96,.56,1.4,1.34]
 const EQUIPMENT={"Microondas":Vector2(1.34,1.),"Heladera":Vector2(1.51,1.48),"Bacha":Vector2(2.1,1.18),"Tabla":Vector2(2.1,1.18),"Batidora":Vector2(2.1,1.18),"Horno":Vector2(1.36,1.15)}
 var equipment=""
 var layout={}
@@ -24,6 +24,25 @@ var grid=false
 var page=0
 var bar
 var marker
+var solo=false
+var support=-1
+var original_base
+
+func counter(parent,color,finish):
+	var home=h
+	var base=Node3D.new()
+	base.name="Base"
+	parent.add_child(base)
+	home.box(base,0,.48,0,1.3,.96,.96,color)
+	home.box(base,0,.97,0,1.34,.10,1.,["fff0cb","bfdce6","ce9366"][finish])
+	for side in [-1,1]:
+		home.box(base,.315*side,.49,.48,.59,.81,.035,color)
+		home.box(base,.123*side,.55,.51,.055,.23,.045,"fff1ca")
+	return base
+
+func base_style():
+	return layout.get("base_micro",{"c":-1,"finish":0})
+
 func install(game):
 	g=game
 	h=g.home
@@ -34,6 +53,14 @@ func install(game):
 
 func apply_layout(saved):
 	if not saved is Dictionary:return
+	var style=saved.get("base_micro")
+	if style is Dictionary and typeof(style.get("c")) in [TYPE_FLOAT,TYPE_INT] and typeof(style.get("finish")) in [TYPE_FLOAT,TYPE_INT]:
+		layout.base_micro={"c":clampi(int(style.c),0,4),"mint":style.get("mint",false)==true,"finish":clampi(int(style.get("finish",0)),0,2)}
+	else:layout.erase("base_micro")
+	var micro=h.items.Microondas
+	var look=base_style()
+	if micro.has_node("Base"):micro.get_node("Base").free()
+	counter(micro,"85bdb1" if look.get("mint",look.c<0) else g.palette[look.c],look.finish)
 	for k in EQUIPMENT:
 		var a=saved.get(k)
 		if not a is Array or a.size()!=3:continue
@@ -50,13 +77,16 @@ func apply_layout(saved):
 func fixtures():
 	g.close_panel()
 	g.vida.panel("Mi cocina")
+	g.vida.btn(g.vida.row(3),"Solo microondas",start_fixture.bind("Microondas",true))
 	for i in 2:
 		var r=g.vida.row(i+1)
 		for k in EQUIPMENT.keys().slice(i*3,i*3+3):
 			g.vida.btn(r,k,start_fixture.bind(k))
 	g.vida.btn(g.vida.row(4),"Volver",toggle.bind(0))
 
-func start_fixture(k):
+func start_fixture(k,separate=false):
+	solo=separate and k=="Microondas"
+	support=-1
 	g.close_panel()
 	g.wake()
 	g.free_cam=false
@@ -69,6 +99,13 @@ func start_fixture(k):
 	var source=h.items[k]
 	preview=source.duplicate(0)
 	h.add_child(preview)
+	if solo:
+		preview.get_node("Base").hide()
+		for player in preview.find_children("*","AudioStreamPlayer3D",true,false):player.stop()
+		original_base=source.get_node("Base").duplicate(0)
+		h.add_child(original_base)
+		original_base.global_transform=source.global_transform
+		g.say("Elegí una mesada libre de la cocina")
 	source.hide()
 	marker=h.box(preview,0,.06,0,EQUIPMENT[k].x+.12,.04,EQUIPMENT[k].y+.12,"93efb4")
 	for n in [g.pad,g.actions,g.top,g.tray]:n.hide()
@@ -78,14 +115,27 @@ func start_fixture(k):
 
 func place_fixture(p):
 	p.y=0
+	if solo:
+		support=-1
+		for i in nodes.size():
+			if data[i].k!=24 or data[i].get("upper",false):continue
+			if p.distance_to(nodes[i].position)>.7:continue
+			support=i
+			p=nodes[i].position
+			p.y=0
+			preview.rotation.y=nodes[i].rotation.y
+			break
 	preview.position=p
 	var size=EQUIPMENT[equipment].rotated(preview.rotation.y).abs()
 	var footprint=Rect2(Vector2(p.x,p.z)-size*.5,size)
 	valid=Rect2(14.53,-3.08,9.34,6.1).encloses(footprint)
 	var goal=preview.to_global(Vector3(0,.055,EQUIPMENT[equipment].y*.5+.54))
 	if not h.allowed(goal,h.items[equipment],.31):valid=false
+	if solo:
+		if support<0:valid=false
+		elif g.mora.graph.get_id_path(g.mora.near(g.mora.position),g.mora.near(goal)).is_empty():valid=false
 	for pair in h.blocks:
-		if pair[0]==h.items[equipment]:continue
+		if pair[0]==h.items[equipment] or (solo and support>=0 and pair[0]==nodes[support]):continue
 		var q=pair[0].global_position
 		if footprint.intersects(Rect2(Vector2(q.x,q.z)-pair[1]*.5,pair[1])):valid=false
 	for key in EQUIPMENT:
@@ -98,13 +148,25 @@ func place_fixture(p):
 
 func fixture_command(k):
 	match k:
-		"Girar":preview.rotate_y(PI/2);move(preview.position);return
+		"Girar":
+			if solo:g.say("El frente sigue a la mesada");return
+			preview.rotate_y(PI/2);move(preview.position);return
 		"Grilla":grid=not grid;bar.get_child(1).text="Grilla ✓" if grid else "Grilla";move(preview.position);return
 		"Listo":
 			if not valid:g.say("Buscá un lugar libre");return
 			var old=layout.duplicate(true)
 			var next=layout.duplicate(true)
 			next[equipment]=[preview.position.x,preview.position.z,preview.rotation.y]
+			if solo:
+				var prior=base_style()
+				var former=old.Microondas
+				var destination=data[support]
+				next.base_micro={"c":destination.c,"finish":destination.get("finish",0),"mint":destination.get("mint",false)}
+				snapshot(old)
+				data[support]={"k":24,"x":former[0],"y":0.,"z":former[1],"r":former[2],"c":maxi(0,prior.c),"finish":prior.finish,"mint":prior.get("mint",prior.c<0),"upper":false}
+				apply_layout(next)
+				finish_fixture()
+				return
 			apply_layout(next)
 			g.mora.rebuild()
 			for target in EQUIPMENT:
@@ -115,6 +177,12 @@ func fixture_command(k):
 					g.say("Dejá un pasillo libre")
 					return
 			snapshot(old)
+	finish_fixture()
+
+func finish_fixture():
+	if is_instance_valid(original_base):original_base.free()
+	solo=false
+	support=-1
 	h.items[equipment].show()
 	equipment=""
 	preview.free()
@@ -133,6 +201,7 @@ func build(d,parent):
 	var wood=["b87c60","805142","c9a677"][int(d.get("finish",0))%3]
 	var cream="fff0cb"
 	match k:
+		24:counter(n,"85bdb1" if d.get("mint",false) else c,int(d.get("finish",0)))
 		0,7,10:
 			var w=[1.34,1.84,1.92][[0,7,10].find(k)]
 			var length=1.96 if k==10 else .84
@@ -269,7 +338,7 @@ func refresh():
 		var n=build(d,g.house.loft if d.get("upper",false) else h)
 		nodes.append(n)
 		var w=SIZES[int(d.k)]
-		if w>.5 and not d.get("upper",false):h.blocks.append([n,Vector2(w,w if int(d.k) not in [6,7] else .84).rotated(d.r).abs()])
+		if w>.5 and not d.get("upper",false):h.blocks.append([n,Vector2(w,1. if d.k==24 else (w if int(d.k) not in [6,7] else .84)).rotated(d.r).abs()])
 	g.house.update_navigation()
 	for a in [g.mora,g.luma]:
 		a.path.clear()
@@ -312,7 +381,7 @@ func catalog():
 		light.light_energy=1.65
 		var cam=Camera3D.new()
 		vp.add_child(cam)
-		var elevation=[.68,.4,.6,1.,.35,.15,1.,.67,.67,.4,.6,.35,.31,.69,.54,.43,.23,.23,.74,.4,.47,.89,.95,.93][i]
+		var elevation=[.68,.4,.6,1.,.35,.15,1.,.67,.67,.4,.6,.35,.31,.69,.54,.43,.23,.23,.74,.4,.47,.89,.95,.93,.51][i]
 		cam.position=Vector3(2.,1.46,4.)
 		cam.look_at(Vector3.UP*elevation)
 		cam.projection=Camera3D.PROJECTION_ORTHOGONAL
@@ -398,6 +467,12 @@ func move(p):
 	if abs(p.x-1)<3.75+w*.5 and abs(p.z-8)<2.77+w*.5:valid=false
 	if abs(p.z-3.2)<1.1 and abs(wrapf(p.x,-4.8,4.8))<1.15:valid=false
 	if abs(p.z)<.95 and abs(wrapf(p.x,-4.8,4.8))>3.7:valid=false
+	if int(draft.k)==24:
+		var approach=p+Vector3(0,0,1.04).rotated(Vector3.UP,draft.r)
+		valid=valid and h.allowed(approach,skip,.31) and not g.house.upper and Rect2(15.15,-2.49,8.1,4.9).has_point(Vector2(p.x,p.z))
+		for key in EQUIPMENT:
+			var dest=g.city.sections[key]
+			if abs(dest.x-p.x)<1. and abs(dest.z-p.z)<1.:valid=false
 	marker.material_override=h.paint("65e998" if valid else "ff435f")
 	preview.position=p
 	draft.x=p.x
@@ -407,7 +482,7 @@ func command(k):
 	if equipment!="":fixture_command(k);return
 	match k:
 		"Acabado":draft.finish=(int(draft.get("finish",0))+1)%3;remake();return
-		"Color":draft.c=(int(draft.c)+1)%5;remake();return
+		"Color":draft.erase("mint");draft.c=(int(draft.c)+1)%5;remake();return
 		"Girar":draft.r=wrapf(draft.r+PI/2,0,TAU);remake();return
 		"Grilla":grid=not grid;bar.get_child(2).text="Grilla ✓" if grid else "Grilla";move(preview.position);return
 		"Copiar":
@@ -419,6 +494,18 @@ func command(k):
 			return
 		"Listo":
 			if not valid:return
+			if int(draft.k)==24:
+				var block=[preview,Vector2(1.34,1.).rotated(draft.r).abs()]
+				h.blocks.append(block)
+				g.mora.rebuild()
+				var start=g.mora.near(g.mora.position)
+				var front=preview.to_global(Vector3(0,.055,1.04))
+				var reachable=not g.mora.graph.get_id_path(start,g.mora.near(front)).is_empty()
+				for target in EQUIPMENT:
+					if g.mora.graph.get_id_path(start,g.mora.near(g.city.sections[target])).is_empty():reachable=false
+				h.blocks.pop_back()
+				g.mora.rebuild()
+				if not reachable:g.say("Dejá un pasillo libre");return
 			snapshot()
 			if current>=0:
 				shift_top(data[current],draft)
@@ -440,7 +527,7 @@ func pick(p):
 	var result=-1
 	for i in nodes.size():
 		if data[i].get("upper",false)!=g.house.upper:continue
-		for child in nodes[i].get_children():
+		for child in nodes[i].find_children("*","MeshInstance3D",true,false):
 			if child is MeshInstance3D and child.layers!=0 and child.is_visible_in_tree():
 				var inv=child.global_transform.affine_inverse()
 				var hit=child.get_aabb().intersects_ray(inv*ray,inv.basis*dir)
