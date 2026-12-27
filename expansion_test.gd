@@ -30,8 +30,11 @@ func run():
 		m.position=m.path[-1]
 		m.path.clear()
 		c.call_home(street)
-		for i in 120:c.tick(.05,g.vida)
-		assert(r.actor[0].position.distance_to(r.door)<.1)
+		# Si había salido, vuelve caminando hasta su puerta.
+		for i in 4000:
+			c.tick(.05,g.vida)
+			if r.actor[0].position.distance_to(r.door)<.3:break
+		assert(r.actor[0].position.distance_to(r.door)<.3)
 	g.rueda.saludar("Paz")
 	g.save()
 	assert(g.last_ok)

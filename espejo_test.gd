@@ -13,10 +13,10 @@ func run():
 	g.pitch=.21
 	g.radius=6
 	var mirrors=g.house.mirrors
-	for i in 3:
-		# El corrido del gimnasio (en una punta), el del estudio y el del baño.
-		g.house.upper=i<2
-		g.mora.position=Vector3([14.2,26.5][i],4.175,-11.4) if i<2 else Vector3(-12.,.055,-10.75)
+	for i in 4:
+		# El de la pasarela, el corrido del gimnasio (en una punta), el del estudio y el del baño.
+		g.house.upper=i in [1,2]
+		g.mora.position=[Vector3(-8.4,.055,-2.4),Vector3(14.2,4.175,-11.4),Vector3(26.5,4.175,-11.4),Vector3(-12.,.055,-10.75)][i]
 		g.mora.rotation.y=PI
 		g.center=g.mora.position+Vector3(0,1.61,-.52)
 		for j in 6:g._process(.04)

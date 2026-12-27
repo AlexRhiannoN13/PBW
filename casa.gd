@@ -98,10 +98,13 @@ var obras=preload("res://obras.gd").new()
 var pasarela=preload("res://pasarela.gd").new()
 var cuentos=preload("res://cuentos.gd").new()
 var cielo=preload("res://cielo.gd").new()
+var gente=preload("res://gente.gd").new()
+var amigos=preload("res://amigos.gd").new()
+var fiesta=preload("res://fiesta.gd").new()
 var remoto=preload("res://remoto.gd").new()
 var compu=preload("res://compu.gd").new()
 # Lo que se juega encima de la pantalla y vive entre un cuadro y otro.
-var overlays=[chef,salon,sala,musica,pasarela,cuentos,cielo,remoto,compu]
+var overlays=[chef,salon,sala,musica,pasarela,cuentos,cielo,remoto,compu,amigos,fiesta]
 var decorado=preload("res://decorado.gd").new()
 var frames=[]
 var ambient=.65
@@ -150,6 +153,7 @@ func _ready():
 	add_child(vida)
 	vida.setup(self)
 	vecinos.setup(self)
+	gente.setup(self)
 	rueda.g=self
 	channel.install(self)
 	add_child(house)
@@ -330,6 +334,7 @@ func accommodate():
 	print("PARTIDA ACOMODADA ",", ".join(moved))
 
 func _exit_tree():
+	gente.filas.clear()
 	ready_game=false
 	# La cocina entra y sale de los cuadros: si quedó afuera, se libera acá.
 	for overlay in overlays:
@@ -431,6 +436,9 @@ func camera(dt):
 		var aim=mora.position+Vector3.UP*.8
 		# Con una lámina chica abierta, Mora se corre a la parte libre de la pantalla.
 		if overlays.any(func(o):return o.low()):aim+=Vector3.DOWN*radius*.13 if face.tall() else Vector3(cos(yaw),0,-sin(yaw))*radius*.17
+		# Una actividad de a dos encuadra el punto medio.
+		for o in overlays:
+			if o.low() and o.has_method("foco") and o.foco()!=null:aim+=o.foco()-mora.position
 		center=center.lerp(aim,minf(1,dt*5))
 	if vida.scanning and not free_cam:center=center.lerp(Vector3(1,1.,39.5),minf(1,dt*8))
 	center.x=clampf(center.x,Bounds.WEST,Bounds.EAST)
@@ -1010,6 +1018,7 @@ func act(k):
 		"Música":tune=fmod(floor(tune*4)+1,5)/4;say("Música %d %%"%int(tune*100))
 		"Efectos":fx=fmod(floor(fx*4)+1,5)/4;say("Efectos %d %%"%int(fx*100))
 		"Alfombra":follow=false;center=Vector3(0,.9,.5);pitch=.89;radius=9.;decor.panel()
+		"Amigos":amigos.album()
 		"Mapa":options("Mi casa",["Baño","Dormitorio","Living","Cocina","Jardín","Pileta","Heladería"])
 		"Dormitorio","Cocina","Living","Baño","Jardín","Pileta","Heladería":rooms.switch_to(k)
 		"Sábanas":

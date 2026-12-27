@@ -422,3 +422,58 @@ func escritorio():
 	g.hud.show()
 	g.compu.desktop()
 	steps(30)
+
+func barrio(secs=2400):
+	g.house.upper=false
+	g.hour=12.
+	g.gente.rng.seed=7
+	g.mora.position=Vector3(-8,.055,33.4)
+	for i in secs:
+		if i%40==0:g.hour=12.
+		g.gente.tick(.05)
+		g.city.tick(.05,g.vida)
+	g.hud.hide()
+	look(-14,.6,27.,19.,.72,0.)
+	steps(6)
+func charla(k="Ana",mode="menu"):
+	g.house.upper=false
+	g.hour=12.
+	g.hud.show()
+	var a=g.gente.todos[k]
+	a.n.position=Vector3(-8,.055,31.)
+	a.path=[]
+	a.pide=null
+	a.estado="pasea"
+	a.t=99.
+	g.mora.position=Vector3(-9.4,.055,31.4)
+	g.gente.sumar(k,12)
+	g.gente.aprender(k,"Pintar")
+	g.amigos.meet(k)
+	g.amigos.clock=2.
+	if mode!="menu":g.amigos.elegir(mode)
+	steps(24)
+func charla2():charla("Dante","Charlar")
+func charla3():charla("Leo","Jugar")
+func charla4():charla("Nina","Merienda")
+func amigos():
+	g.hud.show()
+	for i in 7:g.gente.sumar(g.gente.PERSONAS.keys()[i],[1,12,30][i%3])
+	g.amigos.album()
+	steps(6)
+func ficha():
+	amigos()
+	g.gente.aprender("Alma","Libros")
+	g.amigos.modo="ficha"
+	g.amigos.cosa="Alma"
+	steps(2)
+func fiesta(phase=0):
+	g.hud.show()
+	for i in 6:g.gente.sumar(g.gente.PERSONAS.keys()[i],12)
+	g.fiesta.empezar()
+	for i in 700:g.gente.tick(.05)
+	steps(50)
+	g.fiesta.fase=phase
+	if phase==2:g.fiesta.fin=9.
+	steps(12)
+func fiesta2():fiesta(1)
+func fiesta3():fiesta(2)

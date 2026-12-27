@@ -890,7 +890,7 @@ func cancel():
 	if rest_mix>0:g.rest=false
 
 # Módulos que guardan lo suyo. Sumar uno es sumar su nombre.
-const GUARDA=["sala","musica","huerta","obras","cuentos","cielo","compu"]
+const GUARDA=["sala","musica","huerta","obras","gente","cuentos","cielo","compu"]
 func save_into(data):
 	entrance.save_into(data)
 	data["salon"]=g.salon.records

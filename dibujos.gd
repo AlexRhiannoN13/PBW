@@ -18,6 +18,8 @@ const ICONS={
 "Invernadero":'<path fill="#c9f2ee" d="M6 29L32 7L58 29V58H6Z"/><path d="M6 29H58M32 7V29"/><path stroke="#4f9f5f" stroke-width="5" d="M32 57V38"/><path fill="#7fcf85" d="M32 44Q18 45 17 34Q30 32 32 44ZM32 41Q46 42 47 31Q34 29 32 41Z"/>',
 "Frutillas":'<path fill="#ff4f6b" d="M32 15Q58 12 51 34Q44 56 32 59Q20 56 13 34Q6 12 32 15Z"/><path fill="#7fcf85" d="M32 17L18 9L30 10L32 3L35 10L46 9Z"/>',
 "Libros":'<rect fill="#ff8fb0" x="7" y="10" width="14" height="46" rx="3"/><rect fill="#ffd166" x="21" y="16" width="13" height="40" rx="3"/><path fill="#8fd8ff" d="M36 18L48 14L59 52L47 56Z"/><path d="M7 20H21M21 26H34"/>',
+"Amigos":'<circle fill="#ffd29b" cx="21" cy="26" r="12"/><circle fill="#c98f63" cx="44" cy="26" r="12"/><path fill="#ff8fb0" d="M4 57Q5 40 21 40Q34 40 36 57Z"/><path fill="#8fd8ff" d="M30 57Q32 40 45 40Q59 40 60 57Z"/><path fill="#ff5f86" d="M32 17Q22 9 26 4Q30 1 32 6Q34 1 38 4Q42 9 32 17Z"/>',
+"Fiesta":'<path fill="#ffd166" d="M12 56L30 12L48 56Z"/><circle fill="#ff8fb0" cx="30" cy="10" r="6"/><path d="M20 38L42 42M25 26L36 28"/>',
 "Vestidor":'<path stroke-width="5" d="M6 14H58M10 14V58M54 14V58"/><path fill="#ff8fb0" d="M18 14L13 45H29L25 14Z"/><path fill="#8fd8ff" d="M38 14L33 40H51L46 14Z"/>',
 "Taller":'<path fill="#c98f63" d="M8 30L34 4L44 14L18 40Z"/><path fill="#ffd166" d="M8 30Q2 44 6 58Q20 60 32 52L18 40Z"/><circle fill="#ff8fb0" cx="48" cy="42" r="9"/><circle fill="#8fd8ff" cx="38" cy="54" r="6"/>',
 "Terraza":'<path fill="#5a4fb0" d="M4 4H60V60H4Z"/><path fill="#ffd166" d="M44 8Q34 14 40 24Q46 32 56 27Q52 38 40 36Q28 32 29 20Q31 9 44 8Z"/><path stroke="#fff" stroke-width="5" d="M6 44H58M12 44V58M26 44V58M40 44V58M53 44V58"/>',

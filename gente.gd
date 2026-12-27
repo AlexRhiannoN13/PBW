@@ -1,0 +1,594 @@
+extends RefCounted
+# La vida del barrio: cada vecino tiene nombre, gustos, casa, amistades y una rutina propia.
+# Un mismo sistema decide, camina, reserva lugares, hace fila y se sienta para todos.
+const Fila=preload("res://fila.gd")
+const PERSONAS={
+	"Nina":{"rasgo":"Golosa","gustos":["Frutilla","Cocinar"],"obra":"Collar","lugares":["mercado","helado"],"amigos":["Alma","Teo"]},
+	"Leo":{"rasgo":"Deportista","gustos":["Pelota","Banana"],"obra":"Barrilete","lugares":["juego","plaza"],"amigos":["Dante","Sol"]},
+	"Sol":{"rasgo":"Bailarina","gustos":["Música","Yogur"],"obra":"Collar","lugares":["plaza","cafe"],"amigos":["Iris","Leo"]},
+	"Alma":{"rasgo":"Lectora","gustos":["Libros","Medialuna"],"obra":"Jarrón","lugares":["cafe","banco"],"amigos":["Nina","Inés"]},
+	"Teo":{"rasgo":"Inventor","gustos":["Robot","Chocolate"],"obra":"Robot","lugares":["mercado","juego"],"amigos":["Nina","Max"]},
+	"Iris":{"rasgo":"Jardinera","gustos":["Flor","Pera"],"obra":"Jarrón","lugares":["plaza","banco"],"amigos":["Sol","Paz"]},
+	"Dante":{"rasgo":"Goleador","gustos":["Pelota","Naranja"],"obra":"Barrilete","lugares":["juego","helado"],"amigos":["Leo","Ciro"]},
+	"Uma":{"rasgo":"Amiga de los animales","gustos":["Luma","Galleta"],"obra":"Collar","lugares":["vete","plaza"],"amigos":["Ana","Paz"]},
+	"Ciro":{"rasgo":"Cocinero","gustos":["Cocinar","Queso"],"obra":"Jarrón","lugares":["mercado","cafe"],"amigos":["Dante","Ana"]},
+	"Ana":{"rasgo":"Artista","gustos":["Pintar","Alfajor"],"obra":"Jarrón","lugares":["banco","helado"],"amigos":["Uma","Ciro"]},
+	"Max":{"rasgo":"Astronauta","gustos":["Estrellas","Caramelo"],"obra":"Robot","lugares":["juego","plaza"],"amigos":["Teo","Inés"]},
+	"Inés":{"rasgo":"Música","gustos":["Música","Manzana"],"obra":"Robot","lugares":["cafe","plaza"],"amigos":["Max","Alma"]},
+	"Paz":{"rasgo":"Tranquila","gustos":["Flor","Pan"],"obra":"Barrilete","lugares":["banco","vete"],"amigos":["Iris","Uma"]}}
+const NIVELES=["Desconocidos","Conocidos","Amigos","Mejores amigos"]
+const PISO=[0,1,10,25]
+const CERCA=26.
+const LEJOS=46.
+const AFUERA=9
+var g
+var todos={}
+var sitios={}
+var filas={}
+var puntos={}
+var sabidos={}
+var regalos={}
+var dia=0
+var hora_vista=9.
+var reloj=0.
+var turno=0.
+var visita_en=150.
+var fiesta=null
+var pelotas=[]
+var rng=RandomNumberGenerator.new()
+
+func setup(game):
+	g=game
+	rng.randomize()
+	var c=g.city
+	for r in c.people:
+		if not r[4] in PERSONAS:continue
+		var home=Vector3(22,.055,14)
+		if c.residents.has(r[4]):home=c.residents[r[4]].home
+		elif r[4]=="Sol":home=c.residents.Iris.home+Vector3(.9,0,-.5)
+		elif r[4]=="Leo":home=c.residents.Dante.home+Vector3(.9,0,-.5)
+		var a={"k":r[4],"row":r,"n":r[0],"arms":r[3],"path":[],"i":0,"estado":"casa","plan":[],"sitio":null,"t":rng.randf_range(1.,26.),"home":home,"trabado":0.,"resto":0.,"fila":null,"paso":rng.randf()*6.,"globo":null,"globo_t":0.,"bolsa":null,"vel":rng.randf_range(1.05,1.4),"pide":null}
+		r[1]=[]
+		todos[r[4]]=a
+		if r[4] in ["Sol","Leo"]:a.t=rng.randf_range(0.,2.)
+		var bubble=Sprite3D.new()
+		a.n.add_child(bubble)
+		bubble.position=Vector3(0,2.5,0)
+		bubble.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		bubble.pixel_size=.009
+		bubble.no_depth_test=true
+		bubble.hide()
+		a.globo=bubble
+	places()
+
+func spot(kind,p,face,act,secs,y=0.,where="fuera"):
+	if not sitios.has(kind):sitios[kind]=[]
+	sitios[kind].append({"p":p,"mira":face,"act":act,"t":secs,"y":y,"de":null,"zona":where,"par":-1})
+
+func places():
+	for x in [-27.,-18.,-10.,.5]:
+		for s in [-1,1]:spot("banco",Vector3(x+s*.62,0,26.9),Vector3(x+s*.62,0,20),"Sentarse",16.,.02)
+	for i in 4:
+		var d=Vector3(sin(i*TAU/4.+.8),0,cos(i*TAU/4.+.8))
+		spot("plaza",Vector3(-5,0,28)+d*2.7,Vector3(-5,0,28),"Mirar",9.)
+	for x in [-23.,-13.6]:
+		for s in [-1,1]:
+			spot("plaza",Vector3(x+s*.62,0,24.4),Vector3(x-s,0,24.4),"Charlar",12.)
+			sitios.plaza[-1].par=sitios.plaza.size()-1+(1 if s<0 else -1)
+	for z in [29.6,]:
+		for x in [-22.5,-14.]:
+			for s in [-1,1]:
+				spot("juego",Vector3(x+s*1.5,0,z),Vector3(x-s,0,z),"Pelota",18.)
+				sitios.juego[-1].par=sitios.juego.size()-1+(1 if s<0 else -1)
+	for shop in [["helado","Heladería",25.],["cafe","Café",48.],["vete","Veterinaria",35.]]:
+		for j in [-1,1]:
+			for s in [-1,1]:spot(shop[0],Vector3(14.55+s*1.11,0,shop[2]+2.63*j),Vector3(14.55,0,shop[2]+2.63*j),"Merienda" if shop[0]!="vete" else "Sentarse",15.,.1,"dentro")
+		var line=[]
+		for i in 4:line.append(Vector3(17.5-i*1.02,.055,shop[2]))
+		filas[shop[0]]=Fila.new(shop[1],line,Vector3(20,0,shop[2]),3.6)
+		filas[shop[0]].al_atender=served
+	for k in g.city.SECTORES:
+		for s in [-1,1]:spot("mercado",g.city.sections[k]+Vector3(s*.72,0,0),g.city.sections[k]+Vector3(s*.72,0,3),"Elegir",5.,0.,"dentro")
+	var line=[]
+	for i in 5:line.append(Vector3(1.-i*1.05,.055,38.3))
+	filas.caja=Fila.new("Caja",line,Vector3(1,0,41),4.2)
+	filas.caja.al_atender=served
+	for p in [[Vector3(12,0,-5.6),Vector3(12,0,-12),"Mirar"],[Vector3(13.6,0,-3.4),Vector3(13,0,0),"Bailar"],[Vector3(24,0,-4.),Vector3(24,0,-12),"Charlar"],[Vector3(-2,0,-1.6),Vector3(0,0,0),"Bailar"],[Vector3(-20.6,0,-3.2),Vector3(-20.6,0,-6),"Mirar"],[Vector3(-8.4,0,-1.7),Vector3(-8.4,0,-6),"Mirar"],[Vector3(8,0,-1.6),Vector3(12,0,-4),"Charlar"]]:spot("visita",p[0],p[1],p[2],14.,0.,"dentro")
+
+# ---------- Amistad ----------
+func nivel(k):
+	var p=puntos.get(k,0)
+	for i in [3,2,1]:
+		if p>=PISO[i]:return i
+	return 0
+func avance(k):
+	var i=nivel(k)
+	if i==3:return 1.
+	return float(puntos.get(k,0)-PISO[i])/(PISO[i+1]-PISO[i])
+func sumar(k,n):
+	if not PERSONAS.has(k):return false
+	var before=nivel(k)
+	puntos[k]=mini(60,puntos.get(k,0)+n)
+	if k not in g.vecinos.conocidos:g.vecinos.conocidos.append(k)
+	var up=nivel(k)>before
+	if up:
+		g.sound.play("timbre")
+		g.say("♥ "+k+" · "+NIVELES[nivel(k)])
+	return up
+func amigos_desde(level):return PERSONAS.keys().filter(func(k):return nivel(k)>=level)
+func aprender(k,gusto):
+	if not sabidos.has(k):sabidos[k]=[]
+	if gusto not in sabidos[k]:sabidos[k].append(gusto)
+func gusta(k,cosa):return cosa in PERSONAS[k].gustos or cosa==PERSONAS[k].obra
+# Cada tres días cumple años alguien distinto.
+func cumple():return PERSONAS.keys()[int(dia/3)%PERSONAS.size()] if dia%3==1 else ""
+
+# ---------- Movimiento ----------
+func libre(p):
+	var cell=Vector2i(roundi(p.x*5),roundi(p.z*5))
+	var graph=g.mora.graph
+	return graph.is_in_boundsv(cell) and not graph.is_point_solid(cell)
+func ir(a,p):
+	a.pide=p
+func camino(a,p):
+	var m=g.mora
+	a.path=[]
+	a.i=0
+	a.trabado=0.
+	for id in m.graph.get_id_path(m.near(a.n.position),m.near(p)):a.path.append(Vector3(id.x*.2,.055,id.y*.2))
+	a.pide=null
+	return not a.path.is_empty()
+
+# Un paso hacia el destino, esquivando a los demás y sin meterse en paredes.
+func paso(n,path,i,dt,speed,agent=null):
+	while i<path.size()-1 and Vector2(path[i].x-n.position.x,path[i].z-n.position.z).length()<.24:i+=1
+	var goal=path[i]
+	var d=Vector2(goal.x-n.position.x,goal.z-n.position.z)
+	if d.length()<.06:return i+1 if i==path.size()-1 else i
+	var way=d.normalized()
+	var push=Vector2.ZERO
+	var far=Vector2(path[-1].x-n.position.x,path[-1].z-n.position.z).length()
+	var ease_off=1.
+	if agent==null or agent.trabado<2.2:
+		for near in cercanos(n):
+			var other=near[0]
+			var o=Vector2(n.position.x-other.x,n.position.z-other.z)
+			var gap=o.length()
+			if gap>.95 or gap<.001:continue
+			push+=o/gap*(.95-gap)*1.5
+			# Si van para el mismo lado, el de atrás le deja lugar al de adelante.
+			if gap<.75 and way.dot(-o/gap)>.25 and way.dot(near[1])>.4:ease_off=.3
+			# De frente, cada uno se corre a su derecha.
+			if way.dot(-o/gap)>.35 and far>.7:push+=Vector2(-way.y,way.x)*(.95-gap)*2.2
+	var speed_now=speed*dt*ease_off
+	var move=(way+push).limit_length(1.)*speed_now
+	if push==Vector2.ZERO:move=way*minf(speed_now,d.length())
+	var was=n.position
+	var straight=way*minf(speed_now,d.length())
+	var moved=false
+	for option in [move,straight,Vector2(move.x,0),Vector2(0,move.y)]:
+		if option.length()<speed_now*.25:continue
+		var next=n.position+Vector3(option.x,0,option.y)
+		if libre(next):
+			n.position=next
+			moved=true
+			break
+	if not moved:
+		# En una esquina se vuelve al centro del camino, que siempre está libre.
+		var back=path[maxi(0,i-1)]
+		if Vector2(back.x-n.position.x,back.z-n.position.z).length()<.08:back=goal
+		n.position=n.position.move_toward(Vector3(back.x,n.position.y,back.z),speed_now)
+	if agent!=null:
+		agent.trabado=agent.trabado+dt if was.distance_to(n.position)<speed_now*.3 else maxf(0.,agent.trabado-dt*2.)
+	n.rotation.y=lerp_angle(n.rotation.y,atan2(way.x,way.y),minf(1.,dt*7.))
+	return i
+func cercanos(n):
+	var out=[]
+	for r in g.city.people:
+		if r[0]!=n and r[0].visible and absf(r[0].position.x-n.position.x)<1. and absf(r[0].position.z-n.position.z)<1.:out.append([r[0].position,Vector2(sin(r[0].rotation.y),cos(r[0].rotation.y))])
+	if not g.house.upper and g.mora.position.distance_to(n.position)<1.:out.append([g.mora.position,Vector2(sin(g.mora.rotation.y),cos(g.mora.rotation.y))])
+	return out
+func caminar(arms,t):
+	for i in 2:
+		arms[i][1].rotation.x=sin(t)*.5*(1 if i else -1)
+		arms[i][0].rotation=Vector3(-sin(t)*.42*(1 if i else -1),0,0)
+func quieto(arms):
+	for i in 2:
+		arms[i][1].rotation.x=0.
+		arms[i][0].rotation=Vector3.ZERO
+
+# ---------- Rutina ----------
+func de_noche():return g.hour<7.5 or g.hour>20.5
+func soltar(a):
+	if a.sitio:
+		a.sitio.de=null
+		a.sitio=null
+	if a.fila:
+		a.fila.salir(a)
+		a.fila=null
+	a.n.position.y=.055
+func reservar(a,kind):
+	var free=sitios.get(kind,[]).filter(func(s):return s.de==null)
+	if free.is_empty():return null
+	# Si alguien conocido ya está en un lugar de a dos, se le suma.
+	var pick=free[rng.randi()%free.size()]
+	for s in free:
+		if s.par>=0 and sitios[kind][s.par].de!=null:
+			pick=s
+			if sitios[kind][s.par].de.k in PERSONAS[a.k].amigos:break
+	pick.de=a
+	a.sitio=pick
+	return pick
+func afuera():return todos.values().filter(func(a):return a.estado!="casa").size()
+
+func elegir(a):
+	soltar(a)
+	if de_noche() or a.n.has_meta("cansado") or (a.estado=="casa" and afuera()>=AFUERA):volver(a);return
+	var options={"banco":1.,"plaza":1.,"juego":1.,"helado":1.,"cafe":1.,"vete":.4,"mercado":1.}
+	if g.rain:for k in ["banco","plaza","juego"]:options.erase(k)
+	for k in PERSONAS[a.k].lugares:
+		if options.has(k):options[k]+=2.
+	if g.hour<11 and options.has("cafe"):options.cafe+=1.5
+	if g.hour>14 and options.has("helado"):options.helado+=1.
+	var sum=0.
+	for v in options.values():sum+=v
+	var roll=rng.randf()*sum
+	var kind=""
+	for k in options:
+		roll-=options[k]
+		kind=k
+		if roll<=0.:break
+	planear(a,kind)
+func planear(a,kind):
+	match kind:
+		"helado","cafe":a.plan=[["fila",kind],["sitio",kind]]
+		"mercado":a.plan=[["sitio","mercado"],["sitio","mercado"],["fila","caja"],["casa"]]
+		_:a.plan=[["sitio",kind]]
+	seguir(a)
+func seguir(a):
+	soltar(a)
+	if a.plan.is_empty():elegir(a);return
+	var step=a.plan.pop_front()
+	match step[0]:
+		"sitio":
+			var s=reservar(a,step[1])
+			if s==null:
+				a.estado="pasea"
+				a.t=2.+rng.randf()*3.
+				return
+			a.estado="camina"
+			ir(a,s.p)
+		"fila":
+			var f=filas[step[1]]
+			# El lugar se toma al llegar, no desde lejos: así el orden es el que se ve.
+			a.estado="acerca"
+			a.meta=f
+			a.t=0.
+			ir(a,f.cola())
+		"casa":volver(a)
+func volver(a):
+	soltar(a)
+	a.plan=[]
+	if a.estado=="casa":
+		a.t=8.+rng.randf()*30.
+		return
+	a.estado="vuelve"
+	ir(a,a.home)
+func served(a):
+	a.fila=null
+	if not a.has("k"):return
+	if a.plan.size()>0 and a.plan[0][0]=="casa":bolsa(a,true)
+	globo(a,"Saludar",1.4)
+	seguir(a)
+func bolsa(a,on):
+	if on and a.bolsa==null:
+		a.bolsa=g.city.node(a.arms[1][0],0,-.62,.06)
+		g.city.b(a.bolsa,0,0,0,.3,.36,.24,"f0c591")
+		for i in 2:g.city.e(a.bolsa,-.06+i*.12,.2,0,.14,.16,.14,["ff6f86","8fd86f"][i])
+	elif not on and a.bolsa:
+		a.bolsa.free()
+		a.bolsa=null
+func globo(a,k,secs=2.2):
+	var tex=g.signs.get_icon(k)
+	if tex==null:tex=g.vida.icon(k)
+	if tex==null:return
+	a.globo.texture=tex
+	a.globo_t=secs
+
+# ---------- Mora con la gente ----------
+func hablar(k):
+	var a=todos[k]
+	a.antes=a.estado
+	a.estado="habla"
+func despedir(k):
+	var a=todos[k]
+	if a.estado!="habla":return
+	a.estado=a.get("antes","pasea")
+	if a.estado in ["camina","fila","vuelve","acerca"]:
+		ir(a,a.sitio.p if a.sitio and a.estado=="camina" else (a.fila.punto(a) if a.fila else (a.meta.cola() if a.estado=="acerca" else a.home)))
+	elif a.estado in ["puerta","pasea"]:a.t=2.
+func invitar(k):
+	var a=todos[k]
+	soltar(a)
+	a.plan=[]
+	a.estado="visita"
+	a.antes="visita"
+	a.vistos=0
+	a.t=0.
+	a.llego=a.n.position.z<3.
+func acompañar(k):
+	var a=todos[k]
+	if a.estado=="sigue" or a.get("antes","")=="sigue":
+		a.estado="pasea";a.antes="pasea";a.t=.5
+		return false
+	soltar(a)
+	a.plan=[]
+	a.estado="sigue"
+	a.antes="sigue"
+	a.t=240.
+	return true
+func ring(k):
+	var a=todos[k]
+	g.sound.play("timbre")
+	var home_now=a.estado=="casa"
+	soltar(a)
+	a.plan=[]
+	a.estado="puerta"
+	a.t=16.
+	ir(a,g.city.residents[k].door)
+	return home_now
+func donde(k):
+	var a=todos[k]
+	if a.estado in ["casa","puerta"]:return "Casa"
+	if a.estado=="visita" and a.llego:return "Living"
+	var p=a.n.position
+	if p.z<14:return "Jardín"
+	if p.x>11:return "Heladería" if p.z<30 else ("Veterinaria" if p.z<42 else "Café")
+	if p.z<36:return "Plaza"
+	return "Súper" if p.z<68 else "Calle"
+
+func tick(dt):
+	reloj+=dt
+	if g.hour<hora_vista-12.:
+		dia+=1
+		if cumple()!="":g.say("¡Hoy cumple "+cumple()+"!")
+	hora_vista=g.hour
+	for f in filas.values():f.tick(dt)
+	turno-=dt
+	if turno<=0.:
+		# Un solo camino por vez, para que nunca se note en la pantalla.
+		for a in todos.values():
+			if a.pide!=null and not (a.k=="Nina" and g.vecinos.activa):
+				camino(a,a.pide)
+				turno=.05
+				break
+	for a in todos.values():
+		if a.k=="Nina" and g.vecinos.activa:continue
+		var far=a.n.position.distance_to(g.mora.position)
+		a.n.visible=far<LEJOS
+		if far>CERCA:
+			# Lejos se simula más espaciado y sin animar.
+			a.resto+=dt
+			if a.resto<.2:continue
+			vivir(a,a.resto,false)
+			a.resto=0.
+		else:vivir(a,dt,true)
+	visitas(dt)
+	pasar_pelotas()
+
+func vivir(a,dt,near):
+	a.globo_t-=dt
+	a.globo.visible=a.globo_t>0. and near
+	if a.globo.visible:a.globo.position.y=2.45+.06*sin(reloj*4.)
+	var walking=false
+	if a.path.size() and a.estado!="habla":
+		var left=dt
+		while left>0. and a.path.size():
+			var bit=minf(left,.07)
+			left-=bit
+			a.i=paso(a.n,a.path,a.i,bit,a.vel*(1.7 if a.estado in ["sigue","visita","fiesta"] else 1.),a)
+			if a.i>=a.path.size():a.path=[]
+		if a.trabado>5.:
+			ir(a,a.path[-1] if a.path.size() else a.home)
+			a.trabado=2.3
+		walking=true
+		a.paso+=dt*7.5
+		if near:caminar(a.arms,a.paso)
+		if a.n.position.z<15.5 and a.n.position.z>11.6:g.house.entrance.request_passage(a.n.position,.28)
+	elif near:quieto(a.arms)
+	var arrived=not walking and a.pide==null
+	match a.estado:
+		"casa":
+			a.t-=dt
+			bolsa(a,false)
+			if a.t<=0.:
+				a.n.remove_meta("cansado")
+				a.t=8.+rng.randf()*20.
+				elegir(a)
+		"vuelve":
+			if arrived:
+				a.estado="casa"
+				a.t=14.+rng.randf()*40.
+		"pasea":
+			a.t-=dt
+			if a.t<=0.:elegir(a)
+		"camina":
+			if arrived:
+				a.estado="hace"
+				a.t=a.sitio.t*rng.randf_range(.8,1.3)
+				a.dur=0.
+				globo(a,PERSONAS[a.k].gustos[rng.randi()%2])
+		"hace":hacer(a,dt,near)
+		"acerca":
+			var end=a.meta.cola()
+			if Vector2(a.n.position.x-end.x,a.n.position.z-end.z).length()<1.7:
+				if a.meta.entrar(a):
+					a.fila=a.meta
+					a.estado="fila"
+					ir(a,a.fila.punto(a))
+				else:
+					# Fila llena: se da una vuelta y prueba después.
+					a.path=[]
+					a.t+=dt
+					if a.t>6.:
+						a.estado="pasea"
+						a.t=1.
+			elif arrived:ir(a,end)
+		"fila":
+			if arrived:
+				if not a.fila.en_su_lugar(a):ir(a,a.fila.punto(a))
+				else:girar(a,a.fila.mira,dt)
+		"habla":
+			# De perfil a Mora y con la cara hacia la cámara.
+			girar(a,g.mora.position+Vector3(sin(g.yaw),0,cos(g.yaw))*1.1,dt)
+			if near:a.arms[1][0].rotation=Vector3(-.4+.2*sin(reloj*5.),0,.3)
+		"puerta":
+			if arrived:
+				girar(a,a.n.position+Vector3(0,0,-3),dt)
+				a.t-=dt
+				if a.t<=0.:volver(a)
+		"sigue":
+			a.t-=dt
+			if a.t<=0. or de_noche():volver(a);return
+			var gap=a.n.position.distance_to(g.mora.position)
+			if gap>2.1 and not g.house.upper and a.pide==null:
+				a.resigue=a.get("resigue",0.)-dt
+				if a.resigue<=0. or a.path.is_empty():
+					a.resigue=.9
+					var back=Vector3(sin(g.mora.rotation.y),0,cos(g.mora.rotation.y))
+					ir(a,g.mora.position-back*1.3)
+			elif gap<1.5:a.path=[]
+			if a.path.is_empty():girar(a,g.mora.position,dt)
+		"visita":
+			if fiesta!=null:
+				festejar(a,arrived,dt,near)
+				return
+			if a.sitio==null:
+				if a.vistos>=5 or de_noche():
+					g.say(a.k+" · ¡Gracias, Mora!")
+					sumar(a.k,1)
+					volver(a)
+					return
+				if reservar(a,"visita")==null:return
+				a.dur=0.
+				a.t=a.sitio.t
+				ir(a,a.sitio.p)
+			elif arrived:
+				a.llego=true
+				hacer(a,dt,near)
+		"fiesta":
+			if fiesta==null:volver(a)
+			else:festejar(a,arrived,dt,near)
+
+func girar(a,p,dt):
+	var d=p-a.n.position
+	if Vector2(d.x,d.z).length()>.05:a.n.rotation.y=lerp_angle(a.n.rotation.y,atan2(d.x,d.z),minf(1.,dt*8.))
+func hacer(a,dt,near):
+	var s=a.sitio
+	a.dur+=dt
+	a.n.position=a.n.position.lerp(Vector3(s.p.x,.055+s.y,s.p.z),minf(1.,dt*7.))
+	girar(a,s.mira,dt)
+	if near:gesto(a,s)
+	var mate=sitios.plaza[s.par].de if s.act=="Charlar" and s.par>=0 and s.zona=="fuera" else null
+	if near and s.act=="Charlar" and a.globo_t<-2.5 and (mate!=null or s.zona=="dentro"):
+		globo(a,["Charlar","Música","Pelota","Luma","Helado"][rng.randi()%5] if rng.randf()<.6 else PERSONAS[a.k].gustos[rng.randi()%2],1.8)
+	if a.dur<a.t:return
+	if a.estado=="visita":
+		a.vistos+=1
+		soltar(a)
+		return
+	seguir(a)
+func gesto(a,s):
+	var arms=a.arms
+	match s.act:
+		"Sentarse","Merienda":
+			for i in 2:arms[i][1].rotation.x=-1.4
+			if s.act=="Merienda":arms[1][0].rotation=Vector3(-1.5-.7*maxf(0.,sin(reloj*2.+a.paso)),0,-.25)
+			else:arms[0][0].rotation.x=-.5
+		"Elegir":arms[1][0].rotation.x=-1.5+.3*sin(reloj*3.)
+		"Bailar":
+			for i in 2:arms[i][0].rotation=Vector3(0,0,(1 if i else -1)*(1.6+.6*sin(reloj*7.+i)))
+			a.n.position.y=.055+.08*absf(sin(reloj*7.))
+			a.n.rotation.y+=.25*sin(reloj*3.5)
+		"Charlar":arms[0][0].rotation=Vector3(-.6+.4*sin(reloj*4.+a.paso),0,-.2)
+		"Pelota":
+			for i in 2:arms[i][0].rotation.x=-1.1+.3*sin(reloj*3.)
+
+# Dos personas en los lugares de juego se pasan una pelota de verdad.
+func pasar_pelotas():
+	var list=sitios.juego
+	while pelotas.size()<list.size()/2:
+		var ball=g.city.node(g.city,0,0,0)
+		g.city.e(ball,0,0,0,.36,.36,.36,"ff7a94")
+		g.city.e(ball,0,0,0,.38,.14,.38,"fff1cd")
+		pelotas.append(ball)
+	for i in pelotas.size():
+		var one=list[i*2].de
+		var two=list[i*2+1].de
+		var ready_one=one!=null and one.estado=="hace"
+		var ready_two=two!=null and two.estado=="hace"
+		pelotas[i].visible=(ready_one or ready_two) and list[i*2].p.distance_to(g.mora.position)<LEJOS
+		if not pelotas[i].visible:continue
+		var u=fmod(reloj*.7+i*.4,2.)
+		var v=u if u<1. else 2.-u
+		if ready_one and ready_two:pelotas[i].position=list[i*2].p.lerp(list[i*2+1].p,lerpf(.16,.84,v))+Vector3.UP*(.8+3.4*fmod(u,1.)*(1.-fmod(u,1.)))
+		else:
+			var s=list[i*2] if ready_one else list[i*2+1]
+			pelotas[i].position=s.p+(s.mira-s.p).normalized()*.55+Vector3.UP*(.25+.75*absf(sin(reloj*4.)))
+		pelotas[i].rotation=Vector3(reloj*4.,0,reloj*3.)
+
+# Los amigos pasan a saludar cuando Mora está en casa y no está ocupada.
+func visitas(dt):
+	if fiesta!=null or de_noche() or g.rain or g.house.upper or g.mora.position.z>3.2 or g.sheet or not g.hud.visible or g.house.activity!="":return
+	visita_en-=dt
+	if visita_en>0.:return
+	visita_en=260.+rng.randf()*240.
+	if todos.values().any(func(a):return a.estado=="visita"):return
+	var list=amigos_desde(2).filter(func(k):return todos[k].estado in ["casa","hace","pasea"] and not (k=="Nina" and g.vecinos.activa))
+	if list.is_empty():return
+	venir(list[rng.randi()%list.size()])
+func venir(k):
+	var a=todos[k]
+	invitar(k)
+	a.path=[]
+	a.pide=null
+	if a.n.position.distance_to(g.mora.position)>CERCA:a.n.position=Vector3(9.6,.055,17.5)
+	globo(a,"Saludar",4.)
+	g.sound.play("timbre")
+	g.say("¡"+k+" vino a visitarte!")
+
+func festejar(a,arrived,dt,near):
+	var i=fiesta.lista.find(a.k)
+	if i<0:
+		if a.estado=="fiesta":volver(a)
+		return
+	var p=fiesta.lugar(i)
+	if a.sitio:soltar(a)
+	if a.n.position.distance_to(p)>1.6:
+		if arrived:ir(a,p)
+	elif arrived:
+		a.llego=true
+		girar(a,fiesta.centro,dt)
+		if near:
+			for j in 2:a.arms[j][0].rotation=Vector3(0,0,(1 if j else -1)*(1.7+.7*sin(reloj*7.+j+i)))
+			a.n.position.y=.055+.1*absf(sin(reloj*6.+i))
+
+func save():return {"puntos":puntos,"sabidos":sabidos,"regalos":regalos,"dia":dia}
+func restore(d):
+	puntos.clear()
+	sabidos.clear()
+	regalos.clear()
+	dia=0
+	if d is Dictionary:
+		var saved=d.get("puntos",{})
+		if saved is Dictionary:
+			for k in saved:
+				if PERSONAS.has(k) and (saved[k] is float or saved[k] is int) and is_finite(saved[k]):puntos[k]=clampi(int(saved[k]),0,60)
+		for pair in [[sabidos,d.get("sabidos")],[regalos,d.get("regalos")]]:
+			if not pair[1] is Dictionary:continue
+			for k in pair[1]:
+				if PERSONAS.has(k) and pair[1][k] is Array:pair[0][k]=pair[1][k].filter(func(s):return s is String and s.length()<24).slice(-12)
+		if (d.get("dia") is float or d.get("dia") is int) and is_finite(d.dia):dia=maxi(0,int(d.dia))
+	# Quien ya era conocido en una partida anterior lo sigue siendo.
+	for k in g.vecinos.conocidos:
+		if PERSONAS.has(k):puntos[k]=maxi(1,puntos.get(k,0))

@@ -20,7 +20,7 @@ func abrir():
 
 func abrir_objetivo(k):
 	if k=="Luma":_abrir("Luma",[["Acariciar",accion.bind("Acariciar"),"ffd0ea"],["Llamar",accion.bind("Llamar"),"fff6eb"],["Jugar",accion.bind("Jugar"),"b6f0c2"]])
-	elif k in Acciones.GENTE:_abrir(k,[["Saludar",saludar.bind(k),"ffe08a"],["Jugar",jugar.bind(k),"b6f0c2"],["Charlar",charlar.bind(k),"ffd0ea"]])
+	elif k in Acciones.GENTE:g.amigos.meet(k)
 	else:abrir()
 
 # Ocho pétalos: lo rico primero y después una familia de acciones por pétalo.
@@ -217,21 +217,10 @@ func mas():
 
 func saludar(k):
 	cerrar()
-	var nueva=not g.vecinos.conocidos.has(k)
-	if nueva:g.vecinos.conocidos.append(k)
+	var nueva=g.gente.nivel(k)==0
+	if nueva:g.gente.sumar(k,1)
 	g.say(k+(" · Hola, me llamo "+k if nueva else " · ¡Te reconocí!"))
 	g.mora.pose("Bailar",1.)
-
-func jugar(k):
-	cerrar()
-	if k not in g.vecinos.conocidos:g.vecinos.conocidos.append(k)
-	g.world.fun=1.
-	g.mora.pose("Saltar",.6)
-	g.say(k+" te pasa la pelota")
-
-func charlar(k):
-	cerrar()
-	g.say(k+" · ¿Vamos a la plaza después?")
 
 func cerrar():
 	g.close_panel()

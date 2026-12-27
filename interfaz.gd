@@ -93,7 +93,7 @@ func install(game):
 	g.hud.add_child(side)
 	side.add_theme_constant_override("h_separation",12)
 	side.add_theme_constant_override("v_separation",12)
-	for item in [["Mapa","Mapa","c8f0d2"],["Decorar","Decorar","ffd9a8"],["Ropa","Ropa","ffcfe2"],["Luma","Luma","ffe6a8"],["Vista","Vista","c9ecff"],["Casa","Casa","e3d3ff"]]:
+	for item in [["Mapa","Mapa","c8f0d2"],["Decorar","Decorar","ffd9a8"],["Ropa","Ropa","ffcfe2"],["Luma","Luma","ffe6a8"],["Amigos","Amigos","ffd0ea"],["Vista","Vista","c9ecff"],["Casa","Casa","e3d3ff"]]:
 		round_button(side,item[0],g.act.bind(item[1]),item[2])
 	var time=PanelContainer.new()
 	g.hud.add_child(time)

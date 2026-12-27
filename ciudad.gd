@@ -115,7 +115,7 @@ func person(k,x,z,c,path=[],angle=PI):
 		e(foot,0,-.27,0,.29,.55,.31,"635776")
 		e(foot,0,-.49,.045,.32,.21,.45,"fff2cf")
 		arms.append([arm,foot])
-	people.append([a,path,0,arms,k])
+	people.append([a,path,0,arms,k,{"skin":skin,"hair":hair,"color":c,"bun":people.size()%2==1}])
 func fruit(n,k,x,y,z,s=1.):
 	var q=node(n,x,y,z)
 	q.scale=Vector3.ONE*s
@@ -360,7 +360,7 @@ func season(i):
 	for n in w.flowers:n.visible=i<2
 func tick(dt,l):
 	if g.vecinos:g.vecinos.tick(dt)
-	neighbors_tick(dt)
+	if g.gente:g.gente.tick(dt)
 	var t=g.time
 	var p=g.mora.position
 	season(l.state.season)
@@ -374,15 +374,15 @@ func tick(dt,l):
 			var d=r[1][r[2]]
 			if a.position.distance_to(d)<.05:r[2]=(r[2]+1)%r[1].size()
 			else:
-				a.rotation.y=lerp_angle(a.rotation.y,atan2(d.x-a.position.x,d.z-a.position.z),dt*6.)
-				a.position=a.position.move_toward(d,dt*1.18)
-				for i in 2:r[3][i][1].rotation.x=sin(t*7.)*.47*(1 if i else -1)
-		r[3][0][0].rotation.x=-1.4+.36*sin(t*12) if r[4]=="Vera" and l.scanning else .12*sin(t*2)
+				r[2]=g.gente.paso(a,r[1],r[2],dt,1.18)%r[1].size()
+				g.gente.caminar(r[3],t*7.)
+		if not r[4] in g.gente.PERSONAS:r[3][0][0].rotation.x=-1.4+.36*sin(t*12) if r[4]=="Vera" and l.scanning else .12*sin(t*2)
 	for pair in fronts:
 		var opened=p.distance_to(pair[2].global_position)<3.2
-		var owner=owners.get(pair[2])
-		if not opened and pair[2].global_position.z<68:opened=h.items.Nina.position.distance_to(pair[2].global_position)<2.3
-		if owner:opened=opened or owner.position.distance_to(pair[2].global_position)<2.3
+		# Las puertas se abren para cualquiera que se acerque.
+		if not opened:
+			for r in people:
+				if r[0].visible and r[0].position.distance_squared_to(pair[2].global_position)<4.6:opened=true;break
 		pair[0].position.x=move_toward(pair[0].position.x,(2.27 if opened else .74)*pair[1],dt*5)
 	var outside=p.z>3.3 and not indoors(p)
 	umbrella.visible=l.state.umbrella and outside
@@ -546,27 +546,7 @@ func cottage(i,x,z):
 
 func call_home(address):
 	var k=bells[address]
-	var r=residents[k]
-	r.outside=true
-	r.wait=16.
-	r.actor[1]=[r.door]
-	g.sound.play("timbre")
-	g.say(address+" · ¡Ya va "+k+"!")
+	# Si no está, vuelve a su casa a recibir la visita.
+	if g.gente.ring(k):g.say(address+" · ¡Ya va "+k+"!")
+	else:g.say(k+" · "+g.gente.donde(k)+" · ¡Ya viene!")
 
-func neighbors_tick(dt):
-	for k in residents:
-		var r=residents[k]
-		var a=r.actor
-		var n=a[0]
-		var goal=r.door if r.outside else r.home
-		if n.position.distance_to(goal)>.05:continue
-		a[1]=[]
-		n.rotation.y=PI
-		for pair in a[3]:pair[1].rotation.x=0
-		if g.sheet and n.position.distance_to(g.mora.position)<3:continue
-		r.wait-=dt
-		if r.wait>0:continue
-		if not r.outside and (g.rain or g.hour<8 or g.hour>20):continue
-		r.outside=not r.outside
-		r.wait=5.+float(k.length())
-		a[1]=[r.door if r.outside else r.home]
