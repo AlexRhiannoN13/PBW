@@ -61,7 +61,7 @@ func init(game):
 			if r=="Cocina" and s==-1:continue
 			var planter=Node3D.new()
 			root.add_child(planter)
-			planter.position=Vector3(s*4.11,0,-4.05)
+			planter.position=Vector3(s*5.21,0,-5.25)
 			obstacles[r].append([planter,Vector2(.72,.72)])
 			h.pod(planter,0,.34,0,.6,.73,.56,"e89a84")
 			for i in 6:
@@ -119,7 +119,7 @@ func kitchen():
 			glass.material_override=h.paint("acdadd55",.18)
 			glass.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 			h.pod(n,0,1.26,.26,.125,.125,.1,"ffe786")
-	n=add("Comedor",Vector3(2.55,0,1.26),Vector2(2.05,1.28))
+	n=add("Comedor",Vector3(2.55,0,-3.6),Vector2(2.05,1.28))
 	h.pod(n,0,.37,1.12,.72,.68,.7,"d88973")
 	h.pod(n,0,.59,1.12,.77,.17,.75,"ffbd99")
 	h.pod(n,0,.79,0,2.25,.17,1.37,"fff0d6")
@@ -127,15 +127,15 @@ func kitchen():
 	for i in [-1,1]:h.pod(n,.55*i,.89,0,.62,.046,.58,"9fd9dc")
 
 func living():
-	var n=add("Sofá",Vector3(-1.83,0,1.26),Vector2(3.24,1.24))
-	n.rotation.y=2.54
+	var n=add("Sofá",Vector3(2.15,0,-6.35),Vector2(3.54,1.58))
+	n.rotation.y=PI
 	h.pod(n,0,.5,0,3.5,.94,1.54,"bf7098")
 	h.pod(n,0,.98,-.44,3.29,1.43,.68,"e694b6")
 	for s in [-1,1]:
 		h.pod(n,.66*s,.79,.1,1.52,.36,1.16,"ffb8cb")
 		h.pod(n,1.4*s,.79,0,.49,.79,1.42,"ec8ab3")
 		h.pod(n,.96*s,1.23,-.11,.68,.59,.28,"ffdf91").rotation.z=s*.29
-	n=add("Tele",Vector3(2.66,0,-6.31),Vector2(3.54,1.1))
+	n=add("Tele",Vector3(2.15,0,-11.91),Vector2(3.54,1.1))
 	h.box(n,0,.39,0,3.61,.67,1,"dfa474")
 	h.box(n,0,1.8,0,3.41,2.07,.16,"312745")
 	screen=h.box(n,0,1.8,.09,3.28,1.96,.03,"403753")
@@ -149,7 +149,7 @@ func living():
 	n=add("Consola",Vector3(2.67,.82,-1.95))
 	h.box(n,0,0,0,.94,.145,.36,"484063")
 	for s in [-1,1]:h.pod(n,.48*s,0,0,.22,.23,.42,"ffbf72")
-	n=add("Libros",Vector3(-3.03,0,-6.43),Vector2(2.45,.87))
+	n=add("Libros",Vector3(-3.03,0,-12.03),Vector2(2.45,.87))
 	for j in 4:
 		h.box(n,0,j*.67+.12,0,2.52,.14,.79,"ae7664")
 		for i in 9:
@@ -229,10 +229,10 @@ func interact(k):
 				chef.detail("Licuado")
 			else:g.say("Primero lavá y cortá")
 		"Comedor":
-			if g.held=="Pera":g.drop(Vector3(21.75,.96,1.26))
+			if g.held=="Pera":g.drop(Vector3(26.55,.96,-3.6))
 			elif prop_room.Pera==room:g.hold("Pera")
 			g.options("A la mesa",["Comer","Soltar"] if g.held=="Pera" else ["Pera"])
-		"Sofá":g.mora.position=Vector3(7.7,.94,1.15);g.mora.rotation.y=2.54;g.rest=true;g.sitting=true;g.mora.pose("Sentarse",15)
+		"Sofá":g.mora.position=Vector3(14.15,.94,-6.46);g.mora.rotation.y=PI;g.rest=true;g.sitting=true;g.mora.pose("Sentarse",15)
 		"Tele":g.act("TV")
 		"Consola":play_memory()
 		"Libros":g.draw_panel()

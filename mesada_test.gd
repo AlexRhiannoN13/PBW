@@ -13,7 +13,7 @@ func run():
 	var f=g.furniture
 	var micro=g.home.items.Microondas
 	var original=micro.position
-	var target=Vector3(16.4,0,1.55)
+	var target=Vector3(21.2,0,1.55)
 	f.begin(24)
 	f.command("Girar")
 	f.command("Girar")
@@ -41,7 +41,7 @@ func run():
 	f.history(false)
 	assert(micro.position.distance_to(target)<.02)
 	f.start_fixture("Microondas")
-	f.move(Vector3(16.4,0,.3))
+	f.move(Vector3(21.2,0,.3))
 	assert(f.valid)
 	f.command("Listo")
 	assert(f.preview==null and g.last_ok)

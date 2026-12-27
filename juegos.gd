@@ -18,7 +18,7 @@ func setup(owner):
 	v=owner
 	g=v.g
 	var c=v.c
-	var desk=c.prop("Compu",9.,-2.41,1.88,1.)
+	var desk=c.prop("Compu",8.2,-7.6,1.88,1.)
 	c.b(desk,0,.87,0,1.88,.1,1.04,"efb883")
 	for s in [-1,1]:c.b(desk,.81*s,.42,0,.11,.86,.92,"bc785f")
 	c.b(desk,0,1.51,-.26,1.38,.97,.13,"514468")

@@ -152,7 +152,7 @@ func enter():
 	g.mora.path.clear()
 	saved=[g.center,g.yaw,g.pitch,g.radius,g.follow]
 	g.follow=false
-	g.mora.position=Vector3(-2.55,.055,1.35)
+	g.mora.position=Vector3(-3.65,.055,-5.4)
 	g.mora.rotation.y=.56
 	opened=true
 	mix=0.
@@ -262,7 +262,7 @@ func tick(dt):
 		mirror.tick(dt,g.time,false)
 	mix=move_toward(mix,1 if opened else 0,dt*1.85)
 	var v=smoothstep(0,1,mix)
-	g.center=saved[0].lerp(Vector3(-2.99,.70,.78),v)
+	g.center=saved[0].lerp(Vector3(-4.09,.70,-5.97),v)
 	g.yaw=lerp_angle(saved[1],.59,v)
 	g.pitch=lerpf(saved[2],.21,v)
 	g.radius=lerpf(saved[3],4.94,v)

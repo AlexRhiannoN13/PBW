@@ -90,7 +90,7 @@ func run():
 	assert(a.d.wash=="Doblada" and a.cloth.scale.y<.44)
 	a.finish()
 	assert(a.carrying())
-	g.mora.position=Vector3(-2.55,.055,1.35)
+	g.mora.position=Vector3(-3.65,.055,-5.4)
 	a.finish()
 	print("LAVADERO OK · puerta, dosis, giro, recarga, lluvia, secado, doblado y placard")
 	a.finish()

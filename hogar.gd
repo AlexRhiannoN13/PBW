@@ -3,7 +3,7 @@ extends Node3D
 const Y=4.12
 const FOOT=Vector3(15.7,.055,4.5)
 const TOP=Vector3(9.6,Y+.055,4.5)
-const BED_EXIT=Vector3(-3.4,.055,.08)
+const BED_EXIT=Vector3(-3.4,.055,-9.37)
 var g
 var h
 var w
@@ -178,10 +178,10 @@ func bedroom():
 	var mat=ShaderMaterial.new()
 	mat.shader=timber
 	for n in h.get_children():
-		if n is MeshInstance3D and is_equal_approx(n.scale.x,2.394):n.material_override=mat
+		if n is MeshInstance3D and is_equal_approx(n.scale.x,2.994):n.material_override=mat
 
 func kitchen():
-	chair=node(self,9,0,-1.72)
+	chair=node(self,8.2,0,-6.91)
 	for x in [-1,1]:
 		for z in [-1,1]:b(chair,x*.25,.26,z*.23,.083,.51,.083,"96654e")
 	e(chair,0,.54,0,.82,.19,.76,"f09884")
@@ -192,7 +192,7 @@ func kitchen():
 	for i in 4:b(typing,-.18,.206-i*.117,.067,.63,.056,.012,accent[i])
 	monitor=b(typing,-.47,-.24,.071,.024,.083,.014,"725975")
 	typing.hide()
-	g.city.sections.Compu=Vector3(9,0,-1.22)
+	g.city.sections.Compu=Vector3(8.2,0,-6.31)
 	shelf(w.rear[2],2.95,2.62,-2.76)
 	var table=h.items.Comedor
 	for s in [-1,1]:
@@ -269,13 +269,13 @@ func architecture():
 	for i in range(4):
 		for child in w.canopy[i].get_children():
 			if child.position.y>4:child.hide()
-	shell=node(self,4.8,Y,0)
+	shell=node(self,6.,Y,0)
 	roof=node(shell,0,3.6,0)
 	for j in range(-1,3):
-		var x=j*9.6-4.8
+		var x=j*12.-6.
 		var c=["ffc2b4","94cfce","ffdcab","debee0"][j]
-		h.finish_part(b(shell,x,1.72,3.2,9.58,3.44,.17,c),"Fachada")
-		h.finish_part(b(shell,x,1.72,-7.2,9.6,3.44,.17,c),"Fachada")
+		h.finish_part(b(shell,x,1.72,3.2,11.99,3.44,.17,c),"Fachada")
+		h.finish_part(b(shell,x,1.72,-12.8,12.,3.44,.17,c),"Fachada")
 		for s in [-1,1]:
 			var win=node(shell,x+s*2.36,1.74,3.34)
 			b(win,0,0,0,2.82,2.26,.15,"fff2d1")
@@ -286,12 +286,12 @@ func architecture():
 			b(win,0,-1.12,.19,3,.23,.47,"e29774")
 			for i in 10:e(win,i*.27-1.2,-.91,.24,.32,.34,.31,accent[i%5])
 		for s in [-1,1]:
-			var slope=node(roof,x,1.51,-2.+s*2.72)
-			slope.rotation.x=s*.44
-			h.finish_part(b(slope,0,0,0,9.79,.21,6.24,"535f89"),"Techo")
-			for i in 15:h.finish_part(b(slope,0,.134,i*.412-2.88,9.79,.082,.118,"7988af"),"Techo")
-			b(slope,0,-.06,s*3.12,9.84,.32,.13,"ffedcb")
-	b(shell,0,0,3.24,38.62,.25,.38,"fff5df")
+			var slope=node(roof,x,1.82,-4.8+s*4.11)
+			slope.rotation.x=s*.37
+			h.finish_part(b(slope,0,0,0,12.07,.21,9.06,"535f89"),"Techo")
+			for i in 22:h.finish_part(b(slope,0,.134,i*.412-4.32,12.07,.082,.118,"7988af"),"Techo")
+			b(slope,0,-.06,s*4.53,12.12,.32,.13,"ffedcb")
+	b(shell,0,0,3.24,48.22,.25,.38,"fff5df")
 	b(shell,4.8,1.55,3.38,1.59,3.07,.12,"fff4ce")
 	b(shell,4.8,1.47,3.48,1.37,2.91,.1,"4d9b9b")
 	b(shell,4.8,1.98,3.56,1.09,1.21,.06,"ffe7b2")
@@ -314,8 +314,8 @@ func architecture():
 		light.omni_range=5.2
 		patio_lights.append(light)
 	for s in [-1,1]:
-		h.finish_part(b(shell,s*19.2,1.78,-2.,.18,3.58,10.52,"f7cdad"),"Fachada")
-		for i in 12:b(roof,s*19.2,.24*i,-2.,.2,.25,10.45-i*.88,"fff1d3")
+		h.finish_part(b(shell,s*24.,1.78,-4.8,.18,3.58,16.12,"f7cdad"),"Fachada")
+		for i in 15:b(roof,s*24.,.24*i,-4.8,.2,.25,16.05-i*1.07,"fff1d3")
 	# Front stair, approached from the kitchen side of the garden.
 	stairs=node(self,0,0,0)
 	h.items["Escalera"]=stairs
@@ -352,23 +352,23 @@ func station(k,x,z,width,depth,approach):
 
 func upstairs():
 	loft=node(self,0,Y,0)
-	for i in range(-10,16):h.finish_part(b(loft,4.8,-.094,i*.4-3,38.4,.18,.395,["e8ac80","f7c79a","f5bd8c"][i%3]),"Piso")
+	for i in range(-24,16):h.finish_part(b(loft,6.,-.094,i*.4-3,48.,.18,.395,["e8ac80","f7c79a","f5bd8c"][i%3]),"Piso")
 	for j in range(-1,3):
-		var x=j*9.6
-		h.finish_part(b(loft,x,1.69,-7.21,9.6,3.42,.18,["ffcfca","a9dbce"][int(j>0)]),"Pared")
-		for i in 16:b(loft,x-4.55+i*.6,1.74,-7.1,.19,3.22,.04,"ffe3c2" if j<=0 else "bde9db")
-		for y in [.14,3.3]:b(loft,x,y,-7.05,9.6,.2,.21,"fff4dc")
-		for i in 9:star(loft,Vector3(x+i-4,2.97-.22*cos(i),-6.98),.067)
+		var x=j*12.
+		h.finish_part(b(loft,x,1.69,-12.81,12.,3.42,.18,["ffcfca","a9dbce"][int(j>0)]),"Pared")
+		for i in 20:b(loft,x-5.7+i*.6,1.74,-12.7,.19,3.22,.04,"ffe3c2" if j<=0 else "bde9db")
+		for y in [.14,3.3]:b(loft,x,y,-12.65,12.,.2,.21,"fff4dc")
+		for i in 9:star(loft,Vector3(x+i-4,2.97-.22*cos(i),-12.58),.067)
 		for s in [-1,1]:
-			if j==0:b(loft,4.8+s*19.08,.36,-2.,.15,.72,10.34,"fff2d3")
+			if j==0:b(loft,6.+s*23.88,.36,-4.8,.15,.72,15.94,"fff2d3")
 		e(loft,x,.024,0,7.1,.05,4.73,"fff4ce")
 		e(loft,x,.045,0,6.79,.05,4.46,["ed88b4","69c0c4"][int(j>0)])
 	# Leave an opening in the divider.
 	for n in loft.get_children():
 		if abs(n.position.x-4.8)<.21 and is_equal_approx(n.position.y,.36):n.hide()
 	for s in [-1,1]:
-		b(loft,4.8,1.52,s*2.24-(2. if s<0 else 0.),.18,3.04,5.91 if s<0 else 1.91,"fff4db")
-		solids.append(Rect2(4.42,-7.4 if s<0 else 1.06,.76,6.34 if s<0 else 2.36))
+		b(loft,6.,1.52,s*2.24-(4.8 if s<0 else 0.),.18,3.04,11.51 if s<0 else 1.91,"fff4db")
+		solids.append(Rect2(5.62,-13. if s<0 else 1.06,.76,11.94 if s<0 else 2.36))
 	var n=station("Cine",0,-2.46,3.4,.92,1.27)
 	b(n,0,.47,0,3.33,.87,.86,"ce8359")
 	for i in 3:b(n,i-1,.49,.44,.91,.63,.064,accent[i])
@@ -380,7 +380,7 @@ func upstairs():
 	for s in [-1,1]:
 		e(n,s*.23,1,0,.41,.22,.49,accent[int(s+1)])
 		for a in [-1,1]:e(n,s*.23+a*.08,1.11,0,.082,.073,.077,"442750")
-	n=station("Caballete",-9.6,-6.16,1.48,1.,1.21)
+	n=station("Caballete",-9.6,-11.76,1.48,1.,1.21)
 	for s in [-1,1]:b(n,s*.44,.96,0,.11,2.03,.12,"c37852").rotation.z=s*.2
 	b(n,0,1.42,.1,1.6,1.15,.09,"fff4cf")
 	g.studio.face(n,1.46,.93,Vector3(0,1.42,.158))
@@ -392,7 +392,7 @@ func upstairs():
 		e(n,s*.69,.69,0,1.55,.32,1.33,"ffadbf")
 		e(n,s*.72,1.01,.47,1.62,1.14,.49,"ef879f")
 		e(n,s*1.02,1.09,.21,.54,.58,.26,"ffe188").rotation.z=.35*s
-	n=station("Pedales",6.47,-5.76,1.36,1.93,1.59)
+	n=station("Pedales",8.7,-11.36,1.36,1.93,1.59)
 	for s in [-1,1]:
 		b(n,0,.12,s*.68,1.03,.18,.18,"464a73")
 		b(n,0,.56,s*.64,.135,.94,.14,"f09276")
@@ -402,12 +402,12 @@ func upstairs():
 	crank=node(n,0,.47,.07)
 	hoop(crank,Vector3.ZERO,.315,.063,"ffe6c3").rotation.z=PI/2
 	for s in [-1,1]:b(crank,s*.21,.26*s,0,.42,.071,.18,"58416e")
-	n=station("Cinta",9.4,-5.48,1.55,2.55,1.87)
+	n=station("Cinta",13.4,-11.08,1.55,2.55,1.87)
 	b(n,0,.16,0,1.55,.29,2.5,"3d4565")
 	for i in 12:belt.append(b(n,0,.316,0,1.34,.035,.146,"7996aa"))
 	for s in [-1,1]:b(n,s*.69,.83,-.9,.11,1.36,.12,"e18b6b")
 	b(n,0,1.52,-.9,1.53,.18,.23,"354866")
-	n=station("Yoga",18.8,-4.44,1.42,2.47,1.84)
+	n=station("Yoga",22.8,-9.44,1.42,2.47,1.84)
 	b(n,0,.074,0,1.57,.11,2.72,"aa80d5")
 	for j in 7:b(n,0,.134,j*.33-1,1.48,.012,.027,"eedbff")
 	n=station("Rebote",12.26,1.84,1.22,1.2,-1.08)
@@ -434,12 +434,12 @@ func update_navigation():
 		if not d.get("upper",false):continue
 		var half=g.furniture.SIZES[int(d.k)]*.5+.26
 		obstacles.append(Rect2(d.x-half,d.z-half,half*2,half*2))
-	graph.region=Rect2i(-69,-34,187,49)
+	graph.region=Rect2i(-87,-62,235,77)
 	graph.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	graph.update()
 	graph.fill_solid_region(graph.region,false)
-	for i in range(-69,118):
-		for j in range(-34,15):
+	for i in range(-87,148):
+		for j in range(-62,15):
 			var p=Vector2(i*.2,j*.2)
 			for r in obstacles:
 				if r.has_point(p):graph.set_point_solid(Vector2i(i,j));break
@@ -573,7 +573,7 @@ func use(k):
 	m.pose("Sentarse",99.)
 	m.rotation.y=PI
 	match k:
-		"Compu":m.position=Vector3(9,.54,-1.72)
+		"Compu":m.position=chair.global_position+Vector3.UP*.54
 		"Reposera":m.position=Vector3(-4.14,.44,8.)
 		"Sillón":
 			m.position=Vector3(.24,Y+.78,1.85)
@@ -823,21 +823,21 @@ func details():
 			b(w.canopy[1],s*(1.61+i*.33),1.46,.37,.064,.4,.07,"588a4c")
 			e(w.canopy[1],s*(1.61+i*.33),1.69,.37,.22,.19,.18,"ff9a77")
 	for i in 5:
-		var chain=node(loft,3.26,2.35,-6.78)
+		var chain=node(loft,3.26,2.35,-12.38)
 		b(chain,0,.4,0,.037,.92,.03,"91556c")
 		e(chain,0,0,0,.28,.39,.28,accent[i])
 		chain.position.x+=.29*i
 		chain.position.y+=.15*cos(i*2.)
-	shelf(loft,-9.6,2.32,-6.85)
-	shelf(loft,10.6,2.09,-6.85)
+	shelf(loft,-9.6,2.32,-12.45)
+	shelf(loft,16.4,2.09,-12.45)
 	for i in 8:
 		var a=i*TAU/8.
 		e(loft,cos(a)*2.26,.075,sin(a)*1.55,.23,.029,.23,"ffe9c7")
 	for s in [-1,1]:
-		b(loft,7.85+s*.66,1.68,-6.93,.107,2.46,.09,"bd7a52")
+		b(loft,10.45+s*.66,1.68,-12.53,.107,2.46,.09,"bd7a52")
 	mirrors.install(g)
-	for y in [.43,2.93]:b(loft,7.85,y,-6.93,1.41,.09,.1,"bd7a52")
-	mirrors.add(loft,Vector3(7.85,1.68,-6.9),Vector2(1.25,2.46))
+	for y in [.43,2.93]:b(loft,10.45,y,-12.53,1.41,.09,.1,"bd7a52")
+	mirrors.add(loft,Vector3(10.45,1.68,-12.5),Vector2(1.25,2.46))
 	mirrors.add(h.items.Tocador,Vector3(0,2.14,-.34),Vector2(1.14,1.29))
 	for j in 3:
 		var cube=node(loft,2.72+.42*j,.225,1.52+.35*sin(j*3))
@@ -863,7 +863,7 @@ func details():
 	smoothie=e(blender,0,1.62,0,.45,.41,.41,"fff1ae")
 	pieces=node(blender,0,1.61,0)
 	for i in 6:e(pieces,.12*sin(i*2),i*.046-.11,.12*cos(i*2),.14,.105,.13,"ffcc4a")
-	var micro=h.group("Microondas",Vector3(17.83,0,2.49),1.,1.34)
+	var micro=h.group("Microondas",Vector3(22.63,0,2.49),1.,1.34)
 	micro.rotation.y=PI
 	g.city.sections.Microondas=micro.to_global(Vector3(0,0,1.05))
 	b(micro,0,1.46,-.39,1.31,.93,.16,"36576a")

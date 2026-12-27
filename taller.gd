@@ -104,22 +104,22 @@ func build():
 	sun.directional_shadow_max_distance=32
 	sun.shadow_blur=1.6
 	add_child(sun)
-	box(self,0,-.19,-2,9.8,.29,10.6,"ad6f61")
-	for j in range(-10,16):
+	box(self,0,-.19,-4.8,12.,.29,16.2,"ad6f61")
+	for j in range(-24,16):
 		for i in 4:
-			var x=-4.8+i*2.4
-			finish_part(box(self,x+1.2,-.034,j*.4-3,2.394,.066,.395,["f2c79e","edbe97","f6d0aa","f2c69e"][(j*7+i*i+j*i)%4]),"Piso")
+			var x=-6.+i*3.
+			finish_part(box(self,x+1.5,-.034,j*.4-3,2.994,.066,.395,["f2c79e","edbe97","f6d0aa","f2c69e"][(j*7+i*i+j*i)%4]),"Piso")
 	wall=Node3D.new()
 	add_child(wall)
-	wall.position.z=-4.
-	finish_part(box(wall,0,1.95,-3.28,9.78,3.94,.15,"f4c2bf"),"Pared")
+	wall.position.z=-9.6
+	finish_part(box(wall,0,1.95,-3.28,12.,3.94,.15,"f4c2bf"),"Pared")
 	for i in 32:
 		box(wall,i*.3-4.65,2.42,-3.198,.13,2.84,.012,"ffdad1")
-	finish_part(box(wall,0,.5,-3.14,9.73,1,.14,"b6dcd1"),"Pared")
+	finish_part(box(wall,0,.5,-3.14,12.,1,.14,"b6dcd1"),"Pared")
 	for i in 25:
 		box(wall,i*.4-4.8,.51,-3.055,.024,.99,.026,"93bfbc")
 	for y in [.09,1.02,3.93]:
-		box(wall,0,y,-3.105,9.8,.12,.25,"fff0d5")
+		box(wall,0,y,-3.105,12.,.12,.25,"fff0d5")
 	parts[1].reparent(wall,false)
 	parts[1].scale=Vector3(1.72,1.26,1)
 	parts[1].position=Vector3(0,.13,-.89)
@@ -127,21 +127,21 @@ func build():
 	register("Ventana",parts[2],Vector3(0,2.28,-3.02)).scale=Vector3(1.5,1.46,1)
 	for i in 48:
 		drops.append(box(wall,0,0,-2.78,.012,.11,.016,"ccedff"))
-	register("Cama",parts[3],Vector3(-3.47,0,-1.68),2,2.5).scale=Vector3.ONE*1.16
-	register("Cajón",parts[4],Vector3(-1.84,0,-2.46),.87,.85)
-	register("Luz",parts[5],Vector3(-1.84,.75,-2.46))
+	register("Cama",parts[3],Vector3(-3.47,0,-11.14),2,2.5).scale=Vector3.ONE*1.16
+	register("Cajón",parts[4],Vector3(-1.84,0,-11.92),.87,.85)
+	register("Luz",parts[5],Vector3(-1.84,.75,-11.92))
 	bulb=OmniLight3D.new()
-	bulb.position=Vector3(-1.84,1.48,-2.08)
+	bulb.position=Vector3(-1.84,1.48,-11.54)
 	bulb.light_color=Color("ffba66")
 	bulb.omni_range=4
 	add_child(bulb)
-	register("Dibujo",parts[6],Vector3(3.21,0,-2.35),2.52,1.35).scale=Vector3(1.24,1.12,1)
-	register("Flor",parts[7],Vector3(4.21,.96,-2.5))
+	register("Dibujo",parts[6],Vector3(3.21,0,-11.73),2.52,1.35).scale=Vector3(1.24,1.12,1)
+	register("Flor",parts[7],Vector3(4.21,.96,-11.88))
 	art=box(parts[6],0,1.79,.04,1.1,.77,.035,"fff5db")
 	register("Mesa",parts[8],Vector3(3.28,0,1.63),1,1)
 	register("Pera",parts[9],Vector3(3.28,.5,1.63))
 	register("Osito",parts[10],Vector3(-2.4,.02,1.1))
-	var closet=group("Ropa",Vector3(-4.21,0,1.84),.98,1.88)
+	var closet=group("Ropa",Vector3(-5.18,0,-5.4),.98,1.88)
 	closet.rotation.y=1.39
 	box(closet,0,1.16,0,1.8,2.32,.79,"906782")
 	pod(closet,0,2.31,0,1.81,.5,.78,"cf97ba")
@@ -164,7 +164,7 @@ func build():
 	var b=group("Pelota",Vector3(1.78,.02,1.55))
 	pod(b,0,.213,0,.43,.43,.43,"ff896c")
 	pod(b,0,.213,0,.447,.123,.447,"fff1bd")
-	var stool=group("Puf",Vector3(4.05,0,-.65),.95,.92)
+	var stool=group("Puf",Vector3(3.45,0,-4.8),.95,.92)
 	pod(stool,0,.24,0,1,.54,1,"b482bc")
 	pod(stool,0,.43,0,1.02,.31,1.02,"e9bcdf")
 	for j in 7:

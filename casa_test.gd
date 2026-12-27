@@ -32,7 +32,7 @@ func run():
 	assert(g.house.bed_color==1 and g.rest)
 	g.vida.go("Living")
 	arrive()
-	assert(g.mora.position.distance_to(Vector3(9.6,0,0))<.6)
+	assert(g.mora.position.distance_to(g.world.DEST.Living)<.6)
 	print("CAMA OK")
 	for key in g.house.doors:
 		var pair=g.house.doors[key]

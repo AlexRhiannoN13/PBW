@@ -49,7 +49,7 @@ func setup(owner):
 	laundry=c.node(line,0,.79,0)
 	for i in [-1,1]:c.b(laundry,i*.24,.97,0,.06,.17,.09,"ffb64e")
 	for i in 5:drops.append(c.e(laundry,.15*(i-2),0,0,.049,.095,.049,"70cde8"))
-	oven=c.prop("Horno",23.38,-.95,1.1,1.)
+	oven=c.prop("Horno",29.18,-8.55,1.1,1.)
 	oven.rotation.y=-PI/2
 	c.b(oven,0,.65,-.45,1.36,1.3,.14,"47506b")
 	for s in [-1,1]:
@@ -195,7 +195,11 @@ func detail(name):
 		v.btn(v.row(2),"Preparar",start.bind(name),"ffcf7f")
 	elif v.state.plate=="limpio":v.btn(v.row(2),"Guardar plato",v.store_dish)
 	elif v.state.plate!="guardado" or v.state.mix:v.btn(v.row(2),"Terminar lo anterior",v.kitchen)
-	elif left:v.btn(v.row(2),"Ir al súper",v.go.bind("Súper"))
+	elif left:
+		var label=Label.new()
+		label.text="Faltan · "+", ".join(left)
+		label.add_theme_font_size_override("font_size",24)
+		v.row(2).add_child(label)
 	else:v.btn(v.row(2),"Ir a la cocina",v.go.bind("Cocina"))
 	var r=v.row(4)
 	if not active:v.btn(r,"Recetas",book)
@@ -268,7 +272,7 @@ func destination():
 
 func nearby():
 	var target=destination()
-	var p=Vector3(-2.55,.055,1.35) if target=="Ropa" else v.c.sections[target]
+	var p=Vector3(-3.65,.055,-5.4) if target=="Ropa" else v.c.sections[target]
 	return not g.house.upper and g.mora.position.distance_to(p)<1.05
 
 func walk_to_load():

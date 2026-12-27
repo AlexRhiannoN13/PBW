@@ -51,7 +51,7 @@ func run():
 	f.move(g.home.items.Heladera.position)
 	assert(not f.valid)
 	f.command("Girar")
-	f.move(Vector3(16.45,0,1.64))
+	f.move(Vector3(21.25,0,1.64))
 	print("mesa ",f.valid)
 	assert(f.valid)
 	f.command("Listo")

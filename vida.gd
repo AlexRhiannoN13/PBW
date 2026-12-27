@@ -45,7 +45,7 @@ func setup(game):
 	afternoon.setup(self)
 	games.setup(self)
 	var h=g.home
-	var n=h.group("Maceta",Vector3(15.24,0,1.7),.57,.57)
+	var n=h.group("Maceta",Vector3(18.85,0,1.7),.57,.57)
 	h.pod(n,0,.34,0,.6,.73,.56,"e89a84")
 	for i in 6:h.pod(n,.18*cos(i),.96,.18*sin(i),.27,.96,.27,"65b69f").rotation.z=cos(i)*.52
 	for a in [g.mora,g.luma]:a.rebuild()
@@ -943,7 +943,7 @@ func refresh():
 func eat():
 	g.mora.pose("Sentarse",4.)
 	g.mora.rotation.y=PI
-	g.mora.position=Vector3(21.75,.59,2.36)
+	g.mora.position=Vector3(26.55,.59,-2.48)
 	eating=4.
 func tick(dt):
 	drying_tick(dt)

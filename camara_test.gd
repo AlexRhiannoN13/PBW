@@ -22,7 +22,7 @@ func test():
 	w.cutaway(camera+Vector3.RIGHT*15,tree.global_position,.3)
 	assert(w.opacity[tree]==1.)
 	for mesh in w.tree_parts[tree]:assert(mesh.material_override==w.fade_materials[mesh][0])
-	for p in [Vector3(0,.055,3.21),Vector3(0,.055,-7.21),Vector3(-25,.055,0),Vector3(25,.055,0)]:
+	for p in [Vector3(0,.055,3.21),Vector3(0,.055,-12.81),Vector3(-31,.055,0),Vector3(31,.055,0)]:
 		g.mora.position=p
 		g.center=p+Vector3.UP*.8
 		for angle in 8:

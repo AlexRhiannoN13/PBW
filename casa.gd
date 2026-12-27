@@ -177,7 +177,7 @@ func save():
 	var loc={}
 	for k in MOVABLE:loc[k]=vec(mora.position if k==held else home.items[k].position)
 	if studio.dirty and not studio.commit():last_ok=false;return
-	var data={"version":4,"art":studio.current,"room":rooms.room,"objects":rooms.prop_room,"stage":rooms.stage,"food":rooms.food,"tv":rooms.channel,"rug":decor.shape,"look":look.outfit,"favorite":look.favorite,"quality":quality,"ambient":ambient,"blooms":bouquet,"custom":custom,"previous":previous,"active":active,"items":loc,"mora":vec(mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting,"rest":rest,"cat_rest":cat_rest}
+	var data={"plano":18,"version":4,"art":studio.current,"room":rooms.room,"objects":rooms.prop_room,"stage":rooms.stage,"food":rooms.food,"tv":rooms.channel,"rug":decor.shape,"look":look.outfit,"favorite":look.favorite,"quality":quality,"ambient":ambient,"blooms":bouquet,"custom":custom,"previous":previous,"active":active,"items":loc,"mora":vec(mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting,"rest":rest,"cat_rest":cat_rest}
 	house.save_into(data)
 	data["conjuntos"]=look.sets
 	data["conjunto"]=look.group
@@ -201,6 +201,7 @@ func save():
 func load_state():
 	var d=store.read_save()
 	if d.is_empty():return
+	if d.version==4 and int(d.get("plano",17))<18:ampliar_partida(d)
 	vida.restore(d.get("city",{}))
 	vecinos.conocidos.clear()
 	if d.get("amistades") is Array:
@@ -381,7 +382,7 @@ func _process(dt):
 		info.text+="\n"+preload("res://version.gd").TEXT+"   "+str(mora.position.snapped(Vector3.ONE*.1))+"   "+("OK" if last_ok else "Error")
 		info.text+="\n"+vecinos.informe()
 	elif time>tips and world.care:
-		info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Barrio" if mora.position.z>13.4 else (("Playroom" if mora.position.x<4.8 else "Gimnasio") if house.upper else rooms.room)]
+		info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Barrio" if mora.position.z>13.4 else (("Playroom" if mora.position.x<6. else "Gimnasio") if house.upper else rooms.room)]
 	elif time>tips:info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Lluvia" if rain else rooms.room]
 
 func camera(dt):
@@ -497,7 +498,7 @@ func tapped(k,p):
 		if k=="Portón" and mora.position.z>13.4:dst=Vector3(9.6,0,14.55)
 		if k=="Vera":dst=city.sections.Caja
 		if k=="Cama":dst=house.BED_EXIT
-		if k=="Ropa":dst=Vector3(-2.55,0,1.35)
+		if k=="Ropa":dst=Vector3(-3.65,0,-5.4)
 		if k=="Luma":
 			cat_rest=false
 			luma.pose("Espera",4)
@@ -547,7 +548,7 @@ func interact(k):
 		"Luz":act("Luz")
 		"Cajón":
 			var n=home.items[k]
-			create_tween().tween_property(n,"position:z",-2.46 if n.position.z> -2.3 else -2.13,.3)
+			create_tween().tween_property(n,"position:z",-11.92 if n.position.z> -11.76 else -11.59,.3)
 			options("Tesoros",["Moño","Alfombra","Ropa"])
 		"Ropa":look.enter()
 		"Dibujo":draw_panel()
@@ -1121,3 +1122,20 @@ func fit_view():
 	var win=get_window()
 	var size=Vector2i(1080,720) if win.size.y>win.size.x else Vector2i(1280,720)
 	if win.content_scale_size!=size:win.content_scale_size=size
+
+# Conserva distancias dentro de cada sala y los grupos de mesada y electrodoméstico.
+func ampliar_partida(d):
+	var layout=d.get("cocina16",{})
+	if layout is Dictionary:
+		for key in furniture.EQUIPMENT:
+			var a=layout.get(key)
+			if a is Array and a.size()==3 and typeof(a[0]) in [TYPE_INT,TYPE_FLOAT]:a[0]+=4.8
+	for item in d.added:
+		if item.z<=3.2 and not item.get("upper",false):
+			item.x+=clampi(roundi(item.x/9.6),-2,2)*2.4
+	for key in d.items:
+		var p=d.items[key]
+		if p[2]<=3.2:p[0]+=clampi(roundi(p[0]/9.6),-2,2)*2.4
+	if not d.get("piso",false):
+		for actor in [d.mora,d.luma]:
+			if actor[2]<=3.2:actor[0]+=clampi(roundi(actor[0]/9.6),-2,2)*2.4

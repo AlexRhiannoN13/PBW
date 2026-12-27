@@ -49,7 +49,7 @@ func install(game):
 	for k in EQUIPMENT:
 		var n=h.items[k]
 		var rear=k in ["Heladera","Bacha","Tabla","Batidora"]
-		layout[k]=[n.position.x,n.position.z-(4. if rear else 0.),n.rotation.y]
+		layout[k]=[n.position.x,n.position.z-(9.6 if rear else 0.),n.rotation.y]
 	apply_layout(layout)
 
 func apply_layout(saved):
@@ -67,7 +67,7 @@ func apply_layout(saved):
 		var a=saved.get(k)
 		if not a is Array or a.size()!=3:continue
 		if not a.all(func(x):return typeof(x) in [TYPE_FLOAT,TYPE_INT] and is_finite(x)):continue
-		if not Rect2(14.4,-7.2,9.6,10.4).has_point(Vector2(a[0],a[1])):continue
+		if not Rect2(18.,-12.8,12.,16.).has_point(Vector2(a[0],a[1])):continue
 		layout[k]=a.duplicate()
 		var n=h.items[k]
 		n.position=Vector3(a[0],0,a[1])
@@ -93,7 +93,7 @@ func start_fixture(k,separate=false):
 	g.wake()
 	g.free_cam=false
 	g.follow=false
-	g.center=Vector3(19.2,.5,-2.)
+	g.center=Vector3(24.,.5,-4.8)
 	g.pitch=1.21
 	g.yaw=0
 	g.radius=20.
@@ -130,7 +130,7 @@ func place_fixture(p):
 	preview.position=p
 	var size=EQUIPMENT[equipment].rotated(preview.rotation.y).abs()
 	var footprint=Rect2(Vector2(p.x,p.z)-size*.5,size)
-	valid=Rect2(14.53,-7.08,9.34,10.1).encloses(footprint)
+	valid=Rect2(18.13,-12.68,11.74,15.7).encloses(footprint)
 	var goal=preview.to_global(Vector3(0,.055,EQUIPMENT[equipment].y*.5+.54))
 	if not h.allowed(goal,h.items[equipment],.31):valid=false
 	if solo:
@@ -144,7 +144,7 @@ func place_fixture(p):
 		if key==equipment:continue
 		var q=g.city.sections[key]
 		if footprint.grow(.35).has_point(Vector2(q.x,q.z)):valid=false
-	for q in [g.mora.position,g.luma.position,Vector3(15,0,0),Vector3(19.2,0,2.65)]:
+	for q in [g.mora.position,g.luma.position,Vector3(18.5,0,0),Vector3(24.,0,2.65)]:
 		if footprint.grow(.5).has_point(Vector2(q.x,q.z)):valid=false
 	marker.material_override=h.paint("65e998" if valid else "ff435f")
 
@@ -448,12 +448,12 @@ func move(p):
 	valid=h.allowed(p,skip,w*.5) and p.distance_to(g.mora.position)>w*.5+.29 and p.distance_to(g.luma.position)>w*.5+.23
 	if g.house.upper:
 		var footprint=Rect2(p.x-w*.5,p.z-w*.5,w,w)
-		valid=Rect2(-13.8,-6.79,37.15,9.57).encloses(footprint)
+		valid=Rect2(-17.4,-12.39,46.75,15.17).encloses(footprint)
 		for r in g.house.solids:
 			if r.intersects(footprint):valid=false
 		for goal in g.house.goals.values()+[g.mora.position]:
 			if footprint.grow(.48).has_point(Vector2(goal.x,goal.z)):valid=false
-		if abs(p.x-4.8)<1. and abs(p.z)<1.8:valid=false
+		if abs(p.x-6.)<1. and abs(p.z)<1.8:valid=false
 		if abs(p.x-9.6)<1.4 and p.z>1.6:valid=false
 	if w<.5:
 		for j in nodes.size():
@@ -468,11 +468,13 @@ func move(p):
 			var margin=(w+SIZES[int(data[j].k)])*.5
 			if abs(p.x-data[j].x)<margin and abs(p.z-data[j].z)<margin:valid=false
 	if abs(p.x-1)<3.75+w*.5 and abs(p.z-8)<2.77+w*.5:valid=false
-	if abs(p.z-3.2)<1.1 and abs(wrapf(p.x,-4.8,4.8))<1.15:valid=false
-	if abs(p.z)<.95 and abs(wrapf(p.x,-4.8,4.8))>3.7:valid=false
+	for door in g.world.doors:
+		var delta=p-door[0].global_position
+		if not g.house.upper and abs(delta.z)<1.05+w*.5 and abs(delta.x)<.86+w*.5:valid=false
+	if abs(p.z)<.95 and abs(wrapf(p.x,-6.,6.))>4.9:valid=false
 	if int(draft.k)==24:
 		var approach=p+Vector3(0,0,1.04).rotated(Vector3.UP,draft.r)
-		valid=valid and h.allowed(approach,skip,.31) and not g.house.upper and Rect2(15.15,-6.49,8.1,8.9).has_point(Vector2(p.x,p.z))
+		valid=valid and h.allowed(approach,skip,.31) and not g.house.upper and Rect2(18.75,-12.09,10.5,14.5).has_point(Vector2(p.x,p.z))
 		for key in EQUIPMENT:
 			var dest=g.city.sections[key]
 			if abs(dest.x-p.x)<1. and abs(dest.z-p.z)<1.:valid=false
@@ -509,7 +511,7 @@ func accessible():
 	h.blocks=original.filter(func(pair):return pair[0]!=skip)
 	var depth=1. if draft.k==24 else (.84 if draft.k in [6,7] else width)
 	h.blocks.append([preview,Vector2(width,depth).rotated(draft.r).abs()])
-	var points=[g.house.FOOT,Vector3(-2.55,.055,1.35)]
+	var points=[g.house.FOOT,Vector3(-3.65,.055,-5.4)]
 	for k in EQUIPMENT.keys()+["Lavadora","Tendedero"]:points.append(g.city.sections[k])
 	if draft.k==24:points.append(preview.to_global(Vector3(0,.055,1.04)))
 	for i in nodes.size():
