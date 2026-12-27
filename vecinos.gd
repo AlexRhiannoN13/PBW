@@ -4,6 +4,7 @@ var g
 var activa=false
 var fase="quieta"
 var i=0
+var espera=0.
 var etapas=[]
 var compra=[]
 var bolsas=0
@@ -50,13 +51,21 @@ func empezar():
 	if a.size():
 		route(a,etapas[0][1])
 
-func tick(_dt):
+func tick(dt):
 	if not activa:return
 	var a=actor()
 	if a.is_empty() or etapas.is_empty():return
 	var nodo=a[0]
 	var meta=etapas[i][1]
-	if a[1].is_empty() or nodo.position.distance_to(a[1].back())>.09:return
+	if a[1].is_empty():
+		# Sin camino: o ya está en el lugar, o se vuelve a pedir. Nunca queda esperando.
+		if Vector2(nodo.position.x-meta.x,nodo.position.z-meta.z).length()>.5:
+			espera-=dt
+			if espera<=0.:
+				espera=.5
+				route(a,meta)
+			return
+	elif nodo.position.distance_to(a[1].back())>.09:return
 	a[1]=[]
 	_efecto(etapas[i][0],nodo)
 	if i+1<etapas.size():

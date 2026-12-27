@@ -27,6 +27,7 @@ const STARTER=[
 	[25,-12.,-7.4,0,1],[30,-9.,-11.6,0,3],[27,-6.9,-8.6,3,3],[15,-16.6,-10.6,0,1],[8,-7.1,-11.6,0,0],[11,-13.9,1.7,0,4],[21,-17.1,2.,1,3],
 	[26,-24.,-8.2,0,3],[27,-29.0,-6.,1,1],[15,-27.6,-9.9,0,3],[30,-19.1,-6.6,3,4],[8,-19.0,-9.4,0,0],[7,-24.,-2.2,2,1],
 	[27,4.7,-6.6,3,0],[33,4.6,-9.1,3,4],[31,2.1,-9.9,0,1],[9,-5.1,-9.2,0,1],[11,-4.2,.6,0,4]]
+var fabrica={}
 const EQUIPMENT={"Microondas":Vector2(1.34,1.),"Heladera":Vector2(1.51,1.48),"Bacha":Vector2(2.1,1.18),"Tabla":Vector2(2.1,1.18),"Batidora":Vector2(2.1,1.18),"Horno":Vector2(1.36,1.15)}
 # Muebles de la casa que también se mueven y giran. Tamaño, frente y lugar original
 # se miden al empezar, así que sumar otro es agregar su nombre.
@@ -76,6 +77,7 @@ func install(game):
 		var n=h.items[k]
 		var rear=k in ["Heladera","Bacha","Tabla","Batidora"]
 		layout[k]=[n.position.x,n.position.z-(9.6 if rear else 0.),n.rotation.y]
+		fabrica[k]=layout[k].duplicate()
 	for k in FIXED:
 		if not h.items.has(k):continue
 		var n=h.items[k]
@@ -139,24 +141,34 @@ func apply_layout(saved):
 		if not a is Array or a.size()!=3:continue
 		if not a.all(func(x):return typeof(x) in [TYPE_FLOAT,TYPE_INT] and is_finite(x)):continue
 		if not Rect2(18.,-12.8,12.,16.).has_point(Vector2(a[0],a[1])):continue
-		layout[k]=a.duplicate()
-		var n=h.items[k]
-		n.position=Vector3(a[0],0,a[1])
-		n.rotation.y=a[2]
-		for pair in h.blocks:
-			if pair[0]==n:pair[1]=EQUIPMENT[k].rotated(a[2]).abs()
-		g.city.sections[k]=n.to_global(Vector3(0,.055,EQUIPMENT[k].y*.5+.54))
+		place_equipment(k,a)
 	if g.decorado.h:g.decorado.fit()
 
-# La cocina de fábrica de versiones anteriores pasa a la nueva. Si Mora movió algo, se respeta.
-const OLD_KITCHEN={"Heladera":[20.31,-11.76],"Bacha":[22.44,-11.93],"Tabla":[24.54,-11.93],"Batidora":[26.64,-11.93],"Horno":[29.18,-8.55],"Microondas":[22.63,2.49]}
+# Lugares de fábrica de todas las versiones anteriores: builds 15 y 16 (tal cual y ya corridos
+# por ampliar_partida) y builds 17 y 18. Si la cocina vuelve a cambiar, se suma acá el lugar viejo.
+const OLD_KITCHEN={
+	"Heladera":[[15.51,-2.16],[20.31,-2.16],[20.31,-11.76]],
+	"Bacha":[[17.64,-2.33],[22.44,-2.33],[22.44,-11.93]],
+	"Tabla":[[19.74,-2.33],[24.54,-2.33],[24.54,-11.93]],
+	"Batidora":[[21.84,-2.33],[26.64,-2.33],[26.64,-11.93]],
+	"Horno":[[23.38,-.95],[28.18,-.95],[29.18,-8.55]],
+	"Microondas":[[17.83,2.49],[22.63,2.49]]}
+# Cada equipo se mira por separado: lo que nadie movió pasa al lugar nuevo, lo movido se respeta.
 func modern(saved):
+	var fresh=saved.duplicate(true)
 	for k in OLD_KITCHEN:
 		var a=saved.get(k)
-		if not a is Array or a.size()!=3 or absf(float(a[0])-OLD_KITCHEN[k][0])>.02 or absf(float(a[1])-OLD_KITCHEN[k][1])>.02:return saved
-	var fresh=saved.duplicate(true)
-	for k in OLD_KITCHEN:fresh[k]=layout[k]
+		if not a is Array or a.size()!=3 or not a.all(func(x):return typeof(x) in [TYPE_FLOAT,TYPE_INT]):continue
+		if OLD_KITCHEN[k].any(func(p):return absf(a[0]-p[0])<.03 and absf(a[1]-p[1])<.03):fresh[k]=fabrica[k].duplicate()
 	return fresh
+func place_equipment(k,a):
+	layout[k]=a.duplicate()
+	var n=h.items[k]
+	n.position=Vector3(a[0],0,a[1])
+	n.rotation.y=a[2]
+	for pair in h.blocks:
+		if pair[0]==n:pair[1]=EQUIPMENT[k].rotated(a[2]).abs()
+	g.city.sections[k]=n.to_global(Vector3(0,.055,EQUIPMENT[k].y*.5+.54))
 
 func fixtures():
 	g.close_panel()

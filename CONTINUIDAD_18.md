@@ -97,6 +97,11 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 - Lo que se guarda: nombre del módulo en `GUARDA` de `hogar.gd` y sus funciones `save` y `restore`.
 - Capturas: `qa/toma.gd` con el nombre del momento.
 
+### Build 21
+
+- `muebles.gd` OLD_KITCHEN guarda los lugares de fábrica de todas las versiones. Si la cocina cambia otra vez, sumar ahí el lugar anterior.
+- `ubicador.gd` `equipment()` devuelve a su lugar un equipo encimado al recuperar una partida.
+
 ### Pendiente
 
 - Barrio: canasto además del carrito, decoración de calles y comercios según la estación (hoy cambian árboles y flores), interiores más grandes en las casas de vecinos.

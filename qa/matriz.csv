@@ -872,3 +872,5 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 49.07,Calles,"Faroles de noche, cestos, canteros y carteles",Verificado,calles.gd,plaza_test,Faroles comprobados; el resto por captura,qa/evidencia/plaza_test.log,Ver CONTINUIDAD_18.md,Pendiente de prueba de Alex
 49.08,Barrio,Decoración de calles y comercios según la estación,Pendiente,ciudad.gd,No ejecutada,Hoy sólo cambian árboles y flores,—,Próxima tanda,No aplica
 49.09,Rendimiento,60 FPS en iPhone con el barrio poblado,Pendiente,—,No ejecutada,Sin evaluar,—,Medir en iPhone,Pendiente de prueba de Alex
+50.01,Cocina,Cocina al fondo al recuperar partidas de builds 15 a 18,Verificado,muebles.gd + ubicador.gd,cocinas_test,0 fallas,qa/evidencia/cocinas_test.log,Ninguno conocido,Pendiente de prueba de Alex
+50.02,Barrio,Nina completa la compra y vuelve,Verificado,vecinos.gd,autonomia_test,0 fallas,qa/evidencia/autonomia_test.log,Ninguno conocido,Pendiente de prueba de Alex

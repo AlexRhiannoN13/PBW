@@ -63,6 +63,22 @@ func objects():
 				h.items[toy].position+=Vector3(spot.x-n.position.x,0,spot.z-n.position.z)
 		n.position=Vector3(spot.x,.034,spot.z)
 
+# Un equipo de cocina encimado con otra cosa vuelve a su lugar de fábrica.
+func equipment():
+	var f=g.furniture
+	var added=f.nodes
+	for k in f.EQUIPMENT:
+		var n=h.items[k]
+		var hit=h.blocks.any(func(pair):
+			if pair[0]==n or pair[0] in added:return false
+			var q=pair[0].global_position-n.global_position
+			var half=(half_size(n,1.)+pair[1]*.5)-Vector2.ONE*.15
+			return absf(q.x)<half.x and absf(q.z)<half.y)
+		if not hit or f.layout[k]==f.fabrica[k]:continue
+		moved.append(k)
+		f.place_equipment(k,f.fabrica[k])
+	if moved.size() and g.decorado.h:g.decorado.fit()
+
 # Los muebles comprados conservan tipo, color, giro y terminación. Nunca se borran.
 func furniture():
 	var f=g.furniture
@@ -110,6 +126,7 @@ func review(game):
 	h=g.home
 	moved.clear()
 	# Primero lo grande: así una maceta no queda pegada a un mueble que llega después.
+	equipment()
 	furniture()
 	objects()
 	actors()

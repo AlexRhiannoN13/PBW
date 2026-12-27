@@ -1,3 +1,9 @@
+# PBW 0.12.0-dev · build 21 · rama opus-build18
+
+- Cocina adelantada en partidas viejas: las de los builds 15 y 16 dejaban la mesada sobre la mesa y el microondas adelante. Ahora cada equipo que nadie movió va al fondo, venga de la versión que venga. Lo movido a mano se respeta y lo encimado vuelve a su lugar.
+- Nina ya no se queda parada en la puerta de su casa: si no tiene camino, lo vuelve a pedir.
+- Prueba nueva: cocinas_test.
+
 # PBW 0.12.0-dev · build 20 · rama opus-build18
 
 Casa

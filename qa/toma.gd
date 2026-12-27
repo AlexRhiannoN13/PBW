@@ -645,3 +645,19 @@ func calle():
 	g.mora.position=Vector3(5,.055,22)
 	look(7,.8,26.,24.,.45,PI)
 	steps(30)
+# Partida del build 16 recuperada, de noche.
+func cocina_noche():
+	g.house.upper=false
+	g.hour=20.72
+	g.hud.show()
+	var old={}
+	for k in g.furniture.OLD_KITCHEN:old[k]=g.furniture.OLD_KITCHEN[k][1]+[0.]
+	g.furniture.data=[]
+	g.furniture.refresh()
+	g.furniture.apply_layout(old)
+	g.mora.position=Vector3(25.5,.055,-5.5)
+	g.autofocus()
+	g.yaw=.2
+	g.pitch=.42
+	g.radius=11.
+	steps(60)
