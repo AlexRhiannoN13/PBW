@@ -270,6 +270,7 @@ func architecture():
 		for child in w.canopy[i].get_children():
 			if child.position.y>4:child.hide()
 	shell=node(self,6.,Y,0)
+	shell.set_meta("oclusion","unidad")
 	roof=node(shell,0,3.6,0)
 	for j in range(-1,3):
 		var x=j*12.-6.
@@ -721,9 +722,7 @@ func cut():
 	var p=g.mora.position
 	var external=w.outside_house()
 	loft.visible=upper or ((climbing or on_steps) and p.y>1.84)
-	shell.visible=external and not climbing and not on_steps
-	if shell.visible:
-		for canopy in w.canopy:canopy.show()
+	g.sight.dismiss(shell,not external or climbing or on_steps)
 	stairs.visible=upper or climbing or p.z>3.1 or g.free_cam
 	if upper or climbing or on_steps:
 		for n in w.canopy:n.hide()

@@ -52,6 +52,7 @@ func house(title,x,z,a,d,col,west):
 	for j in int(d):
 		b(base,0,-.012,j-d/2.+.5,a,.06,.994,["ffe3c3","ffecd5"][j%2])
 	var roof=node(base,0,0,0)
+	roof.set_meta("oclusion","unidad")
 	b(roof,0,4.24,0,a+.46,.35,d+.42,col)
 	b(roof,0,4,0,a+.28,.16,d+.25,"fff2d5")
 	buildings.append([base,roof,a,d])
@@ -411,20 +412,6 @@ func indoors(p):
 	for r in buildings:
 		if abs(p.x-r[0].position.x)<r[2]*.5 and abs(p.z-r[0].position.z)<r[3]*.5:return true
 	return p.z<3.2
-func cut(cam,focus,first):
-	for r in buildings:
-		var d=focus-r[0].position
-		r[1].visible=first or abs(d.x)>r[2]*.5+1.85 or abs(d.z)>r[3]*.5+1.85
-		if not first and r[1].visible:
-			var eye=cam-r[0].position
-			if abs(eye.x)<r[2]*.5 and abs(eye.z)<r[3]*.5:r[1].hide()
-	for r in walls:
-		var pos=r[0].global_position
-		var a=cam-pos
-		var d=focus-pos
-		var near=abs(d.z)<r[2]*.5+2 if r[1] else abs(d.x)<r[2]*.5+2
-		r[0].visible=first or not near or ((a.x*d.x>0 and abs(d.x)>.52) if r[1] else (a.z*d.z>0 and abs(d.z)>.52))
-
 func interior(k,z,col):
 	var back=node(self,21.98,0,z)
 	back.rotation.y=-PI/2.

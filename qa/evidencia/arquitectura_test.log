@@ -1,27 +1,27 @@
 Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
 
 Hornallas sin vegetación superpuesta
-Baño (-9.6, 0.055, -4.0) true (-9.6, 0.055, -4.0)
+Baño (-12.0, 0.055, -4.0) true (-12.0, 0.055, -4.0)
 Dormitorio (0.0, 0.055, -4.0) true (0.0, 0.055, -4.0)
-Living (9.6, 0.055, -4.0) true (9.6, 0.055, -4.0)
-Cocina (19.2, 0.055, -4.0) true (19.2, 0.055, -4.0)
-Lavadero (-19.2, 0.055, -4.0) true (-19.2, 0.055, -4.0)
-Lavadora (-21.9, 0.055, -4.66) true
+Living (12.0, 0.055, -4.0) true (12.0, 0.055, -4.0)
+Cocina (24.0, 0.055, -4.0) true (24.0, 0.055, -4.0)
+Lavadero (-24.0, 0.055, -4.0) true (-24.0, 0.055, -4.0)
+Lavadora (-27.0, 0.055, -10.28) true
 Tendedero (-17.0, 0.055, 6.79) true
-Bacha (17.64, 0.055, -5.2) true
-Tabla (19.74, 0.055, -5.2) true
-Batidora (21.84, 0.055, -5.2) true
-Heladera (15.51, 0.055, -4.88) true
-Microondas (17.83, 0.055, 1.45) true
-Horno (22.265, 0.055, -0.95) true
+Bacha (22.44, 0.055, -10.8) true
+Tabla (24.54, 0.055, -10.8) true
+Batidora (26.64, 0.055, -10.8) true
+Heladera (20.31, 0.055, -10.48) true
+Microondas (22.63, 0.055, 1.45) true
+Horno (28.065, 0.055, -8.55) true
 Cine (0.0, 4.175, -1.19) 49
 Mandos (2.64, 4.175, -1.15) 36
-Caballete (-9.6, 4.175, -4.95) 97
+Caballete (-9.6, 4.175, -10.55) 98
 Oso (-3.0, 4.175, 0.7) 64
 Sillón (0.24, 4.175, 0.73) 48
-Pedales (6.47, 4.175, -4.17) 34
-Cinta (9.4, 4.175, -3.61) 31
-Yoga (18.8, 4.175, -2.6) 47
+Pedales (8.7, 4.175, -9.77) 62
+Cinta (13.4, 4.175, -9.21) 59
+Yoga (22.8, 4.175, -7.6) 67
 Rebote (12.26, 4.175, 0.76) 14
 Baile (6.78, 4.175, 1.84) 15
 Pesas (13.5, 4.175, 1.2) 27

@@ -405,7 +405,6 @@ func camera(dt):
 		cam.rotation=Vector3(vida.tilt,yaw,0)
 	if studio.active():studio.paint_view(dt)
 	world.cutaway(cam.position,center,dt,eyes)
-	city.cut(cam.position,center,eyes)
 	home.items.Flor.scale=Vector3.ONE*(1.+minf(.36,bouquet*.07))
 	house.cut()
 	sight.update(self,eyes,dt)
@@ -431,7 +430,7 @@ func pick(p):
 		if not obj.is_visible_in_tree() or cam.is_position_behind(obj.global_position+Vector3.UP*.6):continue
 		if vida.first and k=="Mora":continue
 		for part in obj.find_children("*","MeshInstance3D",true,false):
-			if part.layers==0 or not part.is_visible_in_tree():continue
+			if part.layers==0 or not part.is_visible_in_tree() or not sight.solid(part):continue
 			var inv=part.global_transform.affine_inverse()
 			var hit=part.get_aabb().intersects_ray(inv*origin,inv.basis*dir)
 			if hit!=null:
@@ -637,7 +636,6 @@ func move_prop(k,p):
 		for toy in TOYS:
 			if toy!=held and rooms.prop_room[toy]=="Dormitorio" and home.items[toy].position.distance_to(o.position+Vector3.UP*.5)<.2:home.items[toy].position=p+Vector3.UP*.5
 	o.position=p
-	sight.dirty=true
 	if large:
 		mora.rebuild()
 		luma.rebuild()

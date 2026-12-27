@@ -331,7 +331,6 @@ func snapshot(previous=layout):
 	if undo.size()>24:undo.pop_front()
 	redo.clear()
 func refresh():
-	g.sight.dirty=true
 	for n in nodes:
 		h.blocks=h.blocks.filter(func(b):return b[0]!=n)
 		n.free()
@@ -576,7 +575,7 @@ func pick(p):
 	for i in nodes.size():
 		if data[i].get("upper",false)!=g.house.upper:continue
 		for child in nodes[i].find_children("*","MeshInstance3D",true,false):
-			if child is MeshInstance3D and child.layers!=0 and child.is_visible_in_tree():
+			if child is MeshInstance3D and child.layers!=0 and child.is_visible_in_tree() and g.sight.solid(child):
 				var inv=child.global_transform.affine_inverse()
 				var hit=child.get_aabb().intersects_ray(inv*ray,inv.basis*dir)
 				if hit!=null:

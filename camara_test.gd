@@ -13,15 +13,17 @@ func test():
 	var tree=w.close_trees[0]
 	g.mora.position=tree.global_position+Vector3(0,.055,-3.)
 	var camera=tree.global_position+Vector3(0,5,3)
-	w.cutaway(camera,g.mora.position,.1)
-	assert(w.opacity[tree]<1. and w.opacity[tree]>.08)
-	w.cutaway(camera,g.mora.position,.3)
-	assert(is_equal_approx(w.opacity[tree],.08))
-	w.cutaway(camera+Vector3.RIGHT*15,tree.global_position,.1)
-	assert(w.opacity[tree]>.08 and w.opacity[tree]<1.)
-	w.cutaway(camera+Vector3.RIGHT*15,tree.global_position,.3)
-	assert(w.opacity[tree]==1.)
-	for mesh in w.tree_parts[tree]:assert(mesh.material_override==w.fade_materials[mesh][0])
+	var mats={}
+	for mesh in tree.find_children("*","MeshInstance3D",true,false):mats[mesh]=mesh.material_override
+	var look=func(eye):
+		g.cam.position=eye
+		g.cam.look_at(g.mora.position+Vector3.UP*.8)
+		for i in 20:g.sight.update(g,false,.05)
+	look.call(camera)
+	assert(g.sight.opacity(tree)<.1)
+	look.call(g.mora.position+Vector3(0,3,-5))
+	assert(g.sight.opacity(tree)==1.)
+	for mesh in mats:assert(mesh.material_override==mats[mesh])
 	for p in [Vector3(0,.055,3.21),Vector3(0,.055,-12.81),Vector3(-31,.055,0),Vector3(31,.055,0)]:
 		g.mora.position=p
 		g.center=p+Vector3.UP*.8

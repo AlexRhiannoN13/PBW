@@ -10,9 +10,6 @@ var breeze=[]
 var flowers=[]
 var close_trees=[]
 var garden_trees=[]
-var tree_parts={}
-var fade_materials={}
-var opacity={}
 var clouds=[]
 var wet=[]
 var windows=[]
@@ -383,44 +380,11 @@ func outside_house():
 	var p=g.mora.position
 	return not g.house.upper and (p.z>3.2 or p.z< -12.8 or p.x< -30. or p.x>30.)
 
-func tree_blocks(tree,camera,avatar):
-	var center=tree.global_position+Vector3.UP*2.32
-	if Geometry3D.get_closest_point_to_segment(center,camera,avatar).distance_squared_to(center)>10.:return false
-	if not tree_parts.has(tree):
-		tree_parts[tree]=tree.find_children("*","MeshInstance3D",true,false)
-	for part in tree_parts[tree]:
-		var local_camera=part.to_local(camera)
-		for offset in [-.54,0.,.54]:
-			var end=part.to_local(avatar+Vector3.UP*offset)
-			if part.mesh is SphereMesh:
-				if Geometry3D.get_closest_point_to_segment(Vector3.ZERO,local_camera,end).length_squared()<.25:return true
-			elif part.get_aabb().intersects_segment(local_camera,end)!=null:return true
-	return false
-
-func fade_tree(tree,blocked,dt):
-	var alpha=move_toward(opacity.get(tree,1.),.08 if blocked else 1.,dt*4.)
-	if alpha==opacity.get(tree,1.):return
-	opacity[tree]=alpha
-	for part in tree_parts[tree]:
-		if not fade_materials.has(part):
-			var original=part.material_override
-			var ghost=original.duplicate()
-			ghost.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-			fade_materials[part]=[original,ghost]
-		var pair=fade_materials[part]
-		pair[1].albedo_color.a=alpha
-		part.material_override=pair[0] if alpha==1. else pair[1]
-
-func cutaway(camera,focus,dt=1.,eyes=false):
-	var avatar=g.mora.position+Vector3.UP*.92
-	for tree in garden_trees:
-		fade_tree(tree,not eyes and not g.free_cam and tree_blocks(tree,camera,avatar),dt)
+# Las plantas y los tramos visibles se eligen acá. Lo que tapa a Mora lo resuelve visibilidad.gd.
+func cutaway(_camera,_focus,_dt=1.,_eyes=false):
 	for group_list in [rear,walls,canopy]:
 		for n in group_list:n.show()
 	h.wall.show()
-	# El alero del lavadero queda debajo del corte solo al entrar.
-	for child in canopy[-1].get_children():
-		if child.position.y>4.:child.visible=outside_house() or eyes
 
 # Agrupar únicamente partes inmóviles del paisaje. Los interactivos mantienen sus nodos.
 func batch():
