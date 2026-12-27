@@ -799,10 +799,10 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 44.15,Rendimiento,Sin bloqueos,Pendiente,—,No ejecutada,Sin evaluar,—,Medir en iPhone,Sin probar
 44.16,Rendimiento,Sin recortes funcionales,Pendiente,—,No ejecutada,Sin evaluar,—,Perfilar y verificar,Sin probar
 44.17,Rendimiento,Separar dispositivo de automatización,Pendiente,—,No ejecutada,Sin evaluar,—,Perfilar y verificar,Sin probar
-45.01,QA,Matriz individual,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
-45.02,QA,Identificador,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
-45.03,QA,Descripción,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
-45.04,QA,Estado,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
+45.01,QA,Matriz individual,Prueba automatizada,qa/matriz.csv,"Validar CSV, identificadores y columnas","855 filas únicas, 10 columnas",qa/matriz.csv,Mantener durante desarrollo,Sin probar
+45.02,QA,Identificador,Prueba automatizada,qa/matriz.csv,"Validar CSV, identificadores y columnas","855 filas únicas, 10 columnas",qa/matriz.csv,Mantener durante desarrollo,Sin probar
+45.03,QA,Descripción,Prueba automatizada,qa/matriz.csv,"Validar CSV, identificadores y columnas","855 filas únicas, 10 columnas",qa/matriz.csv,Mantener durante desarrollo,Sin probar
+45.04,QA,Estado,Prueba automatizada,qa/matriz.csv,"Validar CSV, identificadores y columnas","855 filas únicas, 10 columnas",qa/matriz.csv,Mantener durante desarrollo,Sin probar
 45.05,QA,Archivos,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
 45.06,QA,Prueba,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
 45.07,QA,Resultado,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
@@ -830,18 +830,18 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.29,QA,Resultados reales,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
 45.30,QA,No atribuir iPhone sin prueba,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
 46.01,Entrega,Proyecto Godot completo actualizado,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
-46.02,Entrega,ZIP editable,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
-46.03,Entrega,ZIP web funcional,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
-46.04,Entrega,Changelog detallado,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
-46.05,Entrega,Informe técnico,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
-46.06,Entrega,Matriz completa,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
+46.02,Entrega,ZIP editable,Parcial,ESTADO_17.md y qa,"Archivo Git, importación Godot y exportación en servidor local","Desarrollo 8a0496a. Chromium con tacto emulado, dos orientaciones. Matriz de 855 filas","qa/evidencia/web17, salas y archivo.log",Repetir en versión de aceptación,No aplica
+46.03,Entrega,ZIP web funcional,Parcial,ESTADO_17.md y qa,"Archivo Git, importación Godot y exportación en servidor local","Desarrollo 8a0496a. Chromium con tacto emulado, dos orientaciones. Matriz de 855 filas","qa/evidencia/web17, salas y archivo.log",Repetir en versión de aceptación,No aplica
+46.04,Entrega,Changelog detallado,Parcial,ESTADO_17.md y qa,"Archivo Git, importación Godot y exportación en servidor local","Desarrollo 8a0496a. Chromium con tacto emulado, dos orientaciones. Matriz de 855 filas","qa/evidencia/web17, salas y archivo.log",Repetir en versión de aceptación,No aplica
+46.05,Entrega,Informe técnico,Parcial,ESTADO_17.md y qa,"Archivo Git, importación Godot y exportación en servidor local","Desarrollo 8a0496a. Chromium con tacto emulado, dos orientaciones. Matriz de 855 filas","qa/evidencia/web17, salas y archivo.log",Repetir en versión de aceptación,No aplica
+46.06,Entrega,Matriz completa,Parcial,ESTADO_17.md y qa,"Archivo Git, importación Godot y exportación en servidor local","Desarrollo 8a0496a. Chromium con tacto emulado, dos orientaciones. Matriz de 855 filas","qa/evidencia/web17, salas y archivo.log",Repetir en versión de aceptación,No aplica
 46.07,Entrega,Resultados,Parcial,qa/regresion.sh,Regresión y pruebas específicas,Ver alcance por ejecución,ESTADO_17.md,Completar y verificar,No aplica
-46.08,Entrega,Capturas,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
+46.08,Entrega,Capturas,Parcial,ESTADO_17.md y qa,"Archivo Git, importación Godot y exportación en servidor local","Desarrollo 8a0496a. Chromium con tacto emulado, dos orientaciones. Matriz de 855 filas","qa/evidencia/web17, salas y archivo.log",Repetir en versión de aceptación,No aplica
 46.09,Entrega,Rama GitHub,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md,Completar y verificar,No aplica
 46.10,Entrega,Commit GitHub,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md,Completar y verificar,No aplica
 46.11,Entrega,Versión exacta,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md,Completar y verificar,No aplica
 46.12,Entrega,Build exacta,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md,Completar y verificar,No aplica
-46.13,Entrega,Instrucciones ejecución,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
+46.13,Entrega,Instrucciones ejecución,Parcial,ESTADO_17.md y qa,"Archivo Git, importación Godot y exportación en servidor local","Desarrollo 8a0496a. Chromium con tacto emulado, dos orientaciones. Matriz de 855 filas","qa/evidencia/web17, salas y archivo.log",Repetir en versión de aceptación,No aplica
 46.14,Entrega,Commits organizados,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md,Completar y verificar,No aplica
 46.15,Entrega,Base recuperable,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md,Completar y verificar,No aplica
 47.01,Cierre,Profundidad jugable,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica

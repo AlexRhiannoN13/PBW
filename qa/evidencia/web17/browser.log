@@ -1,0 +1,17 @@
+127.0.0.1 - - [27/Dec/2026 01:45:30] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:31] "GET /index.png HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:31] "GET /index.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:31] "GET /index.wasm HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:31] "GET /index.pck HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:32] "GET /index.icon.png HTTP/1.1" 200 -
+log Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+log Build configuration: Emscripten 4.0.10, single-threaded, no GDExtension support.
+127.0.0.1 - - [27/Dec/2026 01:45:41] "GET /index.service.worker.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:41] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:41] "GET /index.offline.html HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:41] "GET /index.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 01:45:41] "GET /index.icon.png HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 01:45:41] "GET /index.apple-touch-icon.png HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:41] "GET /index.audio.worklet.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 01:45:41] "GET /index.audio.position.worklet.js HTTP/1.1" 200 -

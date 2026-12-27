@@ -1,3 +1,11 @@
+hornallas_test 0
+heladera_test 0
+editor_test 0
+bebidas_test 0
+arquitectura_test 0
+lavadero_test 0
+mesada_test 0
+microondas_test 0
 entrada_test 0
 espejo_test 0
 dibujo_test 0

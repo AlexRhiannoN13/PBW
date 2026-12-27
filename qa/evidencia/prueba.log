@@ -5,9 +5,7 @@ B OK
 C OK
 D OK
 E OK
-Memoria 130401612.0
-Memoria 130401964.0
-Memoria 130398908.0
+Memoria 136350377.0
+Memoria 136350353.0
+Memoria 136350377.0
 PBW OK
-WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
-     at: cleanup (core/object/object.cpp:2514)
