@@ -284,3 +284,9 @@ Dirección artística (Alex diseña personajes, casas, comercios, ropa) → mode
 - `disenos/3d/casas/vecinos`: cinco casas «para que las renderices en 3D y las implementes de forma aleatoria a los vecinos».
 - `disenos/3d/negocios`: cafetería, súper, veterinaria y heladería.
 - `disenos/3d/casas/mora`: cuatro diseños «para implementar en la casa de Mora» (dos de frente, uno de atrás con pileta y galería, uno en esquina).
+
+### Lámina definitiva de Mora y Luma (27/12)
+
+- Manda `disenos/referencias/mora_y_luma_oficial.png`: «Este vamos a renderizarlos». Mora con cola alta, buzo violeta con estrella y zapatillas rosas. Luma es una perrita: en el juego hoy es una gatita.
+- Astra modela en Blender. Encargo en `disenos/pedidos/PEDIDO_MORA_Y_LUMA.md`.
+- Al integrarla: esqueleto movido por las mismas poses de hoy (`limbs` de amiga.gd), y cambiar cuerpo, sonidos y textos de Luma.
