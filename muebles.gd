@@ -1,24 +1,29 @@
 extends RefCounted
 const Bounds=preload("res://limites.gd")
-const LIST=["Butaca","Mesita","Planta","Lámpara","Peluche","Taza","Biblioteca","Banco","Maceta","Velador","Cama","Puf","Tostadora","Silla","Monitor","Canasto","Pesas","Patito","Casita","Bloques","Jarrón","Espejo","Farol","Perchero","Mesada","Alfombra redonda","Alfombra larga","Cómoda","Mesa ratona","Isla","Toallero","Cucha","Sillón","Baúl"]
+const LIST=["Butaca","Mesita","Planta","Lámpara","Peluche","Taza","Biblioteca","Banco","Maceta","Velador","Cama","Puf","Tostadora","Silla","Monitor","Canasto","Pesas","Patito","Casita","Bloques","Jarrón","Espejo","Farol","Perchero","Mesada","Alfombra redonda","Alfombra larga","Cómoda","Mesa ratona","Isla","Toallero","Cucha","Sillón","Baúl","Barra","Banqueta"]
 const GROUPS={
-	"Cocina":[24,29,12,5,20,26],"Comedor":[13,1,5,20,25],"Living":[32,0,28,25,6,3],"Dormitorio":[10,27,9,11,26,23],
+	"Cocina":[34,35,24,29,12,20],"Comedor":[13,35,1,5,20,25],"Living":[32,0,28,25,6,3],"Dormitorio":[10,27,9,11,26,23],
 	"Baño":[30,21,15,17,25,8],"Lavadero":[15,23,30,27,6],"Playroom":[19,33,4,11,25,14],"Gimnasio":[16,21,7,26],
 	"Jardín":[7,8,22,2,13],"Piscina":[17,7,15,22],"Iluminación":[3,9,22],"Tecnología":[12,14],
 	"Juguetes":[4,17,19],"Mascotas":[31,18,4,15],"Adornos":[2,8,20,21],"Accesorios":[23,21,15]}
 
-const SIZES=[1.36,1.34,.65,.54,.42,.26,1.68,1.9,.58,.39,2.,.98,.81,.91,1.16,.83,1.,.44,1.45,.84,.42,.96,.56,1.4,1.34,3.,3.2,1.5,1.35,1.9,1.1,.95,2.05,1.15]
+const SIZES=[1.36,1.34,.65,.54,.42,.26,1.68,1.9,.58,.39,2.,.98,.81,.91,1.16,.83,1.,.44,1.45,.84,.42,.96,.56,1.4,1.34,3.,3.2,1.5,1.35,1.9,1.1,.95,2.05,1.15,3.7,.54]
 # Fondo real de los que no son cuadrados. El resto usa su ancho.
-const DEPTHS={6:.84,7:.84,24:1.,26:1.7,27:.72,28:.95,29:1.05,30:.5,32:1.05,33:.72}
+const DEPTHS={6:.84,7:.84,24:1.,26:1.7,27:.72,28:.95,29:1.05,30:.5,32:1.05,33:.72,34:1.2}
 # Se pisan: no frenan a nadie ni ocupan lugar para otros muebles.
 const FLAT=[25,26]
 # Altura del asiento y si mira hacia adelante: un toque corto se sienta.
-const SEATS={0:.55,7:.55,10:.55,11:.6,13:.62,32:.58}
+const SEATS={0:.55,7:.55,10:.55,11:.6,13:.62,32:.58,35:.86}
 const LIGHTS=[3,9,22]
+# Muebles que invitan a una tarea de tareas.gd.
+const CHORES={33:"Ordenar",15:"Ordenar",2:"Regar",8:"Regar",21:"Peinarse"}
+var chore=""
 # Cómo recibe la casa a Mora la primera vez: clase, x, z, giro en cuartos de vuelta, color.
 const STARTER=[
 	[25,13.9,-3.5,0,0],[32,9.0,-5.9,1,4],[0,16.1,-3.4,3,1],[28,13.9,-3.5,0,1],[3,16.9,-7.9,0,1],[6,16.6,-10.6,0,3],[8,7.2,.9,0,0],[33,16.7,.4,3,4],
-	[26,24.1,-8.3,0,1],[29,22.6,-6.4,0,1],[2,28.9,-.6,0,2],[13,25.0,-3.5,1,1],[13,28.1,-3.5,3,1],[27,19.0,-1.9,1,1],
+	[34,24.,-8.,0,1],[35,22.8,-6.98,2,0],[35,23.6,-6.98,2,1],[35,24.4,-6.98,2,2],[35,25.2,-6.98,2,0],[26,24.,-9.9,0,1],
+	[13,22.75,-3.16,0,1],[13,25.25,-3.16,0,2],[13,22.75,-.84,2,2],[13,24.,-.84,2,1],[13,25.25,-.84,2,0],[13,21.78,-2.,1,0],[13,26.22,-2.,3,1],
+	[27,18.55,-3.6,1,1],[6,29.05,-2.2,3,2],[8,29.35,.4,0,0],
 	[25,-12.,-6.6,0,1],[30,-9.,-11.6,0,3],[27,-6.9,-8.6,3,3],[15,-16.6,-10.6,0,1],[8,-7.1,-11.6,0,0],[11,-9.4,-4.2,0,4],[21,-16.9,-3.6,1,3],
 	[26,-24.,-5.6,0,3],[27,-29.0,-6.,1,1],[15,-27.6,-9.9,0,3],[30,-19.1,-6.6,3,4],[8,-19.0,-9.4,0,0],[7,-24.,-2.2,2,1],
 	[27,4.7,-6.6,3,0],[33,4.6,-9.1,3,4],[31,2.1,-9.9,0,1],[9,-5.1,-9.2,0,1],[11,-4.2,.6,0,4]]
@@ -119,6 +124,7 @@ func place_fixed(saved):
 func apply_layout(saved):
 	if not saved is Dictionary:return
 	restore_surfaces(saved)
+	saved=modern(saved)
 	if fixed:place_fixed(saved)
 	var style=saved.get("base_micro")
 	if style is Dictionary and typeof(style.get("c")) in [TYPE_FLOAT,TYPE_INT] and typeof(style.get("finish")) in [TYPE_FLOAT,TYPE_INT]:
@@ -140,6 +146,17 @@ func apply_layout(saved):
 		for pair in h.blocks:
 			if pair[0]==n:pair[1]=EQUIPMENT[k].rotated(a[2]).abs()
 		g.city.sections[k]=n.to_global(Vector3(0,.055,EQUIPMENT[k].y*.5+.54))
+	if g.decorado.h:g.decorado.fit()
+
+# La cocina de fábrica de versiones anteriores pasa a la nueva. Si Mora movió algo, se respeta.
+const OLD_KITCHEN={"Heladera":[20.31,-11.76],"Bacha":[22.44,-11.93],"Tabla":[24.54,-11.93],"Batidora":[26.64,-11.93],"Horno":[29.18,-8.55],"Microondas":[22.63,2.49]}
+func modern(saved):
+	for k in OLD_KITCHEN:
+		var a=saved.get(k)
+		if not a is Array or a.size()!=3 or absf(float(a[0])-OLD_KITCHEN[k][0])>.02 or absf(float(a[1])-OLD_KITCHEN[k][1])>.02:return saved
+	var fresh=saved.duplicate(true)
+	for k in OLD_KITCHEN:fresh[k]=layout[k]
+	return fresh
 
 func fixtures():
 	g.close_panel()
@@ -390,6 +407,29 @@ func build(d,parent):
 				h.pod(n,.9*s,.56,.02,.3,.5,.96,c)
 				h.pod(n,.42*s,.53,.08,.84,.24,.72,cream)
 				h.pod(n,.55*s,.74,-.16,.42,.4,.18,g.palette[(int(d.c)+2)%5]).rotation.z=.2*s
+		34:
+			# Isla con mesada tipo barra: el vuelo de adelante deja lugar a las banquetas.
+			h.box(n,0,.46,-.16,3.4,.88,.72,c)
+			h.box(n,0,.06,-.16,3.3,.12,.66,wood)
+			h.box(n,0,.95,0,3.7,.11,1.2,wood)
+			h.box(n,0,1.015,0,3.62,.03,1.12,cream)
+			for i in 5:
+				h.box(n,(i-2)*.67,.47,-.53,.6,.68,.03,cream)
+				h.pod(n,(i-2)*.67,.72,-.56,.14,.05,.05,"f5b554")
+				h.box(n,(i-2)*.67,.49,.21,.6,.66,.03,cream)
+			for s in [-1,1]:h.box(n,1.66*s,.46,.38,.14,.92,.14,wood)
+			h.pod(n,-1.3,1.11,-.1,.6,.2,.5,g.palette[(int(d.c)+2)%5])
+			for i in 5:h.pod(n,-1.3+.14*cos(i*1.3),1.22,-.1+.12*sin(i*1.3),.19,.19,.19,["f0644f","ffc94d","93cf6a","f79b4b","ffe07a"][i])
+			h.box(n,-.35,1.05,-.1,.62,.04,.4,"e7b06d")
+			for i in 3:h.pod(n,-.48+i*.14,1.12,-.1,.13,.15,.22,"f2b760")
+			h.pod(n,1.35,1.13,-.1,.36,.26,.36,cream)
+			h.pod(n,1.35,1.28,-.1,.4,.06,.4,g.palette[(int(d.c)+3)%5])
+		35:
+			for s in [-1,1]:
+				for t in [-1,1]:h.box(n,.17*s,.37,.17*t,.055,.74,.055,wood)
+			for t in [-1,1]:h.box(n,0,.26,.17*t,.36,.045,.045,cream)
+			h.pod(n,0,.78,0,.54,.17,.54,c)
+			h.pod(n,0,1.,-.21,.5,.4,.1,c)
 		33:
 			h.box(n,0,.28,0,1.1,.5,.64,c)
 			h.pod(n,0,.55,0,1.15,.36,.7,wood)
@@ -551,7 +591,7 @@ func furnish():
 	refresh()
 
 # Un toque usa el mueble. Dejarlo apretado lo levanta.
-func usable(i):return i>=0 and (SEATS.has(int(data[i].k)) or int(data[i].k) in LIGHTS) and not g.house.upper
+func usable(i):return i>=0 and (SEATS.has(int(data[i].k)) or int(data[i].k) in LIGHTS or CHORES.has(int(data[i].k))) and not g.house.upper
 func use(i):
 	var n=nodes[i]
 	var k=int(data[i].k)
@@ -564,7 +604,8 @@ func use(i):
 	front.y=.055
 	if not g.mora.go(front):g.say("Despejá el camino");return
 	seat=n
-	g.busy="Asiento"
+	chore=CHORES.get(k,"")
+	g.busy="Tarea" if chore!="" else "Asiento"
 
 func sit():
 	if not is_instance_valid(seat) or not nodes.has(seat):return
@@ -649,7 +690,7 @@ func catalog():
 		light.light_energy=1.65
 		var cam=Camera3D.new()
 		vp.add_child(cam)
-		var elevation=[.68,.4,.6,1.,.35,.15,1.,.67,.67,.4,.6,.35,.31,.69,.54,.43,.23,.23,.74,.4,.47,.89,.95,.93,.51,.1,.1,.62,.35,.6,.8,.25,.55,.4][i]
+		var elevation=[.68,.4,.6,1.,.35,.15,1.,.67,.67,.4,.6,.35,.31,.69,.54,.43,.23,.23,.74,.4,.47,.89,.95,.93,.51,.1,.1,.62,.35,.6,.8,.25,.55,.4,.6,.55][i]
 		cam.position=Vector3(2.,1.46,4.)
 		cam.look_at(Vector3.UP*elevation)
 		cam.projection=Camera3D.PROJECTION_ORTHOGONAL
@@ -716,7 +757,8 @@ func move(p):
 			if r.intersects(footprint):valid=false
 		for goal in g.house.goals.values()+[g.mora.position]:
 			if footprint.grow(.48).has_point(Vector2(goal.x,goal.z)):valid=false
-		if abs(p.x-6.)<1. and abs(p.z)<1.8:valid=false
+		for x in g.house.PASOS:
+			if abs(p.x-x)<1. and abs(p.z)<1.8:valid=false
 		if abs(p.x-9.6)<1.4 and p.z>1.6:valid=false
 	if w<.5:
 		for j in nodes.size():

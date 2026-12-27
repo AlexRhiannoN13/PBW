@@ -55,8 +55,10 @@ func init(game):
 		h.add_child(roots[r])
 		obstacles[r]=[]
 		var root=roots[r]
-		h.pod(root,0,.017,.66,4.22,.06,2.73,"9fd6c9" if r=="Cocina" else "c3a9e8")
-		h.pod(root,0,.034,.66,3.93,.044,2.45,"fbe6c7")
+		var rug_z=-2. if r=="Cocina" else .66
+		var rug_x=1.42 if r=="Cocina" else 1.
+		h.pod(root,0,.017,rug_z,4.22*rug_x,.06,2.73*rug_x,"9fd6c9" if r=="Cocina" else "c3a9e8")
+		h.pod(root,0,.034,rug_z,3.93*rug_x,.044,2.45*rug_x,"fbe6c7")
 		for s in [-1,1]:
 			if r=="Cocina" and s==-1:continue
 			var planter=Node3D.new()
@@ -77,7 +79,7 @@ func init(game):
 	switch_to(room,true)
 
 func kitchen():
-	var n=add("Heladera",Vector3(-3.69,0,-2.16),Vector2(1.51,1.38))
+	var n=add("Heladera",Vector3(-5.06,0,-2.16),Vector2(1.51,1.38))
 	h.box(n,0,1.36,-.29,1.51,2.72,.68,"77bfb7")
 	for side in [-1,1]:h.box(n,.7*side,1.36,.24,.11,2.7,.86,"a0e2d6")
 	for i in 4:
@@ -90,7 +92,7 @@ func kitchen():
 	h.pod(fridge,1.31,1.46,.12,.105,.62,.13,"fdf3b5")
 	for i in 3:h.pod(fridge,.39+i*.29,2.34,.10,.20,.20,.07,["ff7694","ffc15c","877ade"][i])
 	for i in 3:
-		n=add(["Bacha","Tabla","Batidora"][i],Vector3(-1.56+i*2.1,0,-2.33),Vector2(2.1,1.18))
+		n=add(["Bacha","Tabla","Batidora"][i],Vector3([.22,2.33,-1.89][i],0,-2.33),Vector2(2.1,1.18))
 		h.box(n,0,.49,0,2.06,.98,1.12,"91cabe")
 		h.box(n,0,1.02,0,2.11,.13,1.21,"fff4e1")
 		for s in [-1,1]:
@@ -119,12 +121,27 @@ func kitchen():
 			glass.material_override=h.paint("acdadd55",.18)
 			glass.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 			h.pod(n,0,1.26,.26,.125,.125,.1,"ffe786")
-	n=add("Comedor",Vector3(2.55,0,-3.6),Vector2(2.05,1.28))
-	h.pod(n,0,.37,1.12,.72,.68,.7,"d88973")
-	h.pod(n,0,.59,1.12,.77,.17,.75,"ffbd99")
-	h.pod(n,0,.79,0,2.25,.17,1.37,"fff0d6")
-	h.pod(n,0,.43,0,.59,.89,.59,"dd9269")
-	for i in [-1,1]:h.pod(n,.55*i,.89,0,.62,.046,.58,"9fd9dc")
+	# Mesa familiar. Mora come del lado de la pared, mirando a la cámara.
+	n=add("Comedor",Vector3(0,0,-2.),Vector2(3.6,1.5))
+	h.box(n,0,.8,0,3.5,.13,1.4,"e8aa72")
+	h.box(n,0,.875,0,3.56,.04,1.46,"fff0d6")
+	h.box(n,0,.899,0,3.5,.012,.5,"9fd9cf")
+	for s in [-1,1]:
+		h.box(n,1.77*s,.79,0,.02,.17,.5,"9fd9cf")
+		for t in [-1,1]:
+			h.box(n,1.55*s,.4,.55*t,.16,.8,.16,"d08a5c")
+			h.pod(n,1.55*s,.06,.55*t,.24,.13,.24,"b87350")
+			h.pod(n,1.12*s,.91,.42*t,.5,.03,.44,["ffb9c8","c9b4f2"][int(s*t>0)])
+			h.pod(n,1.12*s,.925,.42*t,.36,.03,.32,"fffaf0")
+	h.pod(n,1.18,.98,0,.34,.17,.32,"ffe0a6")
+	for i in 5:h.pod(n,1.18+.08*cos(i*1.3),1.07,.08*sin(i*1.3),.13,.13,.13,["f0644f","ffc94d","93cf6a","f79b4b","f0644f"][i])
+	h.pod(n,-1.18,1.,0,.17,.24,.17,"b9a2ee")
+	for i in 4:h.pod(n,-1.18+.09*cos(i*1.6),1.2+.03*(i%2),.09*sin(i*1.6),.14,.14,.14,["ff9fb4","ffd66e","fff6e2","ff9fb4"][i])
+	for s in [-1,1]:
+		for t in [-1,1]:h.box(n,.3*s,.29,-1.12+.28*t,.09,.58,.09,"b87350")
+	h.pod(n,0,.6,-1.12,.86,.18,.84,"ff9fb4")
+	h.pod(n,0,1.,-1.5,.82,.8,.14,"ff9fb4")
+	h.pod(n,0,1.04,-1.42,.4,.4,.06,"fff0d6")
 
 func living():
 	var n=add("Sofá",Vector3(2.15,0,-6.35),Vector2(3.54,1.58))
@@ -229,7 +246,7 @@ func interact(k):
 				chef.detail("Licuado")
 			else:g.say("Primero lavá y cortá")
 		"Comedor":
-			if g.held=="Pera":g.drop(g.furniture.at("Comedor",Vector3(26.55,.96,-3.6)))
+			if g.held=="Pera":g.drop(g.furniture.at("Comedor",Vector3(24.,.96,-2.)))
 			elif prop_room.Pera==room:g.hold("Pera")
 			g.options("A la mesa",["Comer","Soltar"] if g.held=="Pera" else ["Pera"])
 		"Sofá":g.mora.position=g.furniture.at("Sofá",Vector3(14.15,.94,-6.46));g.mora.rotation.y=g.furniture.turn("Sofá",PI);g.rest=true;g.sitting=true;g.mora.pose("Sentarse",15)

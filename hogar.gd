@@ -15,6 +15,7 @@ var mirrors=preload("res://espejo.gd").new()
 var shell
 var dumbbells=[]
 var weights
+var lift=0.
 var stairs
 var on_steps=false
 
@@ -195,7 +196,6 @@ func kitchen():
 	monitor=b(typing,-.47,-.24,.071,.024,.083,.014,"725975")
 	typing.hide()
 	g.city.sections.Compu=Vector3(8.2,0,-6.31)
-	shelf(w.rear[2],2.95,2.62,-2.76)
 	var table=h.items.Comedor
 	for s in [-1,1]:
 		var p=Vector3(s*.73,.93,0)
@@ -245,7 +245,8 @@ func bed_tick(dt):
 		if rest_mix==1.:g.world.energy=minf(1.,g.world.energy+dt*.054)
 
 func work(dt):
-	clock+=dt
+	# En el gimnasio Mora se mueve al ritmo del dedo.
+	clock+=dt*(g.chef.effort*1.35 if training() else 1.)
 	var m=g.mora
 	typing.visible=activity=="Compu"
 	if typing.visible:
@@ -366,36 +367,133 @@ func upstairs():
 			if j==0:b(loft,6.+s*23.88,.36,-4.8,.15,.72,15.94,"fff2d3")
 		e(loft,x,.024,0,7.1,.05,4.73,"fff4ce")
 		e(loft,x,.045,0,6.79,.05,4.46,["ed88b4","69c0c4"][int(j>0)])
-	# Leave an opening in the divider.
-	for n in loft.get_children():
-		if abs(n.position.x-4.8)<.21 and is_equal_approx(n.position.y,.36):n.hide()
+	# Divisiones livianas: se ve de un lado al otro y se pasa por el medio.
+	for x in PASOS:partition(x)
+	playroom()
+	gym()
+	var n
+	n=station("Bajar",9.6,3.08,0.,0.,-.68)
+	b(n,0,.06,0,1.18,.11,.52,"db8664")
+	update_navigation()
+	loft.hide()
+
+const PASOS=[6.,18.]
+func partition(x):
 	for s in [-1,1]:
-		b(loft,6.,1.52,s*2.24-(4.8 if s<0 else 0.),.18,3.04,11.51 if s<0 else 1.91,"fff4db")
-		solids.append(Rect2(5.62,-13. if s<0 else 1.06,.76,11.94 if s<0 else 2.36))
-	var n=station("Cine",0,-2.46,3.4,.92,1.27)
-	b(n,0,.47,0,3.33,.87,.86,"ce8359")
-	for i in 3:b(n,i-1,.49,.44,.91,.63,.064,accent[i])
-	b(n,0,1.79,0,3.09,1.81,.15,"343052")
-	screen=b(n,0,1.79,.09,2.94,1.67,.024,"6e6099")
+		var length=11.51 if s<0 else 1.91
+		var z=s*2.24-(4.8 if s<0 else 0.)
+		b(loft,x,.5,z,.18,1.,length,"ffd9e2")
+		b(loft,x,1.03,z,.26,.09,length,"fff4db")
+		b(loft,x,2.55,z,.2,.14,length,"fff4db")
+		var posts=maxi(2,roundi(length/.72))
+		for i in posts:b(loft,x,1.79,z-length*.5+.1+i*(length-.2)/(posts-1),.08,1.5,.08,["ffb9c8","9fd9cf","ffe1a0","c9b4f2"][i%4])
+		solids.append(Rect2(x-.38,-13. if s<0 else 1.06,.76,11.94 if s<0 else 2.36))
+	for s in [-1,1]:b(loft,x,1.3,s*1.2,.24,2.6,.2,"fff4db")
+	b(loft,x,2.66,0,.24,.2,2.6,"ff9fb4")
+
+func cabinet(k,x,z,c,art):
+	# Maquinita: marquesina, pantalla, palanca y botones.
+	var n=station(k,x,z,1.24,1.15,1.17)
+	b(n,0,.45,0,1.2,.9,1.,c)
+	b(n,0,1.55,-.2,1.2,1.3,.62,c)
+	for s in [-1,1]:
+		b(n,.6*s,1.15,-.05,.08,2.3,1.08,"fff0d6")
+		b(n,.3*s,.42,.52,.36,.5,.03,"ffe08a")
+	b(n,0,1.52,.13,1.02,.92,.05,"2a2350").rotation.x=-.12
+	b(n,0,1.52,.165,.9,.8,.02,art[0]).rotation.x=-.12
+	for i in 6:e(n,-.32+.13*i,1.32+.13*fmod(i*2.3,3.),.2,.13,.13,.03,art[1+i%2])
+	b(n,0,.98,.44,1.12,.1,.46,"4a3f78").rotation.x=.18
+	b(n,-.28,1.13,.44,.05,.24,.05,"e6ecf7")
+	e(n,-.28,1.27,.44,.15,.15,.15,"ff5f6f")
+	for i in 3:e(n,.06+i*.17,1.05,.45,.12,.08,.12,["ffd257","6fd6c0","8fb4ff"][i])
+	b(n,0,2.26,.08,1.2,.32,.74,"ffd257")
+	star(n,Vector3(0,2.26,.47),.13)
+	return n
+
+func table_legs(n,x,z,high,c):
+	for s in [-1,1]:
+		for t in [-1,1]:b(n,x*s,high*.5,z*t,.18,high,.18,c)
+
+func playroom():
+	# Tele grande al fondo, con luz ambiental.
+	var n=station("Cine",-6.,-12.1,4.9,1.1,1.5)
+	n.scale=Vector3.ONE*1.45
+	b(n,0,.32,0,3.33,.5,.66,"ce8359")
+	for i in 3:b(n,i-1,.33,.34,.91,.36,.04,accent[i])
+	b(n,0,1.52,-.1,3.09,1.81,.15,"343052")
+	screen=node(n,0,1.52,-.018)
+	screen=b(screen,0,0,0,2.94,1.67,.024,"6e6099")
 	screen.mesh=QuadMesh.new()
-	n=station("Mandos",2.64,-2.23,1.18,1.,1.08)
+	n=station("Mandos",-2.5,-12.05,1.18,.9,1.08)
 	b(n,0,.46,0,1.16,.88,.77,"82bebe")
 	for s in [-1,1]:
 		e(n,s*.23,1,0,.41,.22,.49,accent[int(s+1)])
 		for a in [-1,1]:e(n,s*.23+a*.08,1.11,0,.082,.073,.077,"442750")
-	n=station("Caballete",-9.6,-11.76,1.48,1.,1.21)
+	n=station("Sillón",-6.,-8.3,4.4,1.25,-1.18)
+	b(n,0,.12,0,4.2,.24,1.1,"8a4a6a")
+	e(n,0,.42,0,4.4,.91,1.31,"af6482")
+	for i in 3:
+		e(n,(i-1)*1.36,.69,0,1.4,.32,1.33,"ffadbf")
+		e(n,(i-1)*1.4,1.01,.47,1.5,1.14,.49,"ef879f")
+	for s in [-1,1]:
+		e(n,s*2.12,.72,0,.5,.8,1.3,"ef879f")
+		e(n,s*1.5,1.09,.21,.54,.58,.26,"ffe188").rotation.z=.35*s
+	cabinet("Estrellas",-16.6,-12.05,"5a4fb0",["2d2a66","ffd257","ffffff"])
+	cabinet("Topos",-14.9,-12.05,"58b368",["8fd07a","c98f63","ffffff"])
+	cabinet("Ladrillos",-13.2,-12.05,"ff8f7a",["3a2f70","ff8fb7","7fd6c0"])
+	n=station("Pinball",-11.1,-11.6,1.1,1.95,1.5)
+	table_legs(n,.42,.78,.8,"4a3f78")
+	var bed=node(n,0,.92,0)
+	bed.rotation.x=.12
+	b(bed,0,0,0,1.02,.26,1.9,"ff6f91")
+	b(bed,0,.14,0,.88,.03,1.74,"5a3f9e")
+	for i in 5:e(bed,[-.2,.22,0,-.3,.3][i],.2,[-.45,-.5,-.12,.12,.16][i],.17,.13,.17,["ff8fb7","ffd257","7fd6c0","b39cf5","b39cf5"][i])
+	for s in [-1,1]:b(bed,s*.17,.19,.62,.26,.05,.07,"ffd257").rotation.y=-s*.4
+	b(n,0,1.6,-.86,1.06,.86,.2,"ff6f91")
+	b(n,0,1.6,-.75,.9,.7,.03,"ffe9a8")
+	star(n,Vector3(0,1.6,-.71),.2)
+	n=station("Pool",-13.,-4.6,3.4,1.95,1.55)
+	table_legs(n,1.4,.68,.7,"8a4f36")
+	b(n,0,.78,0,3.3,.26,1.85,"a5633f")
+	b(n,0,.9,0,2.94,.06,1.5,"38ad82")
+	for s in [-1,1]:
+		for i in 3:e(n,(i-1)*1.46,.935,.74*s,.2,.03,.2,"1f2a3a")
+	for i in 7:
+		var row=[0,1,1,2,2,2,5][i]
+		var at=[0,-.5,.5,-1,0,1,0][i]
+		e(n,.5+row*.13 if i<6 else -.8,1.,at*.15,.13,.13,.13,["ffd257","4f8fe8","f0604f","9a6be0","ff9a4d","49b87a","ffffff"][i])
+	b(n,-1.1,1.02,.12,1.1,.035,.035,"e9b36f").rotation.y=.12
+	n=station("Ping pong",-6.,-3.9,3.1,1.8,1.5)
+	table_legs(n,1.25,.6,.74,"dfe6f2")
+	b(n,0,.78,0,3.,.09,1.65,"3f7fd0")
+	b(n,0,.83,0,3.,.012,.04,"ffffff")
+	for s in [-1,1]:
+		b(n,0,.83,s*.8,3.,.012,.04,"ffffff")
+		b(n,s*1.48,.83,0,.04,.012,1.65,"ffffff")
+		e(n,s*1.,.88,.3*s,.3,.05,.27,["ff6f91","ffb15e"][int(s>0)])
+		b(n,s*1.17,.88,.3*s,.17,.045,.07,"c98354")
+	b(n,0,.94,0,.03,.2,1.72,"fff6e2")
+	e(n,.45,.9,-.2,.09,.09,.09,"fff6d8")
+	n=station("Metegol",.4,-4.2,2.15,1.35,1.35)
+	table_legs(n,.86,.5,.62,"8a4f36")
+	b(n,0,.78,0,2.1,.4,1.2,"b9754b")
+	b(n,0,.95,0,1.9,.08,1.,"58b368")
+	for i in 6:
+		var rod=node(n,-.82+i*.33,1.08,0)
+		b(rod,0,0,0,.035,.035,1.5,"dfe6f2")
+		e(rod,0,0,.8 if i%2 else -.8,.09,.09,.16,"4a2a5e")
+		for j in [1,3,4,4,3,1][i]:b(rod,0,-.03,(j-([1,3,4,4,3,1][i]-1)*.5)*.24,.07,.22,.09,["ff6f91","4f8fe8"][i%2])
+	n=station("Caballete",3.6,-11.9,1.48,1.,1.21)
 	for s in [-1,1]:b(n,s*.44,.96,0,.11,2.03,.12,"c37852").rotation.z=s*.2
 	b(n,0,1.42,.1,1.6,1.15,.09,"fff4cf")
 	g.studio.face(n,1.46,.93,Vector3(0,1.42,.158))
-	n=station("Oso",-3,1.72,1.1,1.,-1.02)
+	n=station("Oso",4.3,-7.6,1.1,1.,1.1)
 	bear(n,Vector3.ZERO,1.47)
-	n=station("Sillón",.24,1.91,2.94,1.22,-1.18)
-	e(n,0,.42,0,3.,.91,1.31,"af6482")
-	for s in [-1,1]:
-		e(n,s*.69,.69,0,1.55,.32,1.33,"ffadbf")
-		e(n,s*.72,1.01,.47,1.62,1.14,.49,"ef879f")
-		e(n,s*1.02,1.09,.21,.54,.58,.26,"ffe188").rotation.z=.35*s
-	n=station("Pedales",8.7,-11.36,1.36,1.93,1.59)
+
+func gym():
+	# Los aparatos miran a la sala, con el espejo detrás.
+	var n=station("Pedales",8.7,-9.9,1.36,1.93,1.7)
+	n.rotation.y=PI
 	for s in [-1,1]:
 		b(n,0,.12,s*.68,1.03,.18,.18,"464a73")
 		b(n,0,.56,s*.64,.135,.94,.14,"f09276")
@@ -405,20 +503,13 @@ func upstairs():
 	crank=node(n,0,.47,.07)
 	hoop(crank,Vector3.ZERO,.315,.063,"ffe6c3").rotation.z=PI/2
 	for s in [-1,1]:b(crank,s*.21,.26*s,0,.42,.071,.18,"58416e")
-	n=station("Cinta",13.4,-11.08,1.55,2.55,1.87)
+	n=station("Cinta",12.,-9.7,1.55,2.55,1.95)
+	n.rotation.y=PI
 	b(n,0,.16,0,1.55,.29,2.5,"3d4565")
 	for i in 12:belt.append(b(n,0,.316,0,1.34,.035,.146,"7996aa"))
-	for s in [-1,1]:b(n,s*.69,.83,-.9,.11,1.36,.12,"e18b6b")
-	b(n,0,1.52,-.9,1.53,.18,.23,"354866")
-	n=station("Yoga",22.8,-9.44,1.42,2.47,1.84)
-	b(n,0,.074,0,1.57,.11,2.72,"aa80d5")
-	for j in 7:b(n,0,.134,j*.33-1,1.48,.012,.027,"eedbff")
-	n=station("Rebote",12.26,1.84,1.22,1.2,-1.08)
-	ball=e(n,0,.62,0,1.26,1.26,1.26,"f29274")
-	n=station("Baile",6.78,1.84,0.,0.,0.)
-	e(n,0,.069,0,2.2,.08,2.2,"ffe38e")
-	star(n,Vector3(0,.117,0),.25).rotation.x=PI/2
-	weights=station("Pesas",13.5,.47,.67,.45,.73)
+	for s in [-1,1]:b(n,s*.69,.83,-1.1,.11,1.36,.12,"e18b6b")
+	b(n,0,1.42,-1.1,1.53,.14,.16,"354866")
+	weights=station("Pesas",15.3,-10.2,.67,.45,1.1)
 	b(weights,0,.24,0,.7,.47,.39,"638697")
 	for i in 2:
 		var hand=node(g.mora.limbs[i],0,-.43,0)
@@ -426,10 +517,30 @@ func upstairs():
 			b(parent,0,0,0,.46,.055,.06,"b3c5ce")
 			for side in [-1,1]:e(parent,side*.17,0,0,.11,.18,.18,"f38468")
 		dumbbells.append(hand)
-	n=station("Bajar",9.6,3.08,0.,0.,-.68)
-	b(n,0,.06,0,1.18,.11,.52,"db8664")
-	update_navigation()
-	loft.hide()
+	n=station("Rebote",8.6,-4.2,1.22,1.2,1.2)
+	ball=e(n,0,.62,0,1.26,1.26,1.26,"f29274")
+	n=station("Bolsa",15.6,-4.6,1.1,1.,1.25)
+	b(n,0,.08,-.62,1.2,.16,.5,"464a73")
+	b(n,0,1.5,-.62,.14,3.,.14,"f09276")
+	b(n,0,2.95,-.3,.14,.14,.8,"f09276")
+	bag=node(n,0,2.9,0)
+	b(bag,0,-.3,0,.05,.6,.05,"b3c5ce")
+	e(bag,0,-1.2,0,.62,1.5,.62,"ff6f91")
+	for y in [-.85,-1.5]:e(bag,0,y,0,.65,.12,.65,"fff0d6")
+	star(bag,Vector3(0,-1.18,.33),.15)
+	# Estudio de baile.
+	n=station("Baile",22.,-5.6,0.,0.,0.)
+	for i in 25:
+		var tile=b(n,(i%5-2)*.72,.045,(floori(i/5.)-2)*.72,.69,.07,.69,accent[i%5])
+		dance_floor.append(tile)
+	n=station("Yoga",26.6,-6.,1.42,2.47,1.84)
+	n.rotation.y=PI
+	b(n,0,.074,0,1.57,.11,2.72,"aa80d5")
+	for j in 7:b(n,0,.134,j*.33-1,1.48,.012,.027,"eedbff")
+
+var bag
+var dance_floor=[]
+var dance_step=-1
 
 func update_navigation():
 	var obstacles=solids.duplicate()
@@ -498,7 +609,7 @@ func landing():
 	pending=""
 	g.autofocus()
 	if upper:
-		g.say("Playroom y gimnasio · tocá un objeto")
+		g.say("¡A jugar!")
 		if k in goals:go_top("",goals[k])
 	elif k in ["Dormir","Ropa","Luma","Manos","TV"]:g.act(k)
 	elif k!="":g.vida.go(k)
@@ -510,6 +621,7 @@ func end_action():
 		ball.scale.y=1.26
 		ball.position.y=.63
 	activity=""
+	g.sight.keep=null
 	g.mora.pose("",0)
 
 func use(k):
@@ -551,6 +663,13 @@ func use(k):
 		m.rotation.y=PI
 		m.pose("Comer",.28)
 		return true
+	if k in g.salon.JUEGOS and k in stations:
+		last_room=m.position
+		activity="Salón"
+		m.rotation.y=PI
+		m.pose("",0)
+		g.salon.open(k)
+		return true
 	if k in ["Escalera","Bajar"]:cross();return true
 	if k=="Llegada":landing();return true
 	if k=="Compu" and activity=="Compu":g.vida.games.desktop();return true
@@ -581,16 +700,25 @@ func use(k):
 		"Compu":m.position=chair.global_position+Vector3.UP*.54
 		"Reposera":m.position=Vector3(-4.14,.44,8.)
 		"Sillón":
-			m.position=Vector3(.24,Y+.78,1.85)
+			m.position=stations[k].to_global(Vector3(0,.78,-.06))
 			if g.cinema.channel==0:g.cinema.channel=2
-		"Pesas":m.position=goals.Pesas;m.pose("",8.)
-		"Pedales":m.position=stations[k].global_position+Vector3(0,.95,.43)
+		"Pesas","Bolsa":m.position=goals[k];m.pose("",99.)
+		"Pedales":m.position=stations[k].to_global(Vector3(0,.95,.43))
 		"Rebote":m.position=stations[k].global_position+Vector3.UP*1.18
 		_:
-			m.pose("Bailar" if k=="Baile" else "",8.)
+			m.pose("Bailar" if k=="Baile" else "",99.)
 			m.position=stations[k].global_position+Vector3.UP*(.32 if k=="Cinta" else .14)
+	if g.chef.tareas.TAREAS.has(k):
+		# De frente a la cámara, y con el espejo detrás.
+		m.rotation.y=PI if k=="Bolsa" else 0.
+		g.look_at_mora(7.4)
+		if k=="Bolsa":g.yaw=.9;g.pitch=.36
+		g.sight.keep=stations[k]
+		g.chef.play(k,func():end_action();g.world.energy=minf(1.,g.world.energy+.1);g.world.fun=1.;g.autofocus(),Callable(),func():end_action();g.autofocus())
 	g.world.fun=1.
 	return true
+
+func training():return g.chef.active() and g.chef.task!=null and g.chef.task.name==activity
 
 func exercise():
 	var m=g.mora
@@ -598,11 +726,21 @@ func exercise():
 	for i in 2:
 		dumbbells[i].visible=activity=="Pesas"
 		weights.get_child(i+1).visible=activity!="Pesas"
+	var play=training()
+	lift=move_toward(lift,1. if g.chef.tareas.up else 0.,g.get_process_delta_time()*5.)
+	bag.rotation.x=.5*sin(g.time*7.)*g.chef.squash if activity=="Bolsa" else move_toward(bag.rotation.x,0.,.02)
+	if activity=="Baile" and int(clock*3.)!=dance_step:
+		dance_step=int(clock*3.)
+		for i in dance_floor.size():dance_floor[i].material_override=h.paint(accent[(i*3+dance_step*2)%5])
 	match activity:
 		"Pesas":
 			for i in 2:
-				m.limbs[i].rotation.x=-1.28+.97*cos(clock*3.4+i*PI)
+				m.limbs[i].rotation.x=lerpf(-.5,-2.9,smoothstep(0.,1.,lift)) if play else -1.28+.97*cos(clock*3.4+i*PI)
 				m.limbs[i].rotation.z=.17 if i else -.17
+			if play:m.body.position.y-=.05*sin(PI*lift)
+		"Bolsa":
+			for i in 2:m.limbs[i].rotation.x=-1.1-(.75*g.chef.squash if i==int(g.chef.progress*9.)%2 else 0.)
+			m.body.rotation.y=.35*g.chef.squash*(1 if int(g.chef.progress*9.)%2 else -1)
 		"Pedales":
 			crank.rotation.x=-a
 			for i in 2:
@@ -613,18 +751,20 @@ func exercise():
 			for i in 4:m.limbs[i].rotation.x=.65*sin(a)*(1 if i in [0,3] else -1)
 			m.body.position.y+=.067*abs(sin(a))
 		"Yoga":
-			m.body.rotation.z=.36*sin(clock*1.7)
-			for i in 2:m.limbs[i].rotation.z=(1 if i else -1)*2.53
+			var aim=g.chef.tareas.target() if play else Vector2(46.*sin(clock*1.7),0)
+			m.body.rotation.z=-.0078*aim.x
+			for i in 2:m.limbs[i].rotation.z=(1 if i else -1)*(2.53-.012*aim.y)
+			if play:m.limbs[3].rotation.x=-.9*smoothstep(.2,.5,g.chef.progress)
 		"Rebote":
-			var squash=.25*abs(sin(a))
+			var squash=.3*g.chef.squash if play else .25*abs(sin(a))
 			ball.scale.y=1.26-squash
 			ball.position.y=ball.scale.y*.5
-			m.position.y=Y+1.19-squash
+			m.position.y=Y+1.19-squash+(.85*sin(PI*g.chef.squash) if play else 0.)
 		"Reposera":m.body.rotation.x=-.48
 	if activity in ["Pedales","Rebote","Cinta"] and clock>=next_key:
 		next_key=clock+.61
 		g.sound.play("pasto")
-	if clock>8 and activity in ["Pesas","Pedales","Cinta","Yoga","Rebote","Baile"]:
+	if clock>8 and not play and activity in ["Pesas","Pedales","Cinta","Yoga","Rebote","Baile"]:
 		end_action()
 		ball.scale.y=1.26
 		ball.position.y=.63
@@ -745,6 +885,7 @@ func cancel():
 
 func save_into(data):
 	entrance.save_into(data)
+	data["salon"]=g.salon.records
 	data["micro17"]=[microwave,remaining,warm,turntable.rotation.y]
 	data["piso"]=upper
 	data["cine"]=g.cinema.channel
@@ -757,6 +898,10 @@ func save_into(data):
 
 func restore(data):
 	entrance.restore(data)
+	g.salon.records.clear()
+	if data.get("salon") is Dictionary:
+		for k in data.salon:
+			if k in g.salon.JUEGOS and (data.salon[k] is float or data.salon[k] is int):g.salon.records[k]=maxi(0,int(data.salon[k]))
 	var oven=data.get("micro17")
 	if oven is Array and oven.size()==4 and oven.all(func(x):return (x is int or x is float) and is_finite(x)):
 		microwave=clampi(int(oven[0]),0,4)
@@ -831,29 +976,30 @@ func details():
 		e(chain,0,0,0,.28,.39,.28,accent[i])
 		chain.position.x+=.29*i
 		chain.position.y+=.15*cos(i*2.)
-	shelf(loft,-9.6,2.32,-12.45)
-	shelf(loft,16.4,2.09,-12.45)
+	shelf(loft,.8,2.32,-12.45)
 	for i in 8:
 		var a=i*TAU/8.
 		e(loft,cos(a)*2.26,.075,sin(a)*1.55,.23,.029,.23,"ffe9c7")
-	for s in [-1,1]:
-		b(loft,10.45+s*.66,1.68,-12.53,.107,2.46,.09,"bd7a52")
 	mirrors.install(g)
-	for y in [.43,2.93]:b(loft,10.45,y,-12.53,1.41,.09,.1,"bd7a52")
-	mirrors.add(loft,Vector3(10.45,1.68,-12.5),Vector2(1.25,2.46))
+	# Espejos de pared: tres en el gimnasio y uno corrido en el estudio de baile.
+	for spot in [[8.4,3.3],[12.,3.3],[15.6,3.3],[24.,9.]]:
+		mirrors.add(loft,Vector3(spot[0],1.72,-12.5),Vector2(spot[1],2.6))
+		for s in [-1,1]:
+			b(loft,spot[0]+s*(spot[1]*.5+.05),1.72,-12.5,.1,2.8,.1,"ff9fb4")
+			b(loft,spot[0],1.72+s*1.35,-12.5,spot[1]+.2,.1,.1,"ff9fb4")
 	mirrors.add(h.items.Tocador,Vector3(0,2.14,-.34),Vector2(1.14,1.29))
 	for j in 3:
 		var cube=node(loft,2.72+.42*j,.225,1.52+.35*sin(j*3))
 		b(cube,0,0,0,.39,.42,.41,accent[j])
 		star(cube,Vector3(0,0,.215),.069)
 		cube.rotation.y=j*.26
-	var keys=station("Xilófono",3.21,-.34,1.57,.87,1.14)
+	var keys=station("Xilófono",4.,-3.6,1.57,.87,1.14)
 	b(keys,0,.28,0,1.61,.37,.73,"98504c")
 	for i in 7:
 		var bar=b(keys,(i-3)*.21,.51,0,.19,.13,.97-i*.055,accent[i%5])
 		toys.append(bar)
 	for s in [-1,1]:
-		var c=node(loft,13.51+s*.22,.19,1.64)
+		var c=node(loft,16.3+s*.22,.19,-10.)
 		b(c,0,0,0,.065,.09,.57,"e6739b")
 		for t in [-1,1]:e(c,0,0,.23*t,.19,.22,.21,"8461ab")
 	blade=node(h.items.Tabla,0,1.4,0)
@@ -866,8 +1012,7 @@ func details():
 	smoothie=e(blender,0,1.62,0,.45,.41,.41,"fff1ae")
 	pieces=node(blender,0,1.61,0)
 	for i in 6:e(pieces,.12*sin(i*2),i*.046-.11,.12*cos(i*2),.14,.105,.13,"ffcc4a")
-	var micro=h.group("Microondas",Vector3(22.63,0,2.49),1.,1.34)
-	micro.rotation.y=PI
+	var micro=h.group("Microondas",Vector3(20.35,0,-11.98),1.34,1.)
 	g.city.sections.Microondas=micro.to_global(Vector3(0,0,1.05))
 	b(micro,0,1.46,-.39,1.31,.93,.16,"36576a")
 	for s in [-1,1]:

@@ -1,6 +1,14 @@
 extends RefCounted
 # Iconos propios de la interfaz, en un lienzo de 64 x 64.
 const ICONS={
+"Dientes":'<rect fill="#8fd8ff" x="6" y="34" width="52" height="11" rx="5"/><rect fill="#ffffff" x="8" y="19" width="22" height="15" rx="3"/><path fill="#ff9fc4" d="M10 18Q18 6 28 18Z"/>',
+"Peinarse":'<path fill="#ffb15e" d="M8 14H56V28H8Z"/><path stroke-width="5" d="M13 28V50M22 28V50M31 28V50M40 28V50M49 28V50"/>',
+"Ordenar":'<rect fill="#c98f63" x="7" y="30" width="50" height="27" rx="4"/><circle fill="#ff8fb0" cx="20" cy="22" r="10"/><rect fill="#8fd8ff" x="33" y="10" width="18" height="18" rx="3"/><path d="M7 41H57"/>',
+"Pool":'<rect fill="#a5633f" x="4" y="12" width="56" height="40" rx="7"/><rect fill="#38ad82" x="11" y="19" width="42" height="26" rx="3"/><circle fill="#ffffff" cx="22" cy="32" r="5"/><circle fill="#ffd257" cx="41" cy="32" r="5"/>',
+"Ping pong":'<path stroke-width="8" d="M38 38L54 56"/><circle fill="#ff6f91" cx="26" cy="26" r="19"/><circle fill="#fff6d8" cx="52" cy="14" r="6"/>',
+"Metegol":'<rect fill="#58b368" x="5" y="10" width="54" height="44" rx="5"/><path d="M2 24H62M2 42H62"/><rect fill="#ff6f91" x="17" y="17" width="11" height="15" rx="4"/><rect fill="#4f8fe8" x="37" y="35" width="11" height="15" rx="4"/>',
+"Pinball":'<rect fill="#5a3f9e" x="13" y="4" width="38" height="56" rx="7"/><circle fill="#ff8fb0" cx="25" cy="20" r="6"/><circle fill="#ffd257" cx="40" cy="27" r="6"/><path stroke="#ffd257" stroke-width="5" d="M20 45L30 51M44 45L35 51"/>',
+"Bolsa":'<path d="M32 3V14"/><rect fill="#ff6f91" x="19" y="13" width="26" height="46" rx="12"/><path stroke="#fff0d6" stroke-width="5" d="M21 31H43"/>',
 "Vestir":'<path fill="#ffa6ca" d="M22 10Q31 24 42 10L58 20L51 33L44 30V55H20V30L13 33L6 20Z"/>',
 "Manos":'<path fill="#ffc59f" d="M17 38V16Q17 11 21 11Q25 11 25 16V29V9Q25 4 29 4Q33 4 33 9V28V10Q33 6 37 6Q41 6 41 11V30V17Q41 13 45 13Q49 13 49 18V41Q49 60 32 60Q22 60 17 50L8 37Q7 31 12 31Q15 32 17 38Z"/>',
 "Dedo":'<path fill="#fff" d="M24 34V11Q24 4 30 4Q36 4 36 11V28L50 31Q57 33 56 41L53 54Q51 60 45 60H33Q28 60 24 55L11 40Q9 34 15 33Q19 33 24 39Z"/><path d="M36 28V37M44 30V37"/>',

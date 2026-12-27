@@ -49,12 +49,17 @@ func run():
 			check(lamp.visible,"la lámpara no se prende")
 			asleep+=1
 			continue
+		var chore=f.CHORES.get(int(f.data[i].k),"")
 		m.position=Vector3(roundi(f.data[i].x/12.)*12.,.055,-1.)
 		if not g.home.allowed(m.position):m.position=Vector3(roundi(f.data[i].x/12.)*12.+2.,.055,-1.4)
 		f.use(i)
 		for j in 700:
 			g._process(.05)
-			if g.sitting:break
+			if g.sitting or g.chef.active():break
+		if chore!="":
+			check(g.chef.doing(chore),"no se usa "+f.LIST[int(f.data[i].k)])
+			g.chef.leave()
+			continue
 		check(g.sitting and Vector2(m.position.x-f.data[i].x,m.position.z-f.data[i].z).length()<.3,"no se sienta en "+f.LIST[int(f.data[i].k)]+" "+str(i))
 		g.wake()
 		check(not g.sitting and g.home.allowed(m.position,null,.1),"se levanta trabada de "+f.LIST[int(f.data[i].k)])

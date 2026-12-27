@@ -63,6 +63,7 @@ var game
 
 # Índice
 
+var keep=null
 func start(g):
 	game=g
 	if not watching:
@@ -416,6 +417,8 @@ func update(g,eyes,dt):
 			if u.dismissed or coverage.has(u):continue
 			u.idle+=dt
 			if u.idle>=HOLD:u.target=1.
+		# Lo que Mora está usando se ve entero: la mesa donde come, el aparato donde entrena.
+		if keep!=null and units.has(keep) and not units[keep].dismissed:units[keep].target=1.
 	for u in active.keys():
 		if not is_instance_valid(u.root):
 			release(u)

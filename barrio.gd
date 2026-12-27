@@ -291,18 +291,28 @@ func moon_mat():
 	m.emission_enabled=true
 	m.emission=Color("ffce72")
 	return m
+var bath_exit=Vector3.ZERO
+func leave_bath():
+	shower=0.
+	g.mora.pose("",0)
+	g.mora.position=bath_exit
+
 func interact(k):
 	match k:
 		"Heladería":g.options("¿De qué gusto?",flavors)
-		"Tocador":g.act("Ropa")
+		"Tocador":g.options("¡A ponerse linda!",["Vestir","Dientes","Peinarse"])
 		"Bañera":
-			shower=5.
+			shower=60.
+			bath_exit=g.mora.position
 			g.mora.position=g.furniture.at("Bañera",Vector3(-15.,.55,-8.1))
 			g.mora.rotation.y=g.furniture.turn("Bañera",g.mora.rotation.y)
-			g.mora.pose("Sentarse",5)
+			g.mora.pose("Sentarse",60)
 			g.sound.play("lluvia")
-			energy=1.
-			g.say("¡Baño de burbujas!")
+			g.chef.play("Bañarse",func():
+				energy=1.
+				fun=1.
+				leave_bath()
+				g.say("¡Limpita!"),func(_i):shower=60.;g.mora.pose("Sentarse",60),leave_bath)
 		"Lavadora":
 			g.create_tween().tween_property(h.items[k].get_child(2),"rotation:z",TAU*3,2.).as_relative()
 			g.sound.play("lluvia")
@@ -331,7 +341,7 @@ func tick(dt):
 	var p=g.mora.position
 	var t=g.time
 	if shower>0:
-		shower-=dt
+		if not g.chef.active():shower-=dt
 		for i in foam.size():foam[i].position.y=1.2+fmod(t*.75+i*.23,1.4)
 		if shower<=0:
 			for n in foam:n.position.y=1.1

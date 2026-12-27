@@ -53,6 +53,32 @@ Lista viva. "Pedido" es lo que dijo Alex. "Hoy" es lo que hay en el código. "Id
 - Amueblar con más detalle toda la casa.
 - Mejorar las animaciones de Mora.
 
+### 10. Planta alta: parque de diversiones privado
+Regla de Alex: "Que nada sea simplemente decorativo. Que cada objeto tenga un propósito."
+
+| Sala | Qué se hace |
+|---|---|
+| Playroom gigante | Pool, ping pong, metegol, pinball, fichines, consolas, sillones, tele con Ambilight. Todo jugable |
+| Cine privado | Hacer pochoclos, elegir película, apagar las luces, acomodarse, mirar cortos animados |
+| Taller creativo | Pintar cuadros, cerámica, pulseras, diseñar ropa, decoraciones para poner en la casa |
+| Música y baile | Piano, batería, guitarra, karaoke, luces de colores, minijuegos de ritmo |
+| Gimnasio | Espejos funcionales, cinta, bici fija, pesas, yoga, coordinación |
+| Biblioteca y observatorio | Libros ilustrados, cuentos interactivos, rompecabezas, telescopio con planetas y constelaciones |
+| Vestidor y moda | Diseñar conjuntos, combinar, peinarse, accesorios, desfiles |
+| Invernadero | Plantar, regar, cosechar frutas y verduras, usarlas en la cocina |
+| Terraza panorámica | Hamacas, sillones, plantas, luces, mirar el atardecer |
+
+Conexiones pedidas:
+- Frutillas del invernadero, torta en la cocina, lavar los utensilios, invitar amigos, fiesta arriba con música, película al final.
+- Cuadro pintado en el taller, colgado en el dormitorio.
+- Remera diseñada, que Mora después usa.
+
+Tandas:
+1. Cocina, pizza, tareas de la casa con gestos, playroom y gimnasio.
+2. Invernadero y torta (primer circuito completo), cine con pochoclos, música y baile.
+3. Taller y vestidor (cuadro y remera que se usan en la casa).
+4. Biblioteca, observatorio, terraza y fiesta con amigos.
+
 ### Orden propuesto
 1. Pizza en porciones.
 2. Cocina.

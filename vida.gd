@@ -9,7 +9,7 @@ var sponge
 var rack
 var cupboard
 var drips=[]
-var state={"drying":0.,"collected":false,"sink":0,"season":1,"pet":false,"umbrella":false,"cart":false,"bag":[],"basket":[],"stock":["Pera","Leche","Tomate","Huevo","Harina","Queso"],"skin":0,"hair":0,"eyes":0,"mix":[],"meal":[],"plate":"guardado","paid":false}
+var state={"drying":0.,"collected":false,"sink":0,"season":1,"pet":false,"umbrella":false,"cart":false,"bag":[],"basket":[],"stock":["Pera","Leche","Tomate","Huevo","Harina","Queso"],"skin":0,"hair":0,"eyes":0,"mix":[],"meal":[],"slices":6,"plate":"guardado","paid":false}
 var g
 var c
 var first=false
@@ -52,6 +52,7 @@ func setup(game):
 	for a in [g.mora,g.luma]:a.rebuild()
 	for part in h.items.Pera.get_children():
 		if part!=g.rooms.dish:part.free()
+	c.sections.Comedor=h.items.Comedor.global_transform*Vector3(0,.055,-1.95)
 	c.fruit(h.items.Pera,"Pera",0,0,0,1.13)
 	for m in g.mora.body.find_children("*","MeshInstance3D",true,false):
 		if m.name in ["Cara","Peinado","Ojos","Brazo","Brazo2","Pierna","Pierna2"] and m.mesh is ArrayMesh:
@@ -79,12 +80,15 @@ func restore(data):
 			var v=data.get(key)
 			if state[key] is Array and v is Array and v.all(func(i):return i is String):state[key]=v
 			elif v is bool and state[key] is bool:state[key]=v
+			elif key=="slices":state.slices=clampi(int(v),0,6) if v is float or v is int else 6
 			elif state[key] is int and (v is float or v is int):state[key]=clampi(int(v),0,3 if key=="season" else 5)
 			elif key=="drying" and v is float:state.drying=clampf(v,0.,5.)
 			elif key=="plate" and v in ["guardado","servido","sucio","limpio"]:state.plate=v
 	paint()
 	sync_fridge()
 	refresh()
+func skin_color():return Color(SKIN[state.skin])
+func hair_color():return Color(HAIR[state.hair])
 func paint():
 	for pair in faces:
 		var m=pair[0]
@@ -462,22 +466,22 @@ func interact(k):
 		"Bacha":
 			if state.plate=="limpio":store_dish();return true
 			if state.plate!="sucio":return false
-			state.sink+=1
-			match state.sink:
-				1:g.say("Tocá la pileta para abrir el agua")
-				2:g.sound.play("lluvia");g.say("Otra vez para frotar")
-				3:g.say("Tocá para enjuagar")
-				4:g.say("Tocá para cerrar y escurrir")
-				5:
-					g.rooms.flow=0.
-					afternoon.d.dirty_jar=false
-					state.drying=5.
-					state.plate="limpio"
-					state.sink=0
-					g.say("¡Limpio! A secar al escurridor")
+			# Se lava jugando. Si se cierra antes, el plato vuelve a la mesa.
+			state.sink=1
 			refresh()
+			g.chef.play("Lavar platos",wash_done,func(i):state.sink=mini(4,i+2);g.rooms.flow=1.4 if i==1 else 0.,func():state.sink=0;g.rooms.flow=0.;refresh())
 		_:return false
 	return true
+func wash_done():
+	g.rooms.flow=0.
+	afternoon.d.dirty_jar=false
+	state.drying=5.
+	state.plate="limpio"
+	state.sink=0
+	refresh()
+	g.save()
+	g.say("¡Limpio! A secar al escurridor")
+
 func pet(s):
 	if s=="Adoptar a Coco":state.pet=true
 	g.world.fun=1.
@@ -953,11 +957,14 @@ func refresh():
 	tray.rotation.y=0
 	if state.plate!="limpio":state.drying=0.;state.collected=false
 	tray.visible=state.plate!="guardado"
+	var whole=state.plate=="servido" and state.meal==["Pizza de Mora","Pizza de Mora"]
+	for n in tray.get_children():
+		if n!=dish:n.visible=not whole
 	if state.plate!="sucio":state.sink=0
 	var target=rack if state.plate=="limpio" else (g.home.items.Bacha if state.sink else g.home.items.Comedor)
 	if state.collected:target=g.mora
 	if tray.get_parent()!=target:tray.reparent(target,false)
-	tray.position=Vector3(0,.35,0) if target==rack else Vector3(0,1.16 if state.sink else 1.01,0)
+	tray.position=Vector3(0,.35,0) if target==rack else Vector3(0,1.16 if state.sink else .94,0)
 	tray.rotation.z=1.32 if target==rack else 0.
 	tray.scale=Vector3.ONE*(.73 if target==rack or state.sink else 1.)
 	if state.collected:
@@ -965,12 +972,11 @@ func refresh():
 		tray.scale=Vector3.ONE*.68
 	for n in dish.get_children():n.free()
 	if state.plate=="servido" and state.meal==["Pizza de Mora","Pizza de Mora"]:
-		for j in 4:
-			var slice_node=c.node(dish,0,.048,0)
-			slice_node.rotation.y=j*PI/2
-			g.home.pod(slice_node,.16,0,.16,.42,.086,.42,"e99847")
-			g.home.pod(slice_node,.16,.045,.16,.37,.055,.37,"ffdc78")
-			g.home.pod(slice_node,.18,.08,.18,.13,.03,.13,"c94238")
+		# Una pizza entera, cortada en seis. Cada porción es una pieza aparte.
+		var board=g.home.pod(dish,0,-.035,0,1.3,.06,1.3,"c98354")
+		board.name="Tabla"
+		for i in 6:
+			if i>=6-state.slices:portion(dish,i).rotation.y=-i*TAU/6.
 	elif afternoon.d.dirty_jar and state.plate in ["servido","sucio"]:
 		glass=c.node(dish,0,0,0)
 		var wall=g.home.box(glass,0,.23,0,.32,.46,.32,"96d7ed")
@@ -990,10 +996,130 @@ func refresh():
 	if state.plate=="sucio" and state.sink<4:
 		for j in 6:g.home.pod(dish,.24*cos(j),.015,.24*sin(j),.085,.025,.093,"b36c40")
 func eat():
-	g.mora.pose("Sentarse",4.)
-	g.mora.rotation.y=g.furniture.turn("Comedor",PI)
-	g.mora.position=g.furniture.at("Comedor",Vector3(26.55,.59,-2.48))
+	if slicing>0. or g.chef.active():return
+	g.rise=g.furniture.front_of("Comedor")
+	g.rest=true
+	g.sitting=true
+	g.mora.pose("Sentarse",999999.)
+	g.mora.rotation.y=g.furniture.turn("Comedor",0.)
+	g.mora.position=g.furniture.at("Comedor",Vector3(24.,.62,-3.12))
+	if state.meal==["Pizza de Mora","Pizza de Mora"]:
+		g.look_at_mora(7.2)
+		g.pitch=.52
+		g.sight.keep=g.home.items.Comedor
+		g.chef.play("Comer pizza",finish_pizza,Callable(),finish_pizza)
+		return
 	eating=4.
+
+# La pizza se come de a una porción. Las que quedan esperan en la mesa.
+var slicing=0.
+var slice
+var slice_from
+func take_slice(i):
+	for n in dish.get_children():
+		if n.has_meta("porcion") and n.get_meta("porcion")==i:
+			slice=n
+			slice_from=n.global_position
+			n.reparent(g.mora)
+	slicing=2.2
+	state.slices=maxi(0,state.slices-1)
+	g.sound.play("madera")
+	g.save()
+
+func slice_tick(dt):
+	if slicing<=0.:return
+	var before=slicing
+	slicing=maxf(0.,slicing-dt)
+	var u=1.-slicing/2.2
+	var m=g.mora
+	var hand=Vector3(.0,.8+.02*sin(u*40.),.44)
+	var lift=smoothstep(0.,.36,u)
+	if is_instance_valid(slice):
+		slice.position=m.to_local(slice_from).lerp(hand,lift)+Vector3.UP*.16*sin(PI*lift)
+		# La punta queda hacia la boca.
+		slice.rotation=Vector3(lerpf(0.,-.35,lift),lerp_angle(slice.rotation.y,TAU/12.-PI*.5,lift),0.)
+		var bites=clampi(int((u-.4)/.18)+1,0,3) if u>.4 else 0
+		slice.scale=Vector3.ONE*(1.-.24*bites)*lerpf(1.,.82,lift)
+		if u>.4 and int((u-.4)/.18)!=int((1.-before/2.2-.4)/.18) or (u>=.4 and 1.-before/2.2<.4):
+			g.sound.play("comer")
+			g.world.food=minf(1.,g.world.food+.07)
+	for i in 2:m.limbs[i].rotation.x=lerpf(-1.,-1.95,lift)
+	for i in 2:m.limbs[i].rotation.z=(-.3 if i else .3)*lift
+	m.head.rotation.x=.12+.1*sin(u*34.) if u>.4 else 0.
+	for i in 4:
+		if i>=cheese_threads.size():cheese_threads.append(c.h.box(self,0,0,0,.02,1.,.02,"ffe27a"))
+		var thread=cheese_threads[i]
+		thread.visible=u<.34 and is_instance_valid(slice)
+		if thread.visible:
+			var a=slice_from+Vector3(.05*(i-1.5),.05,.04*cos(i*2.))
+			var b=slice.global_position+Vector3(.05*(i-1.5),0,0)
+			var way=b-a
+			thread.global_position=(a+b)*.5
+			thread.scale=Vector3(.024-u*.05,maxf(.01,way.length()),.024-u*.05)
+			if way.length()>.02:thread.quaternion=Quaternion(Vector3.UP,way.normalized())
+	if slicing<=0. and is_instance_valid(slice):slice.queue_free();slice=null
+
+var cheese_threads=[]
+func finish_pizza():
+	slicing=0.
+	g.sight.keep=null
+	for t in cheese_threads:t.hide()
+	if is_instance_valid(slice):slice.queue_free();slice=null
+	g.wake()
+	g.autofocus()
+	if state.slices<=0:
+		state.plate="sucio"
+		state.meal.clear()
+		state.slices=6
+		g.world.food=1.
+		g.say("¡A lavar el plato!")
+	else:g.say("Quedan "+str(state.slices)+" porciones")
+	refresh()
+	g.save()
+
+# Porción triangular con borde, queso y salsa. Sirve para cualquier comida redonda.
+var sectors={}
+func sector(radius,low,high):
+	var key=[radius,low,high]
+	if sectors.has(key):return sectors[key]
+	var tool=SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rim=[]
+	for i in 9:
+		var a=.03+i*(TAU/6.-.06)/8.
+		rim.append(Vector3(cos(a),0,sin(a))*radius)
+	var top=Vector3(0,high,0)
+	var low_v=Vector3(0,low,0)
+	for i in 8:
+		for v in [top,rim[i]+top,rim[i+1]+top]:tool.set_normal(Vector3.UP);tool.add_vertex(v)
+	var loop=[Vector3.ZERO]+rim+[Vector3.ZERO]
+	for i in loop.size()-1:
+		var p=loop[i]
+		var q=loop[i+1]
+		var n=(q-p).cross(Vector3.UP).normalized()
+		for v in [p+top,p+low_v,q+top,q+top,p+low_v,q+low_v]:tool.set_normal(n);tool.add_vertex(v)
+	sectors[key]=tool.commit()
+	return sectors[key]
+
+func portion(parent,i):
+	var n=c.node(parent,0,0,0)
+	n.set_meta("porcion",i)
+	for part in [[.6,0.,.085,"e09a4c"],[.51,.085,.1,"d5493c"],[.485,.1,.118,"ffd766"]]:
+		var m=MeshInstance3D.new()
+		m.mesh=sector(part[0],part[1],part[2])
+		m.material_override=c.h.paint(part[3]).duplicate()
+		m.material_override.cull_mode=BaseMaterial3D.CULL_DISABLED
+		n.add_child(m)
+	for j in 5:
+		var a=.09+j*.215
+		c.h.pod(n,.565*cos(a),.075,.565*sin(a),.13,.1,.13,"eaa95d")
+	for j in 3:
+		var a=[.3,.75,.52][j]
+		var r=[.35,.37,.19][j]
+		c.h.pod(n,r*cos(a),.122,r*sin(a),.125,.03,.125,"c93f34")
+	c.h.pod(n,.42*cos(.52),.128,.42*sin(.52),.06,.02,.09,"6fae55")
+	return n
+
 func tick(dt):
 	drying_tick(dt)
 	if state.sink>=2:
@@ -1060,6 +1186,7 @@ func tick(dt):
 		elif cook>2 and g.tray.visible and g.tray.get_child(0).text=="Servir ahora":
 			g.tray.get_child(0).add_theme_stylebox_override("normal",g.skin("8cedb8" if cook<7 else "ffab83"))
 			g.say("¡Listo! Serví antes de "+str(ceili(9.-cook)))
+	slice_tick(dt)
 	if eating>0:
 		eating-=dt
 		g.mora.limbs[0].rotation.x=-1.2-.77*sin(eating*TAU)
@@ -1076,8 +1203,7 @@ func tick(dt):
 			g.sound.play("comer")
 		if eating<=0:
 			state.plate="sucio"
-			g.mora.pose("",0)
-			g.mora.position.y=.055
+			g.wake()
 			state.meal.clear()
 			g.world.food=1.
 			refresh()

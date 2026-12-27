@@ -89,6 +89,8 @@ var decor=preload("res://decoracion.gd").new()
 var signs=preload("res://signos.gd").new()
 var face=preload("res://interfaz.gd").new()
 var chef=preload("res://cocina.gd").new()
+var salon=preload("res://salon.gd").new()
+var decorado=preload("res://decorado.gd").new()
 var frames=[]
 var ambient=.65
 var quality=1
@@ -104,6 +106,7 @@ func _ready():
 	face.g=self
 	face.theme(get_window())
 	chef.g=self
+	salon.g=self
 	get_window().size_changed.connect(fit_view)
 	fit_view()
 	randomize()
@@ -140,6 +143,7 @@ func _ready():
 	house.setup(self)
 	cinema.install(self,true)
 	furniture.install(self)
+	decorado.install(self)
 	mora.rebuild()
 	luma.rebuild()
 	heart=Label3D.new()
@@ -315,7 +319,8 @@ func accommodate():
 func _exit_tree():
 	ready_game=false
 	# La cocina entra y sale de los cuadros: si quedó afuera, se libera acá.
-	if is_instance_valid(chef) and chef.get_parent()==null:chef.free()
+	for overlay in [chef,salon]:
+		if is_instance_valid(overlay) and overlay.get_parent()==null:overlay.free()
 
 func _notification(what):
 	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST]:
@@ -396,6 +401,7 @@ func _process(dt):
 	heart.position=luma.position+Vector3(0,1.25-.2*luma.timer,0)
 	camera(dt)
 	chef.beat(dt)
+	salon.beat(dt)
 	face.tick()
 	info.visible=time<=tips or show_stats
 	if show_stats:
@@ -409,7 +415,11 @@ func _process(dt):
 	elif time>tips:info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Lluvia" if rain else rooms.room]
 
 func camera(dt):
-	if follow:center=center.lerp(mora.position+Vector3.UP*.8,minf(1,dt*5))
+	if follow:
+		var aim=mora.position+Vector3.UP*.8
+		# Con una lámina chica abierta, Mora se corre a la parte libre de la pantalla.
+		if chef.low():aim+=Vector3.DOWN*radius*.13 if face.tall() else Vector3(cos(yaw),0,-sin(yaw))*radius*.17
+		center=center.lerp(aim,minf(1,dt*5))
 	if vida.scanning and not free_cam:center=center.lerp(Vector3(1,1.,39.5),minf(1,dt*8))
 	center.x=clampf(center.x,Bounds.WEST,Bounds.EAST)
 	center.z=clampf(center.z,Bounds.NORTH,Bounds.SOUTH)
@@ -557,7 +567,14 @@ func interact(k):
 	if k=="Ropa" and vida.afternoon.d.wash=="Doblada":vida.afternoon.wash_menu();return
 	sound.play("madera")
 	if house.use(k):return
-	if k=="Acostarse":sleep_now();return
+	if k=="Acostarse":
+		chef.play("Dormir",func():lamp=false;sleep_now())
+		return
+	if k=="Tarea":
+		mora.rotation.y=atan2(furniture.seat.global_position.x-mora.position.x,furniture.seat.global_position.z-mora.position.z) if is_instance_valid(furniture.seat) else mora.rotation.y
+		var chore=furniture.chore
+		chef.play(chore,func():world.fun=1.;say({"Ordenar":"¡Todo en su lugar!","Regar":"¡Qué linda!","Peinarse":"¡Divina!"}.get(chore,"¡Listo!")))
+		return
 	if vida.interact(k):save();return
 	if world.interact(k):save();return
 	if k in rooms.key_room and rooms.key_room[k]!="Dormitorio":
@@ -872,6 +889,13 @@ func options(msg,keys):
 	tray.offset_bottom=-(262 if hud.size.x<hud.size.y else 170)
 	tray.offset_top=tray.offset_bottom-box.y
 
+# De frente y cerca, para ver qué hace Mora con las manos.
+func look_at_mora(near=6.6):
+	free_cam=false
+	follow=true
+	yaw=wrapf(mora.rotation.y+.3,-PI,PI)
+	pitch=.42
+	radius=near
 func autofocus():
 	free_cam=false
 	follow=true
@@ -1018,6 +1042,8 @@ func act(k):
 			busy="Acostarse"
 			say("Dulces sueños")
 		"Pintar":draw_panel()
+		"Vestir":act("Ropa")
+		"Dientes","Peinarse":chef.play(k,func():world.fun=1.;say("¡Divina!"))
 		"Saltar","Bailar","Sentarse":
 			wake()
 			mora.rotation.y=yaw
@@ -1100,7 +1126,7 @@ var ui_fingers={}
 var touch_start={}
 func _input(e):
 	if not ready_game:return
-	if chef.active() and chef.handle(e):
+	if (chef.active() and chef.handle(e)) or (salon.active() and salon.handle(e)):
 		get_viewport().set_input_as_handled()
 		return
 	if hud.visible and sheet==null and pad.visible and pad.handle(e):

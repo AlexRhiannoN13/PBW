@@ -28,6 +28,9 @@ const PASOS={
 	"Colocar sartén":{"g":"llevar","cosa":"sarten","a":"fuego"},"Llenar olla":{"g":"llevar","cosa":"Agua","a":"olla"},"Colocar olla":{"g":"llevar","cosa":"olla","a":"fuego"},
 	"Escurrir":{"g":"llevar","cosa":"olla","a":"colador"},
 	"Servir":{"g":"llevar","cosa":"*plato","a":"plato"},"Servir en vaso":{"g":"llevar","cosa":"jarra","a":"vaso"}}
+var tareas=preload("res://tareas.gd").new()
+var task=null
+var effort=0.
 var g
 var step=""
 var info={}
@@ -55,10 +58,35 @@ var unit=1.
 var sheet
 
 func open_step(name,after):
+	task=null
+	begin(name,PASOS.get(name,{"g":"llevar","cosa":"*plato","a":"plato"}),after)
+
+# Juega una tarea completa de tareas.gd. "each" recibe el número de paso terminado.
+func play(name,after=Callable(),each=Callable(),dropped=Callable()):
+	task={"name":name,"steps":tareas.TAREAS[name].pasos,"i":0,"after":after,"each":each,"dropped":dropped,"low":tareas.TAREAS[name].get("abajo",false)}
+	next_step()
+
+func next_step():
+	var s=task.steps[task.i]
+	begin(s[0],s[1],func():
+		if task.each.is_valid():task.each.call(task.i)
+		task.i+=1
+		if task.i<task.steps.size():next_step();return
+		var after=task.after
+		task=null
+		if after.is_valid():after.call())
+
+func low():return active() and task!=null and task.low
+func doing(name):return active() and task!=null and task.name==name
+
+func begin(name,recipe,after):
 	var d=g.vida.afternoon.d
+	tareas.c=self
+	tareas.g=g
 	step=name
 	done=after
-	info=PASOS.get(name,{"g":"llevar","cosa":"*plato","a":"plato"}).duplicate(true)
+	info=recipe.duplicate(true)
+	effort=0.
 	progress=0.
 	finished=0.
 	idle=.9
@@ -72,8 +100,9 @@ func open_step(name,after):
 	travel=0.
 	fly=-1.
 	helper=false
+	if get_parent():get_parent().remove_child(self)
 	g.close_panel()
-	g.modal("4a2f6a96")
+	g.modal("4a2f6a00" if task!=null and task.low else "4a2f6a96")
 	sheet=g.sheet
 	sheet.set_meta("cocina",true)
 	sheet.add_child(self)
@@ -84,10 +113,11 @@ func open_step(name,after):
 		"echar":
 			var list=[]
 			for s in info.cosas:
-				if s=="*fruta":list.append_array(d.blend.slice(0,-1))
+				if s=="*prenda":list.append(garment())
+				elif s=="*fruta":list.append_array(d.blend.slice(0,-1))
 				elif s=="*líquido":list.append(d.blend[-1])
 				else:list.append(s)
-			for i in list.size():things.append({"k":list[i],"p":Vector2((i-(list.size()-1)*.5)*50.,-62.),"in":false})
+			for i in list.size():things.append({"k":list[i],"p":Vector2((i-(list.size()-1)*.5)*50.,-62.) if list.size()<5 else Vector2((i%3-1)*54.,-76.+48.*floori(i/3.)),"in":false})
 		"pintar":
 			for x in range(-3,4):
 				for y in range(-3,4):
@@ -96,16 +126,24 @@ func open_step(name,after):
 			for i in 4:marks.append({"p":Vector2((i-1.5)*24.,0),"ok":false})
 		"frotar":
 			for i in 9:marks.append({"p":Vector2.from_angle(i*2.4)*(12.+i*4.6),"ok":false})
-		"llevar":things.append({"k":info.cosa,"p":Vector2(-56,18),"in":false})
+		"llevar":things.append({"k":garment() if info.cosa=="*prenda" else info.cosa,"p":Vector2(-56,18),"in":false})
+	tareas.begin()
 	queue_redraw()
 
 func active():return is_instance_valid(sheet) and sheet==g.sheet and step!=""
 
 func leave():
+	var dropped=task.dropped if task!=null and finished<=0 else Callable()
+	if finished<=0:task=null
 	step=""
 	if get_parent():get_parent().remove_child(self)
 	sheet=null
 	g.close_panel()
+	if dropped.is_valid():dropped.call()
+
+func garment():
+	var k=g.vida.afternoon.d.garment
+	return "Buzo" if k in ["","Pijama"] else k
 
 func subject():
 	# Dibujo de lo que se está preparando.
@@ -167,6 +205,7 @@ func handle(e):
 
 func down():
 	idle=0.
+	tareas.down()
 	match info.g:
 		"echar","llevar":
 			for i in things.size():
@@ -182,6 +221,7 @@ func down():
 func drag():
 	var delta=point-before
 	stroke+=delta.length()
+	tareas.drag()
 	match info.g:
 		"echar","llevar":
 			if grabbed>=0:things[grabbed].p=point
@@ -251,6 +291,7 @@ func sprinkle():
 func auto(dt):
 	# Repite el gesto real, con un dedo imaginario.
 	idle=0.
+	if tareas.own():tareas.auto(dt);return
 	match info.g:
 		"echar","llevar":
 			for t in things:
@@ -276,6 +317,7 @@ func beat(dt):
 	idle+=dt
 	squash=move_toward(squash,0.,dt*3.6)
 	if helper and finished<=0:auto(dt)
+	if finished<=0:tareas.tick(dt)
 	for t in things:
 		if t["in"] and t.t<1.:
 			t.t=minf(1.,t.t+dt*2.6)
@@ -329,7 +371,18 @@ func food(k,p,size):
 	var tex=g.vida.icon(k)
 	if tex:draw_texture_rect(tex,Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),false)
 
+func star(p,r,c):
+	var pts=PackedVector2Array()
+	for i in 10:pts.append(p+Vector2.from_angle(i*PI/5.-PI/2)*(r if i%2==0 else r*.48))
+	draw_colored_polygon(pts,Color(c))
+	pts.append(pts[0])
+	draw_polyline(pts,Color("5a3168"),1.8,true)
+
+func write(text,p,size,c="6a3f8c"):
+	draw_string(get_theme_default_font(),p+Vector2(-60,size*.35),text,HORIZONTAL_ALIGNMENT_CENTER,120,int(size),Color(c))
+
 func prop(k,p,s=1.):
+	if tareas.prop(k,p,s):return
 	match k:
 		"trapo":
 			plank(Rect2(p-Vector2(26,18)*s,Vector2(52,36)*s),"ff9fbe",8)
@@ -397,6 +450,7 @@ func mix_color():
 	return Color({"Panqueques":"ffe7a6","Helado":"ffb9cf","Ensalada":"ffd98c"}.get(d.recipe,"ffe2ac"))
 
 func vessel(kind):
+	if tareas.vessel(kind):return
 	match kind:
 		"jarra":prop("jarra",Vector2(0,34),1.6)
 		"olla":prop("olla",Vector2(0,36),1.7)
@@ -414,6 +468,12 @@ func place():
 	card=Rect2((room-Vector2(w,h))*.5,Vector2(w,h))
 	unit=minf(w-60.,h-196.)/200.
 	center=card.position+Vector2(w*.5,(h-196.)*.5+112.)
+	if task==null or not task.low:return
+	# Lámina chica: Mora queda a la vista arriba, o al costado si el teléfono está acostado.
+	if g.face.tall():card=Rect2(18,room.y*.53,room.x-36,room.y*.47-18)
+	else:card=Rect2(room.x*.56,18,room.x*.44-18,room.y-36)
+	unit=minf(card.size.x-40.,card.size.y-150.)/190.
+	center=card.position+Vector2(card.size.x*.5,(card.size.y-150.)*.5+88.)
 
 func _draw():
 	if step=="":return
@@ -424,13 +484,17 @@ func _draw():
 	draw_style_box(back,card)
 	var d=g.vida.afternoon.d
 	var steps=g.vida.afternoon.RECIPES[d.recipe][1] if d.recipe!="" else [step]
+	var now=d.stage
+	if task!=null:
+		steps=task.steps
+		now=task.i
 	# Camino de la receta: un punto por paso.
 	var gap=minf(40.,(w-250.)/steps.size())
-	for i in steps.size():
+	for i in (steps.size() if steps.size()>1 else 0):
 		var q=card.position+Vector2(w*.5+(i-(steps.size()-1)*.5)*gap,46)
-		draw_circle(q,gap*.34+(3. if i==d.stage else 0.),Color("5fcf9c" if i<d.stage else ("ffbe4d" if i==d.stage else "ddcdf2")),true,-1.,true)
+		draw_circle(q,gap*.34+(3. if i==now else 0.),Color("5fcf9c" if i<now else ("ffbe4d" if i==now else "ddcdf2")),true,-1.,true)
 	var font=get_theme_default_font()
-	draw_string(font,card.position+Vector2(0,104),step,HORIZONTAL_ALIGNMENT_CENTER,w,34,Color("6a3f8c"))
+	draw_string(font,card.position+Vector2(0,104 if task==null or not task.low else 62),step,HORIZONTAL_ALIGNMENT_CENTER,w,34,Color("6a3f8c"))
 	base()
 	scene()
 	for s in sparks:disc(s.p,2.2+3.*s.t,s.c)
@@ -450,6 +514,7 @@ func _draw():
 	draw_texture_rect(g.signs.get_icon("Luma"),Rect2(l-Vector2(37,39),Vector2(74,74)),false)
 
 func scene():
+	if tareas.own() or info.g=="frotar" and info.has("sobre"):tareas.scene();return
 	match info.g:
 		"echar":
 			vessel(info.get("en","bol"))
@@ -469,6 +534,17 @@ func scene():
 			if progress<1. and grabbed<0:
 				for i in 4:disc(Vector2(-14+i*11,16-14*sin(PI*(i+1)/5.)),2.6,"c9a9ec")
 		"revolver":
+			if info.get("en","")=="pedal":
+				blob(Vector2.ZERO,46.,"d7e2f2")
+				for i in 12:disc(Vector2.from_angle(turn+i*TAU/12.)*43.,4.,"8fa6c4")
+				var arm=point.limit_length(50) if finger>=0 else Vector2.from_angle(turn)*50.
+				arm=arm.normalized()*50.
+				for w in [-1,1]:
+					draw_line(Vector2.ZERO,arm*w,Color("5a3168"),14.,true)
+					draw_line(Vector2.ZERO,arm*w,Color("ff9d8a" if w>0 else "ffc9bd"),9.,true)
+					plank(Rect2(arm*w-Vector2(17,8),Vector2(34,16)),"ffd257",6)
+				blob(Vector2.ZERO,11.,"ffffff")
+				return
 			if info.get("en","")=="olla":
 				blob(Vector2(0,6),70.,"7f9bd8",.9)
 				disc(Vector2(0,2),61.,"f7dfa0",.86)
@@ -486,6 +562,17 @@ func scene():
 			draw_line(tip,tip+Vector2(34,-62),Color("dba06b"),7.,true)
 			blob(tip,10.,"dba06b",.8)
 		"amasar":
+			if info.get("en","")=="pelota":
+				disc(Vector2(0,72),60.-squash*8.,Color("5a316833"),.2)
+				tareas.prop("pelota",Vector2(0,14+squash*14.),3.3+squash*.4)
+				return
+			if info.get("en","")=="bolsa":
+				var tilt=12.*squash*(1 if int(progress*9.)%2 else -1)
+				draw_line(Vector2(0,-92),Vector2(tilt,-52),Color("5a3168"),5.,true)
+				plank(Rect2(tilt-30,-56,60,124),"ff6f91",24)
+				plank(Rect2(tilt-30,-22,60,12),"fff0d6",3,false)
+				star(Vector2(tilt,18),17.,"ffd257")
+				return
 			prop("mesa",Vector2(0,58),2.4)
 			var s=1.+squash*.22
 			blob(Vector2(0,24+squash*9.),52.*s,"ffe2ac",.86-squash*.3)
@@ -563,6 +650,7 @@ func scene():
 			if fly<0.:
 				for i in 3:draw_polyline(PackedVector2Array([Vector2(-60,-20-i*16+5),Vector2(-52,-28-i*16+5),Vector2(-44,-20-i*16+5)]),Color("b78be0",.4+.3*sin(clock*5-i)),5.,true)
 		"puerta":
+			if info.has("con"):tareas.curtain();return
 			plank(Rect2(-80,-78,160,160),"6d6a92",12)
 			for i in 4:disc(Vector2(-48+i*32,-62),7.,"ffe9c0")
 			plank(Rect2(-64,-42,128,108),"42304e",8)
@@ -574,6 +662,8 @@ func scene():
 		"perilla":
 			var on=progress
 			match info.con:
+				"canilla":tareas.prop("canilla",Vector2(-14,-40),1.3)
+				"lavarropas":tareas.prop("lavarropas",Vector2(1.5*sin(clock*40.)*on,-44),.82)
 				"horno":
 					prop("horno",Vector2(0,-46),1.2)
 					disc(Vector2(0,-38),24.,Color("ff9a3c",on*.7),.6)
@@ -591,10 +681,12 @@ func scene():
 			disc(Vector2(0,40),9.,"ef7fa3")
 
 func hint():
+	if g.vida.slicing>0.:return
 	if idle<1.5 or finger>=0 or finished>0 or helper:return
 	var u=fmod(clock,1.7)/1.7
 	var p=Vector2.ZERO
-	match info.g:
+	if tareas.own():p=tareas.hint(u)
+	else:match info.g:
 		"echar":
 			for t in things:
 				if not t["in"]:p=t.p.lerp(goal_point(),smoothstep(0.,1.,u));break

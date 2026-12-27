@@ -109,8 +109,9 @@ func review(game):
 	g=game
 	h=g.home
 	moved.clear()
-	objects()
+	# Primero lo grande: así una maceta no queda pegada a un mueble que llega después.
 	furniture()
+	objects()
 	actors()
 	if moved.size():
 		g.furniture.refresh()

@@ -49,8 +49,8 @@ func setup(owner):
 	laundry=c.node(line,0,.79,0)
 	for i in [-1,1]:c.b(laundry,i*.24,.97,0,.06,.17,.09,"ffb64e")
 	for i in 5:drops.append(c.e(laundry,.15*(i-2),0,0,.049,.095,.049,"70cde8"))
-	oven=c.prop("Horno",29.18,-8.55,1.1,1.)
-	oven.rotation.y=-PI/2
+	oven=c.prop("Horno",28.09,-11.95,1.36,1.15)
+	c.sections.Horno=Vector3(28.09,.055,-10.83)
 	c.b(oven,0,.65,-.45,1.36,1.3,.14,"47506b")
 	for s in [-1,1]:
 		c.b(oven,s*.625,.65,0,.11,1.3,1.05,"47506b")
@@ -271,6 +271,7 @@ func advance():
 		d.last=d.recipe
 		v.state.meal=[d.recipe,d.recipe]
 		v.state.plate="servido"
+		v.state.slices=6
 		d.recipe=""
 		v.refresh()
 		v.close()
@@ -307,14 +308,23 @@ func wash_menu():
 		if d.open and d.wash=="":
 			var clothes=v.row(2)
 			for s in v.c.SECTORES["Ropa nueva"]:
-				if s in v.state.stock:v.card(clothes,s,load_wash.bind(s))
-			v.btn(v.row(3),"Pijama",load_wash.bind("Pijama"))
-		elif d.wash=="Lista":v.btn(v.row(2),"Agregar detergente",cycle)
-		elif not d.open and d.wash=="Con jabón":v.btn(v.row(2),"Iniciar lavado",cycle)
-		elif d.open and d.wash=="Húmeda":v.btn(v.row(2),"Retirar ropa",cycle)
+				if s in v.state.stock:v.card(clothes,s,load_play.bind(s))
+			v.btn(v.row(3),"Pijama",load_play.bind("Pijama"))
+		elif d.wash=="Lista":v.btn(v.row(2),"Agregar detergente",cycle_play)
+		elif not d.open and d.wash=="Con jabón":v.btn(v.row(2),"Iniciar lavado",cycle_play)
+		elif d.open and d.wash=="Húmeda":v.btn(v.row(2),"Retirar ropa",cycle_play)
 	else:
-		v.btn(r,{"En brazos":"Tender","Seca":"Recoger","Recogida":"Doblar","Doblada":"Guardar en placard"}[d.wash],cycle)
+		v.btn(r,{"En brazos":"Tender","Seca":"Recoger","Recogida":"Doblar","Doblada":"Guardar en placard"}[d.wash],cycle_play)
 	v.btn(v.row(4),"Cerrar",v.close)
+
+# Cada paso del lavado se juega; recién al terminar cambia la ropa.
+const GESTOS={"Lista":"Detergente","Con jabón":"Lavado","Húmeda":"Sacar ropa","En brazos":"Tender","Seca":"Recoger ropa","Recogida":"Doblar","Doblada":"Guardar ropa"}
+func load_play(s):
+	d.garment=s
+	g.chef.play("Cargar ropa",func():load_wash(s),Callable(),func():d.garment="";sync_cloth(0.))
+func cycle_play():
+	if d.wash=="Lista" and d.doses==0 and "Detergente" not in v.state.stock and "Detergente" not in v.state.bag:cycle();return
+	g.chef.play(GESTOS[d.wash],cycle)
 
 func door():
 	if not nearby() or d.wash not in ["","Lista","Con jabón","Húmeda"]:return

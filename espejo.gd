@@ -66,12 +66,17 @@ func sync_parts():
 
 func update(g):
 	var selected=-1
+	var best=INF
 	for i in surfaces.size():
 		var plate=surfaces[i][0]
 		var p=source.global_position-plate.global_position
-		if plate.is_visible_in_tree() and absf(p.y)<2.6 and absf(p.x)<3.2 and p.z>0 and p.z<6. and g.cam.is_position_in_frustum(plate.global_position):
+		var wide=plate.mesh.size.x*.5
+		# Un espejo corrido refleja en todo su largo, no solo frente al centro.
+		var near=plate.global_position+Vector3(clampf(p.x,-wide,wide),0,0)
+		var reach=absf(p.x)-wide
+		if plate.is_visible_in_tree() and absf(p.y)<2.6 and reach<1.6 and p.z>0 and p.z<9. and reach<best and g.cam.is_position_in_frustum(near):
+			best=reach
 			selected=i
-			break
 	if active!=selected:
 		if active>=0:surfaces[active][0].material_override=surfaces[active][1]
 		active=selected
@@ -86,7 +91,7 @@ func update(g):
 	var plate=surfaces[active][0]
 	var offset=source.global_position-plate.global_position
 	var focus=source.global_position
-	focus.x-=offset.x*.35
+	focus.x-=offset.x*(.35 if plate.mesh.size.x<2. else .85)
 	var reflection=Transform3D(Basis.FLIP_Z,Vector3.ZERO).translated_local(-focus)
 	for pair in pairs:
 		var real=pair[0]
