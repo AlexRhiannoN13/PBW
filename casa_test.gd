@@ -91,12 +91,15 @@ func run():
 	g.look.choose("Guardar")
 	g.look.choose("Set")
 	g.look.choose("Deporte")
+	# El diseño oficial ya trae mochila: el botón la saca o la pone, y eso se guarda.
+	var pack_before=g.look.draft.pack
 	g.look.choose("Mochilita")
+	assert(g.look.draft.pack!=pack_before)
 	g.look.choose("Guardar")
 	g.look.choose("Listo")
 	step(28)
 	load_game()
-	assert(g.look.outfit.kind==9 and g.look.outfit.pack and g.look.sets[0].kind==8)
+	assert(g.look.outfit.kind==9 and g.look.outfit.pack!=pack_before and g.look.sets[0].kind==8)
 	g.vida.go("Gimnasio")
 	arrive()
 	g.act("Decorar")

@@ -143,8 +143,9 @@ func _abrir(titulo,lista):
 		var b=g.button(g.sheet,title,lista[i][1])
 		var chico=ancho*(.9 if title=="Acciones" else 1.)
 		b.custom_minimum_size=Vector2.ONE*chico
+		b.clip_text=true
 		b.size=b.custom_minimum_size
-		b.position=centro+Vector2.from_angle(-PI/2+TAU*i/n)*radio-b.size*.5
+		b.position=centro+Vector2.from_angle(-PI/2+TAU*i/n)*radio-b.custom_minimum_size*.5
 		Arte.burbuja(b,lista[i][2] if lista[i].size()>2 else COLORES[i%COLORES.size()],illustration(title),title,g.face.letter,centro if n<=8 else Vector2.ZERO,title=="Acciones")
 		b.pivot_offset=b.size*.5
 		b.scale=Vector2.ONE*.6

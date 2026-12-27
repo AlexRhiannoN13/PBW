@@ -12,6 +12,8 @@ static func burbuja(b,color,art,label,font,centre=Vector2.ZERO,dots=false):
 	for mode in ["normal","hover","pressed","focus","disabled"]:b.add_theme_stylebox_override(mode,StyleBoxEmpty.new())
 	for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:b.add_theme_color_override(mode,Color(0,0,0,0))
 	b.clip_contents=false
+	b.clip_text=true
+	b.add_theme_font_size_override("font_size",8)
 	var redraw=func():b.queue_redraw()
 	b.button_down.connect(redraw)
 	b.button_up.connect(redraw)

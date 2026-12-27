@@ -36,7 +36,9 @@ func run():
 	g.set_process(false)
 	g.act("Editar")
 	v.tint(0,4)
-	assert(g.mora.head.get_node("Cara").mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][0].r<.45)
+	# La cara queda exactamente del tono elegido.
+	var tone=g.mora.head.get_node("Cara").mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][0]
+	assert(absf(tone.r-Color(v.SKIN[4]).r)<.02 and absf(tone.g-Color(v.SKIN[4]).g)<.02)
 	v.finish_editor()
 	g.act("Primera")
 	g._process(.033)

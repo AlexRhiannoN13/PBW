@@ -18,6 +18,99 @@ var latido=0.
 var feliz=0.
 var mano=Vector2(-99,0)
 var pagina=0
+# La tienda: todo lo que se elige queda puesto en el animal, en la ficha y en el mundo.
+const COSAS=[["cuello","Collar rosa","ff6fae"],["cuello","Collar turquesa","4fc4bd"],["cuello","Pañuelo","ff8a5c"],["cuello","Collar de flores","b98ae0"],["cabeza","Moño","ff5f8f"],["cabeza","Gorrito","6fa8ff"],["cabeza","Corona","ffd257"],["boca","Hueso","fff6e6"],["boca","Pelota","ff7a94"]]
+var puesto={}
+var vestidos={}
+func cosa(i):return Rect2(62+(i%3)*33,2+floori(i/3.)*27,30,25)
+func lugar_de(i):return COSAS[i][0]
+func llevar(i):
+	var now=puesto.get(quien,{})
+	var where=lugar_de(i)
+	if now.get(where,-1)==i:now.erase(where)
+	else:now[where]=i
+	puesto[quien]=now
+	vestir(quien)
+	feliz=1.5
+	g.world.fun=1.
+	g.sound.play("timbre")
+	burst(Vector2(28,40),16,[COSAS[i][2],"ffd257"])
+	g.save()
+# Puntos de apoyo en el modelo 3D: cuello, ancho del cuello, copete y boca.
+const APOYO={"cat":[Vector3(0,.055,.13),.36,Vector3(0,.3,.0),Vector3(0,-.12,.34)],"friend":[Vector3(0,.37,.13),.22,Vector3(0,.65,.18),Vector3(0,.42,.42)],"Perro":[Vector3(0,.46,.2),.3,Vector3(0,.79,.28),Vector3(0,.5,.62)],"Conejo":[Vector3(0,.47,.16),.42,Vector3(0,.9,.24),Vector3(0,.5,.58)],"Loro":[Vector3(0,.42,.22),.3,Vector3(0,.74,.32),Vector3(0,.42,.62)],"Tortuga":[Vector3(0,.16,.22),.26,Vector3(0,.38,.34),Vector3(0,.14,.56)]}
+func vestir(id):
+	for n in vestidos.get(id,[]):n.free()
+	vestidos[id]=[]
+	var body=cuerpo(id)
+	if body==null:return
+	var c=g.city
+	var at=APOYO[id]
+	for where in puesto.get(id,{}):
+		var i=int(puesto[id][where])
+		var tint=COSAS[i][2]
+		var parent=body
+		if id=="cat":parent=body.head if where!="cuello" else body.body
+		var n=c.node(parent,0,0,0)
+		vestidos[id].append(n)
+		n.position=at[{"cuello":0,"cabeza":2,"boca":3}[where]]
+		var w=at[1]
+		match i:
+			0,1:
+				c.e(n,0,0,0,w*1.12,.075,w*1.05,tint)
+				c.e(n,0,-.05,w*.52,.08,.09,.04,"ffd257")
+			2:
+				c.e(n,0,0,0,w*1.12,.08,w*1.05,tint)
+				c.e(n,0,-.09,w*.5,w*.62,.2,.05,tint)
+				for j in 3:c.e(n,(j-1)*w*.17,-.08,w*.5+.03,.04,.04,.02,"fff6de")
+			3:for j in 9:c.e(n,cos(j*TAU/9.)*w*.52,0,sin(j*TAU/9.)*w*.5,.11,.1,.11,["ff8fcb","ffd257","b98ae0"][j%3])
+			4:
+				for s in [-1,1]:c.e(n,s*.09,.03,0,.16,.13,.07,tint).rotation.z=s*.4
+				c.e(n,0,.03,.02,.07,.07,.07,"fff0a8")
+			5:
+				c.e(n,0,.02,0,.26,.16,.26,tint)
+				c.e(n,0,.0,.13,.2,.035,.18,tint)
+				c.e(n,0,.11,0,.06,.06,.06,"fff6de")
+			6:
+				c.e(n,0,.02,0,.24,.07,.24,tint)
+				for j in 5:c.e(n,cos(j*TAU/5.)*.1,.09,sin(j*TAU/5.)*.1,.05,.13,.05,tint)
+				for j in 5:c.e(n,cos(j*TAU/5.)*.1,.16,sin(j*TAU/5.)*.1,.045,.045,.045,"ff6f86")
+			7:
+				c.b(n,0,0,0,.24,.05,.05,tint)
+				for s in [-1,1]:for t in [-1,1]:c.e(n,s*.13,t*.03,0,.08,.075,.07,tint)
+			8:
+				c.e(n,0,0,.03,.17,.17,.17,tint)
+				c.e(n,0,0,.03,.178,.06,.178,"fff1cd")
+# Lo mismo, dibujado en la lámina.
+func adorno(i,p,r):
+	var tint=COSAS[i][2]
+	match i:
+		0,1,3:
+			for j in 11:
+				var a=lerpf(.5,PI-.5,j/10.)
+				dot(p+Vector2(cos(a)*r*.95,sin(a)*r*.5),r*(.2 if i==3 else .15),tint if i!=3 else ["ff8fcb","ffd257","b98ae0"][j%3])
+			if i<3:dot(p+Vector2(0,r*.68),r*.2,"ffd257")
+		2:
+			poly([p+Vector2(-r*.95,0),p+Vector2(r*.95,0),p+Vector2(0,r*.95)],tint)
+			for j in 3:dot(p+Vector2((j-1)*r*.4,r*.25),r*.1,"fff6de")
+		4:
+			for s in [-1,1]:poly([p,p+Vector2(s*r*.8,-r*.45),p+Vector2(s*r*.8,r*.45)],tint)
+			dot(p,r*.24,"fff0a8")
+		5:
+			dot(p+Vector2(0,-r*.1),r*.6,tint)
+			dot(p+Vector2(r*.2,r*.25),r*.7,tint,.28)
+			dot(p+Vector2(0,-r*.7),r*.17,"fff6de")
+		6:
+			poly([p+Vector2(-r*.7,r*.35),p+Vector2(-r*.8,-r*.5),p+Vector2(-r*.35,-r*.05),p+Vector2(0,-r*.7),p+Vector2(r*.35,-r*.05),p+Vector2(r*.8,-r*.5),p+Vector2(r*.7,r*.35)],tint)
+			for j in 3:dot(p+Vector2((j-1)*r*.4,r*.15),r*.12,"ff6f86")
+		7:
+			line(p+Vector2(-r*.5,0),p+Vector2(r*.5,0),"f3e2c4",r*.34)
+			for s in [-1,1]:for t in [-1,1]:dot(p+Vector2(s*r*.6,t*r*.2),r*.26,"f3e2c4")
+		8:
+			dot(p,r*.6,tint)
+			line(p+Vector2(-r*.55,0),p+Vector2(r*.55,0),"fff1cd",r*.22)
+func adornos(id,p,r):
+	for where in puesto.get(id,{}):
+		adorno(int(puesto[id][where]),p+{"cuello":Vector2(0,r*.62),"cabeza":Vector2(0,-r*.95),"boca":Vector2(r*.1,r*.75)}[where],r*{"cuello":.62,"cabeza":.42,"boca":.42}[where])
 func setup(game):g=game
 func datos():return g.vida.afternoon.d
 func nombre(id):return datos()[id]
@@ -87,6 +180,10 @@ func toca(p,_id):
 		"ficha":
 			for i in 4:
 				if boton(i).has_point(p):accion(i);return
+			if Rect2(100,84,58,15).has_point(p):
+				modo="tienda"
+				g.sound.play("clic")
+				return
 			if Rect2(0,0,56,80).has_point(p):
 				feliz=1.
 				burst(p,8,["ff5f86","ffb0c8"])
@@ -105,6 +202,12 @@ func toca(p,_id):
 				meta=Vector2(clampf(p.x,16,144),clampf(p.y,26,66))
 				g.sound.play("madera")
 		"comer":mano=p
+		"tienda":
+			for i in COSAS.size():
+				if cosa(i).has_point(p):llevar(i);return
+			if Rect2(0,0,56,80).has_point(p):
+				feliz=1.
+				burst(p,8,["ff5f86","ffb0c8"])
 		"nombre":
 			for i in NOMBRES.size():
 				if chapita(i).has_point(p):
@@ -175,6 +278,9 @@ func corazon(p,r,c):
 	for s in [-1,1]:dot(p+Vector2(s*r*.5,-r*.25),r*.58,c)
 	poly([p+Vector2(-r*1.02,0),p+Vector2(r*1.02,0),p+Vector2(0,r*1.15)],c)
 func animal(id,p,r,mood=0.):
+	dibujo(id,p,r,mood)
+	adornos(id,p+Vector2(0,-1.2*r*.1*maxf(0.,mood)),r)
+func dibujo(id,p,r,mood=0.):
 	var b=BICHOS[id]
 	var kind=b.tipo
 	p.y-=r*.12*absf(sin(clock*7.))*minf(1.,mood)
@@ -237,6 +343,19 @@ func pinta():
 				else:icon("Casa" if ready_now else "Pintar",c+Vector2(0,-4),18)
 				text(["Revisar","Jugar","Comer","Adoptar" if ready_now else "Nombre"][i],c+Vector2(0,10),5.6)
 			volver_boton()
+			rect(100,84,58,15,"ffc6e4",6,true)
+			adorno(4,Vector2(112,91.5),6.)
+			text("Tienda",Vector2(134,91.5),6.4)
+		"tienda":
+			rect(0,0,56,80,"fdeaf5",6)
+			animal(quien,Vector2(28,42),17.,feliz)
+			for i in COSAS.size():
+				var r=cosa(i)
+				var on=int(puesto.get(quien,{}).get(lugar_de(i),-1))==i
+				rect(r.position.x,r.position.y,r.size.x,r.size.y,"fff0a8" if on else ["fff6de","eaf6ff","f3e8ff"][floori(i/3.)],6,true)
+				adorno(i,r.get_center()+Vector2(0,-1.5 if i in [0,1,2,3] else 0.),8.5)
+				if on:corazon(r.position+Vector2(26,4),2.6,"ff5f86")
+			volver_boton()
 		"revisar":
 			rect(0,0,160,81,"e6fbf4",6)
 			animal(quien,Vector2(80,40),24.,feliz)
@@ -275,9 +394,21 @@ func pinta():
 				rect(r.position.x,r.position.y,r.size.x,r.size.y,["ffd0ea","b6f0c2","ffe08a","c9ecff"][i%4],8,true)
 				text(NOMBRES[i],r.get_center(),7)
 			volver_boton()
-func save():return carino
+func save():
+	var d=carino.duplicate()
+	d["puesto"]=puesto.duplicate(true)
+	return d
 func restore(d):
 	carino.clear()
+	puesto.clear()
+	if d is Dictionary and d.get("puesto") is Dictionary:
+		for id in d.puesto:
+			if not BICHOS.has(id) or not d.puesto[id] is Dictionary:continue
+			puesto[id]={}
+			for where in d.puesto[id]:
+				var v=d.puesto[id][where]
+				if (v is float or v is int) and is_finite(v) and int(v)>=0 and int(v)<COSAS.size() and COSAS[int(v)][0]==where:puesto[id][where]=int(v)
+	for id in BICHOS:vestir(id)
 	if d is Dictionary:
 		for k in d:
 			if BICHOS.has(k) and (d[k] is float or d[k] is int) and is_finite(d[k]):carino[k]=clampi(int(d[k]),0,9)

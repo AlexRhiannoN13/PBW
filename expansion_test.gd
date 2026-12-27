@@ -53,6 +53,7 @@ func run():
 			var rect=b.get_global_rect()
 			if not g.hud.get_global_rect().encloses(rect):print(b.text," ",rect," ",g.hud.get_global_rect())
 			assert(g.hud.get_global_rect().encloses(rect))
+			for other in rects:if rect.intersects(other):print("CHOCA ",b.text," ",rect," ",other)
 			for other in rects:assert(not rect.intersects(other))
 			rects.append(rect)
 		assert(rects.size()==9)

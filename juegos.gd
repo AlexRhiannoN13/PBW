@@ -79,9 +79,9 @@ func setup(owner):
 	for i in 2:
 		var a=c.node(g.city,16,.2,35)
 		pets[["Perro","Conejo"][i]]=a
-		c.animal(a,["c98354","fff0e6"][i])
+		if i:c.animal(a,"fff0e6")
+		else:preload("res://parque.gd").perro(a,3)
 		if i:for s in [-1,1]:c.e(a,s*.13,1.12,.18,.13,.56,.12,"ffe0e8")
-		else:c.e(a,0,.42,-.38,.12,.4,.12,"c98354").rotation.x=-.7
 		a.scale=Vector3.ONE*(.86 if i else 1.05)
 		a.hide()
 	for a in [g.luma,g.mora]:a.rebuild()

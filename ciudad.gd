@@ -398,7 +398,8 @@ func build(game):
 	park()
 	transport()
 	kitten=prop("Coco",21,35)
-	animal(kitten,"e3ac6b")
+	preload("res://parque.gd").gatito(kitten)
+	kitten.scale=Vector3.ONE*1.15
 	pool()
 	for i in 10:splash.append(e(self,0,0,0,.16,.11,.17,"d5f8ff"))
 	for n in w.close_trees:

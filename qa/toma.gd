@@ -762,3 +762,19 @@ func heladeria_cola():
 		a.n.position=Vector3(22.-i,.055,25.)
 		g.gente.planear(a,"helado")
 	vista(21.,23.,-PI/2+.5,10.,.4)
+
+func tienda():
+	g.house.upper=false
+	g.mora.position=Vector3(22.5,.055,35.)
+	g.free_cam=false
+	g.hud.show()
+	g.vete.abrir("Perro")
+	steps(20)
+	g.vete.modo="tienda"
+	for i in [2,6,7]:g.vete.llevar(i)
+	steps(20)
+func rueda_calle():
+	vista(9.6,24.,.3)
+	g.hud.show()
+	g.rueda.abrir()
+	steps(30)
