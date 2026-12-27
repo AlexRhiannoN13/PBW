@@ -1,10 +1,18 @@
 extends RefCounted
 # Dibujos oficiales (disenos/) usados como iconos. Todo menú pide la imagen por el nombre de la acción.
 const TABLA={"Interactuar":"interactuar_amigos","Amigos":"personas","Vestir":"vestir","Ropa":"remera","Decorar":"decorar","Editar":"martillo","Actividades":"actividades","Mascotas":"mascotas_plato","Luma":"huella","Jugar":"jugar","Comer y beber":"comer_beber","Comer y\nbeber":"comer_beber","Mapa":"mapa_pin","Casa":"casa_rosa","Mochila":"mochila","Ajustes":"ajustes","Sentarse":"sentarse","Descansar":"descansar","Siesta":"descansar","Sueño":"sueno","TV":"television","Leer":"leer","Charlar":"conversar","Con Luma":"huella_naranja","Acariciar":"corazon","Pelota":"deportes","Plaza":"juegos_infantiles","Mora":"mora_retrato","Comida":"cubiertos","Juego":"corazon"}
+# Objetos dibujados en las láminas: cualquier lista, mochila, receta o góndola los muestra.
+const OBJETOS={"Leche":"leche","Queso":"queso","Tomate":"tomates","Banana":"bananas","Manzana":"manzana","Pan":"pan_largo","Medialuna":"medialuna","Huevo":"huevos","Harina":"harina","Sal":"sal","Levadura":"levadura","Aceite":"aceite","Agua":"agua","Yogur":"yogur","Carne":"carne","Ensalada":"ensalada","Licuado":"batido","Pizza de Mora":"pizza","Torta de frutillas":"torta_frutillas","Galleta":"galletitas","Helado":"cucurucho","Champú":"jabon_liquido","Detergente":"limpieza","Osito":"osito","Pelota":"pelota","Libros":"libro","Paraguas":"paraguas","Foto":"camara","Pintar":"paleta_pintura"}
+# Las texturas se guardan: un dibujo en pantalla necesita que alguien las conserve.
+static var vistas={}
+static func ver(path):
+	if not vistas.has(path):vistas[path]=load(path)
+	return vistas[path]
+static func objeto(k):return ver("res://arte/objetos/"+OBJETOS[k]+".png") if OBJETOS.has(k) else null
 static func icono(k):
 	var parts=String(k)
 	if not TABLA.has(parts):return null
-	return load("res://arte/iconos/"+TABLA[parts]+".png")
+	return ver("res://arte/iconos/"+TABLA[parts]+".png")
 # Burbuja de la rueda: color con brillo, borde claro, dibujo grande y nombre con contorno.
 static func burbuja(b,color,art,label,font,centre=Vector2.ZERO,dots=false):
 	b.text=label

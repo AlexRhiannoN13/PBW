@@ -782,3 +782,14 @@ func ficha_vete():
 	tienda()
 	g.vete.modo="ficha"
 	steps(4)
+func mochila():
+	hud_casa()
+	g.vida.state.bag=["Leche","Queso","Banana","Manzana","Pan","Medialuna","Huevo","Pera","Pizza de Mora","Helado"]
+	g.vida.bag()
+	steps(4)
+func super_dentro():
+	g.house.upper=false
+	g.hud.show()
+	g.mora.position=g.city.sections["Lácteos"] if g.city.sections.has("Lácteos") else g.city.sections[g.city.SECTORES.keys()[1]]
+	g.interact(g.city.SECTORES.keys()[1])
+	steps(20)

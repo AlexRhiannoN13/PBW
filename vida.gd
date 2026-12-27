@@ -345,6 +345,8 @@ func known(k):
 func signs_art(k):return g.signs.get_icon(k) if g.signs.Dibujos.ICONS.has(k) else null
 func icon(k):
 	if icons.has(k):return icons[k]
+	var official=preload("res://arte.gd").objeto(k)
+	if official:return official
 	var drawn=signs_art(k)
 	if drawn:return drawn
 	var path=""

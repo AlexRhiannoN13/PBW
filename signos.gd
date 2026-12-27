@@ -1,4 +1,5 @@
 extends RefCounted
+const Arte=preload("res://arte.gd")
 const Dibujos=preload("res://dibujos.gd")
 const ICONS={
 "Goma":'<path fill="#f39abc" d="M6 39L34 8L57 29L34 55H23Z"/><path fill="#a9d7fa" d="M19 25L34 8L57 29L42 46Z"/><path d="M24 55H56"/>',
@@ -48,6 +49,8 @@ const ICONS={
 }
 var cache={}
 func get_icon(k):
+	var official=Arte.objeto(k)
+	if official:return official
 	var art=Dibujos.ICONS.get(k,ICONS.get(k,""))
 	if art=="":return null
 	if not cache.has(k):
