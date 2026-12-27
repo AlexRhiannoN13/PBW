@@ -101,10 +101,10 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 07.04,Editor,Reubicar,Pendiente,—,No ejecutada,Sin evaluar,—
 07.05,Editor,Añadir,Pendiente,—,No ejecutada,Sin evaluar,—
 07.06,Editor,Retirar,Pendiente,—,No ejecutada,Sin evaluar,—
-07.07,Editor,Mesadas nuevas,Pendiente,—,No ejecutada,Sin evaluar,—
-07.08,Editor,Electrodomésticos independientes,Pendiente,—,No ejecutada,Sin evaluar,—
-07.09,Editor,Grupo microondas y soporte,Pendiente,—,No ejecutada,Sin evaluar,—
-07.10,Editor,Separar objetos apoyados,Pendiente,—,No ejecutada,Sin evaluar,—
+07.07,Editor,Mesadas nuevas,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log
+07.08,Editor,Electrodomésticos independientes,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log
+07.09,Editor,Grupo microondas y soporte,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log
+07.10,Editor,Separar objetos apoyados,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log
 07.11,Editor,Color,Pendiente,—,No ejecutada,Sin evaluar,—
 07.12,Editor,Pintura,Pendiente,—,No ejecutada,Sin evaluar,—
 07.13,Editor,Revestimiento,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -282,20 +282,20 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 15.12,Horno,Humo,Pendiente,—,No ejecutada,Sin evaluar,—
 15.13,Horno,Apagar,Pendiente,—,No ejecutada,Sin evaluar,—
 15.14,Horno,Vapor al retirar,Pendiente,—,No ejecutada,Sin evaluar,—
-16.01,Microondas,Interacción completa,Pendiente,—,No ejecutada,Sin evaluar,—
+16.01,Microondas,Interacción completa,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
 16.02,Microondas,Diseño detallado,Pendiente,—,No ejecutada,Sin evaluar,—
-16.03,Microondas,Abrir,Pendiente,—,No ejecutada,Sin evaluar,—
-16.04,Microondas,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—
-16.05,Microondas,Introducir,Pendiente,—,No ejecutada,Sin evaluar,—
-16.06,Microondas,Elegir tiempo,Pendiente,—,No ejecutada,Sin evaluar,—
-16.07,Microondas,Luz,Pendiente,—,No ejecutada,Sin evaluar,—
-16.08,Microondas,Plato giratorio,Pendiente,—,No ejecutada,Sin evaluar,—
-16.09,Microondas,Temporizador visible,Pendiente,—,No ejecutada,Sin evaluar,—
-16.10,Microondas,Sonido activo,Pendiente,—,No ejecutada,Sin evaluar,—
-16.11,Microondas,Aviso final,Pendiente,—,No ejecutada,Sin evaluar,—
-16.12,Microondas,Retirar caliente con vapor,Pendiente,—,No ejecutada,Sin evaluar,—
-16.13,Microondas,Mover solo,Pendiente,—,No ejecutada,Sin evaluar,—
-16.14,Microondas,Mover con mueble,Pendiente,—,No ejecutada,Sin evaluar,—
+16.03,Microondas,Abrir,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.04,Microondas,Cerrar,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.05,Microondas,Introducir,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.06,Microondas,Elegir tiempo,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.07,Microondas,Luz,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.08,Microondas,Plato giratorio,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.09,Microondas,Temporizador visible,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.10,Microondas,Sonido activo,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.11,Microondas,Aviso final,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.12,Microondas,Retirar caliente con vapor,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+16.13,Microondas,Mover solo,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log
+16.14,Microondas,Mover con mueble,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log
 17.01,Bebidas,Circuito licuadora,Pendiente,—,No ejecutada,Sin evaluar,—
 17.02,Bebidas,Retirar fruta,Pendiente,—,No ejecutada,Sin evaluar,—
 17.03,Bebidas,Lavar,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -775,13 +775,13 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 43.10,Persistencia,Cartas,Pendiente,—,No ejecutada,Sin evaluar,—
 43.11,Persistencia,Cultivos,Pendiente,—,No ejecutada,Sin evaluar,—
 43.12,Persistencia,Árboles,Pendiente,—,No ejecutada,Sin evaluar,—
-43.13,Persistencia,Electrodomésticos,Pendiente,—,No ejecutada,Sin evaluar,—
-43.14,Persistencia,Recetas en curso,Pendiente,—,No ejecutada,Sin evaluar,—
+43.13,Persistencia,Electrodomésticos,Parcial,hogar.gd + memoria.gd,"microondas_test, migrar_test y partida15_test",Ciclo de microondas y perfiles históricos sintéticos. Faltan partidas reales,qa/evidencia
+43.14,Persistencia,Recetas en curso,Parcial,hogar.gd + memoria.gd,"microondas_test, migrar_test y partida15_test",Ciclo de microondas y perfiles históricos sintéticos. Faltan partidas reales,qa/evidencia
 43.15,Persistencia,Limpieza,Pendiente,—,No ejecutada,Sin evaluar,—
 43.16,Persistencia,Mascotas,Pendiente,—,No ejecutada,Sin evaluar,—
 43.17,Persistencia,Configuraciones,Pendiente,—,No ejecutada,Sin evaluar,—
 43.18,Persistencia,Progreso general,Pendiente,—,No ejecutada,Sin evaluar,—
-43.19,Persistencia,Migración de partidas,Pendiente,—,No ejecutada,Sin evaluar,—
+43.19,Persistencia,Migración de partidas,Parcial,hogar.gd + memoria.gd,"microondas_test, migrar_test y partida15_test",Ciclo de microondas y perfiles históricos sintéticos. Faltan partidas reales,qa/evidencia
 44.01,Rendimiento,iPhone Safari servidor local,Pendiente,—,No ejecutada,Sin evaluar,—
 44.02,Rendimiento,60 FPS deseables,Pendiente,—,No ejecutada,Sin evaluar,—
 44.03,Rendimiento,30 FPS estables mínimos,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -792,8 +792,8 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 44.08,Rendimiento,Navegación,Pendiente,—,No ejecutada,Sin evaluar,—
 44.09,Rendimiento,Excluir trabajo fuera de vista,Pendiente,—,No ejecutada,Sin evaluar,—
 44.10,Rendimiento,Memoria,Pendiente,—,No ejecutada,Sin evaluar,—
-44.11,Rendimiento,Vertical,Pendiente,—,No ejecutada,Sin evaluar,—
-44.12,Rendimiento,Horizontal,Pendiente,—,No ejecutada,Sin evaluar,—
+44.11,Rendimiento,Vertical,Parcial,casa.gd + qa/web.py,Chromium local táctil,Inicio y giro correctos en Linux,qa/evidencia/reanudacion
+44.12,Rendimiento,Horizontal,Parcial,casa.gd + qa/web.py,Chromium local táctil,Inicio y giro correctos en Linux,qa/evidencia/reanudacion
 44.13,Rendimiento,Tacto fluido,Pendiente,—,No ejecutada,Sin evaluar,—
 44.14,Rendimiento,Sin cierres,Pendiente,—,No ejecutada,Sin evaluar,—
 44.15,Rendimiento,Sin bloqueos,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -812,21 +812,21 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.11,QA,Platos flotan,Pendiente,—,No ejecutada,Sin evaluar,—
 45.12,QA,Pared exterior prematura,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log
 45.13,QA,Cercas táctil,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log
-45.14,QA,Escaleras,Pendiente,—,No ejecutada,Sin evaluar,—
-45.15,QA,Primera persona,Pendiente,—,No ejecutada,Sin evaluar,—
-45.16,QA,Microondas,Pendiente,—,No ejecutada,Sin evaluar,—
-45.17,QA,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—
+45.14,QA,Escaleras,Parcial,casa.gd + hogar.gd,build16_test.gd,Pruebas de estados en Godot sin pantalla. Falta prueba visual individual,qa/evidencia/build16_test.log
+45.15,QA,Primera persona,Parcial,casa.gd + hogar.gd,build16_test.gd,Pruebas de estados en Godot sin pantalla. Falta prueba visual individual,qa/evidencia/build16_test.log
+45.16,QA,Microondas,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log
+45.17,QA,Licuadora,Parcial,casa.gd + hogar.gd,build16_test.gd,Pruebas de estados en Godot sin pantalla. Falta prueba visual individual,qa/evidencia/build16_test.log
 45.18,QA,Pera persistente,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log
 45.19,QA,Espejo gimnasio,Parcial,espejo.gd + hogar.gd + barrio.gd + casa.gd,espejo_test.gd OpenGL,Pose dinámica de Mora en Linux,capturas/espejo0.png + capturas/espejo1.png
 45.20,QA,Espacio,Pendiente,—,No ejecutada,Sin evaluar,—
-45.21,QA,Rodear obstáculos,Pendiente,—,No ejecutada,Sin evaluar,—
+45.21,QA,Rodear obstáculos,Parcial,amiga.gd + hogar.gd,recorrido_test.gd,Cruces de cerca y pesas,qa/evidencia/recorrido_test.log
 45.22,QA,TV independientes,Prueba automatizada,canal.gd + casa.gd + hogar.gd,televisores_test.gd Godot 4.5.1,OK sin pantalla,qa/evidencia/tv.log
-45.23,QA,Menús cortados,Pendiente,—,No ejecutada,Sin evaluar,—
-45.24,QA,Dibujo,Pendiente,—,No ejecutada,Sin evaluar,—
-45.25,QA,Cocina completa,Pendiente,—,No ejecutada,Sin evaluar,—
-45.26,QA,Editor,Pendiente,—,No ejecutada,Sin evaluar,—
+45.23,QA,Menús cortados,Parcial,estudio.gd + signos.gd,dibujo_test.gd,Dibujo en cuatro tamaños. Falta iPhone,capturas/draw390.png
+45.24,QA,Dibujo,Parcial,estudio.gd + signos.gd,dibujo_test.gd,Dibujo en cuatro tamaños. Falta iPhone,capturas/draw390.png
+45.25,QA,Cocina completa,Parcial,casa.gd + hogar.gd,build16_test.gd,Pruebas de estados en Godot sin pantalla. Falta prueba visual individual,qa/evidencia/build16_test.log
+45.26,QA,Editor,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log
 45.27,QA,Dos canchas correctas,Parcial,hogar.gd + barrio.gd + casa.gd,casa_test.gd y render Linux,Secuencias completas y presencia de originales,capturas/hamaca.png + capturas/tobogan.png
-45.28,QA,Regresión completa,Pendiente,—,No ejecutada,Sin evaluar,—
+45.28,QA,Regresión completa,Parcial,qa/regresion.sh,Regresión y pruebas específicas,Ver alcance por ejecución,ESTADO_17.md
 45.29,QA,Resultados reales,Pendiente,—,No ejecutada,Sin evaluar,—
 45.30,QA,No atribuir iPhone sin prueba,Pendiente,—,No ejecutada,Sin evaluar,—
 46.01,Entrega,Proyecto Godot completo actualizado,Pendiente,—,No ejecutada,Sin evaluar,—
@@ -835,15 +835,15 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 46.04,Entrega,Changelog detallado,Pendiente,—,No ejecutada,Sin evaluar,—
 46.05,Entrega,Informe técnico,Pendiente,—,No ejecutada,Sin evaluar,—
 46.06,Entrega,Matriz completa,Pendiente,—,No ejecutada,Sin evaluar,—
-46.07,Entrega,Resultados,Pendiente,—,No ejecutada,Sin evaluar,—
+46.07,Entrega,Resultados,Parcial,qa/regresion.sh,Regresión y pruebas específicas,Ver alcance por ejecución,ESTADO_17.md
 46.08,Entrega,Capturas,Pendiente,—,No ejecutada,Sin evaluar,—
-46.09,Entrega,Rama GitHub,Pendiente,—,No ejecutada,Sin evaluar,—
-46.10,Entrega,Commit GitHub,Pendiente,—,No ejecutada,Sin evaluar,—
-46.11,Entrega,Versión exacta,Pendiente,—,No ejecutada,Sin evaluar,—
-46.12,Entrega,Build exacta,Pendiente,—,No ejecutada,Sin evaluar,—
+46.09,Entrega,Rama GitHub,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md
+46.10,Entrega,Commit GitHub,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md
+46.11,Entrega,Versión exacta,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md
+46.12,Entrega,Build exacta,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md
 46.13,Entrega,Instrucciones ejecución,Pendiente,—,No ejecutada,Sin evaluar,—
-46.14,Entrega,Commits organizados,Pendiente,—,No ejecutada,Sin evaluar,—
-46.15,Entrega,Base recuperable,Pendiente,—,No ejecutada,Sin evaluar,—
+46.14,Entrega,Commits organizados,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md
+46.15,Entrega,Base recuperable,Parcial,version.gd + export_presets.cfg,git log y portada,casa-integral · 0.11.0-dev · Build 17,ESTADO_17.md
 47.01,Cierre,Profundidad jugable,Pendiente,—,No ejecutada,Sin evaluar,—
 47.02,Cierre,Sin selección parcial,Pendiente,—,No ejecutada,Sin evaluar,—
 47.03,Cierre,Verificar lo existente,Pendiente,—,No ejecutada,Sin evaluar,—
