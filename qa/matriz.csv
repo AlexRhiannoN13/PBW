@@ -106,14 +106,14 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 07.09,Editor,Grupo microondas y soporte,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
 07.10,Editor,Separar objetos apoyados,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
 07.11,Editor,Color,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.12,Editor,Pintura,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.13,Editor,Revestimiento,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.14,Editor,Material paredes,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.15,Editor,Ladrillos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.16,Editor,Pisos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.17,Editor,Techos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.18,Editor,Ventanas,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.19,Editor,Puertas,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+07.12,Editor,Pintura,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Verificar texturas y tacto,Sin probar
+07.13,Editor,Revestimiento,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Verificar texturas y tacto,Sin probar
+07.14,Editor,Material paredes,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Verificar texturas y tacto,Sin probar
+07.15,Editor,Ladrillos,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Verificar texturas y tacto,Sin probar
+07.16,Editor,Pisos,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Verificar texturas y tacto,Sin probar
+07.17,Editor,Techos,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Verificar texturas y tacto,Sin probar
+07.18,Editor,Ventanas,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Agregar variantes de forma y verificar,Sin probar
+07.19,Editor,Puertas,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Agregar variantes de forma y verificar,Sin probar
 07.20,Editor,Iluminación,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 07.21,Editor,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 07.22,Editor,Distribución ambientes,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
@@ -319,24 +319,24 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 17.21,Bebidas,Manzana,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
 17.22,Bebidas,Naranja,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
 17.23,Bebidas,Combinaciones,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
-18.01,Vajilla,Preservar lavado,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.02,Vajilla,Abrir canilla,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.03,Vajilla,Cerrar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.04,Vajilla,Flujo,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.05,Vajilla,Esponja,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.06,Vajilla,Espuma,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.07,Vajilla,Enjuagar platos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.08,Vajilla,Vasos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.09,Vajilla,Cubiertos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.10,Vajilla,Utensilios,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.11,Vajilla,Escurridor,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.12,Vajilla,Secado visible,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.13,Vajilla,Recoger,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.14,Vajilla,Guardar en mueble,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.15,Vajilla,Estado limpio,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.16,Vajilla,Sucio,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.17,Vajilla,Húmedo,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-18.18,Vajilla,Guardado,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+18.01,Vajilla,Preservar lavado,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.02,Vajilla,Abrir canilla,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.03,Vajilla,Cerrar,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.04,Vajilla,Flujo,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.05,Vajilla,Esponja,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.06,Vajilla,Espuma,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.07,Vajilla,Enjuagar platos,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.08,Vajilla,Vasos,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Completar manipulación y verificar,Sin probar
+18.09,Vajilla,Cubiertos,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Completar manipulación y verificar,Sin probar
+18.10,Vajilla,Utensilios,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Completar manipulación y verificar,Sin probar
+18.11,Vajilla,Escurridor,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.12,Vajilla,Secado visible,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.13,Vajilla,Recoger,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.14,Vajilla,Guardar en mueble,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Completar manipulación y verificar,Sin probar
+18.15,Vajilla,Estado limpio,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.16,Vajilla,Sucio,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.17,Vajilla,Húmedo,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.18,Vajilla,Guardado,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
 19.01,Alimentación,Pera sin residuo,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log,Completar y verificar,Sin probar
 19.02,Alimentación,Auditar objetos sostenidos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 19.03,Alimentación,Anclaje a manos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
@@ -765,7 +765,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 42.27,Audio sincronizado,Sin desfase,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 43.01,Persistencia,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 43.02,Persistencia,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-43.03,Persistencia,Materiales,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+43.03,Persistencia,Materiales,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Verificar texturas y tacto,Sin probar
 43.04,Persistencia,Inventario,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 43.05,Persistencia,Alimentos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 43.06,Persistencia,Ropa,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar

@@ -274,8 +274,8 @@ func architecture():
 	for j in range(-1,3):
 		var x=j*9.6-4.8
 		var c=["ffc2b4","94cfce","ffdcab","debee0"][j]
-		b(shell,x,1.72,3.2,9.58,3.44,.17,c)
-		b(shell,x,1.72,-7.2,9.6,3.44,.17,c)
+		h.finish_part(b(shell,x,1.72,3.2,9.58,3.44,.17,c),"Fachada")
+		h.finish_part(b(shell,x,1.72,-7.2,9.6,3.44,.17,c),"Fachada")
 		for s in [-1,1]:
 			var win=node(shell,x+s*2.36,1.74,3.34)
 			b(win,0,0,0,2.82,2.26,.15,"fff2d1")
@@ -288,8 +288,8 @@ func architecture():
 		for s in [-1,1]:
 			var slope=node(roof,x,1.51,-2.+s*2.72)
 			slope.rotation.x=s*.44
-			b(slope,0,0,0,9.79,.21,6.24,"535f89")
-			for i in 15:b(slope,0,.134,i*.412-2.88,9.79,.082,.118,"7988af")
+			h.finish_part(b(slope,0,0,0,9.79,.21,6.24,"535f89"),"Techo")
+			for i in 15:h.finish_part(b(slope,0,.134,i*.412-2.88,9.79,.082,.118,"7988af"),"Techo")
 			b(slope,0,-.06,s*3.12,9.84,.32,.13,"ffedcb")
 	b(shell,0,0,3.24,38.62,.25,.38,"fff5df")
 	b(shell,4.8,1.55,3.38,1.59,3.07,.12,"fff4ce")
@@ -314,7 +314,7 @@ func architecture():
 		light.omni_range=5.2
 		patio_lights.append(light)
 	for s in [-1,1]:
-		b(shell,s*19.2,1.78,-2.,.18,3.58,10.52,"f7cdad")
+		h.finish_part(b(shell,s*19.2,1.78,-2.,.18,3.58,10.52,"f7cdad"),"Fachada")
 		for i in 12:b(roof,s*19.2,.24*i,-2.,.2,.25,10.45-i*.88,"fff1d3")
 	# Front stair, approached from the kitchen side of the garden.
 	stairs=node(self,0,0,0)
@@ -352,10 +352,10 @@ func station(k,x,z,width,depth,approach):
 
 func upstairs():
 	loft=node(self,0,Y,0)
-	for i in range(-10,16):b(loft,4.8,-.094,i*.4-3,38.4,.18,.395,["e8ac80","f7c79a","f5bd8c"][i%3])
+	for i in range(-10,16):h.finish_part(b(loft,4.8,-.094,i*.4-3,38.4,.18,.395,["e8ac80","f7c79a","f5bd8c"][i%3]),"Piso")
 	for j in range(-1,3):
 		var x=j*9.6
-		b(loft,x,1.69,-7.21,9.6,3.42,.18,["ffcfca","a9dbce"][int(j>0)])
+		h.finish_part(b(loft,x,1.69,-7.21,9.6,3.42,.18,["ffcfca","a9dbce"][int(j>0)]),"Pared")
 		for i in 16:b(loft,x-4.55+i*.6,1.74,-7.1,.19,3.22,.04,"ffe3c2" if j<=0 else "bde9db")
 		for y in [.14,3.3]:b(loft,x,y,-7.05,9.6,.2,.21,"fff4dc")
 		for i in 9:star(loft,Vector3(x+i-4,2.97-.22*cos(i),-6.98),.067)

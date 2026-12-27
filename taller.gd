@@ -5,6 +5,11 @@ var items={}
 var blocks=[]
 var mat_cache={}
 var wall
+var finishes={}
+func finish_part(part,key):
+	if not finishes.has(key):finishes[key]=[]
+	finishes[key].append([part,part.material_override])
+	return part
 var rug
 var bulb
 var drops=[]
@@ -103,14 +108,14 @@ func build():
 	for j in range(-10,16):
 		for i in 4:
 			var x=-4.8+i*2.4
-			box(self,x+1.2,-.034,j*.4-3,2.394,.066,.395,["f2c79e","edbe97","f6d0aa","f2c69e"][(j*7+i*i+j*i)%4])
+			finish_part(box(self,x+1.2,-.034,j*.4-3,2.394,.066,.395,["f2c79e","edbe97","f6d0aa","f2c69e"][(j*7+i*i+j*i)%4]),"Piso")
 	wall=Node3D.new()
 	add_child(wall)
 	wall.position.z=-4.
-	box(wall,0,1.95,-3.28,9.78,3.94,.15,"f4c2bf")
+	finish_part(box(wall,0,1.95,-3.28,9.78,3.94,.15,"f4c2bf"),"Pared")
 	for i in 32:
 		box(wall,i*.3-4.65,2.42,-3.198,.13,2.84,.012,"ffdad1")
-	box(wall,0,.5,-3.14,9.73,1,.14,"b6dcd1")
+	finish_part(box(wall,0,.5,-3.14,9.73,1,.14,"b6dcd1"),"Pared")
 	for i in 25:
 		box(wall,i*.4-4.8,.51,-3.055,.024,.99,.026,"93bfbc")
 	for y in [.09,1.02,3.93]:

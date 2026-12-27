@@ -51,6 +51,23 @@ func run():
 		var goal=g.house.goals[k]
 		assert(g.house.graph.get_id_path(Vector2i(48,12),Vector2i(roundi(goal.x*5),roundi(goal.z*5))).size()>0)
 	print("Accesibilidad superior OK")
+	for key in g.home.finishes:
+		var mesh=g.home.finishes[key][0][0]
+		var original=mesh.material_override
+		f.design(key)
+		f.preview_style(2,5)
+		assert(mesh.material_override.albedo_texture)
+		f.end_style()
+		assert(mesh.material_override==original)
+		f.design(key)
+		f.preview_style(1,3)
+		f.save_style(false)
+		f.history(true)
+		assert(mesh.material_override==original)
+		f.history(false)
+		assert(mesh.material_override==f.sample(1,3))
+		print(key," ",g.home.finishes[key].size()," OK")
+	assert(g.store.read_save().cocina16.acabados.size()==6)
 	for player in [g.sound.music,g.sound.fx,g.sound.weather]:player.stop()
 	await create_timer(.5).timeout
 	g.free()

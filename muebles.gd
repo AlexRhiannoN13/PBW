@@ -54,6 +54,7 @@ func install(game):
 
 func apply_layout(saved):
 	if not saved is Dictionary:return
+	restore_surfaces(saved)
 	var style=saved.get("base_micro")
 	if style is Dictionary and typeof(style.get("c")) in [TYPE_FLOAT,TYPE_INT] and typeof(style.get("finish")) in [TYPE_FLOAT,TYPE_INT]:
 		layout.base_micro={"c":clampi(int(style.c),0,4),"mint":style.get("mint",false)==true,"finish":clampi(int(style.get("finish",0)),0,2)}
@@ -403,6 +404,7 @@ func catalog():
 		label.add_theme_color_override("font_color",Color("583457"))
 	row=g.line(g.sheet,y+560)
 	g.button(row,"Alfombra",rug)
+	g.button(row,"Casa",design,"f9c5cf")
 	if not g.house.upper:g.button(row,"Mover cocina",fixtures,"99e0cc")
 	for k in ["Deshacer","Rehacer","Listo"]:g.button(row,k,finish_menu.bind(k))
 func finish_menu(k):
@@ -589,3 +591,96 @@ func shift_top(old,next):
 		d.x=next.x+offset.x
 		d.z=next.z+offset.y
 		d.r+=next.r-old.r
+
+const PATTERNS=["Pintura","Madera","Ladrillo","Azulejo"]
+const TINTS=["f7bbbc","98d8c5","ffd89d","a1c9ea","be99d7","d37b67","fff1dd"]
+var textures={}
+var samples={}
+var surface="Pared"
+var pattern=0
+var swatch=0
+func sample(kind,tint):
+	var key=kind*10+tint
+	if samples.has(key):return samples[key]
+	var mat=StandardMaterial3D.new()
+	mat.albedo_color=Color(TINTS[tint])
+	mat.roughness=[.77,.58,.89,.22][kind]
+	if kind!=0:
+		if not textures.has(kind):
+			var img=Image.create(128,128,false,Image.FORMAT_RGB8)
+			for y in 128:
+				for x in 128:
+					var shade=1.
+					match kind:
+						1:
+							var grain=sin(.69*y+.57*sin(x*TAU/128.)+sin(.19*y))
+							shade=.91+.064*grain if y%32>1 else .69
+						2:
+							var column=(x+32*(floori(y/32.)%2))%64
+							if column>=3 and y%32>=3:shade=.78+.1*sin(y*.31+column*.04)
+						3:shade=.68 if x%64<2 or y%64<2 else .96
+					img.set_pixel(x,y,Color(shade,shade,shade))
+			img.generate_mipmaps()
+			textures[kind]=ImageTexture.create_from_image(img)
+		mat.albedo_texture=textures[kind]
+		mat.uv1_triplanar=true
+		mat.uv1_world_triplanar=true
+		mat.uv1_scale=Vector3.ONE*.57
+	samples[key]=mat
+	return mat
+
+func paint_surface(key,choice):
+	var mat=null
+	if choice is Array and choice.size()==2 and choice.all(func(n):return n is int or n is float):
+		mat=sample(clampi(int(choice[0]),0,3),clampi(int(choice[1]),0,6))
+	for pair in h.finishes[key]:pair[0].material_override=mat if mat else pair[1]
+
+func restore_surfaces(saved):
+	var styles=saved.get("acabados",{})
+	if not styles is Dictionary:return
+	layout.acabados=styles.duplicate(true)
+	for key in h.finishes:paint_surface(key,styles.get(key))
+
+func preview_style(kind,color):
+	pattern=kind
+	swatch=color
+	paint_surface(surface,[pattern,swatch])
+	design(surface,false)
+
+func save_style(original):
+	snapshot()
+	if not layout.has("acabados"):layout.acabados={}
+	if original:layout.acabados.erase(surface)
+	else:layout.acabados[surface]=[pattern,swatch]
+	end_style()
+
+func end_style():
+	paint_surface(surface,layout.get("acabados",{}).get(surface))
+	g.close_panel()
+	g.save()
+
+func design(key="Pared",reset=true):
+	if reset:
+		paint_surface(surface,layout.get("acabados",{}).get(surface))
+		surface=key
+		var initial=layout.get("acabados",{}).get(key,[0,0])
+		if initial is Array and initial.size()==2:
+			pattern=clampi(int(initial[0]),0,3)
+			swatch=clampi(int(initial[1]),0,6)
+		paint_surface(surface,[pattern,swatch])
+	g.close_panel()
+	g.modal("34263c15")
+	var row=g.line(g.sheet,16)
+	for target in ["Pared","Piso","Techo","Fachada","Puerta","Ventana"]:
+		g.vida.btn(row,target,design.bind(target),"ffdf89" if surface==target else "fff2de")
+	row=g.line(g.sheet,g.hud.size.y-259)
+	for i in PATTERNS.size():
+		g.vida.btn(row,PATTERNS[i],preview_style.bind(i,swatch),"ace9ca" if i==pattern else "fff2de")
+	row=g.line(g.sheet,g.hud.size.y-175)
+	for i in TINTS.size():
+		var b=g.vida.btn(row,"✓" if swatch==i else " ",preview_style.bind(pattern,i),TINTS[i])
+		b.custom_minimum_size=Vector2(86,72)
+	row=g.line(g.sheet,g.hud.size.y-89)
+	g.vida.btn(row,"Cancelar",end_style)
+	g.vida.btn(row,"Original",save_style.bind(true))
+	g.vida.btn(row,"Guardar",save_style.bind(false),"9ae5be")

@@ -94,8 +94,8 @@ func build(game):
 			if s<0:
 				z-=2.
 				d+=4.
-			box(wall,0,1.88,z,.14,3.76,d,"ffe2c7")
-			box(wall,0,.44,z,.18,.88,d,"d6b0c8")
+			h.finish_part(box(wall,0,1.88,z,.14,3.76,d,"ffe2c7"),"Pared")
+			h.finish_part(box(wall,0,.44,z,.18,.88,d,"d6b0c8"),"Pared")
 			box(wall,0,.93,z,.22,.11,d,"fff7d9")
 			solid(x,z,.14,d)
 		if not outer:
@@ -140,8 +140,8 @@ func door(parent,x,z,side):
 		box(frame,s*1.02,1.56,0,.13,3.12,.23,"fff6dc")
 	box(frame,0,3.05,0,2.18,.14,.24,"fff6dc")
 	var hinge=group(frame,-.96,0,0)
-	box(hinge,.96,1.49,0,1.92,2.96,.09,"70bdae")
-	box(hinge,.96,.76,0,1.63,1.16,.12,"a5e0cb")
+	h.finish_part(box(hinge,.96,1.49,0,1.92,2.96,.09,"70bdae"),"Puerta")
+	h.finish_part(box(hinge,.96,.76,0,1.63,1.16,.12,"a5e0cb"),"Puerta")
 	for s in [-1,1]:
 		egg(hinge,.96,2.09,.055*s,1.18,1.18,.048,"ffe9b8")
 		egg(hinge,1.71,1.36,s*.119,.17,.17,.17,"efad42")
@@ -151,11 +151,11 @@ func interior(x,r):
 	rear.append(n)
 	var c={"Living":"f4bfac","Cocina":"a5d8c1","Baño":"98cfe4","Lavadero":"9ddbd4"}[r]
 	for i in range(-10,16):
-		box(self,x,-.038,-3+i*.4,9.59,.074,.394,["f2cca7","f8d7b6","ebc19a"][i%3] if r=="Living" else ["fff2dd","fae8d2"][i%2])
-	box(n,0,.7,-3.25,9.6,1.4,.15,c)
-	box(n,0,3.64,-3.25,9.6,.64,.15,c)
+		h.finish_part(box(self,x,-.038,-3+i*.4,9.59,.074,.394,["f2cca7","f8d7b6","ebc19a"][i%3] if r=="Living" else ["fff2dd","fae8d2"][i%2]),"Piso")
+	h.finish_part(box(n,0,.7,-3.25,9.6,1.4,.15,c),"Pared")
+	h.finish_part(box(n,0,3.64,-3.25,9.6,.64,.15,c),"Pared")
 	for s in [-1,1]:
-		box(n,s*3.13,2.36,-3.25,3.34,1.92,.15,c)
+		h.finish_part(box(n,s*3.13,2.36,-3.25,3.34,1.92,.15,c),"Pared")
 		for i in 10:box(n,s*(1.58+.33*i),2.35,-3.16,.09,2.44,.025,"fff1d7")
 		var pane=group(n,s*1.45,2.34,-3.17)
 		windows.append([pane,s])
@@ -163,9 +163,9 @@ func interior(x,r):
 		glass.material_override=h.paint("a0dae94c",.12)
 		glass.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 		glass.material_override.metallic=.24
-		box(pane,-s*.72,0,0,.07,1.89,.08,"fff6db")
-		for j in [-1,1]:box(pane,-s*.72,j*.9,0,1.47,.09,.12,"fff5db")
-		box(pane,-s*1.42,0,0,.08,1.89,.12,"fff6db")
+		h.finish_part(box(pane,-s*.72,0,0,.07,1.89,.08,"fff6db"),"Ventana")
+		for j in [-1,1]:h.finish_part(box(pane,-s*.72,j*.9,0,1.47,.09,.12,"fff5db"),"Ventana")
+		h.finish_part(box(pane,-s*1.42,0,0,.08,1.89,.12,"fff6db"),"Ventana")
 		for j in 4:egg(n,s*(1.44+j*.14),2.37,-3,.24,2.1,.24,["e39db6","f6c6c4"][j%2])
 	for y in [.09,1.35,3.34,3.93]:box(n,0,y,-3.14,9.59,.12,.21,"fff6de")
 	box(n,0,1.34,-3.03,3.2,.13,.42,"ffefd7")
@@ -184,8 +184,8 @@ func facade(x,r):
 		solid(x+s*2.94,3.2,3.72,.14)
 		var cx=s*2.96
 		for side in [-1,1]:
-			box(n,cx+side*1.47,1.94,0,.74,3.88,.14,"ffe4bc")
-			box(n,cx,1.96+side*1.42,0,2.22,1.04,.14,"ffe4bc")
+			h.finish_part(box(n,cx+side*1.47,1.94,0,.74,3.88,.14,"ffe4bc"),"Fachada")
+			h.finish_part(box(n,cx,1.96+side*1.42,0,2.22,1.04,.14,"ffe4bc"),"Fachada")
 			box(n,cx+side*1.12,1.96,.08,.12,1.93,.22,"fff8df")
 			box(n,cx,1.96+side*.92,.08,2.35,.12,.22,"fff8df")
 			var pane=group(n,cx+side*1.07,1.96,.12)
@@ -194,19 +194,19 @@ func facade(x,r):
 			var mat=h.paint("8ed9ed66",.13)
 			mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 			glass.material_override=mat
-			box(pane,-side*.53,0,.04,1.06,.08,.08,"fff6df")
-			box(pane,-side*1.02,0,.04,.08,1.76,.08,"fff6df")
+			h.finish_part(box(pane,-side*.53,0,.04,1.06,.08,.08,"fff6df"),"Ventana")
+			h.finish_part(box(pane,-side*1.02,0,.04,.08,1.76,.08,"fff6df"),"Ventana")
 			egg(pane,-side*.94,-.15,.13,.09,.18,.1,"db9344")
 		box(n,s*2.96,1.02,.3,2.47,.28,.42,"ce8267")
 		for i in 7:egg(n,s*2.96+i*.32-.96,1.27+.08*cos(i),.36,.37,.36,.32,["fb7b87","ffc55a","76b888"][i%3])
-	box(n,0,3.55,0,2.2,.9,.18,"ffd9ad")
+	h.finish_part(box(n,0,3.55,0,2.2,.9,.18,"ffd9ad"),"Fachada")
 	door(n,0,0,false)
 
 	for s in [-1,1]:
-		var roof=box(n,0,4.85,-5.2+s*2.7,9.65,.26,6.04,"ce6872")
+		var roof=h.finish_part(box(n,0,4.85,-5.2+s*2.7,9.65,.26,6.04,"ce6872"),"Techo")
 		roof.rotation.x=s*.4
 		for j in 18:
-			box(n,0,5.99-j*.125,-5.2+s*j*.3,9.62,.14,.22,"d87378")
+			h.finish_part(box(n,0,5.99-j*.125,-5.2+s*j*.3,9.62,.14,.22,"d87378"),"Techo")
 func bath():
 	var n=item("Bañera",-11.5,-1.4,3.1,1.6)
 	egg(n,0,.49,0,3.4,1.19,1.87,"fffaf3")
