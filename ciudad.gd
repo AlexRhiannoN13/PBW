@@ -11,6 +11,7 @@ const SECTORES={
  "Electro":["Licuadora","Tostadora","Cafetera","Radio"]}
 const Figura=preload("res://figura.gd")
 const Viviendas=preload("res://viviendas.gd")
+const Gondolas=preload("res://gondolas.gd")
 const Importada=preload("res://importada.gd")
 const CALLE=10.6
 const TONOS=["ff8786","78cfc4","ffc862","bba1e6","8bc987","8ebfee","ffaabb","f09c66"]
@@ -63,7 +64,7 @@ func house(title,x,z,a,d,col,west,modelo=null):
 	var front_width=d if west else a
 	var base=node(self,x,0,z)
 	for j in int(d):
-		b(base,0,-.012,j-d/2.+.5,a,.06,.994,["ffe3c3","ffecd5"][j%2])
+		b(base,0,-.012,j-d/2.+.5,a,.06,.994,(["dfe3ee","eceef6"] if shop and modelo=="Súper" else ["ffe3c3","ffecd5"])[j%2])
 	var roof=node(base,0,0,0)
 	roof.set_meta("oclusion","unidad")
 	if modelo!=null:
@@ -75,7 +76,7 @@ func house(title,x,z,a,d,col,west,modelo=null):
 		b(roof,0,4.24,0,a+.1,.3,d+.1,Color(ficha.teja).to_html(false) if shop else col)
 		b(roof,0,4,0,a+.06,.16,d+.06,"fff2d5")
 	buildings.append([base,roof,a,d])
-	locales.append({"nombre":title,"tipo":modelo if shop else "casa","base":base,"ancho":a,"hondo":d})
+	locales.append({"nombre":title,"tipo":modelo if shop else "casa","base":base,"techo":roof,"ancho":a,"hondo":d})
 	for j in 4:
 		var side=j%2==1
 		var gate=j==(1 if west else 0)
@@ -162,7 +163,7 @@ func importada(title,x,z,modelo):
 	var door=node(gate,-hole[1]*.5+.08,0,-.02)
 	Importada.pieza(modelo,"hoja",door)
 	fronts.append([door,1,gate,1.75])
-	locales.append({"nombre":title,"tipo":"casa","base":base,"ancho":a,"hondo":d,"frente":gate,"vano":hole[1]*.5})
+	locales.append({"nombre":title,"tipo":"casa","base":base,"techo":roof,"ancho":a,"hondo":d,"frente":gate,"vano":hole[1]*.5})
 	# Lo que no se atraviesa, en medidas de la casa: centro y tamaño.
 	var left=hole[0]-hole[1]*.5+a*.5
 	var right=a*.5-hole[0]-hole[1]*.5
@@ -257,25 +258,12 @@ func market():
 		var n=prop(key,x,z,2.55,1.26)
 		sections[key]=Vector3(x,.055,z-1.45)
 		racks.append(n)
-		var color=TONOS[i%8]
-		b(n,0,.37,0,2.49,.7,1.21,color)
-		var upright=i not in [0,3]
-		var rows=2 if upright else 1
-		b(n,0,1.35,.6,2.46,1.75,.11,"a6dfe6" if i==1 else "d39c73")
-		for j in rows:
-			b(n,0,.75+j*.69,0,2.52,.1,1.24,"fff3d6")
-			for t in 4:
-				fruit(n,SECTORES[key][t],t*.59-.9,.81+j*.69,-.25,1.1)
-				if not upright:fruit(n,SECTORES[key][t],t*.59-.9,.84,.23,1.13)
-		if i in [0,3]:
-			for t in 5:b(n,t*.6-1.2,.89,0,.06,.32,1.25,"b97a4c")
-		if i==1:
-			for s in [-1,0,1]:b(n,s*1.2,1.42,-.58,.07,1.48,.1,"f0ffff")
-			b(n,0,2.1,0,2.52,.1,1.24,"cff9fa")
-		if key=="Ropa nueva":
-			b(n,0,2,-.25,2.4,.06,.07,"645078")
-		signboard(n,key,0,2.45,.54,2.65,"fff1d8",PI)
-		b(n,0,2.13,.57,.17,.34,.08,color)
+		n.set_meta("oclusion","unidad")
+		var turned=node(n,0,0,0)
+		turned.rotation.y=PI
+		Gondolas.pieza(turned,key)
+		var high=2.42 if key in ["Verdulería","Lácteos"] else 2.3
+		w.sign_at(turned,key,0,high,.21,.0062)
 	var q=prop("Caja",1,39.6,3.8,1.2)
 	b(q,0,.48,0,3.82,1,1.2,"58bdb1")
 	b(q,0,1.03,0,3.87,.12,1.26,"494158")

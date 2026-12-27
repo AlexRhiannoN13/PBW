@@ -8,6 +8,11 @@ var vert=PackedVector3Array()
 var norm=PackedVector3Array()
 var col=PackedColorArray()
 var idx=PackedInt32Array()
+# Nombre de archivo sin acentos ni espacios.
+static func clave(k):
+	k=k.to_lower().replace(" ","_")
+	for r in [["á","a"],["é","e"],["í","i"],["ó","o"],["ú","u"],["ñ","n"]]:k=k.replace(r[0],r[1])
+	return k
 static func forma(k):
 	if formas.has(k):return formas[k]
 	var m

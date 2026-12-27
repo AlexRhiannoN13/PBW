@@ -41,10 +41,11 @@ func super_mercado():
 		g.city.b(g.city,p.x,.04,p.z-1.22,4.4,.02,.12,"fffaf0")
 		i+=1
 	var islas=[Vector3(-13,0,50.2),Vector3(-7,0,50.2),Vector3(-1,0,50.2),Vector3(-14,0,60.),Vector3(-2,0,60.)]
-	serie(islas,[["box",Vector3(0,.12,0),Vector3(1.5,.2,1.1),"c98354"],
-		["box",Vector3(-.4,.46,0),Vector3(.62,.48,.86),"ff9d6b"],["box",Vector3(.36,.46,0),Vector3(.7,.48,.86),"8fd3b6"],
-		["box",Vector3(-.05,.9,0),Vector3(.8,.4,.7),"ffd257"],["pod",Vector3(-.05,1.2,0),Vector3(.44,.36,.44),"ff6f86"],
-		["box",Vector3(0,1.6,.3),Vector3(.05,1.2,.05),"8a4f36"],["pod",Vector3(0,2.25,.3),Vector3(.72,.72,.1),"ff5f86"],["pod",Vector3(0,2.25,.24),Vector3(.46,.46,.08),"fff6de"]])
+	for j in islas.size():
+		var n=g.city.node(g.city,islas[j].x,0,islas[j].z)
+		n.set_meta("oclusion","unidad")
+		n.rotation.y=PI
+		preload("res://gondolas.gd").isla(n,j)
 	for p in islas:g.world.solid(p.x,p.z,1.5,1.1)
 func serie(places,parts):
 	for part in parts:

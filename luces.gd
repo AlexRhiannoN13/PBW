@@ -8,6 +8,7 @@ var reales=[]
 var apagado={}
 var focos={}
 var noche=-1.
+var adentro=false
 var prendida
 var apagada
 var charcos
@@ -53,7 +54,8 @@ func local(l):
 			for z in [-2.7,2.7]:
 				for x in [-3.2,0.]:lamps.append(Vector3(x,0,z))
 	for p in lamps:
-		var n=c.node(l.base,p.x,0,p.z)
+		# Cuelga del techo: cuando el techo se abre para ver a Mora, la lámpara también.
+		var n=c.node(l.techo,p.x,0,p.z)
 		var bulb
 		if l.tipo=="Súper":
 			for s in [-1,1]:c.b(n,s*1.1,3.62,0,.035,.62,.035,"8a8496")
@@ -128,7 +130,7 @@ func fuerza(p):
 	if p.lugar=="":return p.fuerza*noche
 	if apagado.has(p.lugar):return 0.
 	# De día la lámpara acompaña; de madrugada en las casas queda el velador.
-	var e=lerpf(.3,1.,noche)
+	var e=lerpf(.1 if adentro else .32,1.,noche)
 	if focos[p.lugar].size()<4 and (g.hour>22.5 or g.hour<6.):e=.45
 	return p.fuerza*e
 func tick(dt):
@@ -139,6 +141,7 @@ func tick(dt):
 		charco_mat.albedo_color=Color(1.,.78,.42,.34*noche)
 		charcos.visible=noche>.01
 	var p=g.mora.position
+	adentro=g.city.indoors(p)
 	var cupo=CUPO[g.quality]
 	var list=[]
 	if not g.house.upper and p.z>-14.:

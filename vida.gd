@@ -315,7 +315,7 @@ func editor():
 	g.free_cam=false
 	g.center=g.mora.position+Vector3.UP*1.15
 	g.mora.rotation.y=g.yaw
-	g.pitch=.06
+	g.pitch=.1
 	g.radius=2.85
 	g.modal("35214418")
 	for j in 3:

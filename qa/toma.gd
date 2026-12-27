@@ -872,3 +872,15 @@ func cielo_lluvia():
 func cielo_arco():
 	g.world.firmamento.arco=30.
 	cielo(16.,-2.4+PI,.3)
+func super_a():
+	mercado()
+	g.mora.position=Vector3(-11,.055,43.6)
+	g.yaw=PI
+	g.pitch=.3
+	g.radius=9.
+	steps(40)
+func super_b():
+	super_a()
+	g.mora.position=Vector3(-11,.055,53.6)
+	g.hour=21.
+	steps(60)

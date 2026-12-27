@@ -21,6 +21,7 @@ func _init():
 		for part in preload("res://importada.gd").PARTES:preload("res://importada.gd").pieza(k,part,bin)
 	V.extras(bin)
 	preload("res://parque.gd").extras(bin)
+	preload("res://gondolas.gd").extras(bin)
 	DirAccess.make_dir_recursive_absolute("res://mallas")
 	var total=0
 	for key in V.listas:

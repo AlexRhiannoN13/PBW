@@ -465,11 +465,15 @@ func camera(dt):
 		center=center.lerp(aim,minf(1,dt*5))
 	center.x=clampf(center.x,Bounds.WEST,Bounds.EAST)
 	center.z=clampf(center.z,Bounds.NORTH,Bounds.SOUTH)
-	var view_pitch=pitch
+	# Al caminar, la vista baja sola del cielo a la calle.
+	if pitch<.22 and follow and mora.velocity.length()>.3:pitch=move_toward(pitch,.22,dt*.8)
+	var view_pitch=maxf(pitch,.1)
 	if vida.scanning and not free_cam:
 		view_pitch=maxf(pitch,.41+.52*smoothstep(-.1,.78,cos(yaw)))
 	cam.position=center+Vector3(sin(yaw)*cos(view_pitch),sin(view_pitch),cos(yaw)*cos(view_pitch))*radius
 	cam.look_at(center)
+	# Más abajo que el horizonte, la cámara levanta la mirada en vez de hundirse en el piso.
+	if pitch<.1 and vida.travel==0:cam.rotation.x+=.1-pitch
 	var eyes=not studio.active() and vida.first and not opening.visible and not free_cam and not look.opened
 	mora.visible=not eyes
 	mora.head.visible=not eyes
@@ -801,7 +805,7 @@ func drag(id,p):
 			if vida.first:
 				vida.tilt=clampf(vida.tilt-(p.y-prev.y)*.005*sensitivity,-1.22,1.05)
 				return
-			pitch=clampf(pitch-(p.y-prev.y)*.005*sensitivity,.22,1.35)
+			pitch=clampf(pitch-(p.y-prev.y)*.005*sensitivity,-.6 if world.outside_house() and not city.indoors(mora.position) else .22,1.35)
 
 func say(msg):
 	if not is_instance_valid(info):return
@@ -943,7 +947,7 @@ func autofocus():
 	follow=true
 	center=mora.position+Vector3.UP*.8
 	yaw=-.09
-	pitch=.51
+	pitch=.51 if city.indoors(mora.position) or house.upper else .33
 	radius=10.4
 func set_program(number, upstairs=house.upper):
 	if upstairs:
