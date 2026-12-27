@@ -43,7 +43,7 @@ func run():
 	f.begin(1)
 	f.move(Vector3(12,0,-9.7))
 	assert(not f.valid)
-	f.move(Vector3(22,0,-1))
+	f.move(Vector3(24,0,-1))
 	assert(f.valid)
 	f.command("Listo")
 	assert(f.data.size()==2)

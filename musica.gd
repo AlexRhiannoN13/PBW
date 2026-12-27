@@ -120,6 +120,17 @@ func use(k):
 	open_card(k)
 	return true
 
+# Desde la compu: suena igual, pero Mora se queda donde está.
+func virtual(k):
+	instrument=k
+	song=""
+	index=0
+	g.sound.instrument(INSTRUMENTOS[k])
+	glow.resize(8)
+	glow.fill(0.)
+	g.sound.music.volume_db-=18.
+	open_card(k)
+
 func pads():return {"bateria":6,"cuerda":6}.get(INSTRUMENTOS[instrument],8)
 func songs():
 	if INSTRUMENTOS[instrument]=="bateria":return RITMOS.keys()

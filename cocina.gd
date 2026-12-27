@@ -553,6 +553,16 @@ func scene():
 					plank(Rect2(arm*w-Vector2(17,8),Vector2(34,16)),"ffd257",6)
 				blob(Vector2.ZERO,11.,"ffffff")
 				return
+			if info.get("en","")=="torno":
+				blob(Vector2(0,52),64.,"c7cfdf",.36)
+				for i in 6:disc(Vector2(0,52)+Vector2.from_angle(turn+i*TAU/6.)*Vector2(52,18),3.,"8fa6c4")
+				var s=lerpf(.45,.86,progress)
+				var wide=lerpf(1.5,1.,progress)
+				draw_set_transform(center+Vector2(1.5*sin(clock*22.),52.-70.*s)*unit,0.,Vector2(unit*wide,unit))
+				tareas.pottery(Vector2.ZERO,s,"e0a479")
+				base()
+				for i in [-1,1]:blob(Vector2(i*(56.*s*wide),20.-10.*sin(turn+i)),11.,tareas.skin(),.8)
+				return
 			if info.get("en","")=="olla":
 				blob(Vector2(0,6),70.,"7f9bd8",.9)
 				disc(Vector2(0,2),61.,"f7dfa0",.86)
@@ -674,6 +684,7 @@ func scene():
 			var on=progress
 			match info.con:
 				"canilla":tareas.prop("canilla",Vector2(-14,-40),1.3)
+				"robot":tareas.robot(5,Vector2(0,-40+2.*sin(clock*30.)*on),.8)
 				"lavarropas":tareas.prop("lavarropas",Vector2(1.5*sin(clock*40.)*on,-44),.82)
 				"horno":
 					prop("horno",Vector2(0,-46),1.2)

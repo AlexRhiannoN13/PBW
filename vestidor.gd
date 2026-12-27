@@ -124,6 +124,22 @@ func build_outfit(a,d):
 	if d.get("hat",false)==true:
 		h.pod(a.head,0,.37,0,1.13,.095,.99,trim).set_meta("wear",true)
 		h.pod(a.head,0,.46,0,.8,.44,.77,color).set_meta("wear",true)
+	if d.get("corona",false)==true:
+		var ring=MeshInstance3D.new()
+		ring.mesh=TorusMesh.new()
+		ring.mesh.outer_radius=.27
+		ring.mesh.inner_radius=.21
+		ring.position=Vector3(0,.34,0)
+		ring.material_override=h.paint("ffcf3f",.3)
+		a.head.add_child(ring)
+		ring.set_meta("wear",true)
+		for i in 6:
+			h.pod(a.head,.24*cos(i*TAU/6.),.43,.24*sin(i*TAU/6.),.09,.2,.09,"ffcf3f").set_meta("wear",true)
+			h.pod(a.head,.24*cos(i*TAU/6.),.54,.24*sin(i*TAU/6.),.07,.07,.07,["ff6f96","8fe0ff"][i%2]).set_meta("wear",true)
+	if d.get("alas",false)==true:
+		for s in [-1,1]:
+			h.pod(root,s*.42,.36,-.24,.56,.62,.06,"dff6ff").rotation.z=-s*.5
+			h.pod(root,s*.36,.02,-.24,.4,.44,.06,"ffd9ec").rotation.z=s*.45
 	if d.glasses:
 		for s in [-1,1]:
 			var ring=MeshInstance3D.new()
@@ -146,13 +162,16 @@ func preview():
 	build_outfit(g.mora,draft)
 	if mirror:build_outfit(mirror,draft)
 
-func enter():
+# Se puede abrir desde cualquier perchero: la cámara se acomoda a ese lugar.
+var place=Vector3(-3.65,.055,-5.4)
+func enter(at=Vector3(-3.65,.055,-5.4)):
 	if opened:return
 	g.wake()
 	g.mora.path.clear()
 	saved=[g.center,g.yaw,g.pitch,g.radius,g.follow]
 	g.follow=false
-	g.mora.position=Vector3(-3.65,.055,-5.4)
+	place=at
+	g.mora.position=at
 	g.mora.rotation.y=.56
 	opened=true
 	mix=0.
@@ -262,7 +281,7 @@ func tick(dt):
 		mirror.tick(dt,g.time,false)
 	mix=move_toward(mix,1 if opened else 0,dt*1.85)
 	var v=smoothstep(0,1,mix)
-	g.center=saved[0].lerp(Vector3(-4.09,.70,-5.97),v)
+	g.center=saved[0].lerp(place+Vector3(-.44,.645,-.57),v)
 	g.yaw=lerp_angle(saved[1],.59,v)
 	g.pitch=lerpf(saved[2],.21,v)
 	g.radius=lerpf(saved[3],4.94,v)

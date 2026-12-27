@@ -106,26 +106,14 @@ func rename(id):
 	edit.grab_focus()
 	edit.select_all()
 func desktop():
-	v.panel("Mi compu")
-	var r=v.row(0)
-	v.btn(r,"Pintar",app.bind("Pintar"),"ffb6ce")
-	v.btn(r,"Galería",app.bind("Galería"),"ade3fb")
-	v.btn(v.row(1),"Recetas y compras",v.afternoon.book,"ffe7ab")
-	v.btn(v.row(2),"Jugar",console,"aff1d5")
-	v.btn(v.row(4),"Apagar",v.close)
+	g.compu.desktop()
 func app(k):
 	v.close()
 	g.draw_panel()
 	if k=="Galería":g.studio.command("Galería")
 func console():
-	v.panel("Tarde de juegos")
-	var r=v.row(0)
-	v.btn(r,"Parejas",memory,"aff0dc")
-	v.btn(r,"Autitos",race,"ffcf8e")
-	# Los mismos fichines del playroom, también en la compu y la consola.
-	r=v.row(1)
-	for k in ["Estrellas","Topos","Ladrillos","Pinball"]:v.btn(r,k,g.salon.open.bind(k),"d9ccff")
-	v.btn(v.row(4),"Salir",v.close)
+	# La consola abre la misma carpeta de juegos que la compu.
+	g.compu.desktop(true)
 func memory():
 	v.close()
 	g.rooms.play_memory()

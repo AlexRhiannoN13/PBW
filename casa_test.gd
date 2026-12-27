@@ -104,7 +104,7 @@ func run():
 	g.furniture.begin(17)
 	g.furniture.move(Vector3(12.05,0,-9.4))
 	assert(not g.furniture.valid)
-	g.furniture.move(Vector3(12.2,0,-5.6))
+	g.furniture.move(Vector3(14.2,0,-1.6))
 	assert(g.furniture.valid)
 	g.furniture.command("Acabado")
 	g.furniture.command("Girar")

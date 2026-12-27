@@ -64,7 +64,7 @@ func jugar_solo():
 	otra("Jugar",[["Pelota",accion.bind("Pelota")],["Osito",accion.bind("Osito")],["Playroom",ir.bind("Playroom")],["Cine",ir.bind("Cine")],["Música",ir.bind("Música")],["Canchita",ir.bind("Canchita")],["Plaza",ir.bind("Plaza")]])
 
 func actividades():
-	otra("Actividades",[["Cocinar",recetario],["Invernadero",ir.bind("Invernadero")],["Pintar",accion.bind("Pintar")],["TV",accion.bind("TV")],["Lavadero",ir.bind("Lavadero")],["Pileta",ir.bind("Pileta")],["Gimnasio",ir.bind("Gimnasio")],["Súper",ir.bind("Súper")]])
+	otra("Actividades",[["Cocinar",recetario],["Invernadero",ir.bind("Invernadero")],["Taller",ir.bind("Taller")],["Terraza",ir.bind("Terraza")],["Pintar",accion.bind("Pintar")],["TV",accion.bind("TV")],["Lavadero",ir.bind("Lavadero")],["Pileta",ir.bind("Pileta")],["Gimnasio",ir.bind("Gimnasio")],["Súper",ir.bind("Súper")]])
 
 func recetario():
 	cerrar()

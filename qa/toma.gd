@@ -195,7 +195,7 @@ func con(k,n=30):
 	if k in g.house.goals:
 		g.house.upper=true
 		g.mora.position=g.house.goals[k]
-	else:
+	elif k in g.city.sections:
 		g.house.upper=false
 		g.mora.position=g.city.sections[k]
 	g.interact(k)
@@ -323,3 +323,102 @@ func mapa():
 	g.hud.show()
 	g.vida.mapa()
 	steps(4)
+
+func terraza():
+	subir()
+	g.mora.position=Vector3(-24.,Y+.055,-3.)
+	look(-24,Y+.8,-6.5,17.,.62)
+	steps(20)
+func terraza_afuera():
+	g.house.upper=false
+	g.hud.hide()
+	g.mora.position=Vector3(-20,.055,9.)
+	look(-20,3.,2.,24.,.42)
+	steps(20)
+func biblioteca():con("Biblioteca")
+func cuento(k="El dragón Achís",p=0):
+	con("Biblioteca")
+	g.cuentos.start(k)
+	g.cuentos.page=p
+	g.cuentos.taps=1
+	steps(30)
+func cuento2():cuento("La semilla viajera",3)
+func cuento3():cuento("Luma busca su moño",1)
+func telescopio():
+	con("Telescopio")
+	g.cielo.figure="Gatita"
+	g.cielo.linked=5
+	steps(2)
+func telescopio2():
+	con("Telescopio")
+	g.cielo.figure="Gatita"
+	g.cielo.linked=9
+	g.cielo.reveal=1.
+	steps(4)
+func paraguaya():con("Hamaca paraguaya")
+func taller():
+	g.vida.close()
+	g.house.upper=false
+	g.hud.hide()
+	g.obras.made=[["Jarrón",0],["Collar",2],["Robot",3],["Barrilete",4],["Jarrón",1]]
+	g.obras.refresh()
+	g.mora.position=Vector3(-24,.055,-1.)
+	look(-24,.9,-2.6,14.,.6)
+	steps(20)
+func torno(i=1,k="Jarrón"):
+	taller()
+	g.hud.show()
+	g.free_cam=false
+	g.mora.position=g.city.sections.Torno
+	g.autofocus()
+	g.chef.play(k)
+	g.chef.task.i=i
+	g.chef.next_step()
+	for j in 12:g.chef.auto(.05);g.chef.beat(.05)
+func jarron():torno(2)
+func collar():torno(0,"Collar")
+func robot():torno(0,"Robot")
+func barrilete():torno(1,"Barrilete")
+func vestidor():
+	g.vida.close()
+	g.house.upper=false
+	g.hud.hide()
+	g.mora.position=Vector3(-12,.055,-1.)
+	look(-12,.9,-2.6,14.,.6)
+	steps(20)
+func desfile(k="Princesa"):
+	con("Pasarela",10)
+	g.pasarela.wear(k)
+	g.pasarela.strike(0)
+	steps(8)
+func de_cerca(k,dist=9.):
+	con("nada",1)
+	g.house.upper=false
+	g.mora.position=g.city.sections[k]
+	g.autofocus()
+	g.radius=dist
+	steps(40)
+func taller2():
+	taller()
+	de_cerca("Torno")
+func taller3():
+	taller()
+	de_cerca("Obras")
+func vestidor2():de_cerca("Vestidor")
+func vestidor3():de_cerca("Pasarela")
+func desfile2():
+	desfile("Hada")
+	g.pasarela.strike(4)
+	steps(8)
+func control():
+	g.house.upper=false
+	g.mora.position=Vector3(14,.055,-6.)
+	g.hud.show()
+	steps(3)
+	g.act("TV")
+	g.act("Luma TV")
+	steps(30)
+func escritorio():
+	g.hud.show()
+	g.compu.desktop()
+	steps(30)

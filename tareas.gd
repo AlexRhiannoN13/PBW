@@ -15,6 +15,23 @@ const TAREAS={
 	"Cosechar":{"pasos":[
 		["¡A juntar!",{"g":"tocar","que":"fruto","n":6}],
 		["A la cocina",{"g":"llevar","cosa":"*cosecha","a":"canasto"}]]},
+	"Jarrón":{"pasos":[
+		["Amasar la arcilla",{"g":"amasar"}],
+		["Darle forma",{"g":"revolver","en":"torno"}],
+		["Pintarlo",{"g":"frotar","sobre":"jarron","con":"pincel","deja":"pintura"}],
+		["Al horno",{"g":"perilla","con":"horno"}]]},
+	"Collar":{"pasos":[
+		["Las cuentas",{"g":"echar","cosas":["cuenta","cuenta","cuenta","cuenta","cuenta","cuenta"],"en":"hilo"}],
+		["¡Brillos!",{"g":"tocar","que":"estrella","n":5}]]},
+	"Robot":{"pasos":[
+		["Las piezas",{"g":"echar","cosas":["cabeza","brazo","brazo","rueda","rueda"],"en":"robot"}],
+		["Dar cuerda",{"g":"perilla","con":"robot"}],
+		["¡Despierta!",{"g":"tocar","que":"estrella","n":4}]]},
+	"Barrilete":{"pasos":[
+		["Doblar el papel",{"g":"doblar"}],
+		["Pintarlo",{"g":"frotar","sobre":"papel","con":"pincel","deja":"pintura"}],
+		["La cola",{"g":"echar","cosas":["moñito","moñito","moñito"],"en":"barrilete"}],
+		["¡A volar!",{"g":"tocar","que":"estrella","n":5}]]},
 	"Pochoclos":{"pasos":[
 		["El maíz",{"g":"echar","cosas":["maiz","maiz","maiz"],"en":"olla"}],
 		["¡Fuego!",{"g":"perilla","con":"olla"}],
@@ -225,6 +242,32 @@ func popcorn(p,r):
 	for i in 4:c.disc(p+Vector2.from_angle(i*TAU/4.+.5)*r*.48,r*.5,"fff8e2")
 	c.disc(p,r*.42,"ffe9a8")
 
+func potwidth(y):return lerpf(22.,52.,sin(clampf((y+66.)/138.,0.,1.)*PI*.86)) if y>-66. and y<72. else 0.
+func pottery(p,s,color):
+	var pts=PackedVector2Array()
+	for side in [1,-1]:
+		for i in 19:
+			var y=lerpf(-64.,70.,i/18. if side>0 else 1.-i/18.)
+			pts.append(p+Vector2(side*potwidth(y),y)*s)
+	c.draw_colored_polygon(pts,Color(color))
+	pts.append(pts[0])
+	c.draw_polyline(pts,Color("5a3168"),3.,true)
+	c.blob(p+Vector2(0,-64)*s,22.*s,Color(color).darkened(.2),.3)
+func kite(p,r):
+	var pts=PackedVector2Array([p+Vector2(0,-r),p+Vector2(r,0),p+Vector2(0,r),p+Vector2(-r,0)])
+	c.draw_colored_polygon(pts,Color("fff6de"))
+	pts.append(pts[0])
+	c.draw_polyline(pts,Color("5a3168"),3.,true)
+	c.draw_line(p+Vector2(0,-r),p+Vector2(0,r),Color("c98354"),3.)
+	c.draw_line(p+Vector2(-r,0),p+Vector2(r,0),Color("c98354"),3.)
+func robot(n,p,s):
+	c.plank(Rect2(p+Vector2(-26,-22)*s,Vector2(52,46)*s),"6fd0ff",8)
+	c.star(p+Vector2(0,2)*s,10.*s,"ffd257")
+	if n>0:prop("cabeza",p+Vector2(0,-42)*s,s)
+	for i in 2:
+		if n>1+i:prop("brazo",p+Vector2(37*(i*2-1),0)*s,s)
+		if n>3+i:prop("rueda",p+Vector2(16*(i*2-1),32)*s,s)
+
 func bush():
 	c.plank(Rect2(-70,50,140,34),"c98354",8)
 	for j in 9:c.blob(Vector2(-60+(j%5)*30,34-floori(j/5.)*44-(j%2)*14),31.,"6fbf72" if j%2 else "8fd07a")
@@ -274,6 +317,10 @@ func tool(k,p):
 			c.draw_line(p+Vector2(4,-8),p+Vector2(26,-50),Color("5a3168"),10.,true)
 			c.draw_line(p+Vector2(4,-8),p+Vector2(26,-50),Color("ff8fb7"),6.,true)
 			c.blob(p,14.,"c7cfdf",1.2)
+		"pincel":
+			c.draw_line(p,p+Vector2(32,-56),Color("5a3168"),9.,true)
+			c.draw_line(p,p+Vector2(32,-56),Color("ffbe4d"),5.,true)
+			c.blob(p,9.,"ff8fb7",1.2)
 		"escoba":
 			c.draw_line(p,p+Vector2(30,-84),Color("5a3168"),9.,true)
 			c.draw_line(p,p+Vector2(30,-84),Color("dba06b"),5.,true)
@@ -310,6 +357,10 @@ func rub():
 				c.blob(Vector2(0,28)+way*lerpf(46.,86.,u),lerpf(8.,14.,u),"8fd07a" if i%2 else "6fbf72")
 				if u>.6:flower(Vector2(0,28)+way*86.,6.*(u-.4)/.6)
 		"tierra":soil()
+		"jarron":
+			c.disc(Vector2(0,72),60.,"5a316833",.25)
+			pottery(Vector2(0,8),1.,"e0a479")
+		"papel":kite(Vector2(0,2),72.)
 		"piso":
 			for j in 5:c.plank(Rect2(-92,-76+j*32,184,31),["f3c79c","eab98a"][j%2],3,false)
 	for i in c.marks.size():
@@ -323,6 +374,9 @@ func rub():
 			"mancha":c.disc(m.p,9.,Color("b98048bb"),.8)
 			"nudo":c.draw_arc(m.p+Vector2(0,-26),6.,0,TAU*.8,14,Color("8a5a66"),3.,true)
 			"seco":c.disc(m.p+Vector2(0,6),4.,Color("b9a07acc"))
+			"pintura":
+				var inside=absf(m.p.x)<potwidth(m.p.y-8) if c.info.sobre=="jarron" else absf(m.p.x)+absf(m.p.y-2)<66.
+				if inside:c.disc(m.p,12.,["ff8fb7","ffd257","8fd3b6","9fb8ff","c9a9ec"][i%5])
 			"pozo":
 				c.disc(m.p,10.,"5f3d2c",.6)
 				c.disc(m.p+Vector2(0,2),7.,"46291d",.6)
@@ -468,6 +522,15 @@ func touches():
 func vessel(kind):
 	match kind:
 		"tierra":soil()
+		"hilo":
+			c.draw_arc(Vector2(0,8),46.,.35,PI-.35,40,Color("5a3168"),4.,true)
+			for i in roundi(c.progress*6.):
+				var a=PI-.55-i*.41
+				c.blob(Vector2(0,8)+Vector2.from_angle(a)*46.,8.5,["ff6f86","ffd257","6fd0ff","8fd86f","c9a9ec","ff9d5c"][i])
+		"robot":robot(roundi(c.progress*5.),Vector2(0,36),1.)
+		"barrilete":
+			kite(Vector2(0,10),46.)
+			for i in roundi(c.progress*3.):prop("moñito",Vector2(6*sin(i*2.),64+i*13),.7)
 		"canasto","baul":
 			if kind=="baul":
 				c.plank(Rect2(-60,-2,120,22),"c98354",9)
@@ -516,6 +579,27 @@ func prop(k,p,s=1.):
 		"bloque":
 			c.plank(Rect2(p-Vector2(15,15)*s,Vector2(30,30)*s),"8fd3b6",5)
 			c.star(p,9.*s,"ffffff")
+		"cuenta":
+			c.blob(p,12.*s,"ff8fb7")
+			c.disc(p,4.*s,"5a3168")
+		"cabeza":
+			c.draw_line(p+Vector2(0,-14)*s,p+Vector2(0,-26)*s,Color("5a3168"),3.,true)
+			c.blob(p+Vector2(0,-27)*s,4.*s,"ff6f86")
+			c.plank(Rect2(p+Vector2(-21,-16)*s,Vector2(42,32)*s),"fff6de",8)
+			for i in [-1,1]:
+				c.disc(p+Vector2(i*9,-2)*s,5.*s,"6fd0ff")
+				c.disc(p+Vector2(i*9,-2)*s,2.2*s,"3a2433")
+			c.draw_arc(p+Vector2(0,5)*s,5.*s,.2,PI-.2,12,Color("3a2433"),2.,true)
+		"brazo":
+			c.plank(Rect2(p+Vector2(-6,-16)*s,Vector2(12,32)*s),"ffd257",5)
+			c.blob(p+Vector2(0,17)*s,8.*s,"ff9d5c")
+		"rueda":
+			c.blob(p,12.*s,"5a3f8c")
+			c.disc(p,5.*s,"ffd257")
+		"robot":robot(5,p+Vector2(0,8)*s,s)
+		"moñito":
+			for i in [-1,1]:c.draw_colored_polygon(PackedVector2Array([p,p+Vector2(i*17,-9)*s,p+Vector2(i*17,9)*s]),Color("ff5f86"))
+			c.blob(p,5.*s,"ffb0c8")
 		"semilla":c.blob(p,8.*s,"e9b36f",1.4)
 		"maiz":
 			c.blob(p,13.*s,"ffcf3f",1.15)

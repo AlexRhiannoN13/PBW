@@ -363,8 +363,7 @@ func upstairs():
 		for i in 20:b(loft,x-5.7+i*.6,1.74,-12.7,.19,3.22,.04,"ffe3c2" if j<=0 else "bde9db")
 		for y in [.14,3.3]:b(loft,x,y,-12.65,12.,.2,.21,"fff4dc")
 		for i in 9:star(loft,Vector3(x+i-4,2.97-.22*cos(i),-12.58),.067)
-		for s in [-1,1]:
-			if j==0:b(loft,6.+s*23.88,.36,-4.8,.15,.72,15.94,"fff2d3")
+		if j==0:b(loft,29.88,.36,-4.8,.15,.72,15.94,"fff2d3")
 		e(loft,x,.024,0,7.1,.05,4.73,"fff4ce")
 		e(loft,x,.045,0,6.79,.05,4.46,["ed88b4","69c0c4"][int(j>0)])
 	# Divisiones livianas: se ve de un lado al otro y se pasa por el medio.
@@ -373,13 +372,20 @@ func upstairs():
 	g.sala.build()
 	gym()
 	g.musica.build()
+	g.terraza.build(g)
 	var n
 	n=station("Bajar",9.6,3.08,0.,0.,-.68)
 	b(n,0,.06,0,1.18,.11,.52,"db8664")
 	update_navigation()
 	loft.hide()
 
-const PASOS=[-1.,6.,18.]
+const PASOS=[-18.,-1.,6.,18.]
+func ambiente(x):
+	var names=["Terraza","Playroom","Cine","Gimnasio","Estudio"]
+	for i in PASOS.size():
+		if x<PASOS[i]:return names[i]
+	return names[-1]
+
 func partition(x):
 	for s in [-1,1]:
 		var length=11.51 if s<0 else 1.91
@@ -550,15 +556,14 @@ func update_navigation():
 		if not d.get("upper",false) or int(d.k) in g.furniture.FLAT:continue
 		var half=g.furniture.SIZES[int(d.k)]*.5+.26
 		obstacles.append(Rect2(d.x-half,d.z-half,half*2,half*2))
-	graph.region=Rect2i(-87,-62,235,77)
+	graph.region=Rect2i(-147,-62,295,77)
 	graph.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	graph.update()
 	graph.fill_solid_region(graph.region,false)
-	for i in range(-87,148):
-		for j in range(-62,15):
-			var p=Vector2(i*.2,j*.2)
-			for r in obstacles:
-				if r.has_point(p):graph.set_point_solid(Vector2i(i,j));break
+	for r in obstacles:
+		var a=Vector2i(ceili(r.position.x*5.-.001),ceili(r.position.y*5.-.001))
+		var cells=Rect2i(a,Vector2i(ceili(r.end.x*5.-.001),ceili(r.end.y*5.-.001))-a).intersection(graph.region)
+		if cells.has_area():graph.fill_solid_region(cells,true)
 
 func go_top(k,p):
 	end_action()
@@ -655,7 +660,7 @@ func use(k):
 		m.velocity=Vector2.ZERO
 		g.sound.play("madera")
 		return true
-	if g.sala.use(k) or g.musica.use(k) or g.huerta.use(k):return true
+	if g.sala.use(k) or g.musica.use(k) or g.huerta.use(k) or g.terraza.use(k) or g.obras.use(k) or g.pasarela.use(k) or g.cuentos.use(k) or g.cielo.use(k):return true
 	if k in g.salon.JUEGOS and k in stations:
 		last_room=m.position
 		activity="Salón"
@@ -764,6 +769,8 @@ func exercise():
 
 func yard():
 	g.huerta.setup(g)
+	g.obras.setup(g)
+	g.pasarela.build()
 	var basin=node(self,1,0,8)
 	b(basin,0,-1.12,0,7.3,.16,5.35,"368fbd")
 	for i in 18:
@@ -844,6 +851,8 @@ func tick(dt):
 	g.sala.tick(dt)
 	g.musica.tick(dt)
 	g.huerta.tick(dt)
+	g.terraza.tick(dt)
+	g.obras.tick(dt)
 	detail_tick(dt)
 	bed_tick(dt)
 	work(dt)
@@ -880,12 +889,12 @@ func cancel():
 	if activity!="":end_action()
 	if rest_mix>0:g.rest=false
 
+# Módulos que guardan lo suyo. Sumar uno es sumar su nombre.
+const GUARDA=["sala","musica","huerta","obras","cuentos","cielo","compu"]
 func save_into(data):
 	entrance.save_into(data)
 	data["salon"]=g.salon.records
-	data["sala"]=g.sala.save()
-	data["musica"]=g.musica.save()
-	data["huerta"]=g.huerta.save()
+	for k in GUARDA:data[k]=g.get(k).save()
 	data["micro17"]=[microwave,remaining,warm,turntable.rotation.y]
 	data["piso"]=upper
 	data["cine"]=g.cinema.channel
@@ -899,9 +908,7 @@ func save_into(data):
 func restore(data):
 	entrance.restore(data)
 	g.salon.records.clear()
-	g.sala.restore(data.get("sala"))
-	g.musica.restore(data.get("musica"))
-	g.huerta.restore(data.get("huerta"))
+	for k in GUARDA:g.get(k).restore(data.get(k))
 	if data.get("salon") is Dictionary:
 		for k in data.salon:
 			if k in g.salon.JUEGOS and (data.salon[k] is float or data.salon[k] is int):g.salon.records[k]=maxi(0,int(data.salon[k]))

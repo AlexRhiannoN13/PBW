@@ -62,7 +62,8 @@ func valid(d):
 func outfit_valid(o):
 	if not o is Dictionary:return false
 	if not o.get("pack",false) is bool:return false
-	if not o.get("hat",false) is bool:return false
+	for k in ["hat","corona","alas"]:
+		if not o.get(k,false) is bool:return false
 	for k in ["bow","glasses","boots","printed"]:
 		if not o.get(k) is bool:return false
 	for k in ["kind","primary","trim"]:

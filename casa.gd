@@ -93,8 +93,15 @@ var salon=preload("res://salon.gd").new()
 var sala=preload("res://sala.gd").new()
 var musica=preload("res://musica.gd").new()
 var huerta=preload("res://huerta.gd").new()
+var terraza=preload("res://terraza.gd").new()
+var obras=preload("res://obras.gd").new()
+var pasarela=preload("res://pasarela.gd").new()
+var cuentos=preload("res://cuentos.gd").new()
+var cielo=preload("res://cielo.gd").new()
+var remoto=preload("res://remoto.gd").new()
+var compu=preload("res://compu.gd").new()
 # Lo que se juega encima de la pantalla y vive entre un cuadro y otro.
-var overlays=[chef,salon,sala,musica]
+var overlays=[chef,salon,sala,musica,pasarela,cuentos,cielo,remoto,compu]
 var decorado=preload("res://decorado.gd").new()
 var frames=[]
 var ambient=.65
@@ -112,8 +119,7 @@ func _ready():
 	face.theme(get_window())
 	chef.g=self
 	salon.g=self
-	sala.setup(self)
-	musica.setup(self)
+	for overlay in overlays.slice(2):overlay.setup(self)
 	get_window().size_changed.connect(fit_view)
 	fit_view()
 	randomize()
@@ -417,14 +423,14 @@ func _process(dt):
 		info.text+="\n"+preload("res://version.gd").TEXT+"   "+str(mora.position.snapped(Vector3.ONE*.1))+"   "+("OK" if last_ok else "Error")
 		info.text+="\n"+vecinos.informe()
 	elif time>tips and world.care:
-		info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Barrio" if mora.position.z>13.4 else (("Playroom" if mora.position.x<6. else "Gimnasio") if house.upper else rooms.room)]
+		info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Barrio" if mora.position.z>13.4 else (house.ambiente(mora.position.x) if house.upper else rooms.room)]
 	elif time>tips:info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Lluvia" if rain else rooms.room]
 
 func camera(dt):
 	if follow:
 		var aim=mora.position+Vector3.UP*.8
 		# Con una lámina chica abierta, Mora se corre a la parte libre de la pantalla.
-		if chef.low() or sala.low() or musica.low():aim+=Vector3.DOWN*radius*.13 if face.tall() else Vector3(cos(yaw),0,-sin(yaw))*radius*.17
+		if overlays.any(func(o):return o.low()):aim+=Vector3.DOWN*radius*.13 if face.tall() else Vector3(cos(yaw),0,-sin(yaw))*radius*.17
 		center=center.lerp(aim,minf(1,dt*5))
 	if vida.scanning and not free_cam:center=center.lerp(Vector3(1,1.,39.5),minf(1,dt*8))
 	center.x=clampf(center.x,Bounds.WEST,Bounds.EAST)
@@ -944,9 +950,7 @@ func act(k):
 		"Ventanas":garden=not garden
 		"Nieve":world.mode=1-world.mode;rain=false
 		"TV":
-			if house.upper:options("TV del playroom",["Canales","Luces","Volumen","Apagar"])
-			else:options("Mora TV",["Canales","Con Luma","Mi arte","Luces","Volumen","Apagar"])
-		"Canales":options("Elegí un programa",["Luma TV","El tiempo","Mini Chef","Galería","Noticias"])
+			remoto.open_tv()
 		"Luma TV","El tiempo","Mini Chef","Galería","Noticias":
 			set_program(2+["Luma TV","El tiempo","Mini Chef","Galería","Noticias"].find(k))
 			if not house.upper and rooms.room!="Living":rooms.switch_to("Living")

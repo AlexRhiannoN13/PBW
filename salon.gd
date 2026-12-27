@@ -52,6 +52,7 @@ func open(k):
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	restart()
 
+func low():return false
 func leave():
 	kind=""
 	if get_parent():get_parent().remove_child(self)

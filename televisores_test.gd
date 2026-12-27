@@ -5,13 +5,17 @@ var g
 func _initialize():
 	call_deferred("run")
 
+# Toca de verdad el control remoto dibujado.
 func press(label):
-	assert(g.tray.visible)
-	for button in g.tray.get_children():
-		if button.text==label:
-			button.pressed.emit()
-			return
-	assert(false,label)
+	var m=g.remoto
+	assert(m.active(),label)
+	var i=m.PROGRAMAS.find(label)
+	var spot=m.tile(i) if i>=0 else m.key(["Volumen","Luces","","Apagar"].find(label))
+	for down in [true,false]:
+		var e=InputEventScreenTouch.new()
+		e.pressed=down
+		e.position=m.at(spot.get_center())
+		g._input(e)
 
 func run():
 	create_timer(15).timeout.connect(quit.bind(1))
@@ -27,7 +31,6 @@ func run():
 	g.channel.volume=.5
 	g.rooms.room="Living"
 	g.act("TV")
-	press("Canales")
 	press("Mini Chef")
 	assert(g.rooms.channel==4 and g.cinema.channel==0)
 	g.house.upper=true
@@ -35,7 +38,6 @@ func run():
 	var origin=g.mora.position
 	for program in ["Luma TV","El tiempo","Mini Chef","Galería","Noticias"]:
 		g.act("TV")
-		press("Canales")
 		press(program)
 		assert(g.house.upper and g.mora.position==origin and g.rooms.channel==4)
 		assert(g.house.screen.material_override==g.cinema.mat)
@@ -59,7 +61,6 @@ func run():
 	press("Apagar")
 	assert(g.cinema.channel==6 and g.rooms.channel==0)
 	g.act("TV")
-	press("Canales")
 	press("El tiempo")
 	assert(g.cinema.channel==6 and g.rooms.channel==3)
 	g.house.restore({})

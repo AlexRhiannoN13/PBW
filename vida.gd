@@ -295,7 +295,7 @@ func mapa():
 	g.sheet.set_meta("reabrir",mapa)
 	var i=0
 	# Casa, aire libre y barrio: un color por zona.
-	for keys in [["Dormitorio","Living","Cocina","Baño","Lavadero","Invernadero"],["Playroom","Cine","Gimnasio","Música"],["Jardín","Pileta","Canchita","Plaza","Calle"],["Súper","Heladería","Café","Veterinaria","Jacarandás","Rosales"]]:
+	for keys in [["Dormitorio","Living","Cocina","Baño","Lavadero","Vestidor"],["Taller","Playroom","Cine","Gimnasio","Música","Terraza"],["Invernadero","Jardín","Pileta","Canchita","Plaza","Calle"],["Súper","Heladería","Café","Veterinaria","Jacarandás","Rosales"]]:
 		var r=row(i)
 		for k in keys:btn(r,k,go.bind(k),["ffe3ee","e6dcff","dff6e0","ffe9c2"][i]).custom_minimum_size=Vector2(143,146) if g.face.tall() else Vector2(134,86)
 		i+=1
@@ -306,7 +306,7 @@ func ride(j):
 	travel=j
 	mapa()
 # Ambientes de la planta alta y el lugar donde se llega.
-const ARRIBA={"Playroom":"Cine","Gimnasio":"Cinta","Cine":"Pochoclera","Música":"Micrófono"}
+const ARRIBA={"Playroom":"Cine","Gimnasio":"Cinta","Cine":"Pochoclera","Música":"Micrófono","Terraza":"Biblioteca"}
 func go(k):
 	if g.house.climbing:return
 	if k in ARRIBA:

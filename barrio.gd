@@ -1,6 +1,6 @@
 extends Node3D
 const X={"Baño":-12.,"Dormitorio":0.0,"Living":12.,"Cocina":24.,"Lavadero":-24.}
-const DEST={"Lavadero":Vector3(-24.,0,-6.8),"Baño":Vector3(-12.,0,-6.8),"Dormitorio":Vector3.ZERO,"Living":Vector3(12.,0,0),"Cocina":Vector3(24.,0,0),"Jardín":Vector3(9.6,0,6),"Invernadero":Vector3(27,0,11.2),"Pileta":Vector3(1,0,8),"Heladería":Vector3(16,0,25)}
+const DEST={"Lavadero":Vector3(-24.,0,-6.8),"Baño":Vector3(-12.,0,-6.8),"Dormitorio":Vector3.ZERO,"Living":Vector3(12.,0,0),"Cocina":Vector3(24.,0,0),"Jardín":Vector3(9.6,0,6),"Invernadero":Vector3(27,0,11.2),"Vestidor":Vector3(-12,0,-1.4),"Taller":Vector3(-24,0,-1.4),"Pileta":Vector3(1,0,8),"Heladería":Vector3(16,0,25)}
 var h
 var g
 var doors=[]

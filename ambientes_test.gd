@@ -33,6 +33,9 @@ func run():
 	cake()
 	film()
 	band()
+	terrace()
+	downstairs()
+	screens()
 	saved()
 	for i in 3:await process_frame
 	print("AMBIENTES OK" if bad==0 else "AMBIENTES MAL")
@@ -152,6 +155,125 @@ func band():
 		check(g.house.activity=="" and g.sheet==null and g.musica.guitar.get_parent()==g.house.stations.Guitarra,"no se cierra "+k)
 	check(g.sound.voices.size()==10,"voces")
 	print("MUSICA")
+
+func terrace():
+	g.house.upper=true
+	g.mora.position=g.house.goals.Bajar
+	g.vida.go("Terraza")
+	for i in 900:
+		g._process(.05)
+		if g.mora.path.is_empty():break
+	check(g.house.ambiente(g.mora.position.x)=="Terraza","no llega a la terraza "+str(g.mora.position))
+	walk_to("Biblioteca")
+	check(g.sheet!=null,"biblioteca cerrada")
+	var c=g.cuentos
+	for k in c.CUENTOS:
+		for way in 2:
+			c.start(k)
+			for i in 400:
+				if not c.active():break
+				press(c,c.option(way).get_center() if c.now().has("op") else Vector2(80,40))
+				steps(4)
+			check(not c.active() and g.house.activity=="","cuento sin final "+k)
+	check(c.read.size()==3,"cuentos leídos")
+	walk_to("Telescopio")
+	var s=g.cielo
+	check(s.active(),"no abre el telescopio")
+	for turn in s.FIGURAS.size():
+		press(s,s.point(3))
+		check(s.linked==0,"une fuera de orden")
+		for i in s.FIGURAS[s.figure].size()+1:press(s,s.point(i))
+		check(s.reveal>0.,"no aparece "+s.figure)
+		steps(80)
+	check(s.found.size()==5,"figuras "+str(s.found))
+	s.leave()
+	walk_to("Hamaca paraguaya")
+	check(g.house.activity=="Hamaca paraguaya","hamaca")
+	steps(320)
+	check(g.house.activity=="","no baja de la hamaca")
+	walk_to("Macetas")
+	check(g.chef.doing("Regar"),"macetas")
+	Gestos.finish(g)
+	print("TERRAZA")
+
+func downstairs():
+	g.house.upper=false
+	g.mora.position=Vector3(0,.055,0)
+	g.vida.go("Taller")
+	for i in 900:
+		g._process(.05)
+		if g.mora.path.is_empty():break
+	check(g.mora.position.distance_to(Vector3(-24,.055,-1.4))<1.,"no llega al taller")
+	var o=g.obras
+	walk_to("Torno")
+	check(g.chef.doing("Jarrón"),"torno")
+	Gestos.finish(g)
+	walk_to("Mesa de arte")
+	check(g.sheet!=null,"mesa de arte")
+	for k in ["Collar","Robot","Barrilete"]:
+		g.vida.close()
+		o.craft(k)
+		check(Gestos.finish(g) and o.count(k)==1,"no se guarda "+k)
+	check(o.shown.get_child_count()==4,"obras a la vista")
+	check(o.take("Collar") and not o.take("Collar") and o.shown.get_child_count()==3,"no se puede regalar")
+	walk_to("Obras")
+	check(g.sheet!=null,"estante")
+	g.vida.close()
+	walk_to("Atril")
+	check(g.sheet!=null,"atril")
+	g.close_panel()
+	g.vida.go("Vestidor")
+	for i in 900:
+		g._process(.05)
+		if g.mora.path.is_empty():break
+	walk_to("Vestidor")
+	check(g.look.opened,"perchero")
+	g.look.choose("Listo")
+	steps(40)
+	var own=g.look.outfit.duplicate()
+	walk_to("Pasarela")
+	var p=g.pasarela
+	check(p.active(),"pasarela")
+	for i in p.DISFRACES.size():
+		press(p,p.tile(i).get_center())
+		check(p.worn==p.DISFRACES.keys()[i] and g.store.outfit_valid(g.look.outfit),"disfraz "+str(i))
+	for i in 5:press(p,p.pad(i).get_center());steps(3)
+	for i in 8:
+		if p.finale>0.:break
+		press(p,p.pad(p.wanted).get_center())
+		steps(6)
+	check(p.finale>0.,"sin gran final")
+	steps(100)
+	p.leave()
+	check(g.look.outfit==own,"perdió su ropa")
+	walk_to("Pasarela")
+	press(p,p.tile(0).get_center())
+	press(p,Vector2(143,44))
+	p.leave()
+	check(g.look.outfit.get("corona",false),"no se queda con el disfraz")
+	print("TALLER Y VESTIDOR")
+
+func screens():
+	var c=g.compu
+	for i in c.APPS.size():
+		c.desktop()
+		steps(20)
+		press(c,c.spot(i).get_center())
+		check(g.sheet!=null,"la compu no abre "+c.APPS[i])
+		g.close_panel()
+		steps(2)
+	for i in c.JUEGOS.size():
+		c.desktop(true)
+		press(c,c.spot(i).get_center())
+		check(g.sheet!=null,"no abre "+c.JUEGOS[i])
+		if g.salon.active():g.salon.leave()
+		else:g.close_panel()
+		steps(2)
+	g.vida.games.console()
+	check(c.active() and c.folder,"consola")
+	c.leave()
+	check(g.house.activity=="" and g.sheet==null,"pantalla trabada")
+	print("PANTALLAS")
 
 func saved():
 	g.huerta.plots[1]={"k":"Tomate","e":4,"t":12.}

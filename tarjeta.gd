@@ -134,7 +134,8 @@ func star(p,r,c):
 func text(t,p,size_now,c="6a3f8c"):
 	draw_string(get_theme_default_font(),at(p)+Vector2(-400,size_now*unit*.36),t,HORIZONTAL_ALIGNMENT_CENTER,800,int(size_now*unit),Color(c))
 func icon(k,p,size_now):
-	var tex=g.vida.icon(k)
+	var tex=g.signs.get_icon(k)
+	if tex==null:tex=g.vida.icon(k)
 	if tex:draw_texture_rect(tex,Rect2(at(p)-Vector2.ONE*size_now*.5*unit,Vector2.ONE*size_now*unit),false)
 
 func _draw():
