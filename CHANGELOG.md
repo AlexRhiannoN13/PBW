@@ -1,3 +1,27 @@
+# PBW 0.12.0-dev · build 22 · rama opus-build18
+
+Diseños oficiales
+- Mora con la cara, el pelo, el buzo de estrella y la mochila de las láminas.
+- Rueda de la lámina 4: ocho pétalos alrededor de Mora, que mira de frente y saluda. Botones e indicadores nuevos.
+- Dibujos de las láminas en la mochila, el súper, la cocina y las fichas.
+- Cinco modelos de casa repartidos entre los vecinos, nunca dos iguales seguidos. Cuatro comercios nuevos. Fachada nueva en la casa de Mora.
+- Carpeta disenos: láminas originales y cada pieza recortada, con fondo gris y transparente.
+
+Ciudad viva
+- Veredas más anchas con mesas y sombrillas. Comercios separados y reubicados.
+- Parque grande con laguna, puente, patos que vienen a comer, glorieta, picnics, canchita y juegos.
+- Paseantes con perro y correa, bici y monopatín. Vecinos que llevan su mascota a la veterinaria.
+- Lola prepara el helado bola por bola en el mostrador. También se ve el que arma Mora. Los vecinos se van con el suyo en la mano.
+- Tienda en Huellitas: nueve accesorios que la mascota lleva puestos y quedan guardados.
+- Ventanas que se encienden de noche. Pájaros, murmullo, risas, perros y patos según dónde esté Mora.
+
+Correcciones
+- Una burbuja de la rueda podía encimarse con otra por el ancho de la letra.
+- El primer botón de la ficha de mascotas tapaba parte de los de abajo.
+- La correa se estiraba cuando el perro reaparecía a la mañana.
+
+Prueba nueva: ciudad_test.
+
 # PBW 0.12.0-dev · build 21 · rama opus-build18
 
 - Cocina adelantada en partidas viejas: las de los builds 15 y 16 dejaban la mesada sobre la mesa y el microondas adelante. Ahora cada equipo que nadie movió va al fondo, venga de la versión que venga. Lo movido a mano se respeta y lo encimado vuelve a su lugar.

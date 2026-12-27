@@ -874,3 +874,10 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 49.09,Rendimiento,60 FPS en iPhone con el barrio poblado,Pendiente,—,No ejecutada,Sin evaluar,—,Medir en iPhone,Pendiente de prueba de Alex
 50.01,Cocina,Cocina al fondo al recuperar partidas de builds 15 a 18,Verificado,muebles.gd + ubicador.gd,cocinas_test,0 fallas,qa/evidencia/cocinas_test.log,Ninguno conocido,Pendiente de prueba de Alex
 50.02,Barrio,Nina completa la compra y vuelve,Verificado,vecinos.gd,autonomia_test,0 fallas,qa/evidencia/autonomia_test.log,Ninguno conocido,Pendiente de prueba de Alex
+51.01,Interfaz,Rueda oficial con Mora en el centro,Verificado,rueda.gd + arte.gd,ciudad_test + rueda_test,Ocho pétalos sin encimarse y Mora centrada en ambos giros,qa/evidencia/ciudad_test.log,Ninguno conocido,Pendiente de prueba de Alex
+51.02,Barrio,Cinco modelos de casa y cuatro comercios oficiales,Verificado,viviendas.gd + ciudad.gd,ciudad_test y capturas,Los cinco modelos sin repetir seguidos; se llega caminando a cada puerta,qa/evidencia/ciudad_test.log,Fondo de la casa de Mora según la imagen,Pendiente de prueba de Alex
+51.03,Barrio,"Paseantes con perro, bici y monopatín",Verificado,vivo.gd,ciudad_test,"Se mueven, no pasan por encima de Mora y se guardan de noche",qa/evidencia/ciudad_test.log,Ninguno conocido,Pendiente de prueba de Alex
+51.04,Comercios,Helado preparado bola por bola a la vista,Verificado,vivo.gd + mostrador.gd,ciudad_test,Tres bolas y el vecino se lo lleva,qa/evidencia/ciudad_test.log,Ninguno conocido,Pendiente de prueba de Alex
+51.05,Parque,"Laguna, puente, patos, glorieta y picnics",Verificado,parque.gd + vivo.gd,ciudad_test,0 fallas,qa/evidencia/ciudad_test.log,Ninguno conocido,Pendiente de prueba de Alex
+51.06,Veterinaria,Tienda con accesorios que la mascota lleva puestos,Verificado,veterinaria.gd,ciudad_test y captura,"Se pone, se saca y se guarda",qa/evidencia/ciudad_test.log,Ninguno conocido,Pendiente de prueba de Alex
+51.07,Sonido,Ambiente según el lugar,Parcial,sonido.gd + vivo.gd,ciudad_test,Niveles y ondas comprobados; no se escuchó,qa/evidencia/ciudad_test.log,Escucharlo en el teléfono,Pendiente de prueba de Alex

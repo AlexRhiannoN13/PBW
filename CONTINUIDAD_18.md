@@ -102,9 +102,22 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 - `muebles.gd` OLD_KITCHEN guarda los lugares de fábrica de todas las versiones. Si la cocina cambia otra vez, sumar ahí el lugar anterior.
 - `ubicador.gd` `equipment()` devuelve a su lugar un equipo encimado al recuperar una partida.
 
+### Build 22
+
+| Tema | Archivo | Regla para ampliar |
+|---|---|---|
+| Fachadas | viviendas.gd | `FICHA` casas, `NEGOCIO` comercios, `MORA`. Después de tocar viviendas.gd, parque.gd o molde.gd: correr `qa/hornear.gd`, importar y guardar `mallas/`. ciudad_test avisa si quedaron viejas |
+| Parque y animales | parque.gd | Cada pieza es un objeto separado, para que la oclusión no desvanezca todo junto |
+| Vida en la calle | vivo.gd | Paseantes, patos, mostradores y sonido por cercanía |
+| Dibujos oficiales | arte.gd | `TABLA` para iconos, `OBJETOS` para productos. Todo menú los toma solo |
+| Rueda | rueda.gd | Pétalos, encuadre de Mora y tarjeta `objeto()` |
+| Tienda de mascotas | veterinaria.gd | Sumar en `COSAS`, `vestir` y `adorno` |
+
 ### Pendiente
 
-- Barrio: canasto además del carrito, decoración de calles y comercios según la estación (hoy cambian árboles y flores), interiores más grandes en las casas de vecinos.
+- Barrio: canasto además del carrito, decoración de comercios según la estación (hoy cambian árboles y flores), interiores más grandes en las casas de vecinos.
+- Casa de Mora: el fondo con pileta y galería todavía no sigue la imagen oficial.
+- Meshy, Tripo y Blender no están disponibles en la sesión. Los modelos nuevos se hicieron por código.
 
 - iPhone: toque, tamaño de botones, FPS, sonido, memoria. Los FPS no se midieron.
 - Cocina: los gestos se juegan en una lámina. Falta acompañarlos con los brazos de Mora y los objetos 3D.
