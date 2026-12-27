@@ -445,16 +445,10 @@ func interact(k):
 		"Caja","Vera","Caja 2","Caja 3":turno_caja(maxi(0,["Caja","Caja 2","Caja 3"].find(k)))
 		"Lola","Heladería":counter("Heladería")
 		"Bruno","Café":counter("Café")
-		"Ada","Veterinaria","Coco","Veterinaria-1","Veterinaria1":
-			panel(afternoon.d.friend+" y "+afternoon.d.cat)
-			btn(row(2),"Nombres y adopciones",games.pet_menu)
-			var r=row(1)
-			for s in ["Curar","Bañar","Mimos" if state.pet else "Adoptar a Coco"]:btn(r,s,pet.bind(s))
-			btn(row(3),"Cerrar",close)
-		"Nina","Leo","Sol","Fuente":
+		"Fuente":
 			g.mora.pose("Bailar",3.)
 			g.world.fun=1.
-			g.say({"Sol":"Sol · ¡Bailemos!","Leo":"Leo · ¿Conocés a Coco?","Nina":"Nina · La caja está al lado de la entrada","Fuente":"¡Pedí un deseo!"}[k])
+			g.say("¡Pedí un deseo!")
 		"Tabla","Batidora":
 			if g.held=="Pera":return false
 			if afternoon.d.recipe!="" and afternoon.d.wait<=0:g.house.prepare()
@@ -484,19 +478,6 @@ func wash_done():
 	g.save()
 	g.say("¡Limpio! A secar al escurridor")
 
-func pet(s):
-	if s=="Adoptar a Coco":state.pet=true
-	g.world.fun=1.
-	g.luma.go(g.mora.position+Vector3.RIGHT,true)
-	g.next_cat=g.time+5
-	g.sound.play("lluvia" if s=="Bañar" else "gato")
-	close()
-	g.say({"Adoptar a Coco":"¡Coco viene a casa!","Curar":"¡Revisión completa!","Bañar":"¡Burbujas!","Mimos":"¡Amigos!"}[s])
-	for i in 16:
-		var n=g.home.pod(g.luma,randf_range(-.34,.34),.25,randf_range(-.32,.32),.14,.14,.14,"9defff" if s=="Bañar" else "ff8fa9")
-		var t=g.create_tween()
-		t.tween_property(n,"position:y",1.6,randf_range(.8,2.))
-		t.tween_callback(n.queue_free)
 func counter(k):
 	g.turno.pedir(g.gente.filas["helado" if k=="Heladería" else "cafe"],g.mostrador.abrir.bind(k))
 func snack(s):

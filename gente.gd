@@ -65,6 +65,12 @@ func setup(game):
 func spot(kind,p,face,act,secs,y=0.,where="fuera"):
 	if not sitios.has(kind):sitios[kind]=[]
 	sitios[kind].append({"p":p,"mira":face,"act":act,"t":secs,"y":y,"de":null,"zona":where,"par":-1})
+	despejar(p)
+# Donde alguien se queda parado no conviene pasar: el camino lo rodea si hay por dónde.
+func despejar(p):
+	var id=Vector2i(roundi(p.x/.2),roundi(p.z/.2))
+	var zone=Rect2i(id-Vector2i(3,3),Vector2i(7,7)).intersection(g.mora.graph.region)
+	if zone.has_area():g.mora.graph.fill_weight_scale_region(zone,6.)
 
 func places():
 	for x in [-27.,-18.,-10.,.5]:
@@ -72,12 +78,12 @@ func places():
 	for i in 4:
 		var d=Vector3(sin(i*TAU/4.+.8),0,cos(i*TAU/4.+.8))
 		spot("plaza",Vector3(-5,0,28)+d*2.7,Vector3(-5,0,28),"Mirar",9.)
-	for x in [-23.,-13.6]:
+	for x in [-25.6,-9.8]:
 		for s in [-1,1]:
-			spot("plaza",Vector3(x+s*.62,0,24.4),Vector3(x-s,0,24.4),"Charlar",12.)
+			spot("plaza",Vector3(x+s*.62,0,24.),Vector3(x-s,0,24.),"Charlar",12.)
 			sitios.plaza[-1].par=sitios.plaza.size()-1+(1 if s<0 else -1)
-	for z in [29.6,]:
-		for x in [-22.5,-14.]:
+	for z in [25.]:
+		for x in [-21.4,-14.6]:
 			for s in [-1,1]:
 				spot("juego",Vector3(x+s*1.5,0,z),Vector3(x-s,0,z),"Pelota",18.)
 				sitios.juego[-1].par=sitios.juego.size()-1+(1 if s<0 else -1)
@@ -142,6 +148,7 @@ func camino(a,p):
 	a.path=[]
 	a.i=0
 	a.trabado=0.
+	a.tramo=-1
 	for id in m.graph.get_id_path(m.near(a.n.position),m.near(p)):a.path.append(Vector3(id.x*.2,.055,id.y*.2))
 	a.pide=null
 	return not a.path.is_empty()
@@ -170,7 +177,6 @@ func paso(n,path,i,dt,speed,agent=null):
 	var speed_now=speed*dt*ease_off
 	var move=(way+push).limit_length(1.)*speed_now
 	if push==Vector2.ZERO:move=way*minf(speed_now,d.length())
-	var was=n.position
 	var straight=way*minf(speed_now,d.length())
 	var moved=false
 	for option in [move,straight,Vector2(move.x,0),Vector2(0,move.y)]:
@@ -186,7 +192,13 @@ func paso(n,path,i,dt,speed,agent=null):
 		if Vector2(back.x-n.position.x,back.z-n.position.z).length()<.08:back=goal
 		n.position=n.position.move_toward(Vector3(back.x,n.position.y,back.z),speed_now)
 	if agent!=null:
-		agent.trabado=agent.trabado+dt if was.distance_to(n.position)<speed_now*.3 else maxf(0.,agent.trabado-dt*2.)
+		# Cuenta avanzar, no moverse: dar vueltas alrededor de una esquina también es estar trabado.
+		var left=Vector2(goal.x-n.position.x,goal.z-n.position.z).length()
+		if agent.get("tramo",-1)!=i or left<agent.falta-.01:
+			agent.tramo=i
+			agent.falta=left
+			agent.trabado=maxf(0.,agent.trabado-dt*2.)
+		else:agent.trabado+=dt
 	n.rotation.y=lerp_angle(n.rotation.y,atan2(way.x,way.y),minf(1.,dt*7.))
 	return i
 func cercanos(n):
@@ -208,6 +220,7 @@ func quieto(arms):
 func de_noche():return g.hour<7.5 or g.hour>20.5
 func soltar(a):
 	if a.sitio:
+		if a.sitio.has("en"):a.n.position=Vector3(a.sitio.p.x,.055,a.sitio.p.z)
 		a.sitio.de=null
 		a.sitio=null
 	if a.fila:
@@ -231,8 +244,9 @@ func afuera():return todos.values().filter(func(a):return a.estado!="casa").size
 func elegir(a):
 	soltar(a)
 	if de_noche() or a.n.has_meta("cansado") or (a.estado=="casa" and afuera()>=AFUERA):volver(a);return
-	var options={"banco":1.,"plaza":1.,"juego":1.,"helado":1.,"cafe":1.,"vete":.4,"mercado":1.}
-	if g.rain:for k in ["banco","plaza","juego"]:options.erase(k)
+	var options={"banco":1.,"plaza":1.,"juego":1.,"helado":1.,"cafe":1.,"vete":.4,"mercado":1.,"hamacas":1.,"subibaja":.6,"calesita":1.1}
+	if not g.plaza.funcion().is_empty():options.funcion=6.
+	if g.rain:for k in ["banco","plaza","juego","hamacas","subibaja","calesita","funcion"]:options.erase(k)
 	for k in PERSONAS[a.k].lugares:
 		if options.has(k):options[k]+=2.
 	if g.hour<11 and options.has("cafe"):options.cafe+=1.5
@@ -254,7 +268,7 @@ func planear(a,kind):
 	seguir(a)
 func seguir(a):
 	soltar(a)
-	if a.plan.is_empty():elegir(a);return
+	if a.plan.is_empty() or de_noche():elegir(a);return
 	var step=a.plan.pop_front()
 	match step[0]:
 		"sitio":
@@ -498,8 +512,14 @@ func girar(a,p,dt):
 func hacer(a,dt,near):
 	var s=a.sitio
 	a.dur+=dt
-	a.n.position=a.n.position.lerp(Vector3(s.p.x,.055+s.y,s.p.z),minf(1.,dt*7.))
-	girar(a,s.mira,dt)
+	var goal=Vector3(s.p.x,.055+s.y,s.p.z)
+	if s.has("en"):
+		# Sentado en algo que se mueve: el lugar viaja con el juego.
+		goal=s.en.to_global(Vector3(s.get("lado",0.),s.alto if s.alto<-2. else 0.,0))+Vector3(0,-.12 if s.alto<-2. else s.alto,0)
+		if a.dur>1.:a.n.position=goal
+	a.n.position=a.n.position.lerp(goal,minf(1.,dt*7.))
+	if s.has("en") and s.act=="Sentarse" and s.en in g.plaza.caballos:a.n.rotation.y=s.en.global_rotation.y+PI*.5
+	else:girar(a,s.mira,dt)
 	if near:gesto(a,s)
 	var mate=sitios.plaza[s.par].de if s.act=="Charlar" and s.par>=0 and s.zona=="fuera" else null
 	if near and s.act=="Charlar" and a.globo_t<-2.5 and (mate!=null or s.zona=="dentro"):
@@ -626,6 +646,7 @@ func restore(d):
 			for k in pair[1]:
 				if PERSONAS.has(k) and pair[1][k] is Array:pair[0][k]=pair[1][k].filter(func(s):return s is String and s.length()<24).slice(-12)
 		if (d.get("dia") is float or d.get("dia") is int) and is_finite(d.dia):dia=maxi(0,int(d.dia))
+	g.casas.refresh()
 	# Quien ya era conocido en una partida anterior lo sigue siendo.
 	for k in g.vecinos.conocidos:
 		if PERSONAS.has(k):puntos[k]=maxi(1,puntos.get(k,0))

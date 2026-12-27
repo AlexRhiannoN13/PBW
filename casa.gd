@@ -101,6 +101,10 @@ var cielo=preload("res://cielo.gd").new()
 var gente=preload("res://gente.gd").new()
 var amigos=preload("res://amigos.gd").new()
 var fiesta=preload("res://fiesta.gd").new()
+var plaza=preload("res://plaza.gd").new()
+var vete=preload("res://veterinaria.gd").new()
+var casas=preload("res://casas.gd").new()
+var calles=preload("res://calles.gd").new()
 var turno=preload("res://turno.gd").new()
 var gondola=preload("res://gondola.gd").new()
 var caja=preload("res://caja.gd").new()
@@ -108,7 +112,7 @@ var mostrador=preload("res://mostrador.gd").new()
 var remoto=preload("res://remoto.gd").new()
 var compu=preload("res://compu.gd").new()
 # Lo que se juega encima de la pantalla y vive entre un cuadro y otro.
-var overlays=[chef,salon,sala,musica,pasarela,cuentos,cielo,remoto,compu,amigos,fiesta,turno,gondola,caja,mostrador]
+var overlays=[chef,salon,sala,musica,pasarela,cuentos,cielo,remoto,compu,amigos,fiesta,turno,gondola,caja,mostrador,plaza,vete]
 var decorado=preload("res://decorado.gd").new()
 var frames=[]
 var ambient=.65
@@ -163,6 +167,9 @@ func _ready():
 	add_child(house)
 	house.setup(self)
 	cinema.install(self,true)
+	plaza.build()
+	casas.build(self)
+	calles.build(self)
 	furniture.install(self)
 	decorado.install(self)
 	mora.rebuild()

@@ -660,7 +660,7 @@ func use(k):
 		m.velocity=Vector2.ZERO
 		g.sound.play("madera")
 		return true
-	if g.sala.use(k) or g.musica.use(k) or g.huerta.use(k) or g.terraza.use(k) or g.obras.use(k) or g.pasarela.use(k) or g.cuentos.use(k) or g.cielo.use(k):return true
+	if g.sala.use(k) or g.musica.use(k) or g.huerta.use(k) or g.terraza.use(k) or g.obras.use(k) or g.pasarela.use(k) or g.cuentos.use(k) or g.cielo.use(k) or g.plaza.use(k) or g.casas.use(k) or g.vete.use(k):return true
 	if k in g.salon.JUEGOS and k in stations:
 		last_room=m.position
 		activity="Salón"
@@ -852,6 +852,8 @@ func tick(dt):
 	g.musica.tick(dt)
 	g.huerta.tick(dt)
 	g.terraza.tick(dt)
+	g.plaza.tick(dt)
+	g.calles.tick(dt)
 	g.obras.tick(dt)
 	detail_tick(dt)
 	bed_tick(dt)
@@ -890,7 +892,7 @@ func cancel():
 	if rest_mix>0:g.rest=false
 
 # Módulos que guardan lo suyo. Sumar uno es sumar su nombre.
-const GUARDA=["sala","musica","huerta","obras","gente","cuentos","cielo","compu"]
+const GUARDA=["sala","musica","huerta","obras","gente","vete","plaza","cuentos","cielo","compu"]
 func save_into(data):
 	entrance.save_into(data)
 	data["salon"]=g.salon.records

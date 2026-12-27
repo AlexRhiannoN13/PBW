@@ -43,6 +43,7 @@ func closed():
 		g.mora.position=g.city.sections[local]+Vector3(0,.055,0)
 		g.mora.pose("",0)
 	g.autofocus()
+func foco():return silla.mira+Vector3(0,.3,0) if silla else null
 func gusto(i):return Rect2(2+(i%4)*20,4+floori(i/4.)*22,18.5,20)
 func toque(i):return Rect2(2+i*20,50,18.5,18)
 func dulce(i):return Rect2(2+i*20,58,18.5,20)

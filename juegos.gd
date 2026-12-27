@@ -76,35 +76,15 @@ func setup(owner):
 		if bird:c.e(a,0,.46,.54,.17,.23,.19,"ffac4f")
 		else:c.e(a,0,.29,-.04,.52,.36,.55,"94724c")
 		a.hide()
+	for i in 2:
+		var a=c.node(g.city,16,.2,35)
+		pets[["Perro","Conejo"][i]]=a
+		c.animal(a,["c98354","fff0e6"][i])
+		if i:for s in [-1,1]:c.e(a,s*.13,1.12,.18,.13,.56,.12,"ffe0e8")
+		else:c.e(a,0,.42,-.38,.12,.4,.12,"c98354").rotation.x=-.7
+		a.scale=Vector3.ONE*(.86 if i else 1.05)
+		a.hide()
 	for a in [g.luma,g.mora]:a.rebuild()
-func pet_menu():
-	v.panel("Amigos del barrio")
-	for i in 4:
-		var id=["cat","friend","Loro","Tortuga"][i]
-		var r=v.row(i)
-		var name=v.afternoon.d[id]
-		v.btn(r,["Gatita","Gatito","Loro","Tortuga"][i]+"   •   "+name,rename.bind(id))
-		if i>1:v.btn(r,"Adoptar" if not v.afternoon.d["has"+id] else "Llamar",adopt.bind(id),"b6efd7")
-	v.btn(v.row(4),"Cerrar",v.close)
-func adopt(id):
-	v.afternoon.d["has"+id]=true
-	pets[id].position=g.mora.position+Vector3.RIGHT
-	v.close()
-func rename(id):
-	v.panel("Elegí un nombre")
-	var edit=LineEdit.new()
-	edit.text=v.afternoon.d[id]
-	edit.max_length=16
-	edit.custom_minimum_size=Vector2(410,75)
-	edit.add_theme_font_size_override("font_size",30)
-	v.row(1).add_child(edit)
-	v.btn(v.row(2),"Guardar",func():
-		if edit.text.strip_edges()!="":v.afternoon.d[id]=edit.text.strip_edges()
-		g.save()
-		pet_menu())
-	v.btn(v.row(3),"Volver",pet_menu)
-	edit.grab_focus()
-	edit.select_all()
 func desktop():
 	g.compu.desktop()
 func app(k):
@@ -176,10 +156,11 @@ func tick(dt):
 		var n=pets[id]
 		n.visible=v.afternoon.d["has"+id]
 		if not n.visible:continue
-		var dst=p+Vector3(-.8,1.7+.2*sin(g.time*3),.13) if id=="Loro" else g.luma.position+Vector3(-.65,0,.3)
+		var dst=p+Vector3(-.8,1.7+.2*sin(g.time*3),.13) if id=="Loro" else g.luma.position+{"Tortuga":Vector3(-.65,0,.3),"Perro":Vector3(.1,0,1.),"Conejo":Vector3(-.75,0,-.55)}[id]
 		var dir=dst-n.position
-		n.rotation.y=atan2(dir.x,dir.z)
-		n.position=n.position.move_toward(dst,dt*(5 if id=="Loro" else 1.4))
+		if dir.length()>9.:n.position=dst
+		if dir.length()>.05:n.rotation.y=atan2(dir.x,dir.z)
+		n.position=n.position.move_toward(dst,dt*{"Loro":5.,"Tortuga":1.4}.get(id,2.6))
 	if is_instance_valid(track) and track.get_parent()==g.sheet:
 		car.position.x=lane*167+52
 		rock.position.x=obstacle*167+56

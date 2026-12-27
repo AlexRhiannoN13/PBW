@@ -94,12 +94,15 @@ func house(title,x,z,a,d,col,west):
 func person(k,x,z,c,path=[],angle=PI):
 	var a=prop(k,x,z)
 	a.rotation.y=angle
-	var skin=["e7a170","bb714d","ffcf98","8c513b"][people.size()%4]
-	var hair=["583a42","332942","a85839","58373d"][people.size()%4]
+	# El aspecto depende del nombre, no del orden en que se crea cada persona.
+	var i_look=["Vera","Nina","Lola","Ada","Bruno","Sol","Leo","Alma","Teo","Iris","Dante","Uma","Ciro","Ana","Max","Inés","Paz","Otto","Mía","Tito"].find(k)
+	if i_look<0:i_look=people.size()
+	var skin=["e7a170","bb714d","ffcf98","8c513b"][i_look%4]
+	var hair=["583a42","332942","a85839","58373d"][i_look%4]
 	e(a,0,1.38,0,.83,.81,.74,skin)
 	e(a,0,1.64,-.06,.91,.54,.79,hair)
 	for i in 5:e(a,(i-2)*.13,1.6,.27,.27,.25,.22,hair)
-	if people.size()%2:e(a,.29,1.91,-.07,.45,.42,.42,hair)
+	if i_look%2:e(a,.29,1.91,-.07,.45,.42,.42,hair)
 	else:e(a,0,1.8,.12,.94,.17,.84,c)
 	e(a,0,.84,0,.74,.81,.53,c)
 	e(a,0,1.,.23,.16,.16,.09,"fff6df")
@@ -115,7 +118,7 @@ func person(k,x,z,c,path=[],angle=PI):
 		e(foot,0,-.27,0,.29,.55,.31,"635776")
 		e(foot,0,-.49,.045,.32,.21,.45,"fff2cf")
 		arms.append([arm,foot])
-	people.append([a,path,0,arms,k,{"skin":skin,"hair":hair,"color":c,"bun":people.size()%2==1}])
+	people.append([a,path,0,arms,k,{"skin":skin,"hair":hair,"color":c,"bun":i_look%2==1}])
 func fruit(n,k,x,y,z,s=1.):
 	var q=node(n,x,y,z)
 	q.scale=Vector3.ONE*s

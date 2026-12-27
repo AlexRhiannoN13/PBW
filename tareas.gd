@@ -32,6 +32,10 @@ const TAREAS={
 		["Pintarlo",{"g":"frotar","sobre":"papel","con":"pincel","deja":"pintura"}],
 		["La cola",{"g":"echar","cosas":["moñito","moñito","moñito"],"en":"barrilete"}],
 		["¡A volar!",{"g":"tocar","que":"estrella","n":5}]]},
+	"Castillo de arena":{"pasos":[
+		["Arena mojada",{"g":"amasar"}],
+		["Levantar las torres",{"g":"tocar","que":"estrella","n":5}],
+		["Decorarlo",{"g":"echar","cosas":["cuenta","cuenta","moñito","moñito"],"en":"castillo"}]]},
 	"Pochoclos":{"pasos":[
 		["El maíz",{"g":"echar","cosas":["maiz","maiz","maiz"],"en":"olla"}],
 		["¡Fuego!",{"g":"perilla","con":"olla"}],
@@ -531,6 +535,14 @@ func vessel(kind):
 		"barrilete":
 			kite(Vector2(0,10),46.)
 			for i in roundi(c.progress*3.):prop("moñito",Vector2(6*sin(i*2.),64+i*13),.7)
+		"castillo":
+			c.disc(Vector2(0,78),86.,"efd196",.3)
+			for i in [-1,1]:
+				c.plank(Rect2(Vector2(i*46-17,-10),Vector2(34,84)),"e3bd78",4)
+				c.draw_colored_polygon(PackedVector2Array([Vector2(i*46-22,-10),Vector2(i*46+22,-10),Vector2(i*46,-46)]),Color("ff9fbe"))
+			c.plank(Rect2(-34,16,68,60),"efcf90",4)
+			c.disc(Vector2(0,64),13.,"b98f52",1.3)
+			for i in roundi(c.progress*4.):prop(["cuenta","cuenta","moñito","moñito"][i],[Vector2(-20,30),Vector2(20,30),Vector2(-46,-48),Vector2(46,-48)][i],.9)
 		"canasto","baul":
 			if kind=="baul":
 				c.plank(Rect2(-60,-2,120,22),"c98354",9)

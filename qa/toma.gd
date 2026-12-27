@@ -556,3 +556,86 @@ func heladeria(eat=false,k="Heladería"):
 func heladeria2():heladeria(true)
 func cafe():heladeria(false,"Café")
 func cafe2():heladeria(true,"Café")
+
+func plaza(k="",pts=3):
+	g.house.upper=false
+	g.hour=15.
+	g.hud.hide()
+	g.mora.position=Vector3(-14,.055,26.4)
+	if k=="":
+		look(-17,.4,28.6,17.,1.05,0.)
+		steps(30)
+		return
+	g.hud.show()
+	var a=g.gente.todos.Leo
+	g.gente.soltar(a)
+	a.path=[]
+	a.n.position=g.plaza.LUGAR[k]+Vector3(1.4,.055,-1.4)
+	a.estado="pasea"
+	a.t=99.
+	g.interact(k)
+	for i in 120:g.gente.tick(.05)
+	g.plaza.puntos=pts
+	g.plaza.veloz=1.
+	g.plaza.sortija=.8
+	steps(24)
+func hamacas():plaza("Hamacas")
+func subibaja():plaza("Subibaja")
+func calesita():plaza("Calesita")
+func arenero():
+	plaza()
+	g.hud.show()
+	g.mora.position=g.city.sections.Arenero
+	g.chef.play("Castillo de arena")
+	g.chef.task.i=2
+	g.chef.next_step()
+	for j in 30:g.chef.auto(.05);g.chef.beat(.05)
+func vete(mode="lista"):
+	g.house.upper=false
+	g.hour=12.
+	g.hud.show()
+	g.mora.position=g.city.sections.Veterinaria
+	g.vete.carino={"friend":2,"Perro":3,"Conejo":1}
+	g.vete.abrir("" if mode=="lista" else "Perro")
+	g.vete.modo=mode
+	steps(24)
+func vete2():vete("ficha")
+func vete3():vete("revisar")
+func vete4():vete("jugar")
+func casa_de(k):
+	g.house.upper=false
+	g.hour=12.
+	g.hud.hide()
+	g.gente.regalos[k]=["Jarrón","Robot","Collar"]
+	g.casas.refresh()
+	var a=g.gente.todos[k]
+	g.gente.soltar(a)
+	a.path=[]
+	a.n.position=a.home+Vector3(.9,0,0)
+	a.estado="casa"
+	a.t=99.
+	g.mora.position=a.home+Vector3(-.7,0,.4)
+	g.free_cam=false
+	g.autofocus()
+	g.yaw=PI-.25
+	g.pitch=.5
+	g.radius=11.
+	steps(60)
+func casa_alma():casa_de("Alma")
+func casa_ines():casa_de("Inés")
+func casa_teo():casa_de("Teo")
+func casa_uma():casa_de("Uma")
+func noche():
+	g.house.upper=false
+	g.hour=19.4
+	g.hud.hide()
+	g.mora.position=Vector3(5,.055,31)
+	look(5,.8,34.,20.,.4,PI)
+	steps(30)
+func calle():
+	g.house.upper=false
+	g.hour=11.
+	g.hud.hide()
+	g.mora.position=Vector3(5,.055,22)
+	look(7,.8,26.,24.,.45,PI)
+	steps(30)

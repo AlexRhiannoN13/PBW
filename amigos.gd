@@ -181,6 +181,7 @@ func entregar():
 		if not g.gente.regalos.has(quien):g.gente.regalos[quien]=[]
 		g.gente.regalos[quien].append(cosa)
 		g.gente.regalos[quien]=g.gente.regalos[quien].slice(-12)
+		g.casas.refresh()
 	elif cosa!="Flor":
 		if cosa in g.vida.state.bag:g.vida.state.bag.erase(cosa)
 		else:g.vida.state.stock.erase(cosa)

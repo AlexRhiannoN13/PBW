@@ -19,9 +19,12 @@ func use(k):
 	g.mora.rotation.y=PI*.82
 	g.look_at_mora(6.6)
 	g.sight.keep=g.house.stations.Telescopio
+	virtual()
+	return true
+
+func virtual():
 	next()
 	open_card("Unir las estrellas")
-	return true
 
 func next():
 	var left=FIGURAS.keys().filter(func(k):return k not in found and k!=figure)
