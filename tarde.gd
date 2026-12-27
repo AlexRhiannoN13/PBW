@@ -204,6 +204,7 @@ func start(name):
 		if s in v.state.stock:v.state.stock.erase(s)
 		else:v.state.bag.erase(s)
 	d.recipe=name
+	v.sync_fridge()
 	d.stage=0
 	g.save()
 	detail(name)
@@ -211,6 +212,7 @@ func cancel():
 	if d.recipe=="":return
 	if d.over<20:v.state.stock.append_array(d.reserved if d.reserved else RECIPES[d.recipe][0])
 	d.reserved=[]
+	v.sync_fridge()
 	d.over=0.
 	d.recipe=""
 	d.wait=0.

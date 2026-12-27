@@ -78,7 +78,6 @@ func kitchen():
 	for side in [-1,1]:h.box(n,.7*side,1.36,.24,.11,2.7,.86,"a0e2d6")
 	for i in 4:
 		h.box(n,0,.22+i*.52,.3,1.31,.059,.71,"fff6df")
-		for j in 3:h.pod(n,(j-1)*.38,.41+i*.52,.37,.29,.32,.26,["d0d953","ffb557","ed6487","fff6e6"][i])
 	fridge=Node3D.new()
 	n.add_child(fridge)
 	fridge.position=Vector3(-.76,0,.73)
@@ -110,6 +109,9 @@ func kitchen():
 			h.pod(n,0,1.25,0,.64,.45,.54,"ee7793")
 			var glass=h.box(n,0,1.7,0,.49,.61,.43,"acdadd")
 			glass.name="Jarra"
+			for j in [-1,1]:h.box(n,.32,1.7+.17*j,0,.16,.043,.067,"e67b86")
+			h.box(n,.395,1.7,0,.044,.37,.068,"e67b86")
+			for j in 4:h.box(n,.14,1.54+j*.102,.224,.089 if j%2 else .14,.012,.012,"ffffff")
 			glass.material_override=h.paint("acdadd55",.18)
 			glass.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 			h.pod(n,0,1.26,.26,.125,.125,.1,"ffe786")

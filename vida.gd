@@ -63,6 +63,7 @@ func setup(game):
 	h.pod(tray,.36,.057,-.14,.106,.036,.13,"cedae8")
 	var sink=h.items.Bacha
 	cupboard=sink.get_node("Puerta")
+	sync_fridge()
 	sponge=c.node(sink,.73,1.17,.15)
 	h.box(sponge,0,0,0,.33,.12,.21,"ffd755")
 	h.box(sponge,0,.073,0,.33,.034,.21,"62b49c")
@@ -81,6 +82,7 @@ func restore(data):
 			elif key=="drying" and v is float:state.drying=clampf(v,0.,5.)
 			elif key=="plate" and v in ["guardado","servido","sucio","limpio"]:state.plate=v
 	paint()
+	sync_fridge()
 	refresh()
 func paint():
 	for pair in faces:
@@ -583,6 +585,7 @@ var chosen=[]
 var category="Todo"
 var choosing=false
 func bag():
+	sync_fridge()
 	chosen.clear()
 	category="Todo"
 	choosing=false
@@ -657,8 +660,70 @@ func backpack():
 		btn(bar,"Paraguas",umbrella)
 	btn(bar,"Cerrar",close,"b7f0d9")
 
-func fridge():inventory("Heladera",0)
+var withdrawing=false
+var selected_food=[]
+var products
+var stocked=[]
+func sync_fridge():
+	if not products:
+		products=c.node(g.home.items.Heladera,0,0,0)
+	var items=[]
+	for food in state.stock:
+		if dest(food)=="Heladera":items.append(food)
+		if items.size()==12:break
+	if stocked==items:return
+	stocked=items
+	for child in products.get_children():child.free()
+	for i in items.size():
+		c.fruit(products,items[i],(i%3-1)*.4,.25+floori(i/3.)*.52,.35,.78)
+
+func begin_take():
+	withdrawing=true
+	selected_food.clear()
+	inventory("Heladera",page)
+
+func take_stack(food):
+	if not withdrawing:
+		select(food)
+		return
+	if food in selected_food:selected_food.erase(food)
+	elif food in state.stock:selected_food.append(food)
+	inventory("Heladera",page)
+
+func withdraw():
+	if not withdrawing:return
+	var items=selected_food.duplicate()
+	withdrawing=false
+	selected_food.clear()
+	for food in items:
+		if food not in state.stock or dest(food)!="Heladera":continue
+		state.stock.erase(food)
+		state.bag.append(food)
+		if g.rooms.open and g.mora.position.distance_to(c.sections.Heladera)<1.6:
+			var unit=c.fruit(g.home.items.Heladera,food,0,1.4,.54,.82)
+			var t=g.create_tween()
+			t.tween_interval(.12*items.find(food))
+			t.tween_property(unit,"position:z",1.02,.2)
+			t.tween_property(unit,"global_position",g.mora.to_global(Vector3(0,.64,.42)),.38)
+			t.tween_property(unit,"scale",Vector3.ONE*.02,.18)
+			t.tween_callback(unit.queue_free)
+	sync_fridge()
+	g.save()
+	if g.rooms.open:
+		g.close_panel()
+		g.get_tree().create_timer(.82+.12*items.size()).timeout.connect(close_fridge)
+	else:fridge()
+
+func close_fridge():
+	if g.rooms.open:g.rooms.interact("Heladera")
+
+func fridge():
+	withdrawing=false
+	selected_food.clear()
+	sync_fridge()
+	inventory("Heladera",0)
 func inventory(k,p):
+	if k!="Heladera":withdrawing=false
 	place=k
 	if k=="Mochila":
 		page=p
@@ -673,14 +738,19 @@ func inventory(k,p):
 	for j in 2:
 		var r=row(j)
 		for s in a.slice(page*8+j*4,page*8+j*4+4):
-			card(r,s,select.bind(s))
-			r.get_child(-1).text+=" ×"+str(all.count(s))
+			card(r,s,take_stack.bind(s) if k=="Heladera" else select.bind(s))
+			r.get_child(-1).text+=" ×"+str(all.count(s))+(" ✓" if withdrawing and s in selected_food else "")
 	var bar=row(2)
 	if page>0:btn(bar,"‹",inventory.bind(k,page-1))
 	if k=="Heladera":
-		for s in g.rooms.recipes:btn(bar,s,g.act.bind(s))
-		btn(bar,"Mezclar",kitchen)
-		if state.plate=="limpio":btn(bar,"Guardar plato",store_dish)
+		if withdrawing:
+			btn(bar,"Cancelar",fridge)
+			btn(bar,"Retirar · "+str(selected_food.size()),withdraw,"a1edc6").disabled=selected_food.is_empty()
+		else:
+			for s in g.rooms.recipes:btn(bar,s,g.act.bind(s))
+			btn(bar,"Mezclar",kitchen)
+			btn(bar,"Elegir varios",begin_take,"9ee9c9")
+			if state.plate=="limpio":btn(bar,"Guardar plato",store_dish)
 	if a.size()>(page+1)*8:btn(bar,"›",inventory.bind(k,page+1))
 	bar=row(3)
 	if g.mora.position.z<3.25:
@@ -758,7 +828,9 @@ func unpack():
 	bag()
 func select(s):
 	if place!="Mochila":
+		if s not in state.stock:return
 		state.stock.erase(s)
+		sync_fridge()
 		state.bag.append(s)
 		g.save()
 		inventory(place,page)
@@ -777,10 +849,12 @@ func put(s):
 	if s not in state.bag:return
 	state.bag.erase(s)
 	state.stock.append(s)
+	g.save()
 	bag()
 func consume(s):
 	if s not in state.bag:return
 	state.bag.erase(s)
+	g.save()
 	snack(s)
 func kitchen(p=0):
 	if afternoon.d.recipe!="":afternoon.book();return
