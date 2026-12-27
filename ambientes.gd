@@ -59,9 +59,13 @@ func init(game):
 		h.pod(root,0,.034,.66,3.93,.044,2.45,"fbe6c7")
 		for s in [-1,1]:
 			if r=="Cocina" and s==-1:continue
-			h.pod(root,s*3.97,.34,-.65,.6,.73,.56,"e89a84")
+			var planter=Node3D.new()
+			root.add_child(planter)
+			planter.position=Vector3(s*4.11,0,-4.05)
+			obstacles[r].append([planter,Vector2(.72,.72)])
+			h.pod(planter,0,.34,0,.6,.73,.56,"e89a84")
 			for i in 6:
-				h.pod(root,s*3.97+.18*cos(i),.96,-.65+.18*sin(i),.27,.96,.27,"65b69f").rotation.z=cos(i)*.52
+				h.pod(planter,.18*cos(i),.96,.18*sin(i),.27,.96,.27,"65b69f").rotation.z=cos(i)*.52
 		if r=="Cocina":kitchen()
 		else:living()
 	room="Dormitorio"

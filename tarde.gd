@@ -5,12 +5,12 @@ const RECIPES={
 	"Ensalada":[["Pera","Banana","Frutilla"],["Lavar","Cortar","Mezclar","Servir"]],
 	"Licuado":[["Banana","Leche"],["Retirar fruta","Lavar","Cortar","Abrir tapa","Volcar fruta","Agregar líquido","Cerrar tapa","Licuar","Servir en vaso"]],
 	"Helado":[["Leche","Frutilla"],["Batir","Congelar","Servir"]],
-	"Hamburguesa":[["Pan","Carne","Queso","Tomate"],["Cortar tomate","A la plancha","Dorar","Armar el pan","Queso","Tomate y salsa","Servir"]],
-	"Fideos":[["Harina","Huevo","Agua","Tomate"],["Amasar","Cortar","Llenar olla","Hervir","Agregar fideos","Cocer","Escurrir","Salsa","Servir"]]}
-const TIMES={"Licuar":4,"Dorar":6,"Cocer":7,"Dejar levar":9,"Hornear":12,"Congelar":8,"Hervir":7,"A la sartén":5}
+	"Hamburguesa":[["Pan","Carne","Queso","Tomate"],["Cortar tomate","Colocar sartén","Dorar","Dar vuelta","Cocinar el otro lado","Armar el pan","Queso","Tomate y salsa","Servir"]],
+	"Fideos":[["Harina","Huevo","Agua","Tomate"],["Amasar","Cortar","Llenar olla","Colocar olla","Encender fuego","Hervir","Agregar fideos","Cocer","Escurrir","Salsa","Servir"]]}
+const TIMES={"Licuar":4,"Dorar":4,"Cocinar el otro lado":4,"Cocer":7,"Dejar levar":9,"Hornear":12,"Congelar":8,"Hervir":7,"A la sartén":5}
 var v
 var g
-var d={"schema":3,"blend":["Banana","Leche"],"dirty_jar":false,"over":0.,"reserved":[],"due":false,"recipe":"","last":"","stage":0,"wait":0.,"open":false,"doses":6,"wash":"","garment":"","left":0.,"cat":"Luma","friend":"Coco","races":0,"Loro":"Pipo","Tortuga":"Menta","hasLoro":false,"hasTortuga":false,"goals":0,"baskets":0}
+var d={"schema":4,"oven_off":false,"fires":[false,false,false,false],"hood":false,"blend":["Banana","Leche"],"dirty_jar":false,"over":0.,"reserved":[],"due":false,"recipe":"","last":"","stage":0,"wait":0.,"open":false,"doses":6,"wash":"","garment":"","left":0.,"cat":"Luma","friend":"Coco","races":0,"Loro":"Pipo","Tortuga":"Menta","hasLoro":false,"hasTortuga":false,"goals":0,"baskets":0}
 var lid
 var cloth
 var bottle
@@ -91,7 +91,13 @@ func restore(save):
 			d.reserved=["Harina","Huevo","Agua"]
 			d.stage=[0,1,2,4][clampi(d.stage,0,3)]
 	if int(save.get("schema",1))<3 and d.recipe=="Licuado":d.stage+=3
-	d.schema=3
+	if int(save.get("schema",1))<4:
+		if d.recipe=="Hamburguesa" and d.stage>=4:d.stage+=2
+		if d.recipe=="Fideos" and d.stage>=4:d.stage+=2
+		var old_burner=g.house.stove.burner(d)
+		if old_burner>=0:d.fires[old_burner]=true
+	d.schema=4
+	if d.fires.size()!=4 or not d.fires.all(func(on):return on is bool):d.fires=[false,false,false,false]
 	if d.blend.size()<2 or d.blend.size()>6 or d.blend[-1] not in ["Agua","Leche"] or not d.blend.slice(0,-1).all(func(x):return x in FRUITS):d.blend=["Banana","Leche"]
 	if d.recipe not in RECIPES:d.recipe=""
 	if d.recipe=="":d.wait=0.
@@ -182,6 +188,7 @@ func detail(name):
 			b.icon=v.icon(s)
 	if active:
 		if d.wait>0:v.btn(v.row(2),"Esperar   "+str(ceili(d.wait))+" s   ·   Actualizar",detail.bind(name))
+		elif g.house.stove.paused(d):v.btn(v.row(2),"Volver a encender",g.house.stove.panel)
 		else:v.btn(v.row(2),RECIPES[name][1][d.stage],g.house.prepare,"ffcf7f")
 		v.btn(v.row(3),"Cancelar y devolver",cancel)
 	elif not left and v.state.plate=="guardado" and not v.state.mix.size() and g.rooms.room=="Cocina" and g.mora.position.z<3.25:
@@ -200,6 +207,7 @@ func start(name):
 	if d.recipe!="" or missing(name).size() or v.state.mix.size() or v.state.plate!="guardado":return
 	d.reserved=ingredients(name).duplicate()
 	d.over=0.
+	d.oven_off=false
 	for s in d.reserved:
 		if s in v.state.stock:v.state.stock.erase(s)
 		else:v.state.bag.erase(s)
@@ -210,10 +218,13 @@ func start(name):
 	detail(name)
 func cancel():
 	if d.recipe=="":return
+	var hot=g.house.stove.burner(d)
+	if hot>=0:d.fires[hot]=false
 	if d.over<20:v.state.stock.append_array(d.reserved if d.reserved else RECIPES[d.recipe][0])
 	d.reserved=[]
 	v.sync_fridge()
 	d.over=0.
+	d.oven_off=false
 	d.recipe=""
 	d.wait=0.
 	v.close()
@@ -223,6 +234,13 @@ func advance():
 		cancel()
 		g.say("Se tostó demasiado. ¡Probemos otra vez!")
 		return
+	if g.house.stove.paused(d):g.house.stove.panel();return
+	if d.recipe=="Hamburguesa":
+		if d.stage==2:d.fires[3]=true
+		if d.stage==5:d.fires[3]=false
+	if d.recipe=="Fideos":
+		if d.stage==4:d.fires[2]=true
+		if d.stage==8:d.fires[2]=false
 	var steps=RECIPES[d.recipe][1]
 	d.wait=float(TIMES.get(steps[d.stage],0))
 	d.stage+=1
@@ -376,9 +394,9 @@ func sync_cloth(dt):
 func tick(dt):
 	scanner.visible=v.scanning and absf(v.c.checkout.position.x)<.39
 	var pizza=d.recipe=="Pizza de Mora"
-	heat.visible=pizza and d.stage==14 and d.wait>0
+	heat.visible=pizza and not d.oven_off and d.stage==14 and d.wait>0
 	hatch.rotation.x=move_toward(hatch.rotation.x,1.47 if pizza and d.stage in [11,12,15] else 0.,dt*3.)
-	if pizza and d.stage==14 and d.wait<=0:
+	if pizza and not d.oven_off and d.stage==14 and d.wait<=0:
 		var was=d.over
 		d.over+=dt
 		if was<20 and d.over>=20:g.say("¡Uy, se tostó! Tocá el horno para retirar")
@@ -392,7 +410,7 @@ func tick(dt):
 			g.say(d.garment+"   •   "+d.wash)
 			g.sound.play("clic")
 			g.save()
-	if d.wait>0:
+	if d.wait>0 and not (pizza and d.oven_off) and not g.house.stove.paused(d):
 		d.wait=maxf(0,d.wait-dt)
 		if d.wait==0:
 			g.say("¡Listo!   •   "+d.recipe)

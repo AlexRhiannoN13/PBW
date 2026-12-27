@@ -384,7 +384,7 @@ func nearby():
 	var key=nearest()
 	if key!="":g.tapped(key,Vector2.ZERO)
 func interact(k):
-	if afternoon.d.recipe=="Licuado" and k==g.house.workstation():
+	if (afternoon.d.recipe=="Licuado" or (afternoon.d.recipe=="Fideos" and k=="Bacha")) and k==g.house.workstation():
 		if afternoon.d.wait<=0:g.house.prepare()
 		else:afternoon.detail("Licuado")
 		return true
@@ -410,9 +410,7 @@ func interact(k):
 		"Compu":games.desktop()
 		"Consola":games.console()
 		"Fútbol","Básquet":games.court(k)
-		"Horno":
-			if afternoon.d.recipe in ["Pizza de Mora","Hamburguesa","Fideos","Licuado"] and afternoon.d.wait<=0:g.house.prepare()
-			else:afternoon.book()
+		"Horno":g.house.stove.panel()
 		"Lavadora","Tendedero":afternoon.wash_menu()
 		"Carritos":state.cart=true;g.say("¡A llenar el carrito! Tocá una góndola")
 		"Caja","Vera":checkout()

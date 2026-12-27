@@ -794,6 +794,7 @@ var remaining=0.
 var crust
 var steam=[]
 var sandwich=[]
+var stove=preload("res://hornallas.gd").new()
 var pot
 var noodles
 var broth
@@ -917,7 +918,16 @@ func details():
 		var layer=e(board,0,1.21+i*.084,0,.68,.13,.61,["eba054","944730","ffce50","e3463e","f8b361"][i])
 		sandwich.append(layer)
 	pot=node(board,0,1.18,0)
-	b(pot,0,.1,0,.83,.22,.76,"6888a1")
+	var stockpot=MeshInstance3D.new()
+	stockpot.mesh=CylinderMesh.new()
+	stockpot.mesh.radial_segments=24
+	stockpot.mesh.height=.23
+	stockpot.mesh.top_radius=.39
+	stockpot.mesh.bottom_radius=.35
+	stockpot.position.y=.11
+	stockpot.material_override=h.paint("6888a1",.3)
+	pot.add_child(stockpot)
+	hoop(pot,Vector3(0,.23,0),.389,.022,"dbf7f5")
 	for s in [-1,1]:b(pot,s*.49,.17,0,.24,.07,.11,"41405e")
 	broth=e(pot,0,.22,0,.76,.065,.72,"8cd4eb")
 	noodles=node(pot,0,.26,0)
@@ -926,6 +936,7 @@ func details():
 	for i in 4:
 		var ring=hoop(h.items.Horno,Vector3(.31*(1 if i%2 else -1),1.32,.24*(1 if i>1 else -1)),.16,.03,"212139")
 		ring.material_override=h.paint("35425c",.22)
+	stove.setup(g)
 	for i in w.doors.size():
 		var pair=w.doors[i]
 		var k="Puerta "+str(i+1)
@@ -1188,6 +1199,7 @@ func blend_tick(a,dt):
 func detail_tick(dt):
 	var a=g.vida.afternoon.d
 	blend_tick(a,dt)
+	stove.tick(dt,a)
 	tick_microwave(dt)
 	var active=a.recipe=="Pizza de Mora"
 	var stage=int(a.stage)
@@ -1200,12 +1212,13 @@ func detail_tick(dt):
 	else:oven_pie.position.z=1.
 	for i in steam.size():
 		var cloud=steam[i]
-		cloud.visible=(active and stage==14 and a.wait<6) or (warm>0 and g.vida.state.plate=="servido")
+		cloud.visible=(active and stage==14 and not a.oven_off and a.wait<6) or (warm>0 and g.vida.state.plate=="servido")
 		if warm>0 and cloud.visible:
 			cloud.global_position=g.vida.tray.global_position+Vector3(.16*sin(i),.22+fmod(g.time*.6+i*.21,.58),.11*cos(i))
 			cloud.material_override=h.paint("fffaea")
 			cloud.scale=Vector3.ONE*.74
 			continue
+		if cloud.visible and a.hood and i>1:cloud.hide();continue
 		if cloud.visible:
 			var t=fmod(g.time*.73+i*.19,1.)
 			cloud.position=Vector3(.22*sin(i+t*4),1.32+t,.12*cos(i))
@@ -1217,24 +1230,29 @@ func detail_tick(dt):
 		item.rotation.z=sin(practice*2.62) if stage==[0,2,2,1,1,2,7,8][i] else 0.
 	for i in sandwich.size():
 		var layer=sandwich[i]
+		var grill=i==1 and a.recipe=="Hamburguesa" and stage in [2,3,4,5]
 		if i==1:
-			var grill=a.recipe=="Hamburguesa" and stage in [2,3]
-			var target=h.items.Horno if grill else h.items.Tabla
+			var target=stove.pan if grill else h.items.Tabla
 			if layer.get_parent()!=target:layer.reparent(target,false)
-		layer.visible=a.recipe=="Hamburguesa" and stage>=[4,1,5,6,6][i]
-		layer.position.y=(1.43 if i==1 and stage in [2,3] else 1.23+i*.091)+.14*abs(sin(practice*5.24))
-		if i==1:layer.material_override=h.paint("c55252" if stage<3 or a.wait>3 else "88432e")
+			var flip=clampf(1.-practice/1.2,0.,1.) if stage==3 and practice>0 else (1. if stage>=4 else 0.)
+			layer.rotation.x=PI*flip
+			layer.material_override=h.paint("c55252" if stage<3 or (stage==3 and a.wait>2.) else ("bc7146" if stage<5 or a.wait>2. else "81402c"))
+			layer.position=Vector3(0,.12+.44*sin(PI*flip),0) if grill else Vector3(0,1.32,0)
+		else:layer.position.y=1.23+i*.091+.14*abs(sin(practice*5.24))
+		layer.visible=a.recipe=="Hamburguesa" and stage>=[6,1,7,8,8][i]
 	pot.visible=a.recipe=="Fideos"
-	var boiling=pot.visible and stage in [4,5,6]
-	var counter=h.items.Horno if boiling else h.items.Tabla
+	var boiling=pot.visible and stage in [4,5,6,7,8]
+	var counter=h.items.Horno if boiling else (h.items.Bacha if stage==3 and pot.visible else h.items.Tabla)
 	if pot.get_parent()!=counter:pot.reparent(counter,false)
-	pot.position.y=1.36 if boiling else 1.18
-	broth.visible=stage>=3 and stage<7
-	noodles.visible=stage>=5
-	pasta_sauce.visible=stage>=8
+	pot.position=stove.center(2)+Vector3.UP*.12 if boiling else Vector3(0,1.18,0)
+	broth.visible=stage>=3 and stage<9
+	noodles.visible=stage>=7
+	pasta_sauce.visible=stage>=10
 	if pot.visible:
-		broth.scale.y=1.+.46*sin(g.time*19) if a.wait>0 else 1.
-		noodles.rotation.y=g.time if a.wait>0 else 0.
+		if practice>0 and stage in [2,8]:g.rooms.flow=.18
+		var heated=a.wait>0 and not stove.paused(a)
+		broth.scale.y=.065*(1.+.46*sin(g.time*19) if heated else 1.)
+		noodles.rotation.y=g.time if heated else 0.
 	if prep.visible:
 		var rise=1.-a.wait/9. if stage==6 else 0.
 		dough.visible=stage>0
@@ -1259,11 +1277,16 @@ func workstation():
 	var a=g.vida.afternoon.d
 	if a.recipe=="Licuado":return ["Heladera","Bacha","Tabla"][a.stage] if a.stage<3 else "Batidora"
 	if a.recipe=="Pizza de Mora" and a.stage in [10,11,12,13,14]:return "Horno"
-	if a.recipe=="Hamburguesa" and a.stage in [1,2]:return "Horno"
-	if a.recipe=="Fideos" and a.stage in [3,4,5]:return "Horno"
+	if a.recipe=="Hamburguesa" and a.stage in [1,2,3,4,5]:return "Horno"
+	if a.recipe=="Fideos":
+		if a.stage in [2,8]:return "Bacha"
+		if a.stage in [3,4,5,6,7]:return "Horno"
 	return "Tabla"
 
 func prepare():
+	var state=g.vida.afternoon.d
+	if stove.paused(state):stove.panel();return
+	if practice>0 or state.wait>0:return
 	if g.vida.afternoon.d.recipe not in ["Pizza de Mora","Hamburguesa","Fideos","Licuado"]:g.vida.afternoon.advance();return
 	g.close_panel()
 	var stage=g.vida.afternoon.d.stage

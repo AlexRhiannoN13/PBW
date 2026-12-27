@@ -12,6 +12,7 @@ func motor(key,on,distance):
 	else:player.stop()
 
 func _exit_tree():
+	for player in motors.values():player.stop()
 	for p in [music,fx,weather]:p.stop()
 
 func setup():
@@ -19,8 +20,8 @@ func setup():
 	music.stream=load("res://luna.ogg")
 	music.stream.loop=true
 	music.play()
-	for k in ["lavadora","licuadora","microondas","paso","pasto","gato","clic","lluvia","madera","comer","timbre","tecla","agua"]:
-		var samples=22050 if k in ["lluvia","microondas","lavadora","licuadora"] else (8200 if k in ["gato","timbre"] else 2700)
+	for k in ["campana","hornalla","lavadora","licuadora","microondas","paso","pasto","gato","clic","lluvia","madera","comer","timbre","tecla","agua"]:
+		var samples=22050 if k in ["lluvia","microondas","campana","hornalla","lavadora","licuadora"] else (8200 if k in ["gato","timbre"] else 2700)
 		var bytes=PackedByteArray()
 		bytes.resize(samples*2)
 		var phase=0.
@@ -31,6 +32,8 @@ func setup():
 			low=lerpf(low,noise,.22)
 			var a=noise*.18
 			match k:
+				"campana":a=.14*low+.062*sin(TAU*x*85)
+				"hornalla":a=.088*low+.014*noise+.027*sin(TAU*x*63)
 				"lavadora":a=(.11*sin(TAU*x*67)+.13*low)*(.68+.32*sin(TAU*x))
 				"licuadora":a=.095*sin(TAU*x*166+sin(TAU*x*4))+.14*low+.032*sin(TAU*x*336)
 				"microondas":a=.13*sin(TAU*x*97)+.06*sin(TAU*x*194)+.035*low
@@ -45,17 +48,17 @@ func setup():
 				"timbre":a=.26*sin(.22*i)+.11*sin(.444*i)
 				"madera":a=.35*sin(.068*i)+low*.25
 				"lluvia":a=.19*low+.046*noise
-			if k not in ["lluvia","microondas","lavadora","licuadora"]:a*=sin(PI*x) if k=="gato" else (1-x)**3
+			if k not in ["lluvia","microondas","campana","hornalla","lavadora","licuadora"]:a*=sin(PI*x) if k=="gato" else (1-x)**3
 			bytes.encode_s16(i*2,int(a*29000))
 		var s=AudioStreamWAV.new()
 		s.mix_rate=22050
 		s.format=AudioStreamWAV.FORMAT_16_BITS
 		s.data=bytes
-		if k in ["lluvia","microondas","lavadora","licuadora"]:
+		if k in ["lluvia","microondas","campana","hornalla","lavadora","licuadora"]:
 			s.loop_mode=AudioStreamWAV.LOOP_FORWARD
 			s.loop_end=samples
 		bank[k]=s
-	for key in ["lavadora","licuadora"]:
+	for key in ["campana","hornalla","lavadora","licuadora"]:
 		var player=AudioStreamPlayer.new()
 		add_child(player)
 		player.stream=bank[key]

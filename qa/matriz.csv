@@ -44,7 +44,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 03.26,Arquitectura,Detalles,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 03.27,Arquitectura,Ventanas transparentes,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar ventanas en juego,Sin probar
 03.28,Arquitectura,Reflejos,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar ventanas en juego,Sin probar
-03.29,Arquitectura,Apertura,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar ventanas en juego,Sin probar
+03.29,Arquitectura,Apertura,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar apertura en todos los ambientes,Sin probar
 03.30,Arquitectura,Quitar Living,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 03.31,Arquitectura,Quitar Cocina,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 03.32,Arquitectura,Quitar Subir,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
@@ -218,19 +218,19 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 12.18,Recetas,Pizza comer,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.19,Recetas,Hamburguesa preparar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.20,Recetas,Hamburguesa cortar verduras,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.21,Recetas,Hamburguesa sartén,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.22,Recetas,Hamburguesa voltear,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
+12.21,Recetas,Hamburguesa sartén,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Completar traslado físico y verificar,Sin probar
+12.22,Recetas,Hamburguesa voltear,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
 12.23,Recetas,Hamburguesa pan,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.24,Recetas,Hamburguesa agregar ingredientes,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.25,Recetas,Hamburguesa armar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.26,Recetas,Hamburguesa servir,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.27,Recetas,Hamburguesa comer,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.28,Recetas,Fideos llenar olla,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.29,Recetas,Fideos apoyar en hornalla,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.30,Recetas,Fideos fuego,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.31,Recetas,Fideos hervor,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.32,Recetas,Fideos agregar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.33,Recetas,Fideos cocer,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+12.29,Recetas,Fideos apoyar en hornalla,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Completar traslado físico y verificar,Sin probar
+12.30,Recetas,Fideos fuego,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+12.31,Recetas,Fideos hervor,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+12.32,Recetas,Fideos agregar,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Completar traslado físico y verificar,Sin probar
+12.33,Recetas,Fideos cocer,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
 12.34,Recetas,Fideos colar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.35,Recetas,Fideos salsa,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.36,Recetas,Fideos servir,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
@@ -250,23 +250,23 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 13.11,Tabla,Brazos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 13.12,Tabla,Sin flotación ni desfase,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 13.13,Tabla,Minijuegos integrados,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.01,Hornallas,Encendido individual,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
-14.02,Hornallas,Apagado individual,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
-14.03,Hornallas,Llamas animadas,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.04,Hornallas,Sartenes físicas,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.05,Hornallas,Ollas físicas,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.06,Hornallas,Contenido visible,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.07,Hornallas,Hervor,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.08,Hornallas,Vapor,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.09,Hornallas,Humo,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.10,Hornallas,Sonidos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+14.01,Hornallas,Encendido individual,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.02,Hornallas,Apagado individual,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.03,Hornallas,Llamas animadas,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.04,Hornallas,Sartenes físicas,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.05,Hornallas,Ollas físicas,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.06,Hornallas,Contenido visible,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.07,Hornallas,Hervor,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.08,Hornallas,Vapor,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.09,Hornallas,Humo,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.10,Hornallas,Sonidos,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar audio en dispositivo,Sin probar
 14.11,Hornallas,Revolver,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
 14.12,Hornallas,Mezclar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.13,Hornallas,Voltear,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
-14.14,Hornallas,Estados de cocción,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-14.15,Hornallas,Campana interruptor,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
-14.16,Hornallas,Campana audio,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
-14.17,Hornallas,Campana reduce humo,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
+14.13,Hornallas,Voltear,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.14,Hornallas,Estados de cocción,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.15,Hornallas,Campana interruptor,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
+14.16,Hornallas,Campana audio,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar audio en dispositivo,Sin probar
+14.17,Hornallas,Campana reduce humo,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
 14.18,Hornallas,Apto infantil,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 15.01,Horno,Puerta funcional,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 15.02,Horno,Vidrio transparente,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
@@ -280,7 +280,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 15.10,Horno,Margen de retiro,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 15.11,Horno,Quemado,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 15.12,Horno,Humo,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-15.13,Horno,Apagar,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
+15.13,Horno,Apagar,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
 15.14,Horno,Vapor al retirar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 16.01,Microondas,Interacción completa,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log,Completar y verificar,Sin probar
 16.02,Microondas,Diseño detallado,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
@@ -329,14 +329,14 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 18.08,Vajilla,Vasos,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Completar manipulación y verificar,Sin probar
 18.09,Vajilla,Cubiertos,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Completar manipulación y verificar,Sin probar
 18.10,Vajilla,Utensilios,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Completar manipulación y verificar,Sin probar
-18.11,Vajilla,Escurridor,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
-18.12,Vajilla,Secado visible,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
-18.13,Vajilla,Recoger,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
-18.14,Vajilla,Guardar en mueble,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Completar manipulación y verificar,Sin probar
+18.11,Vajilla,Escurridor,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test y recarga17,"5 pasos, bloqueo en húmedo, recogida y guardado, recarga en escurridor y mano",qa/evidencia/bebidas_test.log + build16_test.log + recarga17.log,Verificar visualmente y en dispositivo,Sin probar
+18.12,Vajilla,Secado visible,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test y recarga17,"5 pasos, bloqueo en húmedo, recogida y guardado, recarga en escurridor y mano",qa/evidencia/bebidas_test.log + build16_test.log + recarga17.log,Verificar visualmente y en dispositivo,Sin probar
+18.13,Vajilla,Recoger,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test y recarga17,"5 pasos, bloqueo en húmedo, recogida y guardado, recarga en escurridor y mano",qa/evidencia/bebidas_test.log + build16_test.log + recarga17.log,Verificar visualmente y en dispositivo,Sin probar
+18.14,Vajilla,Guardar en mueble,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test y recarga17,"5 pasos, bloqueo en húmedo, recogida y guardado, recarga en escurridor y mano",qa/evidencia/bebidas_test.log + build16_test.log + recarga17.log,Completar manipulación y verificar,Sin probar
 18.15,Vajilla,Estado limpio,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
 18.16,Vajilla,Sucio,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
-18.17,Vajilla,Húmedo,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
-18.18,Vajilla,Guardado,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test,"5 pasos, bloqueo en húmedo, recogida y guardado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+18.17,Vajilla,Húmedo,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test y recarga17,"5 pasos, bloqueo en húmedo, recogida y guardado, recarga en escurridor y mano",qa/evidencia/bebidas_test.log + build16_test.log + recarga17.log,Verificar visualmente y en dispositivo,Sin probar
+18.18,Vajilla,Guardado,Parcial,ambientes.gd vida.gd,bebidas_test y build16_test y recarga17,"5 pasos, bloqueo en húmedo, recogida y guardado, recarga en escurridor y mano",qa/evidencia/bebidas_test.log + build16_test.log + recarga17.log,Verificar visualmente y en dispositivo,Sin probar
 19.01,Alimentación,Pera sin residuo,Parcial,ambientes.gd + casa.gd,pera_test.gd y rueda_test.gd,Secuencia OK sin validación visual,qa/evidencia/pera_test.log,Completar y verificar,Sin probar
 19.02,Alimentación,Auditar objetos sostenidos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 19.03,Alimentación,Anclaje a manos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
@@ -745,11 +745,11 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 42.07,Audio sincronizado,Espuma,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 42.08,Audio sincronizado,Lavado,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 42.09,Audio sincronizado,Cocina,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
-42.10,Audio sincronizado,Hornallas,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
+42.10,Audio sincronizado,Hornallas,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar audio en dispositivo,Sin probar
 42.11,Audio sincronizado,Horno,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 42.12,Audio sincronizado,Microondas,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 42.13,Audio sincronizado,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar audio y sincronización,Sin probar
-42.14,Audio sincronizado,Extractor,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
+42.14,Audio sincronizado,Extractor,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar audio en dispositivo,Sin probar
 42.15,Audio sincronizado,Mordiscos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 42.16,Audio sincronizado,Lavadora,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar audio y sincronización,Sin probar
 42.17,Audio sincronizado,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
@@ -765,7 +765,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 42.27,Audio sincronizado,Sin desfase,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 43.01,Persistencia,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 43.02,Persistencia,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-43.03,Persistencia,Materiales,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Verificar texturas y tacto,Sin probar
+43.03,Persistencia,Materiales,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test y recarga17,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida, piso restaurado al reiniciar",qa/evidencia/editor_test.log + recarga17.log,Verificar texturas y tacto,Sin probar
 43.04,Persistencia,Inventario,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 43.05,Persistencia,Alimentos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 43.06,Persistencia,Ropa,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
