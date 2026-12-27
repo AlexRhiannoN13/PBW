@@ -22,6 +22,7 @@ func build(game):
 	var canteros=[Vector3(4.3,0,28.4),Vector3(4.3,0,49.6),Vector3(12.3,0,44.),Vector3(-17.6,0,36.2),Vector3(-12.2,0,36.2),Vector3(-4.,0,36.2),Vector3(2.4,0,36.2)]
 	serie(canteros,[["box",Vector3(0,.24,0),Vector3(1.,.46,.5),"ff9d6b"],["pod",Vector3(-.28,.58,0),Vector3(.44,.42,.44),"6fbf72"],["pod",Vector3(.06,.62,.02),Vector3(.44,.46,.44),"8fd07a"],["pod",Vector3(.34,.58,0),Vector3(.4,.4,.42),"6fbf72"],["pod",Vector3(-.26,.82,-.06),Vector3(.2,.18,.2),"ff8fb7"],["pod",Vector3(.08,.88,.03),Vector3(.2,.18,.2),"ffd257"],["pod",Vector3(.34,.8,-.03),Vector3(.2,.18,.2),"fff6de"]])
 	for p in canteros:g.world.solid(p.x,p.z,.96,.5)
+	super_mercado()
 	for data in [["Plaza",-1.4,21.9,PI],["Súper",3.9,36.3,PI],["Heladería",12.6,21.4,PI],["Veterinaria",12.6,39.2,PI],["Café",12.6,44.8,PI],["Jacarandás",4.6,74.6,PI],["Rosales",4.6,88.6,PI]]:
 		var n=g.city.node(g.city,data[1],0,data[2])
 		n.rotation.y=data[3]
@@ -37,6 +38,21 @@ func build(game):
 		light.shadow_enabled=false
 		light.hide()
 		luces.append(light)
+# Súper: cada sector tiene su alfombra de color y en los cruces hay islas de ofertas.
+func super_mercado():
+	var tones=["bfe8a8","bfe3f5","ffd9a0","ffcdb8","d9ccff","b8efe2","ffc7dc","ffe89a","cfd8ff"]
+	var i=0
+	for k in g.city.SECTORES:
+		var p=g.city.sections[k]
+		g.city.b(g.city,p.x,.035,p.z+.25,4.4,.02,3.3,tones[i])
+		g.city.b(g.city,p.x,.04,p.z-1.22,4.4,.02,.12,"fffaf0")
+		i+=1
+	var islas=[Vector3(-13,0,50.2),Vector3(-7,0,50.2),Vector3(-1,0,50.2),Vector3(-14,0,60.),Vector3(-2,0,60.)]
+	serie(islas,[["box",Vector3(0,.12,0),Vector3(1.5,.2,1.1),"c98354"],
+		["box",Vector3(-.4,.46,0),Vector3(.62,.48,.86),"ff9d6b"],["box",Vector3(.36,.46,0),Vector3(.7,.48,.86),"8fd3b6"],
+		["box",Vector3(-.05,.9,0),Vector3(.8,.4,.7),"ffd257"],["pod",Vector3(-.05,1.2,0),Vector3(.44,.36,.44),"ff6f86"],
+		["box",Vector3(0,1.6,.3),Vector3(.05,1.2,.05),"8a4f36"],["pod",Vector3(0,2.25,.3),Vector3(.72,.72,.1),"ff5f86"],["pod",Vector3(0,2.25,.24),Vector3(.46,.46,.08),"fff6de"]])
+	for p in islas:g.world.solid(p.x,p.z,1.5,1.1)
 func serie(places,parts):
 	for part in parts:
 		var m=MultiMesh.new()

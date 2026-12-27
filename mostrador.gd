@@ -37,6 +37,7 @@ func abrir(k):
 	g.radius=8.
 func closed():
 	g.turno.soltar()
+	g.sight.keep=null
 	if silla:
 		silla.de=null
 		silla=null
@@ -117,6 +118,9 @@ func sentarse():
 	g.mora.rotation.y=atan2(d.x,d.z)
 	g.yaw=-.5
 	g.radius=9.
+	# La mesa donde se come queda siempre a la vista.
+	for k in g.home.items:
+		if k.begins_with(local) and g.home.items[k].global_position.distance_to(silla.mira)<1.:g.sight.keep=g.home.items[k]
 	var mate=companía()
 	if mate!="":
 		g.gente.sumar(mate,3)

@@ -85,7 +85,21 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 - `muebles.gd`: CHORES une un mueble del catálogo con una tarea.
 - Pruebas ajustadas por la distribución nueva: posiciones de `casa_test` y `editor_test`, y `espejo_test` ahora revisa tres espejos. Las que lavaban a toques usan `qa/gestos.gd`.
 
+### Build 20
+
+- `tarjeta.gd`: base de todo minijuego en tarjeta. Uno nuevo define `pinta`, `toca`, `arrastra`, `suelta`, `late` y se registra en `casa.overlays`. `foco()` opcional decide qué encuadra la cámara.
+- `gente.gd`: PERSONAS define a cada vecino; `spot(tipo, lugar, mira, acción, segundos)` agrega un lugar que se puede ocupar y los caminos lo rodean solos. Un tipo nuevo se suma en `elegir`.
+- `fila.gd` y `turno.gd`: fila para cualquier mostrador, con vecinos y Mora mezclados.
+- `amigos.gd`, `fiesta.gd`: tarjetas de amistad y cumpleaños.
+- `gondola.gd`, `caja.gd`, `mostrador.gd`: súper, heladería y café. `ciudad.gd` SECTORES define los productos.
+- `plaza.gd` (AGENDA son las funciones por hora), `veterinaria.gd` (BICHOS), `casas.gd` (RINCON), `calles.gd` (`serie` repite una pieza en muchos lugares con una sola malla).
+- `huerta.gd`, `sala.gd`, `musica.gd`, `obras.gd`, `cuentos.gd`, `cielo.gd`, `terraza.gd`, `pasarela.gd`, `remoto.gd`, `compu.gd`: ambientes de la casa.
+- Lo que se guarda: nombre del módulo en `GUARDA` de `hogar.gd` y sus funciones `save` y `restore`.
+- Capturas: `qa/toma.gd` con el nombre del momento.
+
 ### Pendiente
+
+- Barrio: canasto además del carrito, decoración de calles y comercios según la estación (hoy cambian árboles y flores), interiores más grandes en las casas de vecinos.
 
 - iPhone: toque, tamaño de botones, FPS, sonido, memoria. Los FPS no se midieron.
 - Cocina: los gestos se juegan en una lámina. Falta acompañarlos con los brazos de Mora y los objetos 3D.

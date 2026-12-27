@@ -516,17 +516,19 @@ func turno():
 		a.fila=f
 		a.estado="fila"
 	g.mora.position=f.puntos[2]
-	g.vida.turno_caja(0)
 	g.yaw=PI-.9
-	g.radius=10.
+	g.vida.turno_caja(0)
 	steps(30)
 func mercado():
 	g.house.upper=false
 	g.hour=12.
 	g.hud.hide()
-	g.mora.position=Vector3(-8,.055,42)
-	look(-7,1.,46.,26.,.62,PI)
-	steps(30)
+	g.mora.position=Vector3(-8,.055,46)
+	g.autofocus()
+	g.yaw=PI-.3
+	g.pitch=.62
+	g.radius=17.
+	steps(60)
 func heladeria(eat=false,k="Heladería"):
 	g.house.upper=false
 	g.hour=12.
@@ -563,8 +565,12 @@ func plaza(k="",pts=3):
 	g.hud.hide()
 	g.mora.position=Vector3(-14,.055,26.4)
 	if k=="":
-		look(-17,.4,28.6,17.,1.05,0.)
-		steps(30)
+		g.mora.position=Vector3(-13.,.055,26.)
+		g.autofocus()
+		g.yaw=PI-.2
+		g.pitch=.5
+		g.radius=15.
+		steps(60)
 		return
 	g.hud.show()
 	var a=g.gente.todos.Leo

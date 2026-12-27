@@ -52,6 +52,8 @@ func egg(n,x,y,z,w,b,d,c):
 	return h.pod(n,x,y,z,w,b,d,c)
 func sign_at(n,txt,x,y,z,sz):
 	var l=Label3D.new()
+	# Un cartel se lee de un solo lado: desde atrás no aparece espejado.
+	l.double_sided=false
 	l.text=txt
 	l.font_size=64
 	l.pixel_size=sz

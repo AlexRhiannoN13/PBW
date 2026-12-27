@@ -1,3 +1,29 @@
+# PBW 0.12.0-dev · build 20 · rama opus-build18
+
+Casa
+- Invernadero con cuatro canteros: plantar, regar, cosechar y cocinar con lo cosechado. Torta de frutillas nueva.
+- Cine con cuatro cortos y pochoclos. Estudio de música con cinco instrumentos, grabación y micrófono.
+- Taller creativo: jarrón, collar, robot y barrilete, que se guardan, se exponen y se regalan.
+- Biblioteca con tres cuentos para tocar. Terraza con telescopio, cinco constelaciones, hamaca paraguaya y macetas.
+- Vestidor con seis disfraces y desfile. Tele con control remoto y compu con escritorio propio.
+
+Barrio
+- Trece vecinos con personalidad, gustos, casa, amigos y rutina. Reservan lugar, hacen fila y se esquivan.
+- Amistad en cuatro niveles que se guarda y nunca baja: charlar, jugar, regalar, merendar, visitar, invitar y festejar cumpleaños con velas, piñata y baile.
+- Súper con nueve sectores, listita de receta, carrito, tres cajas con fila, lector, pago y bolsas. Tito repone.
+- Heladería y café para armar el pedido, comer en la mesa o llevar.
+- Plaza: hamacas, subibaja, calesita con sortija, arenero y escenario con taller, títeres o banda según la hora.
+- Veterinaria: seis animales con su historia; revisar, jugar y dar de comer hasta encariñarse, adoptar y ponerles nombre.
+- Diez casas para visitar, cada una con su actividad y una repisa donde quedan los regalos de Mora.
+- Veredas con faroles que se prenden de noche, cestos, canteros y carteles.
+
+Correcciones
+- Los vecinos ya no quedan girando alrededor de una esquina ni atraviesan a quien está parado.
+- Al anochecer cada uno corta lo que hace y vuelve a su casa.
+- Los carteles no se ven espejados desde atrás.
+
+Pruebas nuevas: ambientes_test, gente_test, comercios_test y plaza_test.
+
 # PBW 0.12.0-dev · build 19 · rama opus-build18
 
 - Cocina nueva contra la pared del fondo: alacenas, azulejos, estantes, campana, despensa y lámparas; adelante, isla con cuatro banquetas y mesa familiar con ocho sillas. Una cocina vieja sin tocar pasa a la nueva; si algo se había movido, se respeta.

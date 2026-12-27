@@ -862,4 +862,13 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 48.06,Playroom,Siete juegos jugables con récord guardado,Verificado,salon.gd + hogar.gd,salon_test,"Los siete terminan, reinician y cierran",qa/evidencia/salon_test.log,Dificultad a gusto de Mora,Pendiente de prueba de Alex
 48.07,Gimnasio,El gesto mueve a Mora y al terminar baja del aparato,Verificado,hogar.gd,salon_test,Siete aparatos,qa/evidencia/salon_test.log,Ninguno conocido,Pendiente de prueba de Alex
 48.08,Gimnasio,Espejos con reflejo de Mora y los aparatos,Verificado,espejo.gd,espejo_test,0 fallas,qa/evidencia/espejo_test.log,Costo en iPhone sin medir,Pendiente de prueba de Alex
-48.09,Planta alta,"Cine privado, taller, música, biblioteca, vestidor, invernadero y terraza",Pendiente,NOTAS_ALEX.md,No ejecutada,Sin evaluar,—,Tandas 2 a 4,No aplica
+48.09,Planta alta,"Cine, taller, música, biblioteca, vestidor, invernadero y terraza",Verificado,huerta.gd + sala.gd + musica.gd + obras.gd + cuentos.gd + cielo.gd + pasarela.gd,ambientes_test,Cada actividad se juega hasta el final y se guarda,qa/evidencia/ambientes_test.log,Ver CONTINUIDAD_18.md,Pendiente de prueba de Alex
+49.01,Barrio,"Vecinos con rutina, reserva de lugar y vuelta a casa de noche",Verificado,gente.gd,gente_test,Ocho minutos simulados sin lugares compartidos; todos vuelven,qa/evidencia/gente_test.log,Ver CONTINUIDAD_18.md,Pendiente de prueba de Alex
+49.02,Barrio,"Amistad, visitas, invitaciones y cumpleaños",Verificado,gente.gd + amigos.gd + fiesta.gd,gente_test,0 fallas,qa/evidencia/gente_test.log,Ver CONTINUIDAD_18.md,Pendiente de prueba de Alex
+49.03,Comercios,"Góndolas, filas, cajas, heladería y café",Verificado,gondola.gd + caja.gd + mostrador.gd + turno.gd + fila.gd,comercios_test + tarde_test,0 fallas,qa/evidencia/comercios_test.log,Ver CONTINUIDAD_18.md,Pendiente de prueba de Alex
+49.04,Plaza,"Hamacas, subibaja, calesita, arenero y función por hora",Verificado,plaza.gd,plaza_test,0 fallas,qa/evidencia/plaza_test.log,Ver CONTINUIDAD_18.md,Pendiente de prueba de Alex
+49.05,Veterinaria,"Cuidar, encariñarse, adoptar, nombrar y guardar",Verificado,veterinaria.gd,plaza_test,0 fallas,qa/evidencia/plaza_test.log,Ver CONTINUIDAD_18.md,Pendiente de prueba de Alex
+49.06,Barrio,Diez casas visitables con actividad y regalos a la vista,Verificado,casas.gd,plaza_test,Las diez abren su actividad,qa/evidencia/plaza_test.log,Ver CONTINUIDAD_18.md,Pendiente de prueba de Alex
+49.07,Calles,"Faroles de noche, cestos, canteros y carteles",Verificado,calles.gd,plaza_test,Faroles comprobados; el resto por captura,qa/evidencia/plaza_test.log,Ver CONTINUIDAD_18.md,Pendiente de prueba de Alex
+49.08,Barrio,Decoración de calles y comercios según la estación,Pendiente,ciudad.gd,No ejecutada,Hoy sólo cambian árboles y flores,—,Próxima tanda,No aplica
+49.09,Rendimiento,60 FPS en iPhone con el barrio poblado,Pendiente,—,No ejecutada,Sin evaluar,—,Medir en iPhone,Pendiente de prueba de Alex

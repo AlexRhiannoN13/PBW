@@ -22,6 +22,11 @@ func pedir(f,then):
 	saludados.clear()
 	g.mora.go(f.punto(yo))
 	open_card(f.nombre)
+	# De costado a la fila: así nadie tapa a nadie.
+	var row=f.puntos[1]-f.puntos[0]
+	var side=atan2(row.z,-row.x)
+	g.yaw=side if absf(angle_difference(side,g.yaw))<PI/2. else side+PI
+	g.radius=maxf(g.radius,9.)
 # Lo llama quien atiende cuando termina, y también cerrar la espera.
 func soltar():
 	if fila:fila.salir(yo)
@@ -45,6 +50,10 @@ func late(_dt):
 			g.sound.play("timbre")
 			leave()
 			then.call()
+# La cámara mira a quienes esperan juntos, no solo a Mora.
+func foco():
+	if fila==null:return null
+	return fila.puntos[0].lerp(fila.punto(yo),.5)+Vector3(0,.4,0)
 func lugar(i):return Vector2(26+i*34,46)
 func toca(p,_id):
 	for i in fila.gente.size():
