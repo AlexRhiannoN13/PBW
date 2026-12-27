@@ -11,11 +11,14 @@ Modelá en Blender a Mora, una nena de unos 6 años, protagonista de un juego in
 
 ## Medidas (1 unidad = 1 metro)
 - Alto total con rodete: 1,85. Ancho máximo con pelo: 1,30.
+- Las proporciones son las del diseño oficial: piernas más largas y finas y cabeza algo más chica que en el modelo actual. Mantener sólo el alto total.
 - Pies apoyados en altura 0, centrada, mirando a +Z en el .glb (−Y en Blender).
 - Postura: de pie, brazos caídos y apenas separados del cuerpo, piernas rectas.
 
 ## Piezas separadas (lo más importante)
 El juego la anima girando cada pieza desde su articulación. Sin esqueleto. Cada objeto va con este nombre exacto y con su punto de origen en la articulación:
+
+Las alturas son del modelo actual, como guía. Si con las proporciones nuevas la cadera, el cuello o los hombros quedan a otra altura, poné el origen en la articulación real y anotá los valores.
 
 | Objeto | Origen (altura · costado) | Qué incluye |
 |---|---|---|
