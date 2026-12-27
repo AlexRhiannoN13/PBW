@@ -479,6 +479,52 @@ func move(p):
 	draft.x=p.x
 	draft.y=p.y
 	draft.z=p.z
+func on_support(old,d):
+	if old.get("upper",false)!=d.get("upper",false):return false
+	if int(old.k) not in [1,10] or d.y<.5 or SIZES[int(d.k)]>=.5:return false
+	return Vector2(d.x-old.x,d.z-old.z).length()<=.57
+
+func accessible():
+	var width=SIZES[int(draft.k)]
+	if width<=.5:return true
+	if g.house.upper:
+		var previous=data.duplicate()
+		if current>=0:data[current]=draft
+		else:data.append(draft)
+		g.house.update_navigation()
+		var graph=g.house.graph
+		var start=Vector2i(roundi(g.mora.position.x*5),roundi(g.mora.position.z*5))
+		var clear=true
+		for p in g.house.goals.values():
+			if graph.get_id_path(start,Vector2i(roundi(p.x*5),roundi(p.z*5))).is_empty():
+				clear=false
+				break
+		data=previous
+		g.house.update_navigation()
+		return clear
+	var original=h.blocks
+	var skip=nodes[current] if current>=0 else null
+	h.blocks=original.filter(func(pair):return pair[0]!=skip)
+	var depth=1. if draft.k==24 else (.84 if draft.k in [6,7] else width)
+	h.blocks.append([preview,Vector2(width,depth).rotated(draft.r).abs()])
+	var points=[g.house.FOOT,Vector3(-2.55,.055,1.35)]
+	for k in EQUIPMENT.keys()+["Lavadora","Tendedero"]:points.append(g.city.sections[k])
+	if draft.k==24:points.append(preview.to_global(Vector3(0,.055,1.04)))
+	for i in nodes.size():
+		if i!=current and data[i].k==24:points.append(nodes[i].to_global(Vector3(0,.055,1.04)))
+	var clear=true
+	for actor in [g.mora,g.luma]:
+		actor.rebuild()
+		var start=actor.near(actor.position)
+		for p in points:
+			var end=actor.near(p)
+			if (Vector2(end)*.2).distance_to(Vector2(p.x,p.z))>.43 or actor.graph.get_id_path(start,end).is_empty():
+				clear=false
+				break
+	h.blocks=original
+	for actor in [g.mora,g.luma]:actor.rebuild()
+	return clear
+
 func command(k):
 	if equipment!="":fixture_command(k);return
 	match k:
@@ -495,24 +541,21 @@ func command(k):
 			return
 		"Listo":
 			if not valid:return
-			if int(draft.k)==24:
-				var block=[preview,Vector2(1.34,1.).rotated(draft.r).abs()]
-				h.blocks.append(block)
-				g.mora.rebuild()
-				var start=g.mora.near(g.mora.position)
-				var front=preview.to_global(Vector3(0,.055,1.04))
-				var reachable=not g.mora.graph.get_id_path(start,g.mora.near(front)).is_empty()
-				for target in EQUIPMENT:
-					if g.mora.graph.get_id_path(start,g.mora.near(g.city.sections[target])).is_empty():reachable=false
-				h.blocks.pop_back()
-				g.mora.rebuild()
-				if not reachable:g.say("Dejá un pasillo libre");return
+			if not accessible():
+				g.say("Dejá un pasillo libre")
+				return
 			snapshot()
 			if current>=0:
 				shift_top(data[current],draft)
 				data[current]=draft
 			else:data.append(draft)
-		"Quitar":snapshot();data.remove_at(current)
+		"Quitar":
+			for d in data:
+				if on_support(data[current],d):
+					g.say("Primero levantá lo que está encima")
+					return
+			snapshot()
+			data.remove_at(current)
 	preview.free()
 	preview=null
 	bar.queue_free()
@@ -540,10 +583,8 @@ func pick(p):
 func shift_top(old,next):
 	if int(old.k) not in [1,10]:return
 	for d in data:
-		if d.get("upper",false)!=old.get("upper",false):continue
-		if d.y<.5 or SIZES[int(d.k)]>=.5:continue
+		if not on_support(old,d):continue
 		var offset=Vector2(d.x-old.x,d.z-old.z)
-		if offset.length()>.57:continue
 		offset=offset.rotated(old.r-next.r)
 		d.x=next.x+offset.x
 		d.z=next.z+offset.y

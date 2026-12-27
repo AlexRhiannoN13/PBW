@@ -96,11 +96,11 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 06.13,Escalera,Cámara,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 06.14,Escalera,Navegación,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 07.01,Editor,Seleccionar individual,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.02,Editor,Mover,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+07.02,Editor,Mover,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
 07.03,Editor,Rotar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.04,Editor,Reubicar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.05,Editor,Añadir,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.06,Editor,Retirar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+07.04,Editor,Reubicar,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
+07.05,Editor,Añadir,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
+07.06,Editor,Retirar,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
 07.07,Editor,Mesadas nuevas,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
 07.08,Editor,Electrodomésticos independientes,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
 07.09,Editor,Grupo microondas y soporte,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
@@ -119,13 +119,13 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 07.22,Editor,Distribución ambientes,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 07.23,Editor,Catálogo visual,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 07.24,Editor,Previsualizar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar en juego,Sin probar
-07.25,Editor,Confirmar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar en juego,Sin probar
-07.26,Editor,Deshacer,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar en juego,Sin probar
-07.27,Editor,Rehacer,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar en juego,Sin probar
-07.28,Editor,Validar colisiones,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.29,Editor,Apoyos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.30,Editor,Accesibilidad,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-07.31,Editor,Navegación,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+07.25,Editor,Confirmar,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Verificar interfaz en dispositivo,Sin probar
+07.26,Editor,Deshacer,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Verificar interfaz en dispositivo,Sin probar
+07.27,Editor,Rehacer,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Verificar interfaz en dispositivo,Sin probar
+07.28,Editor,Validar colisiones,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
+07.29,Editor,Apoyos,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
+07.30,Editor,Accesibilidad,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
+07.31,Editor,Navegación,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
 07.32,Editor,Persistir todo,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 08.01,Interfaz,Referencias directas,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 08.02,Interfaz,Ilustraciones reconocibles,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
