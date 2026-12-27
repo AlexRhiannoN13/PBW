@@ -170,9 +170,10 @@ func lights():
 	var c=g.calles
 	g.mora.position=Vector3(5,.055,31)
 	g.hour=12.
-	steps(1)
-	check(not c.luces[0].visible and not c.foco_mat.emission_enabled,"faroles prendidos de día")
+	steps(20)
+	var near=func():return g.luces.reales.filter(func(r):return r.p!=null and r.p.lugar=="" and r.n.visible and r.n.position.distance_to(g.mora.position)<9.)
+	check(near.call().is_empty() and not c.foco_mat.emission_enabled,"faroles prendidos de día")
 	g.hour=21.
-	steps(1)
-	check(c.luces[0].visible and c.foco_mat.emission_enabled and c.luces[0].position.distance_to(g.mora.position)<9.,"faroles apagados de noche")
+	steps(20)
+	check(not near.call().is_empty() and c.foco_mat.emission_enabled,"faroles apagados de noche")
 	print("FAROLES")

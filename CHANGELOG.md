@@ -1,3 +1,33 @@
+# PBW 0.12.0-dev · build 25 · rama opus-build18
+
+Luces y vidrios
+- Las ventanas de la calle son vidrio de verdad en negocios y plantas bajas: la pared tiene el hueco y se ve lo que hay adentro. De noche brillan desde lejos.
+- Luces reales en faroles, porches, comercios y casas. Van a los puntos más cercanos a Mora, con un tope según la calidad elegida.
+- El súper tiene doce lámparas y cada comercio cuatro. Junto a cada puerta hay una estrella que prende y apaga ese local.
+- Adentro de un local manda la luz de adentro: de noche ya no se ve violeta.
+- Faroles nuevos en las calles de las casas.
+
+Cielo
+- Amanecer, día, atardecer y noche con colores propios que cambian de a poco. Sol, luna con cráteres y fases, estrellas que titilan, vía láctea, estrella fugaz, nubes con textura, cielo de lluvia y arcoíris.
+- Las sombras siguen al sol o a la luna.
+- En la calle se puede levantar la vista con el dedo. Al caminar, la cámara vuelve sola.
+
+Súper
+- Nueve góndolas distintas, llenas y con precios: verdulería con cajones y toldo, heladera con puertas de vidrio, frascos de golosinas, canastos de pan, perchero, electro y más. Islas de ofertas nuevas.
+
+Plaza
+- Fuente nueva de tres platos con agua que cae, chorros y luz. Mora tira una moneda, pide un deseo y la fuente baila en colores.
+
+Peatones
+- Once personas que eligen a dónde ir: vidrieras, bancos, laguna, fuente, juegos. Cruzan por la senda, miran a los dos lados y las bicis les ceden el paso.
+- Saludan a Mora, charlan entre ellas, abren el paraguas o se refugian bajo un toldo, y de noche vuelven a su casa. Si se las toca, responden.
+- Los vecinos también cruzan por la senda. Sendas nuevas en las calles de las casas y frente al café.
+
+Correcciones
+- Un cantero tapaba la vereda de los comercios y obligaba a bajar a la calle.
+
+Pruebas nuevas: luces_test y peatones_test.
+
 # PBW 0.12.0-dev · build 24 · rama opus-build18
 
 Mora y Luma nuevas, modeladas en Blender

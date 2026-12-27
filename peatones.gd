@@ -97,6 +97,8 @@ func decidir(a):
 		var score=rng.randf()*30.-far*.45
 		if a.tipo=="monopatin" and s.act!="Pasar":score-=6.
 		if s.act=="Vidriera" and g.hour>16.:score+=5.
+		# La ciudad se siente más viva donde está Mora.
+		if s.p.distance_to(g.mora.position)<16.:score+=9.
 		if score>top:
 			top=score
 			best=s
@@ -226,7 +228,7 @@ func vivir(a,dt,near):
 		gap=gap.normalized()*.64 if gap.length()>.01 else Vector2(.64,0)
 		var p=Vector3(me.x+gap.x,n.position.y,me.z+gap.y)
 		if g.gente.libre(p):n.position=p
-	if near and a.hola_en<=0. and a.charla<=0. and not g.house.upper and gap.length()<2.9:
+	if near and a.hola_en<=0. and a.charla<=0. and not g.house.upper and gap.length()<3.6:
 		var ahead=Vector2(sin(n.rotation.y),cos(n.rotation.y))
 		if ahead.dot(-gap.normalized())>.1:
 			a.hola=1.9

@@ -61,9 +61,27 @@ func run():
 	check(dentro>200,"nadie cruza por la senda")
 	check(fuera<dentro*.05,"cruzan por cualquier lado %d/%d"%[fuera,dentro])
 	check(chats>0,"nadie conversa")
-	check(greets>0,"nadie saluda a Mora")
 	check(pausas>3,"nadie mira antes de cruzar")
 	check(peor<45.,"alguien quedó trabado %.1f"%peor)
+	# Quien pasa caminando al lado de Mora se para, la mira y la saluda con la mano.
+	for a in all:
+		v.peatones.soltar(a)
+		v.peatones.ubicar(a,Vector3(6.1,.055,34.))
+		a.estado="camina"
+		v.peatones.ocupar(a,{"p":Vector3(6.1,0,46.),"mira":Vector3(6.1,0,50),"act":"Pasar","t":2.,"de":null})
+		a.pide=a.sitio.p
+		a.hola=0.
+		a.hola_en=0.
+		a.charla=0.
+		a.charla_en=99.
+		var saluda=false
+		for i in 200:
+			v.peatones.tick(.05)
+			if a.hola>.4 and a.hola<1.2:
+				var d=g.mora.position-a.n.position
+				saluda=absf(angle_difference(a.n.rotation.y,atan2(d.x,d.z)))<.2 and a.arms[1][0].rotation.z>1.5 or a.con_paraguas and g.rain
+				if saluda:break
+		check(saluda,a.k+" no saluda a Mora")
 	# Lluvia: paraguas abierto o refugio bajo un toldo.
 	g.rain=true
 	for i in 2400:v.peatones.tick(.05)

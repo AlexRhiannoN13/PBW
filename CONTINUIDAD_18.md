@@ -127,6 +127,15 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 - Conjuntos modelados: modelos/ropa/<nombre>.glb y su nombre al final de MODELADOS en prenda.gd. Agregarlo a CONJUNTOS en vestidor.gd, subir el máximo de kind en memoria.gd y correr qa/miniaturas.gd.
 - modelos/mora.glb y luma.glb son los cuerpos anteriores: quedan en el proyecto y no viajan en la versión web.
 
+### Build 25 · luces, vidrios, cielo, súper, fuente y peatones
+- viviendas.gd: `ventana_real` y `vidriera` anotan su hueco y `pared` lo recorta. El vidrio va en el molde `v` (material cristal.gdshader). Después de tocar viviendas, molde, importada, gondolas o fuente: `qa/hornear.gd` e importar.
+- luces.gd: `punto(pos, lugar, fuerza, alcance, color)` suma una luz a la ciudad. CUPO es el tope por calidad. Cada fila de `locales` en ciudad.gd recibe sola sus lámparas, su llave y su luz interior.
+- firmamento.gd tiene la paleta por hora y las posiciones del sol y la luna; cielo.gdshader dibuja. En un shader de cielo TIME solo existe dentro de `sky()`: hay que pasarlo como parámetro.
+- gondolas.gd: un sector nuevo del súper es un color en TONO y un caso en `armar`.
+- ciudad.gd: CALZADAS y SENDAS dicen dónde está la calle y dónde se cruza. Una calle nueva se agrega ahí.
+- peatones.gd: destinos en SUELTOS; los comercios suman solos su vidriera y su reparo.
+- Planta alta de los vecinos: las ventanas siguen con cortina y luz, porque no hay interior arriba.
+
 ### Pendiente
 
 - Barrio: canasto además del carrito, decoración de comercios según la estación (hoy cambian árboles y flores), interiores más grandes en las casas de vecinos.

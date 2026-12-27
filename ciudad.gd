@@ -15,8 +15,8 @@ const Gondolas=preload("res://gondolas.gd")
 const Importada=preload("res://importada.gd")
 const CALLE=10.6
 # Calzadas y sendas peatonales (x, z, ancho, largo): el dibujo, los caminos y las bicis usan estas mismas listas.
-const CALZADAS=[Rect2(7.8,19.,5.6,78.),Rect2(-20.8,69.,5.6,28.),Rect2(-42.,70.2,66.,3.6),Rect2(-42.,87.2,66.,3.6)]
-const SENDAS=[Rect2(7.8,19.4,5.6,2.3),Rect2(7.8,33.95,5.6,2.3),Rect2(7.8,50.8,5.6,2.3),Rect2(7.8,70.4,5.6,3.2),Rect2(-20.8,70.4,5.6,3.2),Rect2(7.8,87.4,5.6,3.2),Rect2(-20.8,87.4,5.6,3.2),Rect2(5.3,70.2,2.2,3.6),Rect2(5.3,87.2,2.2,3.6),Rect2(-14.9,70.2,2.2,3.6),Rect2(-14.9,87.2,2.2,3.6)]
+const CALZADAS=[Rect2(7.8,19.,5.6,78.),Rect2(-20.8,69.,5.6,28.),Rect2(-62.4,70.2,92.,3.6),Rect2(-62.4,87.2,92.,3.6)]
+const SENDAS=[Rect2(7.8,19.4,5.6,2.3),Rect2(7.8,33.95,5.6,2.3),Rect2(7.8,50.8,5.6,2.3),Rect2(7.8,70.4,5.6,3.2),Rect2(-20.8,70.4,5.6,3.2),Rect2(7.8,87.4,5.6,3.2),Rect2(-20.8,87.4,5.6,3.2),Rect2(5.3,70.2,2.2,3.6),Rect2(5.3,87.2,2.2,3.6),Rect2(-14.9,70.2,2.2,3.6),Rect2(-14.9,87.2,2.2,3.6),Rect2(-33.7,70.2,2.2,3.6),Rect2(-33.7,87.2,2.2,3.6),Rect2(14.6,70.2,2.2,3.6),Rect2(14.6,87.2,2.2,3.6)]
 const TONOS=["ff8786","78cfc4","ffc862","bba1e6","8bc987","8ebfee","ffaabb","f09c66"]
 const DEST={"Jacarandás":Vector3(0,0,72),"Rosales":Vector3(0,0,89),"Casa":Vector3(9.6,0,4.4),"Plaza":Vector3(-5,0,26),"Súper":Vector3(-8,0,41),"Heladería":Vector3(22,0,25),"Veterinaria":Vector3(22,0,35),"Café":Vector3(22,0,48),"Calle":Vector3(9.6,0,14.5)}
 var g
