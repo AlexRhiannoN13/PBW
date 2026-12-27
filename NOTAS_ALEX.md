@@ -35,6 +35,24 @@ Lista viva. "Pedido" es lo que dijo Alex. "Hoy" es lo que hay en el código. "Id
 - Idea: playroom, sala de cine, taller de arte, cuarto de música y baile, gimnasio y cuarto de huéspedes, unidos por un pasillo.
 - Cuidar: escalera, reja, ventanales, `solids` y navegación de la planta alta, muebles que ya haya puesto Mora arriba.
 
+### 6. Todo con el estilo de cocinar
+- Pedido: el minijuego de cocina es "divertidísimo". Ese mismo estilo para todos los platos y también para lavar, bañarse, ordenar, gimnasio, playroom, dormir, la compu y la tele.
+- Hoy: `cocina.gd` resuelve los gestos, pero depende de la receta en curso (`afternoon.d`).
+- Idea: que el motor reciba cualquier tarea con sus pasos, así una tarea nueva es sólo una lista.
+
+### 7. Playroom y gimnasio (amplía el punto 5)
+- Pedido: no achicar la planta alta; aprovecharla con algunas divisiones y rellenar los espacios.
+- Playroom: tele al fondo y, adelante, pool, maquinitas estilo fichines, pinball y ping pong.
+- Gimnasio: más chico, con espejos que reflejen.
+
+### 8. Baño y lavadero más chicos (confirma 3 y 4)
+- Pedido: achicar los dos. Alex va a pensar qué poner en el espacio que se libera: no decidirlo por él.
+
+### 9. Terminación
+- Cocina: "fundamental" llevar todo al fondo y hacer un decorado soberbio.
+- Amueblar con más detalle toda la casa.
+- Mejorar las animaciones de Mora.
+
 ### Orden propuesto
 1. Pizza en porciones.
 2. Cocina.
