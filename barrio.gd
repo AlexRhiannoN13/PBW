@@ -1,4 +1,5 @@
 extends Node3D
+const Viviendas=preload("res://viviendas.gd")
 const X={"Baño":-12.,"Dormitorio":0.0,"Living":12.,"Cocina":24.,"Lavadero":-24.}
 const DEST={"Lavadero":Vector3(-24.,0,-6.8),"Baño":Vector3(-12.,0,-6.8),"Dormitorio":Vector3.ZERO,"Living":Vector3(12.,0,0),"Cocina":Vector3(24.,0,0),"Jardín":Vector3(9.6,0,6),"Invernadero":Vector3(27,0,11.2),"Vestidor":Vector3(-12,0,-1.4),"Taller":Vector3(-24,0,-1.4),"Pileta":Vector3(1,0,8),"Heladería":Vector3(16,0,25)}
 var h
@@ -139,8 +140,8 @@ func door(parent,x,z,side):
 		box(frame,s*1.05,1.56,0,.13,3.12,.23,"fff6dc")
 	box(frame,0,3.05,0,2.18,.14,.24,"fff6dc")
 	var hinge=group(frame,-.96,0,0)
-	h.finish_part(box(hinge,.96,1.49,0,1.92,2.96,.09,"70bdae"),"Puerta")
-	h.finish_part(box(hinge,.96,.76,0,1.63,1.16,.12,"a5e0cb"),"Puerta")
+	h.finish_part(box(hinge,.96,1.49,0,1.92,2.96,.09,"70bdae" if side else "8a5cb8"),"Puerta")
+	h.finish_part(box(hinge,.96,.76,0,1.63,1.16,.12,"a5e0cb" if side else "a57ed0"),"Puerta")
 	for s in [-1,1]:
 		egg(hinge,.96,2.09,.055*s,1.18,1.18,.048,"ffe9b8")
 		egg(hinge,1.71,1.36,s*.119,.17,.17,.17,"efad42")
@@ -203,22 +204,22 @@ func facade(x,r):
 		solid(x+cx,3.2,span,.14)
 		var jamb=(span-2.2)*.5
 		for side in [-1,1]:
-			h.finish_part(box(n,cx+side*(1.1+jamb*.5),1.94,0,jamb,3.88,.14,"ffe4bc"),"Fachada")
-			h.finish_part(box(n,cx,1.96+side*1.42,0,2.22,1.04,.14,"ffe4bc"),"Fachada")
-			box(n,cx+side*1.12,1.96,.08,.12,1.93,.22,"fff8df")
-			box(n,cx,1.96+side*.92,.08,2.35,.12,.22,"fff8df")
+			h.finish_part(box(n,cx+side*(1.1+jamb*.5),1.94,0,jamb,3.88,.14,"f8e6cc"),"Fachada")
+			h.finish_part(box(n,cx,1.96+side*1.42,0,2.22,1.04,.14,"f8e6cc"),"Fachada")
+			box(n,cx+side*1.12,1.96,.08,.12,1.93,.22,"7a55a8")
+			box(n,cx,1.96+side*.92,.08,2.35,.12,.22,"7a55a8")
 			var pane=group(n,cx+side*1.07,1.96,.12)
 			panes.append([pane,side])
 			var glass=box(pane,-side*.53,0,0,1.06,1.76,.04,"8ed9ed")
 			var mat=h.paint("8ed9ed66",.13)
 			mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 			glass.material_override=mat
-			h.finish_part(box(pane,-side*.53,0,.04,1.06,.08,.08,"fff6df"),"Ventana")
-			h.finish_part(box(pane,-side*1.02,0,.04,.08,1.76,.08,"fff6df"),"Ventana")
+			h.finish_part(box(pane,-side*.53,0,.04,1.06,.08,.08,"7a55a8"),"Ventana")
+			h.finish_part(box(pane,-side*1.02,0,.04,.08,1.76,.08,"7a55a8"),"Ventana")
 			egg(pane,-side*.94,-.15,.13,.09,.18,.1,"db9344")
 		box(n,cx,1.02,.3,2.47,.28,.42,"ce8267")
-		for i in 7:egg(n,cx+i*.32-.96,1.27+.08*cos(i),.36,.37,.36,.32,["fb7b87","ffc55a","76b888"][i%3])
-	h.finish_part(box(n,entry,3.55,0,2.24,.9,.18,"ffd9ad"),"Fachada")
+		for i in 7:egg(n,cx+i*.32-.96,1.27+.08*cos(i),.36,.37,.36,.32,["ff8fcb","a57be8","78bf57"][i%3])
+	h.finish_part(box(n,entry,3.55,0,2.24,.9,.18,"f8e6cc"),"Fachada")
 	door(n,entry,0,false)
 
 	for s in [-1,1]:
@@ -248,9 +249,11 @@ func tree(x,z,k):
 	var n=group(outdoor,x,0,z)
 	garden_trees.append(n)
 	if z==10:close_trees.append(n)
-	box(n,0,1.13,0,.4,2.37,.4,"ab705a")
-	for i in 3:egg(n,(i-1)*.84,2.44+int(i==1)*.94,0,2.53,2.61,2.44,["71b590","a5cb78","e799ac","64a291"][(k+i/2)%4])
-	for i in 5:egg(n,sin(i*3.91)*1.29,2.41+.55*sin(i*7),1,.35,.38,.34,["ffd77e","fff1b7","fc9592"][k%3])
+	var kind=[1,0,1,4][absi(k)%4]
+	var leaf=Viviendas.plantar(n,kind)
+	leaf.rotation.y=x*1.7+z
+	leaf.scale=Vector3.ONE*(.95+.12*(absi(k)%3))
+	if z==10:n.set_meta("copa",leaf)
 func garden():
 	solid(-31.2,3.2,2.4,.2)
 	solid(-23.,13.4,18.8,.13)

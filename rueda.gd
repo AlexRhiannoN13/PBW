@@ -122,7 +122,7 @@ func _abrir(titulo,lista):
 	var corto=minf(vista.x,vista.y)
 	var radio=corto*.363
 	var n=lista.size()
-	var ancho=minf(corto*.25,2.*radio*sin(PI/n)*.9)
+	var ancho=minf(corto*.243,2.*radio*sin(PI/n)*.9)
 	if n>8:ancho=minf(ancho,corto*.2)
 	var centro=vista*.5
 	if not encuadrar():centro=g.cam.unproject_position(g.mora.position+Vector3.UP*.6)

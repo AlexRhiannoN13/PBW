@@ -179,11 +179,11 @@ static func maceta(x,z,kind=0,y=0.,s=1.):
 		m.barra(Vector3(x,y+.45*s,z),Vector3(x,y+.9*s,z),.04*s,"8f5a36")
 		for i in 9:m.bolita(x+cos(i*2.4)*.2*s,y+(1.02+.16*sin(i*1.7))*s,z+sin(i*2.4)*.2*s,.42*s,.4*s,.42*s,VERDES[i%4])
 	else:hortensia(x,z,.36*s,ROSAS if kind==0 else VIOLETAS,y+.42*s)
-static func arbol(x,z,pink=true,s=1.):
+static func arbol(x,z,pink=true,s=1.,tones=[]):
 	choca(x,z,.5,.5)
 	for t in [[0.,0.,.0],[.5,.35,.1],[-.5,.3,-.1],[.1,-.45,.3]]:
 		m.tira([Vector3(x,0,z),Vector3(x+.06*s,.8*s,z),Vector3(x+t[0]*.55*s,1.6*s,z+t[2]*s),Vector3(x+t[0]*1.3*s,2.4*s+t[1]*s*.4,z+t[2]*2.*s)],.17*s,.05*s,"8a5638",1.,7,3)
-	var tones=["ff8fcd","ffa9da","ff79bd","ffc4e6"] if pink else ["8fce4f","a5dc62","74b843","bce87a"]
+	if tones.is_empty():tones=COPAS[0 if pink else 1]
 	for i in 34:
 		var a=i*2.4
 		var h=1.-i/33.
@@ -762,3 +762,113 @@ static func armar_negocio(kind,w):
 				m.bola(bx,.6,1.21,.26,.26,.04,"ffffff")
 			pizarron(-2.35,1.9,"oferta")
 			pizarron(2.35,1.9,"oferta")
+
+# ---- Árboles y canteros sueltos ----
+const COPAS=[["ff8fcd","ffa9da","ff79bd","ffc4e6"],["8fce4f","a5dc62","74b843","bce87a"],["f2a04a","e98a3c","ffc061","dd7440"],["f4faff","dcecf8","ffffff","cfe3f2"],["b79af0","a57be8","cdb6f8","9a6fe0"]]
+static func copa(i):
+	# Un árbol completo por tono: 0 rosa, 1 verde, 2 otoño, 3 nieve, 4 lila.
+	var clave="arbol_%d"%i
+	var bin=Node3D.new()
+	pieza(bin,clave,func():
+		empezar(FICHA[0])
+		arbol(0,0,true,1.2,COPAS[i]))
+	bin.free()
+	return listas[clave][0]
+static func plantar(parent,i):
+	var n=MeshInstance3D.new()
+	n.mesh=copa(i)
+	n.material_override=Molde.pintura()
+	parent.add_child(n)
+	return n
+
+# ---- La casa de Mora ----
+# Marco: centro de la planta alta; x de -24 a 24, frente en z=3.2, y=0 es el piso de arriba.
+const MORA={"muro":"f8e6cc","teja":"62569e","tipo":"pizarra","puerta":"8a5cb8","marco":"7a55a8","madera":"a8643a","claro":"fff6ea","piedra":"dcc3a6"}
+static func hastial(x,w,h,big):
+	# Cuerpo saliente con techo a dos aguas, piedra arriba y ventanal con flores.
+	var z=3.62
+	m.caja(x,1.75,3.4,w,3.55,.44,f.muro)
+	for i in 8:m.caja(x,.35+i*.42,z+.01,w-.3,.025,.02,"e6cfb2")
+	for s in [-1,1]:m.caja(x+s*(w*.5-.1),1.75,3.42,.24,3.6,.5,f.claro)
+	aguas_frente(x,3.5,1.,z,w,h,"",.42,true)
+	for i in 3:
+		var n=5-i*2
+		for j in n:m.caja(x+(j-(n-1)*.5)*.62,4.05+i*.42,z+.02,.55,.35,.07,Color(f.piedra).lightened(.1*((i+j)%3)-.04).to_html(false))
+	ventana(x,1.95,z,big,1.7,3,true,2)
+	jardinera(x,.82,z,big+.9,ROSAS+VIOLETAS)
+	for s in [-1,1]:farolito(x+s*(w*.5-.55),2.5,z)
+static func armar_mora_alto():
+	empezar(MORA)
+	hastial(-14.4,7.4,2.6,2.7)
+	hastial(15.6,7.4,2.6,2.7)
+	hastial(-3.6,5.6,2.1,2.)
+	for x in [-21.,-8.4,9.6,21.6]:
+		ventana(x,1.85,3.28,1.9,1.5,3)
+		jardinera(x,.84,3.28,2.3,ROSAS)
+		if x in [-21.,21.6]:postigos(x,1.85,3.26,2.,1.6,"8a5cb8",true)
+	for i in 8:
+		var y=.35+i*.42
+		for r in [[-24.,-18.1],[-10.7,-6.4],[-.8,3.9],[5.7,11.9],[19.3,24.]]:m.caja((r[0]+r[1])*.5,y,3.3,r[1]-r[0],.025,.02,"e6cfb2")
+	# Puerta del balcón, sobre la escalera.
+	m.caja(4.8,1.55,3.32,1.75,3.1,.14,f.claro)
+	m.caja(4.8,1.47,3.4,1.42,2.92,.12,f.puerta)
+	l.caja(4.8,1.98,3.44,1.05,1.2,.1,"ffdc92")
+	for i in 2:m.caja(4.8,1.75+i*.42,3.5,1.05,.05,.03,f.puerta)
+	m.caja(4.8,1.98,3.5,.05,1.2,.03,f.puerta)
+	for i in 14:
+		var a=TAU*i/14.
+		var r=.26*(1.+.35*absf(cos(a)))
+		m.bolita(4.8+sin(a)*r,2.02+cos(a)*r*.95-(.1 if absf(a-PI)<.5 else 0.),3.55,.16,.16,.1,ROSAS[i%3])
+	m.bolita(5.32,1.3,3.5,.12,.16,.12,"f0c060")
+	for s in [-1,1]:farolito(4.8+s*1.05,2.25,3.3)
+	# Alero corrido entre los dos pisos, sin tapar la escalera.
+	for r in [[-24.,1.6],[10.4,24.]]:
+		var y=-.55
+		faldon(Vector3(r[0]-.2,y,4.75),Vector3(r[1]+.2,y,4.75),Vector3(r[1]+.2,y+.75,3.3),Vector3(r[0]-.2,y+.75,3.3),f.teja,f.tipo)
+		m.caja((r[0]+r[1])*.5,y-.1,4.7,r[1]-r[0]+.4,.18,.14,f.claro)
+		guirnalda(r[0]+.6,r[1]-.6,y-.22,4.55,int((r[1]-r[0])*1.3))
+	for x in [-24.,24.]:
+		m.barra(Vector3(x,3.3,3.45),Vector3(x,-3.9,3.45),.09,f.marco)
+		m.caja(x,3.35,3.5,.4,.3,.3,f.marco)
+static func armar_mora_techo():
+	# y=0 es el borde del techo (3.6 por encima del piso de arriba).
+	empezar(MORA)
+	aguas_lado(-24.,24.,0.,-12.8,3.2,3.7,.35)
+	m.caja(0,-.12,3.5,48.8,.24,.16,f.claro)
+	chimenea(20.,-2.6,1.2,4.9)
+	chimenea(-9.,-6.6,2.,5.1)
+static func armar_mora_bajo():
+	# Planta baja y jardín del frente, en coordenadas del mundo.
+	empezar(MORA)
+	for x in [-18.,-11.3,-.7,5.3,16.8,24.,29.3]:
+		piedra(x,.55,4.72,.52,1.1,.52)
+		m.caja(x,1.14,4.72,.64,.14,.64,f.claro)
+		m.caja(x,2.35,4.72,.3,2.35,.3,f.claro)
+		m.caja(x,3.45,4.72,.46,.16,.46,f.claro)
+		choca(x,4.72,.52,.52)
+	for x in [8.15,11.05]:farolito(x,2.3,3.3)
+	for x in [-27.4,-20.6,-7.4,18.6,27.2]:hortensia(x,4.35,.42,ROSAS if int(absf(x))%2 else VIOLETAS)
+	for x in [-16.4,21.2]:lavanda(x,4.3,9)
+	# Cartel de la casa, junto al portón.
+	for s in [-1,1]:
+		m.caja(4.6+s*.95,.85,13.95,.16,1.7,.16,f.claro)
+		m.cono(4.6+s*.95,1.8,13.95,.14,.22,f.claro)
+	m.caja(4.6,1.2,13.95,1.78,.9,.1,f.claro)
+	m.caja(4.6,1.2,14.,1.62,.76,.08,"9a5f3a")
+	for s in [-1,1]:m.bolita(5.2+s*.055,1.02,14.05,.15,.15,.04,"ff8fc4")
+	m.caja(5.2,.95,14.05,.1,.1,.03,"ff8fc4",Vector3(0,0,PI/4))
+	choca(4.6,13.95,2.1,.2)
+	for i in 5:
+		for s in [-1,1]:farol_bajo(9.6+s*1.75,4.9+i*1.95) if i%2==0 else null
+	for x in [-20.,-8.5,17.5,26.6]:
+		hortensia(x,12.5,.45,ROSAS)
+		hortensia(x+.95,12.6,.36,VIOLETAS)
+		hortensia(x-.9,12.65,.34,["fffaf0","fff0c8"])
+static func mora_alto(p):return pieza(p,"mora_alto",armar_mora_alto,"techo")
+static func mora_techo(p):return pieza(p,"mora_techo",armar_mora_techo,"techo")
+static func mora_bajo(p):return pieza(p,"mora_bajo",armar_mora_bajo,"frente")
+static func extras(bin):
+	for i in COPAS.size():copa(i)
+	mora_alto(bin)
+	mora_techo(bin)
+	mora_bajo(bin)

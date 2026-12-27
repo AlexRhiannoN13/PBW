@@ -21,6 +21,7 @@ var walls=[]
 var people=[]
 var sections={}
 var greens=[]
+var copas=[]
 var wheels=[]
 var bikes=[]
 var checkout
@@ -284,7 +285,7 @@ func shopping(q):
 func cafe(k,z,c,name):
 	house(k,23,z,11.,9.,c,true,k)
 	for j in [-1,1]:
-		var out=prop(k+" afuera "+str(j),15.2,z+2.9*j,.9,2.1)
+		var out=prop(k+" afuera "+str(j),15.2,z+2.9*j,.9,.9)
 		out.rotation.y=-PI/2.
 		Viviendas.terraza(k,out)
 	interior(k,z,c)
@@ -326,10 +327,9 @@ func park():
 			var n=node(self,x,0,z)
 			trees.append(n)
 			w.solid(x,z,.53,.53)
-			b(n,0,1.24,0,.35,2.46,.4,"99624c")
-			for s in [-1,1]:
-				b(n,.37*s,1.85,0,.19,1.49,.18,"99624c").rotation.z=-s*.59
-				for j in 4:greens.append(e(n,s*(.43+.51*cos(j)),2.98+.68*sin(j),sin(j*3.)*.59,1.9,2.13,1.84,"87be7b"))
+			var leaf=Viviendas.plantar(n,1)
+			leaf.rotation.y=x+z
+			copas.append([leaf,[0,1,2,3] if int(absf(x))%2 else [0,1,1,3]])
 	var pond_base=prop("Fuente",-5,28,3.,3.)
 	e(pond_base,0,.25,0,3.2,.6,3.2,"f6c499")
 	e(pond_base,0,.43,0,2.89,.47,2.89,"62cedf")
@@ -412,6 +412,8 @@ func build(game):
 func season(i):
 	if lastseason==i:return
 	lastseason=i
+	# Cada árbol cambia de copa con la estación.
+	for r in copas:r[0].mesh=Viviendas.copa(r[1][i])
 	for j in greens.size():
 		var n=greens[j]
 		n.material_override=h.paint([["feb6cb","f384a8","90cd77"],["68b076","92c962","4c9873"],["e79742","c96039","ffbf57"],["d7eff7","f5f5ff","91bbbd"]][i][j%3])

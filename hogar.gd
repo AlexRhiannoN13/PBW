@@ -1,6 +1,7 @@
 extends Node3D
 # Coordinates of the stair landings and the finished upper floor.
 const Y=4.12
+const Viviendas=preload("res://viviendas.gd")
 const FOOT=Vector3(15.7,.055,4.5)
 const TOP=Vector3(9.6,Y+.055,4.5)
 const BED_HOME=Vector3(-3.4,.055,-9.37)
@@ -277,39 +278,17 @@ func architecture():
 	roof=node(shell,0,3.6,0)
 	for j in range(-1,3):
 		var x=j*12.-6.
-		var c=["ffc2b4","94cfce","ffdcab","debee0"][j]
+		var c="f8e6cc"
 		h.finish_part(b(shell,x,1.72,3.2,11.99,3.44,.17,c),"Fachada")
 		h.finish_part(b(shell,x,1.72,-12.8,12.,3.44,.17,c),"Fachada")
-		for s in [-1,1]:
-			var win=node(shell,x+s*2.36,1.74,3.34)
-			b(win,0,0,0,2.82,2.26,.15,"fff2d1")
-			for a in [-1,1]:
-				b(win,a*1.66,0,.02,.49,2.22,.15,"506e8e")
-				for i in 7:b(win,a*1.66,i*.28-.84,.11,.41,.086,.07,"92a7be")
-				for t in [-1,1]:b(win,.65*a,.51*t,.09,1.21,.95,.05,"ffda86")
-			b(win,0,-1.12,.19,3,.23,.47,"e29774")
-			for i in 10:e(win,i*.27-1.2,-.91,.24,.32,.34,.31,accent[i%5])
-		for s in [-1,1]:
-			var slope=node(roof,x,1.82,-4.8+s*4.11)
-			slope.rotation.x=s*.37
-			h.finish_part(b(slope,0,0,0,12.07,.21,9.06,"535f89"),"Techo")
-			for i in 22:h.finish_part(b(slope,0,.134,i*.412-4.32,12.07,.082,.118,"7988af"),"Techo")
-			b(slope,0,-.06,s*4.53,12.12,.32,.13,"ffedcb")
+	Viviendas.mora_alto(shell)
+	Viviendas.mora_techo(roof)
 	b(shell,0,0,3.24,48.22,.25,.38,"fff5df")
-	b(shell,4.8,1.55,3.38,1.59,3.07,.12,"fff4ce")
-	b(shell,4.8,1.47,3.48,1.37,2.91,.1,"4d9b9b")
-	b(shell,4.8,1.98,3.56,1.09,1.21,.06,"ffe7b2")
-	e(shell,5.28,1.22,3.61,.12,.14,.15,"ffcb6a")
-	# Projecting gable with a round attic window.
-	for i in 14:
-		b(shell,-4.8,3.42+i*.155,3.44,5.91-i*.41,.158,.58,"f4ad94")
-	for s in [-1,1]:
-		b(shell,-4.8+s*1.52,4.55,3.47,3.96,.21,1.69,"56688a").rotation.z=-.65*s
-		b(shell,-4.8+s*1.52,4.47,4.33,3.96,.17,.17,"fff3d3").rotation.z=-.65*s
-	e(shell,-4.8,4.19,3.79,1.32,1.32,.15,"ffe6a1")
-	hoop(shell,Vector3(-4.8,4.19,3.91),.645,.082,"fff5d4").rotation.x=PI/2
-	b(shell,-4.8,4.19,3.95,.09,1.29,.08,"fff5dd")
-	b(shell,-4.8,4.19,3.95,1.28,.09,.08,"fff5dd")
+	# La planta baja y el jardín del frente comparten el mismo estilo.
+	for c in Viviendas.mora_bajo(w):w.solid(c[0],c[1],c[2],c[3])
+	var sign_letters=w.sign_at(w,"La Casa\nde Mora",4.5,1.24,14.06,.0042)
+	sign_letters.modulate=Color("fff6e6")
+	sign_letters.outline_modulate=Color("6a3a24")
 	for i in 2:
 		var light=OmniLight3D.new()
 		shell.add_child(light)
@@ -319,7 +298,6 @@ func architecture():
 		patio_lights.append(light)
 	for s in [-1,1]:
 		h.finish_part(b(shell,s*24.,1.78,-4.8,.18,3.58,16.12,"f7cdad"),"Fachada")
-		for i in 15:b(roof,s*24.,.24*i,-4.8,.2,.25,16.05-i*1.07,"fff1d3")
 	# Front stair, approached from the kitchen side of the garden.
 	stairs=node(self,0,0,0)
 	h.items["Escalera"]=stairs
@@ -342,9 +320,9 @@ func architecture():
 	for s in [-1,1]:
 		var wing=node(w.canopy[1],s*4.36,0,.66)
 		b(wing,0,1.91,0,.24,3.82,.26,"fff6d9")
-		b(wing,0,.4,0,.47,.8,.49,"d1846c")
-		b(wing,0,3.79,0,.61,.23,.54,"c87865")
-	b(w.canopy[1],0,3.96,.52,9.66,.21,1.32,"546387")
+		b(wing,0,.4,0,.47,.8,.49,"dcc3a6")
+		b(wing,0,3.79,0,.61,.23,.54,"fff6ea")
+	b(w.canopy[1],0,3.96,.52,9.66,.21,1.32,"62569e")
 
 func station(k,x,z,width,depth,approach):
 	var n=node(loft,x,0,z)

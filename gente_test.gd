@@ -95,7 +95,7 @@ func queue():
 	var three=["Ana","Paz","Max"]
 	for k in three:
 		var a=life.todos[k]
-		a.n.position=Vector3(13.4-three.find(k)*1.6,.055,25)
+		a.n.position=Vector3(19.4-three.find(k)*1.6,.055,25)
 		a.t=999.
 		life.planear(a,"helado")
 	for i in 60:life.tick(.05)
