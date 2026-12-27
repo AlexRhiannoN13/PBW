@@ -26,6 +26,7 @@ func run():
 	g.hour=12.
 	casas()
 	puertas()
+	importada()
 	vendedor()
 	paseo()
 	parque()
@@ -67,6 +68,38 @@ func puertas():
 	check(g.mora.path.size()<75,"el puente no se cruza")
 	g.mora.path.clear()
 	print("CAMINOS")
+# La casa modelada afuera se comporta como las demás: hueco, puerta, techo que se corre, luces y banco.
+func importada():
+	var c=g.city
+	var k=c.ESPECIALES.keys()[0]
+	var lot=c.ESPECIALES[k]
+	var I=c.Importada
+	var who=c.residents.keys()[k]
+	var home=c.residents[who]
+	g.mora.position=Vector3(lot[1],.055,lot[2]-9.5)
+	check(g.mora.go(home.home),"no se entra a la casa importada")
+	var crossed=false
+	for i in 900:
+		steps(1)
+		for p in c.fronts:
+			if p.size()>3 and absf(g.mora.position.z-p[2].global_position.z)<.2:
+				crossed=absf(g.mora.position.x-p[2].global_position.x)<I.vano(lot[0])[1]*.5 and absf(p[0].rotation.y)>1.
+		if g.mora.path.is_empty():break
+	check(crossed,"no pasó por la puerta abierta")
+	check(c.indoors(g.mora.position),"no quedó adentro")
+	# Las paredes son macizas: desde el costado no se entra derecho.
+	for side in [-1,1]:check(g.mora.graph.is_point_solid(Vector2i(floori((lot[1]+side*(I.ancho(lot[0])*.5-.08))/.2),floori(lot[2]/.2))),"pared atravesable")
+	var key="Banco de "+who
+	g.mora.path.clear()
+	g.mora.position=c.sections[key]
+	g.world.energy=.2
+	g.interact(key)
+	check(g.world.energy>.9,"el banco no se usa")
+	if g.sheet:g.close_panel()
+	var tris=0
+	for part in I.PARTES:tris+=load("res://mallas/importada_%s_%s.res"%[lot[0],part]).surface_get_arrays(0)[Mesh.ARRAY_INDEX].size()/3
+	check(tris<45000,"pesa demasiado "+str(tris))
+	print("IMPORTADA ",tris)
 func vendedor():
 	var life=g.gente
 	g.mora.position=Vector3(21.,.055,27.)
@@ -99,11 +132,13 @@ func paseo():
 	g.mora.position=Vector3(9.6,.055,16.)
 	var from=v.paseantes.map(func(a):return a.n.position)
 	var worst=0.
+	var far=from.map(func(_p):return 0.)
 	for i in 900:
 		v.tick(.05)
+		for j in far.size():far[j]=maxf(far[j],v.paseantes[j].n.position.distance_to(from[j]))
 		for a in v.paseantes:
 			if a.tipo=="perro":worst=maxf(worst,Vector2(a.n.position.x-a.extra.position.x,a.n.position.z-a.extra.position.z).length())
-	for i in v.paseantes.size():check(v.paseantes[i].n.position.distance_to(from[i])>1.,"quieto "+str(i))
+	for i in v.paseantes.size():check(far[i]>3.,"quieto "+str(i))
 	check(worst<2.4,"la correa se estira "+str(worst))
 	# Nadie atraviesa a Mora parada en el camino.
 	g.mora.position=Vector3(6.1,.055,44.)

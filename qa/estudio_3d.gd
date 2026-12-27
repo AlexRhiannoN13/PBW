@@ -52,6 +52,27 @@ func run():
 			n.position.x=(i-(names.size()-1)*.5)*1.05
 			n.rotation.y=.12*(names.size()*.5-i)
 		far=1.45*names.size()+1.6
+	elif what.begins_with("importada:"):
+		var n=Node3D.new()
+		world.add_child(n)
+		for part in load("res://importada.gd").PARTES:
+			if part!="hoja":load("res://importada.gd").pieza(what.split(":")[1],part,n)
+		aim=Vector3(0,2.9,0)
+		far=32.
+		if a.size()>2:n.rotation.y=float(a[2])
+	elif what.begins_with("glb:"):
+		# glb:<archivo>[:pieza,pieza] muestra un modelo importado, sin las piezas nombradas.
+		var bits=what.split(":")
+		var n=load("res://modelos/"+bits[1]+".glb").instantiate()
+		world.add_child(n)
+		if bits.size()>2:
+			for c in n.get_children():
+				for k in bits[2].split(","):
+					if String(c.name).contains(k):c.hide()
+		aim=Vector3(0,2.6,0)
+		far=27.
+		if a.size()>2:n.rotation.y=float(a[2])
+		if a.size()>3:cam.position.y=float(a[3])
 	else:
 		var kit=load("res://viviendas.gd")
 		var kind=what.split(":")[1]
@@ -62,7 +83,7 @@ func run():
 		aim=Vector3(0,3.4,0)
 		far=27. if what.begins_with("casa") else 30.
 		if a.size()>2:n.rotation.y=PI+float(a[2])
-	cam.position=aim+Vector3(0,far*.13,far)
+	cam.position=aim+Vector3(0,cam.position.y if cam.position.y>0. else far*.13,far)
 	cam.look_at(aim)
 	for i in 6:await process_frame
 	await RenderingServer.frame_post_draw

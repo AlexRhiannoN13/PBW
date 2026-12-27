@@ -1,3 +1,10 @@
+# PBW 0.12.0-dev · build 23 · rama opus-build18
+
+- Primera casa modelada afuera, en Blender: la casa azul, con su lote completo en la esquina de Rosales. Vive Paz.
+- Se entra por su puerta de arco, tiene interior amueblado más grande, se le prenden ventanas y faroles, el banco se usa y el buzón es el timbre.
+- Proceso general para sumar más casas en .glb: importada.gd separa el modelo en partes, abre el hueco de la puerta, ajusta colores y arma las mallas.
+- ciudad_test mide cuánto se alejan los paseantes, no dónde terminan: uno podía volver al punto de partida y dar una falla falsa.
+
 # PBW 0.12.0-dev · build 22 · rama opus-build18
 
 Diseños oficiales

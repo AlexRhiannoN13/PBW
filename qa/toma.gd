@@ -793,3 +793,12 @@ func super_dentro():
 	g.mora.position=g.city.sections["Lácteos"] if g.city.sections.has("Lácteos") else g.city.sections[g.city.SECTORES.keys()[1]]
 	g.interact(g.city.SECTORES.keys()[1])
 	steps(20)
+func azul():vista(21.,92.6,PI-.12,9.,.16)
+func azul_lejos():vista(13.6,90.,PI+.55,13.,.35)
+func azul_uma():vista(9.8,94.2,PI+1.2,15.,.3)
+func azul_adentro():
+	vista(22.,99.4,PI,9.,.6)
+func azul_noche():
+	azul()
+	g.hour=21.
+	steps(20)

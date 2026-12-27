@@ -113,6 +113,13 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 | Rueda | rueda.gd | Pétalos, encuadre de Mora y tarjeta `objeto()` |
 | Tienda de mascotas | veterinaria.gd | Sumar en `COSAS`, `vestir` y `adorno` |
 
+### Build 23 · casas traídas en .glb
+
+1. Guardar el archivo en `modelos/casa_<nombre>.glb`. No viaja en la web: viajan las mallas horneadas.
+2. Describirla en `CASAS` de importada.gd: bloque macizo de la planta baja, altura del piso y del suelo, vano de la puerta, choques, buzón y banco. El reparto de piezas depende de los nombres (Muros, Cubiertas, Porche, Puerta, Ventanas, Balcon, Luminarias, Parcela, Vallado, Banco, Buzon, Jardineras, Jardin, Cerezo, Arce).
+3. Ubicarla en `ESPECIALES` de ciudad.gd. Con lote propio ocupa 14,7 × 13,2.
+4. Correr `qa/hornear.gd`, importar y ciudad_test.
+
 ### Pendiente
 
 - Barrio: canasto además del carrito, decoración de comercios según la estación (hoy cambian árboles y flores), interiores más grandes en las casas de vecinos.

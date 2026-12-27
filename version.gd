@@ -1,2 +1,2 @@
 extends RefCounted
-const TEXT="PBW   0.12.0-dev   •   build 22"
+const TEXT="PBW   0.12.0-dev   •   build 23"

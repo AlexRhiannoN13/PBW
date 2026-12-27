@@ -14,6 +14,8 @@ func _init():
 		V.cumbre(k,bin,9.,11.)
 		for s in [-1,1]:V.puerta(V.NEGOCIO[k],bin,s,false,V.llano(k))
 		if V.JUEGOS.has(k):V.terraza(k,bin)
+	for k in preload("res://importada.gd").CASAS:
+		for part in preload("res://importada.gd").PARTES:preload("res://importada.gd").pieza(k,part,bin)
 	V.extras(bin)
 	preload("res://parque.gd").extras(bin)
 	DirAccess.make_dir_recursive_absolute("res://mallas")

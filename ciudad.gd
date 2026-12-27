@@ -11,6 +11,7 @@ const SECTORES={
  "Electro":["Licuadora","Tostadora","Cafetera","Radio"]}
 const Figura=preload("res://figura.gd")
 const Viviendas=preload("res://viviendas.gd")
+const Importada=preload("res://importada.gd")
 const CALLE=10.6
 const TONOS=["ff8786","78cfc4","ffc862","bba1e6","8bc987","8ebfee","ffaabb","f09c66"]
 const DEST={"Jacarandás":Vector3(0,0,72),"Rosales":Vector3(0,0,89),"Casa":Vector3(9.6,0,4.4),"Plaza":Vector3(-5,0,26),"Súper":Vector3(-8,0,41),"Heladería":Vector3(22,0,25),"Veterinaria":Vector3(22,0,35),"Café":Vector3(22,0,48),"Calle":Vector3(9.6,0,14.5)}
@@ -131,6 +132,41 @@ func house(title,x,z,a,d,col,west,modelo=null):
 	walls.append([back,false,a])
 	for i in range(-int(a/2)+2,int(a/2),4):
 		b(roof,i,3.8,0,2.6,.12,.58,"fffbe5")
+# Casa modelada afuera, con su lote completo. "x,z" es el centro del cuerpo y el frente mira a la calle.
+func importada(title,x,z,modelo):
+	var a=Importada.ancho(modelo)
+	var d=Importada.hondo(modelo)
+	var hole=Importada.vano(modelo)
+	var base=node(self,x,0,z)
+	base.rotation.y=PI
+	for j in int(ceil(d)):b(base,0,.022,(j+.5)*d/ceil(d)-d*.5,a-.1,.06,d/ceil(d)-.006,["ffe3c3","ffecd5"][j%2])
+	var part=func(k,unit=true):
+		var n=node(base,0,0,0)
+		if unit:n.set_meta("oclusion","unidad")
+		Importada.pieza(modelo,k,n)
+		return n
+	part.call("suelo",false)
+	var roof=part.call("techo")
+	buildings.append([base,roof,a,d])
+	for k in ["frente","izquierda","derecha","fondo","cerco_i","cerco_d","cerco_f","jardin_i","jardin_d","jardin_li","jardin_ld","jardin_f","cerezo","arce","buzon"]:part.call(k)
+	# El banco de la vereda se usa.
+	var seat=Importada.CASAS[modelo].banco
+	var bench=prop("Banco de "+title,x-seat[0],z-seat[1],seat[2],seat[3])
+	bench.set_meta("oclusion","unidad")
+	var turned=node(bench,seat[0],0,seat[1])
+	turned.rotation.y=PI
+	Importada.pieza(modelo,"banco",turned)
+	sections["Banco de "+title]=Vector3(x-seat[0],0,z-seat[1]-.75)
+	var gate=node(base,hole[0],0,d*.5)
+	var door=node(gate,-hole[1]*.5+.08,0,-.02)
+	Importada.pieza(modelo,"hoja",door)
+	fronts.append([door,1,gate,1.75])
+	# Lo que no se atraviesa, en medidas de la casa: centro y tamaño.
+	var left=hole[0]-hole[1]*.5+a*.5
+	var right=a*.5-hole[0]-hole[1]*.5
+	for r in [[-a*.5+left*.5,d*.5-.08,left,.2],[a*.5-right*.5,d*.5-.08,right,.2],[-a*.5+.08,0,.2,d],[a*.5-.08,0,.2,d],[0,-d*.5+.08,a,.2]]+Importada.CASAS[modelo].choques:
+		w.solid(x-r[0],z-r[1],r[2],r[3])
+	return base
 func rotulo(title,modelo,wall,roof):
 	var letters
 	match modelo:
@@ -448,7 +484,9 @@ func tick(dt,l):
 		if not opened:
 			for r in people:
 				if r[0].visible and r[0].position.distance_squared_to(pair[2].global_position)<4.6:opened=true;break
-		pair[0].position.x=move_toward(pair[0].position.x,(2.27 if opened else .74)*pair[1],dt*5)
+		# Hoja de bisagra o doble hoja corrediza.
+		if pair.size()>3:pair[0].rotation.y=move_toward(pair[0].rotation.y,pair[3] if opened else 0.,dt*4.)
+		else:pair[0].position.x=move_toward(pair[0].position.x,(2.27 if opened else .74)*pair[1],dt*5)
 	var outside=p.z>3.3 and not indoors(p)
 	umbrella.visible=l.state.umbrella and outside
 	for q in bikes:q.hide()
@@ -560,14 +598,48 @@ func residential():
 		for j in 5:
 			cottage(row*5+j,LOTES[j],z+9.7)
 
+# Lotes que ocupa una casa modelada afuera: vecino → [modelo, x, z]
+const ESPECIALES={9:["azul",22.,99.9]}
 func cottage(i,x,z):
 	var k=preload("res://acciones.gd").GENTE[i+3]
 	var street=("Jacarandás " if i<5 else "Rosales ")+str(101+i)
 	var color=TONOS[i%8]
 	var depth=6.+i%2
-	house(k,x,z,6.,depth,color,false,Viviendas.ORDEN[i%10])
+	var width=6.
+	var gate=x
+	var post=Vector2(x-1.33,z-depth*.5-.67)
+	var room
+	if ESPECIALES.has(i):
+		var lot=ESPECIALES[i]
+		x=lot[1]
+		z=lot[2]
+		width=Importada.ancho(lot[0])
+		depth=Importada.hondo(lot[0])
+		gate=x-Importada.vano(lot[0])[0]
+		var box=Importada.CASAS[lot[0]].buzon
+		post=Vector2(x-box[0],z-box[1])
+		importada(k,x,z,lot[0])
+		room=node(self,x,.02,z)
+		# Más lugar adentro: aparador con florero, lámpara de pie y plantas en los rincones.
+		for s in [-1,1]:
+			var pot=node(room,s*4.75,0,2.5)
+			e(pot,0,.26,0,.62,.56,.62,"d98a5f")
+			for q in 6:e(pot,.2*cos(q*1.05),.75+.12*(q%3),.2*sin(q*1.05),.34,.5,.34,["6fbf72","5aa56a","8fd07a"][q%3])
+			w.solid(x+s*4.75,z+2.5,.6,.6)
+		b(room,4.7,.45,-.9,.6,.9,1.7,"b06f46")
+		b(room,4.7,.93,-.9,.7,.07,1.8,"fff1d6")
+		for q in 3:b(room,4.38,.45,-1.45+q*.55,.04,.62,.46,"d99a68")
+		e(room,4.7,1.12,-.9,.26,.34,.26,"8fd3b6")
+		for q in 5:e(room,4.7+.13*cos(q*1.26),1.42,-.9+.13*sin(q*1.26),.2,.2,.2,["ff9fbe","ffd257","b98ae0"][q%3])
+		w.solid(x+4.7,z-.9,.7,1.8)
+		b(room,-3.4,.75,2.55,.06,1.5,.06,"8a5a40")
+		e(room,-3.4,.04,2.55,.5,.08,.5,"8a5a40")
+		e(room,-3.4,1.6,2.55,.62,.5,.62,"ffe9b0")
+		w.solid(x-3.4,z+2.55,.4,.4)
+	else:
+		house(k,x,z,6.,depth,color,false,Viviendas.ORDEN[i%10])
+		room=buildings.back()[0]
 	var front=z-depth*.5
-	var room=buildings.back()[0]
 	e(room,0,.055,.1,3.3,.04,2.52,color)
 	e(room,0,.076,.1,2.88,.035,2.12,"ffe3ba")
 	for s in [-1,1]:
@@ -576,16 +648,21 @@ func cottage(i,x,z):
 		e(seat,0,.79,0,1.62,.44,1.59,color)
 		e(seat,0,1.22,.42,1.53,1,.58,"fff2cb")
 		w.solid(x+s*1.88,z+1.92,1.5,1.55)
-	var bell=prop(street,x-1.33,front-.67,.36,.32)
-	b(bell,0,.68,0,.13,1.36,.14,"966853")
-	b(bell,0,1.34,0,.44,.54,.31,color)
-	e(bell,0,1.33,-.18,.29,.29,.14,"ffdd78")
-	sections[street]=Vector3(x-1.33,0,front-1.52)
+	var bell=prop(street,post.x,post.y,.36,.32)
+	if ESPECIALES.has(i):
+		# El timbre de esta casa es su buzón, con el nombre.
+		b(bell,0,1.12,-.34,.78,.3,.06,"fff6e6")
+		w.sign_at(bell,k,0,1.12,-.375,.0042).rotation.y=PI
+	else:
+		b(bell,0,.68,0,.13,1.36,.14,"966853")
+		b(bell,0,1.34,0,.44,.54,.31,color)
+		e(bell,0,1.33,-.18,.29,.29,.14,"ffdd78")
+	sections[street]=Vector3(post.x,0,post.y-.85)
 	bells[street]=k
 	person(k,x,z+.36,color)
 	var actor=people.back()
 	owners[fronts.back()[2]]=actor[0]
-	residents[k]={"actor":actor,"home":Vector3(x,.055,z+.36),"door":Vector3(x,.055,front-.93),"wait":i+1.,"outside":false}
+	residents[k]={"actor":actor,"home":Vector3(x,.055,z+.36),"door":Vector3(gate,.055,front-.93),"ancho":width,"fondo":depth*.5,"wait":i+1.,"outside":false}
 
 func call_home(address):
 	var k=bells[address]
