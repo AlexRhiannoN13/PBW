@@ -661,3 +661,24 @@ func cocina_noche():
 	g.pitch=.42
 	g.radius=11.
 	steps(60)
+func vista(x,z,yaw,dist=16.,pitch=.42,hour=11.):
+	g.house.upper=false
+	g.hour=hour
+	g.hud.hide()
+	g.mora.position=Vector3(x,.055,z)
+	g.mora.path.clear()
+	g.autofocus()
+	g.yaw=yaw
+	g.pitch=pitch
+	g.radius=dist
+	steps(60)
+func vereda():vista(14.6,40.,PI-.35)
+func vereda_cafe():vista(14.4,44.,PI-.5,12.)
+func casas_a():vista(-5.,71.,PI,22.,.3)
+func casas_b():vista(10.,85.,PI+.5,22.,.3)
+func cine_nuevo():
+	g.house.upper=true
+	g.sala.popcorn=1
+	g.sala.watch(0)
+	g.sala.t=20.
+	steps(40)

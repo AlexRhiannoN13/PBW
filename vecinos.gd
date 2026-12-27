@@ -17,7 +17,7 @@ const VEREDA=Vector3(9.6,0,20)
 const ENTRADA=Vector3(-8,0,39)
 const GONDOLA=Vector3(-16,0,44.6)
 const CAJA=Vector3(1,0,38.4)
-const TECHO=Vector3(14,0,25)
+const TECHO=Vector3(20,0,25)
 
 func setup(game):
 	g=game

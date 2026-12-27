@@ -147,10 +147,12 @@ func watch(i):
 	g.mora.rotation.y=PI
 	g.free_cam=false
 	g.follow=true
-	g.yaw=PI-.28
-	g.pitch=.2
-	g.radius=6.4
+	# Desde atrás de las butacas, mirando la pantalla con Mora.
+	g.yaw=.2
+	g.pitch=.24
+	g.radius=7.6
 	g.sight.keep=o.stations.Butacas
+	proyectar(true)
 	if popcorn>0:
 		bucket=o.node(g.mora,0,.36,.44)
 		o.b(bucket,0,.12,0,.3,.28,.26,"e8506a")
@@ -158,6 +160,27 @@ func watch(i):
 		for j in 9:o.e(bucket,.1*cos(j*2.4),.28+.03*(j%3),.09*sin(j*2.4),.12,.1,.12,"fff6d8")
 	open_card(FILMS[i])
 
+# La misma película se proyecta en la pantalla de la sala.
+var proyector
+var copia
+func proyectar(on):
+	if not on:
+		if proyector:proyector.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		screen.material_override.albedo_texture=null
+		return
+	if proyector==null:
+		proyector=SubViewport.new()
+		proyector.size=Vector2i(480,246)
+		proyector.disable_3d=true
+		g.add_child(proyector)
+		copia=paper.get_script().new()
+		copia.g=g
+		copia.unit=3.
+		copia.size=Vector2(480,246)
+		proyector.add_child(copia)
+	proyector.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	screen.material_override.albedo_texture=proyector.get_texture()
+func foco():return g.house.stations.Butacas.global_position+Vector3(0,1.15,-2.) if film>=0 else null
 func toca(p,_id):
 	# Tocar la película la festeja; tocar el balde come pochoclos.
 	if popcorn>0 and p.distance_to(Vector2(148,90))<15.:eat()
@@ -177,6 +200,9 @@ func late(dt):
 	paper.film=film
 	paper.t=t
 	paper.queue_redraw()
+	copia.film=film
+	copia.t=t
+	copia.queue_redraw()
 	if t>=LARGO:
 		if FILMS[film] not in seen:seen.append(FILMS[film])
 		g.world.fun=1.
@@ -187,6 +213,8 @@ func late(dt):
 
 func closed():
 	film=-1
+	proyectar(false)
+	g.sight.keep=null
 	if is_instance_valid(bucket):bucket.queue_free()
 	bucket=null
 	if g.house.activity=="Cine privado":g.house.end_action()
@@ -217,7 +245,7 @@ func tick(dt):
 	glow.light_color=Color.from_hsv(fmod(g.time*.06,1.),.35,1.)
 	if not g.house.upper:return
 	for c in curtains:c[0].scale.x=lerpf(1.75,.55,dim)
-	screen.material_override.albedo_color=Color("d8d2ea").lerp(Color.from_hsv(fmod(g.time*.11,1.),.4,1.),dim)
+	screen.material_override.albedo_color=Color("d8d2ea").lerp(Color.WHITE,dim)
 	kernels.position.y=1.+(.03*absf(sin(g.time*9.)) if g.chef.doing("Pochoclos") else 0.)
 
 func save():return {"pochoclos":popcorn,"vistas":seen}

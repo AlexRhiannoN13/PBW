@@ -9,8 +9,10 @@ const SECTORES={
  "Ropa nueva":["Vestido","Short","Buzo","Moño"],
  "Despensa":["Agua","Sal","Levadura","Aceite"],
  "Electro":["Licuadora","Tostadora","Cafetera","Radio"]}
+const Viviendas=preload("res://viviendas.gd")
+const CALLE=10.6
 const TONOS=["ff8786","78cfc4","ffc862","bba1e6","8bc987","8ebfee","ffaabb","f09c66"]
-const DEST={"Jacarandás":Vector3(0,0,72),"Rosales":Vector3(0,0,86),"Casa":Vector3(9.6,0,4.4),"Plaza":Vector3(-5,0,26),"Súper":Vector3(-8,0,41),"Heladería":Vector3(16,0,25),"Veterinaria":Vector3(16,0,35),"Café":Vector3(16,0,48),"Calle":Vector3(9.6,0,14.5)}
+const DEST={"Jacarandás":Vector3(0,0,72),"Rosales":Vector3(0,0,86),"Casa":Vector3(9.6,0,4.4),"Plaza":Vector3(-5,0,26),"Súper":Vector3(-8,0,41),"Heladería":Vector3(22,0,25),"Veterinaria":Vector3(22,0,35),"Café":Vector3(22,0,48),"Calle":Vector3(9.6,0,14.5)}
 var g
 var h
 var w
@@ -248,9 +250,9 @@ func shopping(q):
 	for i in 6:b(q,i*.13-.32,.61,.37,.054,.46,.05,"95cfda")
 	b(q,0,.84,.36,.77,.07,.07,"6399b5")
 func cafe(k,z,c,name):
-	house(k,17,z,11.,9.,c,true)
+	house(k,23,z,11.,9.,c,true)
 	interior(k,z,c)
-	var n=prop(k,19,z,1.46,5.)
+	var n=prop(k,25,z,1.46,5.)
 	b(n,0,.51,0,1.48,1.02,5,c)
 	b(n,0,1.04,0,1.62,.11,5.16,"fff8d2")
 	for j in 5:
@@ -258,10 +260,10 @@ func cafe(k,z,c,name):
 			b(n,0,1.11,j-2,1.22,.13,.87,"bbc9cf")
 			for s in [-1,1]:e(n,s*.25,1.22,j-2,.58,.37,.81,["ff8ba8","995a39","fff1dc","c39363","b0d26e"][j])
 		else:fruit(n,["Pan","Medialuna","Leche","Galleta","Cafetera"][j] if k=="Café" else ["Champú","Toalla","Jabón","Cepillo","Leche"][j],0,1.12,j-2,1.42)
-	sections[k]=Vector3(17.4,0,z)
-	person(name,20.35,z,c,[],-PI/2)
+	sections[k]=Vector3(23.4,0,z)
+	person(name,26.35,z,c,[],-PI/2)
 	for j in [-1,1]:
-		var seat=prop(k+str(j),14.55,z+2.63*j,1.53,1.33)
+		var seat=prop(k+str(j),20.55,z+2.63*j,1.53,1.33)
 		e(seat,0,.4,0,.57,.84,.57,"cc8866")
 		e(seat,0,.86,0,1.61,.15,1.42,"fff0d7")
 		if k=="Veterinaria":
@@ -337,16 +339,21 @@ func build(game):
 	g=game
 	h=g.home
 	w=g.world
-	b(self,-4,-.046,43,58,.04,56,"92c887")
-	b(self,8.3,-.017,44,5.6,.051,50,"9795aa")
+	b(self,-14,-.046,43,100,.04,60,"92c887")
+	b(self,CALLE,-.017,44,5.6,.051,50,"9795aa")
+	# Veredas anchas: la del oeste para caminar, la de los comercios también para sentarse.
+	for path_now in [[5.,7.8],[13.4,17.6]]:
+		var wide=path_now[1]-path_now[0]
+		b(self,path_now[0]+wide*.5,.005,44,wide,.051,50,"e8d9c3")
+		for j in 25:b(self,path_now[0]+wide*.5,.032,20+j*2,wide,.004,.05,"d5c3a8")
+		b(self,7.72 if path_now[0]<8. else 13.48,.03,44,.16,.08,50,"c9bba6")
 	for s in [-1,1]:
-		b(self,8.3+s*3.51,.005,44,1.85,.051,50,"e8d9c3")
 		w.solid(9.6+s*12.4,13.4,21.6,.13)
 	w.solid(27.,14.2,6.1,.12)
-	for j in 24:b(self,8.3,.024,21+j*2,.13,.023,.86,"fff4ce")
+	for j in 24:b(self,CALLE,.024,21+j*2,.13,.023,.86,"fff4ce")
 	for z in [20.55,35.1]:
-		b(self,-4,.021,z,56,.034,2.57,"e9cead")
-		for j in 8:b(self,5.95+j*.68,.046,z,.4,.023,2.22,"fff6d7")
+		b(self,-20,.021,z,80,.034,2.57,"e9cead")
+		for j in 8:b(self,CALLE-2.35+j*.68,.046,z,.4,.023,2.22,"fff6d7")
 	for i in 8:b(self,9.6,.03,15.25+i*.6,2.55,.035,.3,"fff4de")
 	market()
 	cafe("Heladería",25,"f38da9","Lola")
@@ -354,14 +361,14 @@ func build(game):
 	cafe("Café",48,"d19c7e","Bruno")
 	park()
 	transport()
-	kitten=prop("Coco",15,35)
+	kitten=prop("Coco",21,35)
 	animal(kitten,"e3ac6b")
 	pool()
 	for i in 10:splash.append(e(self,0,0,0,.16,.11,.17,"d5f8ff"))
 	for n in w.close_trees:
 		for m in n.get_children():
 			if m is MeshInstance3D and m.scale.x>2:greens.append(m)
-	for x in [-34,26]:
+	for x in [-64,34]:
 		for j in 13:
 			e(self,x,1.12,16+j*3.31,3.7,4.1+sin(j),4.1,"68a285")
 	residential()
@@ -412,7 +419,7 @@ func tick(dt,l):
 	cart.position=Vector3(1.28,0,0) if p.distance_to(sections.Caja)<.85 else Vector3(0,0,1.)
 	cart.visible=l.state.cart and p.z>36 and p.z<68 and p.x<5.6
 	bag.visible=l.state.bag.size()>0 and not cart.visible and g.held=="" and not w.swimming
-	kitten.visible=l.state.pet or p.distance_to(Vector3(15,0,35))<17
+	kitten.visible=l.state.pet or p.distance_to(Vector3(21,0,35))<17
 	if l.state.pet:
 		var delta=g.luma.position+Vector3(.64,0,.25)-kitten.position
 		if delta.length()>.61:
@@ -433,7 +440,7 @@ func indoors(p):
 		if abs(p.x-r[0].position.x)<r[2]*.5 and abs(p.z-r[0].position.z)<r[3]*.5:return true
 	return p.z<3.2
 func interior(k,z,col):
-	var back=node(self,21.98,0,z)
+	var back=node(self,27.98,0,z)
 	back.rotation.y=-PI/2.
 	b(back,0,1.74,0,8.75,3.51,.19,col)
 	signboard(back,{"Heladería":"Dulce Nube","Café":"Café Canela","Veterinaria":"Huellitas"}[k],0,2.65,.15,3.92)
@@ -454,7 +461,7 @@ func interior(k,z,col):
 					b(back,dx,y+.41,.3,.32,.1,.32,"66404c")
 					b(back,dx,y+.2,.52,.19,.14,.03,"fff0bb")
 				else:fruit(back,["Champú","Detergente","Yogur"][j],dx,y,.34)
-		var light=node(self,18.8,0,z+s*2.4)
+		var light=node(self,24.8,0,z+s*2.4)
 		b(light,0,3.16,0,.04,1.2,.04,"75495b")
 		e(light,0,2.56,0,.82,.49,.82,col)
 		e(light,0,2.41,0,.52,.33,.52,"ffefaa")
@@ -494,8 +501,8 @@ var owners={}
 var bells={}
 var residents={}
 func residential():
-	b(self,-4,-.065,85,58,.08,30,"93cd82")
-	for x in [8.3,-18.]:
+	b(self,-14,-.065,85,100,.08,30,"93cd82")
+	for x in [CALLE,-18.]:
 		b(self,x,-.008,83,5.6,.035,28,"8d8fa5")
 		for s in [-1,1]:b(self,x+s*3.45,.003,83,1.3,.028,28,"eadbc1")
 		for j in 14:b(self,x,.021,69+j*2,.12,.018,.83,"fff2b8")
@@ -503,7 +510,7 @@ func residential():
 		var z=72+14*row
 		b(self,-4,.021,z,56,.023,3.6,"8d8fa5")
 		for s in [-1,1]:b(self,-4,.027,z+s*2.44,56,.024,1.28,"f6ddc3")
-		for x in [8.3,-18.]:
+		for x in [CALLE,-18.]:
 			for j in 8:b(self,x-2.38+j*.68,.044,z,.39,.015,3.23,"fff8dc")
 		for j in 5:
 			cottage(row*5+j,[-26.7,-11.,-4.,3.,18.2][j],z+8)
@@ -516,14 +523,11 @@ func cottage(i,x,z):
 	house(k,x,z,6.,depth,color,false)
 	var roof=buildings.back()[1]
 	var front=z-depth*.5
-	var tile=["71618d","bc645a","507a88"][i%3]
-	for side in [-1,1]:
-		var slope=node(roof,side*1.65,4.83,0)
-		b(slope,0,0,0,3.67,.21,depth+.72,tile)
-		slope.rotation.z=-side*.41
-		for j in int(depth):b(slope,0,.105,j-depth*.5+.5,3.67,.07,.09,"edac89" if i%3==1 else "9394b9")
-	for j in 6:b(roof,0,4.42+j*.2,0,5.7-j*.94,.21,depth+.1,"fff0ce")
-	if i%2:b(roof,1.95,5.17,1,.64,1.45,.7,"ad665d")
+	var kind=Viviendas.ORDEN[i%10]
+	var tile=Viviendas.TEJAS[(i*2+kind)%6]
+	Viviendas.alto(kind,roof,6.,depth,color,tile)
+	Viviendas.frente(kind,buildings.back()[0],6.,depth,color,tile)
+	for side in [-1,1]:w.solid(x+side*2.2,front-1.45,1.8,.5)
 	if i%5 in [0,4]:
 		var tree=node(self,x+(-3.9 if i%5==0 else 3.9),0,z-3)
 		trees.append(tree)

@@ -131,7 +131,7 @@ func market():
 func icecream():
 	for f in g.gente.filas.values():f.gente.clear()
 	var m=g.mostrador
-	g.mora.position=Vector3(13,.055,25)
+	g.mora.position=Vector3(19,.055,25)
 	walk_to("Heladería")
 	check(m.active() and m.local=="Heladería","heladería")
 	press(m,Vector2(105,89))
@@ -155,7 +155,7 @@ func icecream():
 
 func cafe():
 	var m=g.mostrador
-	g.mora.position=Vector3(13,.055,48)
+	g.mora.position=Vector3(19,.055,48)
 	walk_to("Café")
 	if g.turno.active():
 		for i in 900:

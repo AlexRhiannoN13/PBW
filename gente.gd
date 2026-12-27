@@ -89,10 +89,10 @@ func places():
 				sitios.juego[-1].par=sitios.juego.size()-1+(1 if s<0 else -1)
 	for shop in [["helado","Heladería",25.],["cafe","Café",48.],["vete","Veterinaria",35.]]:
 		for j in [-1,1]:
-			for s in [-1,1]:spot(shop[0],Vector3(14.55+s*1.11,0,shop[2]+2.63*j),Vector3(14.55,0,shop[2]+2.63*j),"Merienda" if shop[0]!="vete" else "Sentarse",15.,.1,"dentro")
+			for s in [-1,1]:spot(shop[0],Vector3(20.55+s*1.11,0,shop[2]+2.63*j),Vector3(20.55,0,shop[2]+2.63*j),"Merienda" if shop[0]!="vete" else "Sentarse",15.,.1,"dentro")
 		var line=[]
-		for i in 4:line.append(Vector3(17.5-i*1.02,.055,shop[2]))
-		filas[shop[0]]=Fila.new(shop[1],line,Vector3(20,0,shop[2]),3.6)
+		for i in 4:line.append(Vector3(23.5-i*1.02,.055,shop[2]))
+		filas[shop[0]]=Fila.new(shop[1],line,Vector3(26,0,shop[2]),3.6)
 		filas[shop[0]].al_atender=served
 	for k in g.city.SECTORES:
 		for s in [-1,1]:spot("mercado",g.city.sections[k]+Vector3(s*.72,0,0),g.city.sections[k]+Vector3(s*.72,0,3),"Elegir",5.,0.,"dentro")
@@ -368,7 +368,7 @@ func donde(k):
 	if a.estado=="visita" and a.llego:return "Living"
 	var p=a.n.position
 	if p.z<14:return "Jardín"
-	if p.x>11:return "Heladería" if p.z<30 else ("Veterinaria" if p.z<42 else "Café")
+	if p.x>13.4 and p.z>20.:return "Heladería" if p.z<30 else ("Veterinaria" if p.z<42 else "Café")
 	if p.z<36:return "Plaza"
 	return "Súper" if p.z<68 else "Calle"
 

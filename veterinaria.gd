@@ -62,7 +62,7 @@ func foco():
 func closed():
 	g.turno.soltar()
 	if not g.vida.state.pet:
-		g.city.kitten.position=Vector3(15,0,35)
+		g.city.kitten.position=Vector3(21,0,35)
 		g.city.kitten.rotation=Vector3.ZERO
 	g.autofocus()
 func casilla(i):return Rect2(2+(i%3)*53,2+floori(i/3.)*49,50,46)

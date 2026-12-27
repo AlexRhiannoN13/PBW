@@ -105,7 +105,7 @@ func vet():
 	var v=g.vete
 	g.hour=12.
 	for f in g.gente.filas.values():f.gente.clear()
-	g.mora.position=Vector3(13,.055,35)
+	g.mora.position=Vector3(19,.055,35)
 	walk_to("Veterinaria")
 	check(v.active() and v.modo=="lista","veterinaria")
 	press(v,v.casilla(2).get_center())
