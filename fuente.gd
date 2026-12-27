@@ -99,10 +99,12 @@ func build(game):
 	agua(n,disco(.31,1.94),true)
 	agua(n,cortina(.7,1.42,.92,.5))
 	agua(n,cortina(.38,1.96,.52,1.385))
+	var from=mats.size()
 	chorros=g.city.node(n,0,.5,0)
 	agua(chorros,arcos(8,Vector2(1.18,.02),Vector2(1.02,0),.62,.62,.024))
 	pluma=g.city.node(n,0,1.94,0)
 	agua(pluma,arcos(6,Vector2(.09,0),Vector2(.27,0),.34,.3,.016))
+	for i in range(from,mats.size()):mats[i].set_shader_parameter("hilos",3.)
 	moneda=MeshInstance3D.new()
 	moneda.mesh=CylinderMesh.new()
 	moneda.mesh.top_radius=.09

@@ -5,6 +5,7 @@ global uniform float noche;
 uniform bool plano = false;
 uniform float fiesta = 0.;
 uniform float ritmo = 1.;
+uniform float hilos = 24.;
 vec3 arco(float h) { return clamp(abs(mod(h * 6. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.); }
 void fragment() {
 	float t = TIME * ritmo;
@@ -19,7 +20,7 @@ void fragment() {
 		f += smoothstep(.93, 1., UV.y) * .7;
 		a = .84;
 	} else {
-		float hilo = sin(UV.x * 150.8 + sin(UV.y * 7. - t * 6.) * 1.2);
+		float hilo = sin(UV.x * 6.2832 * hilos + sin(UV.y * 7. - t * 6.) * 1.2);
 		float corre = sin(UV.y * 16. - t * 11. + sin(UV.x * 62.8) * 2.4);
 		f = smoothstep(.1, 1., hilo * .5 + corre * .6) + smoothstep(.86, 1., UV.y) * .8;
 		a = .46 + .4 * f;

@@ -44,7 +44,7 @@ job() {
   esac
 }
 export -f run_test migrate job
-all="autonomia_test interfaz_test amoblada_test cocina_test muebles_test restauracion_test migrar_test partida15_test cocinas_test oclusion_test hornallas_test heladera_test editor_test bebidas_test arquitectura_test lavadero_test mesada_test microondas_test entrada_test espejo_test dibujo_test camara_test recorrido_test televisores_test pera_test rueda_test build16_test casa_test expansion_test tarde_test vecino_test salon_test ambientes_test gente_test comercios_test plaza_test ciudad_test cuerpos_test comprobar prueba recorrido"
+all="autonomia_test interfaz_test amoblada_test cocina_test muebles_test restauracion_test migrar_test partida15_test cocinas_test oclusion_test hornallas_test heladera_test editor_test bebidas_test arquitectura_test lavadero_test mesada_test microondas_test entrada_test espejo_test dibujo_test camara_test recorrido_test televisores_test pera_test rueda_test build16_test casa_test expansion_test tarde_test vecino_test salon_test ambientes_test gente_test comercios_test plaza_test ciudad_test luces_test peatones_test cuerpos_test comprobar prueba recorrido"
 command -v xvfb-run >/dev/null && all="$all oclusion_pantalla"
 chosen="${*:-$all}"
 printf '%s\n' $chosen | xargs -P "${JOBS:-$(nproc)}" -I{} bash -c 'job {}'

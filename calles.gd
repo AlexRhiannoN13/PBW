@@ -21,7 +21,7 @@ func build(game):
 	var cestos=[Vector3(7.2,0,24.),Vector3(14.,0,29.8),Vector3(7.2,0,40.6),Vector3(14.,0,41.4),Vector3(-20.6,0,33.6),Vector3(-1.6,0,24.2),Vector3(7.2,0,68.4)]
 	serie(cestos,[["box",Vector3(0,.4,0),Vector3(.44,.74,.44),"8fd3b6"],["box",Vector3(0,.8,0),Vector3(.5,.1,.5),"fff6de"],["pod",Vector3(0,.45,-.22),Vector3(.24,.24,.06),"fff6de"]])
 	for p in cestos:g.world.solid(p.x,p.z,.4,.4)
-	var canteros=[Vector3(7.2,0,28.4),Vector3(7.2,0,49.6),Vector3(14.,0,44.),Vector3(-17.6,0,36.2),Vector3(-12.2,0,36.2),Vector3(-4.,0,36.2),Vector3(2.4,0,36.2)]
+	var canteros=[Vector3(7.2,0,28.4),Vector3(7.2,0,49.6),Vector3(14.3,0,48.3),Vector3(-17.6,0,36.2),Vector3(-12.2,0,36.2),Vector3(-4.,0,36.2),Vector3(2.4,0,36.2)]
 	serie(canteros,[["box",Vector3(0,.24,0),Vector3(1.,.46,.5),"ff9d6b"],["pod",Vector3(-.28,.58,0),Vector3(.44,.42,.44),"6fbf72"],["pod",Vector3(.06,.62,.02),Vector3(.44,.46,.44),"8fd07a"],["pod",Vector3(.34,.58,0),Vector3(.4,.4,.42),"6fbf72"],["pod",Vector3(-.26,.82,-.06),Vector3(.2,.18,.2),"ff8fb7"],["pod",Vector3(.08,.88,.03),Vector3(.2,.18,.2),"ffd257"],["pod",Vector3(.34,.8,-.03),Vector3(.2,.18,.2),"fff6de"]])
 	for p in canteros:g.world.solid(p.x,p.z,.96,.5)
 	super_mercado()

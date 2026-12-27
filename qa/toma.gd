@@ -889,7 +889,7 @@ func fuente_a(h=11.,fiesta=0.):
 	g.hud.hide()
 	g.fuente.fiesta=fiesta
 	steps(70)
-	look(-5.,1.,28.,5.2,.36,.5)
+	look(-5.,1.05,28.,4.3,.3,PI*.5)
 	steps(1)
 func fuente_b():fuente_a(21.5,9.)
 func peatones_a(lluvia=false,h=12.,secs=900):
@@ -899,7 +899,18 @@ func peatones_a(lluvia=false,h=12.,secs=900):
 	for i in secs:
 		g.vivo.tick(.05)
 	steps(5)
-	look(9.,1.,34.,13.,.5,.5)
+	var row=0
+	for a in g.vivo.peatones.todos:
+		if a.con_paraguas!=lluvia or row>3:continue
+		# De muestra, cuatro en fila por la vereda.
+		a.n.position=Vector3(5.6+.9*(row%2),.055,29.+row*1.3)
+		a.path=[Vector3(5.6,.055,40.)]
+		a.i=0
+		a.pide=null
+		a.estado="camina"
+		row+=1
+	for i in 8:g.vivo.tick(.05)
+	look(6.2,1.2,32.,7.5,.3,.5)
 	steps(1)
 func peatones_b():peatones_a(true,12.,300)
 func peatones_c():peatones_a(false,16.,1500)
