@@ -23,6 +23,7 @@ var panes=[]
 var day
 var sun
 var mood
+const Firmamento=preload("res://firmamento.gd")
 var wind=[]
 var stars=[]
 var dresser
@@ -179,13 +180,16 @@ func build():
 
 func atmosphere(t,h,rain,lamp):
 	var light=clampf(.5+.65*sin((h-6)*PI/12),0,1)*(0.72 if rain else 1.0)
-	mood.background_color=Color("312c59").lerp(Color("ffe3d1"),light)
 	var web=RenderingServer.get_current_rendering_method()=="gl_compatibility"
 	# En web no hay curva de tonos: sol y ambiente juntos no deben pasar de 1 sobre un piso claro.
 	mood.ambient_light_energy=(.24+.1*light) if web else (.36+.42*light)
-	mood.ambient_light_color=Color("ada7f2").lerp(Color("fff1ef"),light)
+	mood.ambient_light_color=Firmamento.color("ambiente",h).lerp(Color("c9d2e6"),.5 if rain else 0.)
 	sun.light_energy=(.06+.23*light) if web else (.12+.66*light)
-	sun.rotation_degrees.y=-42+3*h
+	# De día manda el sol y de noche la luna: la sombra sigue a la que se ve en el cielo.
+	var from=Firmamento.sol(h)
+	if from.y<=0.:from=Firmamento.luna(h)
+	sun.rotation=Vector3(-clampf(asin(clampf(from.y,-1.,1.)),.62,1.02),atan2(from.x,from.z)*.72,0)
+	sun.light_color=Firmamento.color("sol",h).lerp(Color("ffeedd"),.45)
 	bulb.light_energy=(.69 if web else 2.3) if lamp else 0
 	for i in drops.size():
 		drops[i].visible=rain

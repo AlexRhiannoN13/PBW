@@ -295,3 +295,6 @@ Dirección artística (Alex diseña personajes, casas, comercios, ropa) → mode
 ### Para la próxima tanda (27/12)
 
 - «Anótate, implementar luces reales en la calle y dentro de los establecimientos, que las ventanas tengan vidrio y permitan ver a través de ellas en negocios y casas».
+- «El cielo […] trabaja a fondo con el cielo, de noche estrellas, luna, amanecer atardecer, sol nubes, texturas».
+- «reforzá la inteligencia de los peatones, la fuente de la plaza», «pulir detalles, las luces en el súper, los diseños más realistas de las góndolas, más luces dentro de los locales».
+- Alex va a generar cientos de imágenes con Astra 6.3 y renderizarlas. Cuando estén, se suman al juego.

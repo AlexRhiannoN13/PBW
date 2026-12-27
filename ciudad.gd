@@ -40,6 +40,7 @@ var splash=[]
 var racks=[]
 var carts=[]
 var buildings=[]
+var locales=[]
 func b(n,x,y,z,a,d,f,c):return h.box(n,x,y,z,a,d,f,c)
 func e(n,x,y,z,a,d,f,c):return h.pod(n,x,y,z,a,d,f,c)
 func node(n,x,y,z):return w.group(n,x,y,z)
@@ -74,6 +75,7 @@ func house(title,x,z,a,d,col,west,modelo=null):
 		b(roof,0,4.24,0,a+.1,.3,d+.1,Color(ficha.teja).to_html(false) if shop else col)
 		b(roof,0,4,0,a+.06,.16,d+.06,"fff2d5")
 	buildings.append([base,roof,a,d])
+	locales.append({"nombre":title,"tipo":modelo if shop else "casa","base":base,"ancho":a,"hondo":d})
 	for j in 4:
 		var side=j%2==1
 		var gate=j==(1 if west else 0)
@@ -93,7 +95,16 @@ func house(title,x,z,a,d,col,west,modelo=null):
 			for c in bumps:
 				var p=wall.to_global(Vector3(c[0],0,c[1]))
 				w.solid(p.x,p.z,c[3] if side else c[2],c[2] if side else c[3])
+			locales.back().frente=wall
+			locales.back().vano=1.5
 			rotulo(title,modelo,wall,roof)
+			continue
+		if modelo!=null:
+			# Medianeras con ventanas que dejan ver de los dos lados. El fondo de un comercio lleva estanterías.
+			var blind=shop and j==(3 if west else 2)
+			Viviendas.medianera(ficha,wall,Viviendas.llano(modelo) if shop else "casa_%d"%modelo,length,[] if blind else Viviendas.centros(length) if shop else [-length*.26,length*.26])
+			var p=wall.to_global(Vector3.ZERO)
+			w.solid(p.x,p.z,.2 if side else length,length if side else .2)
 			continue
 		var span=(length-3.)/2. if gate else length
 		for s in ([-1,1] if gate else [0]):
@@ -101,17 +112,7 @@ func house(title,x,z,a,d,col,west,modelo=null):
 			b(wall,dx,.56,0,span,1.08,.17,col)
 			b(wall,dx,3.43,0,span,1.08,.17,col)
 			b(wall,dx,1.13,0,span,.12,.3,"ffefd9")
-			for i in range(0,int(span)+1,2):
-				if modelo==null:b(wall,dx-span*.5+i,2,0,.14,1.93,.17,"fff2de")
-			if modelo!=null:
-				# Medianeras cerradas, con ventanas de los dos lados.
-				var many=maxi(1,int(span/3.4))
-				b(wall,dx,2,0,span,1.93,.15,col)
-				for i in many:
-					var at=dx-span*.5+span*(i+.5)/many
-					b(wall,at,2.05,0,1.66,1.46,.22,ficha.claro)
-					b(wall,at,2.05,0,1.46,1.26,.25,ficha.marco)
-					for t in [-1,1]:b(wall,at+t*.35,2.05,0,.62,1.14,.28,"d7f3f7")
+			for i in range(0,int(span)+1,2):b(wall,dx-span*.5+i,2,0,.14,1.93,.17,"fff2de")
 			var p=wall.to_global(Vector3(dx,0,0))
 			w.solid(p.x,p.z,.2 if side else span,span if side else .2)
 		if gate:
@@ -161,6 +162,7 @@ func importada(title,x,z,modelo):
 	var door=node(gate,-hole[1]*.5+.08,0,-.02)
 	Importada.pieza(modelo,"hoja",door)
 	fronts.append([door,1,gate,1.75])
+	locales.append({"nombre":title,"tipo":"casa","base":base,"ancho":a,"hondo":d,"frente":gate,"vano":hole[1]*.5})
 	# Lo que no se atraviesa, en medidas de la casa: centro y tamaño.
 	var left=hole[0]-hole[1]*.5+a*.5
 	var right=a*.5-hole[0]-hole[1]*.5

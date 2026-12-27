@@ -16,6 +16,7 @@ const HOLD=.35
 const HEAD=9
 const TORSO=6
 const LEGS=4
+const CRISTAL=preload("res://cristal.gdshader")
 
 class Unit:
 	var root
@@ -291,7 +292,7 @@ func weigh(mask):
 
 func see_through(part):
 	var mat=part.material_override
-	return mat is BaseMaterial3D and mat.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED
+	return mat is ShaderMaterial and mat.shader==CRISTAL or mat is BaseMaterial3D and mat.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED
 
 func strike(mesh,box,transform,origin,ends,mask,axis,reach):
 	var middle=transform*box.get_center()
@@ -452,6 +453,11 @@ func ghost(base,level):
 	var table=ghosts[base]
 	if not table.has(level):
 		var m
+		if base is ShaderMaterial and base.shader==CRISTAL:
+			m=base.duplicate()
+			m.set_shader_parameter("nivel",float(level)/LEVELS)
+			table[level]=m
+			return m
 		if base is BaseMaterial3D:m=base.duplicate()
 		else:
 			m=StandardMaterial3D.new()

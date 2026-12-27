@@ -76,7 +76,7 @@ func build(game):
 				c.e(n,0,.62,0,.38,.34,.34,"8fd3b6")
 				c.e(n,.24,.64,0,.2,.08,.08,"8fd3b6")
 				for s in [-1,1]:c.e(n,s*.4,.52,.16,.18,.14,.18,"ff9fbe")
-		var board=c.node(g.city,x-g.city.residents[k].ancho*.5+.28,1.7,z+.2)
+		var board=c.node(g.city,x-g.city.residents[k].ancho*.5+.28,1.7,z)
 		board.rotation.y=PI*.5
 		c.b(board,0,0,.12,1.5,.07,.34,"fff6de")
 		var things=c.node(board,0,.05,.12)

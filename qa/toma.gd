@@ -855,3 +855,20 @@ func probador(modelo=""):
 	if modelo!="":g.look.modelo(modelo)
 	steps(30)
 func probador2():probador("bruja")
+# El cielo a distintas horas, mirando hacia donde sale y se pone el sol.
+func cielo(h,yaw=PI,up=.12):
+	vista(9.6,24.,yaw,9.,.3,h)
+	g.set_process(false)
+	g.cam.position=Vector3(9.6,2.2,24.)
+	g.cam.rotation=Vector3(up,yaw,0)
+	g.cam.fov=62.
+func cielo_amanecer():cielo(6.7,PI-1.05,.2)
+func cielo_dia():cielo(11.)
+func cielo_tarde():cielo(18.,PI+1.05,.2)
+func cielo_noche():cielo(21.6,PI-.72,.5)
+func cielo_lluvia():
+	g.rain=true
+	cielo(14.)
+func cielo_arco():
+	g.world.firmamento.arco=30.
+	cielo(16.,-2.4+PI,.3)

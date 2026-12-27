@@ -14,8 +14,12 @@ const VERDES=["5fa84f","78bf57","93d163","4c9148"]
 const ROSAS=["ff8fcb","ff74b8","ffb3dc"]
 const VIOLETAS=["a57be8","8a66d9","c3a0f4"]
 static var luz_mat
+static var cristal_mat
 static var m
 static var l
+static var v
+# Huecos de la pared que se está armando: cada ventana y cada vidriera anota el suyo.
+static var huecos=[]
 static var f
 static var choques=[]
 static func choca(x,z,w,d):choques.append([x,z,w,d])
@@ -32,10 +36,55 @@ static func brillo():
 		luz_mat.emission_energy_multiplier=.16
 		luz_mat.roughness=.35
 	return luz_mat
+static func cristal():
+	if cristal_mat==null:
+		cristal_mat=ShaderMaterial.new()
+		cristal_mat.shader=load("res://cristal.gdshader")
+	return cristal_mat
+# Una pared menos sus huecos, en rectángulos (x, y desde abajo).
+static func trozos(area,holes):
+	var cuts=[area.position.x,area.end.x]
+	for r in holes:
+		for x in [r.position.x,r.end.x]:
+			if x>area.position.x and x<area.end.x and not x in cuts:cuts.append(x)
+	cuts.sort()
+	var out=[]
+	for i in cuts.size()-1:
+		var mid=(cuts[i]+cuts[i+1])*.5
+		var y=area.position.y
+		var here=holes.filter(func(r):return r.position.x<mid and r.end.x>mid)
+		here.sort_custom(func(a,b):return a.position.y<b.position.y)
+		for r in here:
+			if r.position.y>y+.001:out.append(Rect2(cuts[i],y,cuts[i+1]-cuts[i],r.position.y-y))
+			y=maxf(y,r.end.y)
+		if y<area.end.y-.001:out.append(Rect2(cuts[i],y,cuts[i+1]-cuts[i],area.end.y-y))
+	return out
+static func pared(x,y,z,w,h,d,c):
+	for r in trozos(Rect2(x-w*.5,y-h*.5,w,h),huecos):
+		var p=r.get_center()
+		m.caja(p.x,p.y,z,r.size.x,r.size.y,d,c)
+static func marco(x,y,z,w,h,t,d,c):
+	for s in [-1,1]:
+		m.caja(x+s*(w+t)*.5,y,z,t,h+t*2.,d,c)
+		m.caja(x,y+s*(h+t)*.5,z,w,t,d,c)
+# Hoja de vidrio con dos brillos en diagonal, vista de los dos lados.
+static func vidrio(x,y,z,w,h,o=null):
+	var out=o if o else v
+	out.caja(x,y,z,w,h,.02,"d9f2fb2b")
+	var lean=minf(w*.3,h*.4)
+	for r in [[-.36,.1],[-.2,.035]]:
+		var x0=x+w*r[0]
+		var t=w*r[1]
+		for s in [-1,1]:
+			var q=[Vector3(x0,y-h*.4,z+s*.016),Vector3(x0+t,y-h*.4,z+s*.016),Vector3(x0+lean+t,y+h*.4,z+s*.016),Vector3(x0+lean,y+h*.4,z+s*.016)]
+			if s>0:q.reverse()
+			out.cara(q,"ffffff52")
 static func empezar(ficha):
 	choques=[]
+	huecos=[]
 	m=Molde.new()
 	l=Molde.new()
+	v=Molde.new()
 	f=ficha.duplicate()
 static func terminar(parent,tag=""):
 	for n in [m.poner(parent),l.poner(parent,Vector3.ZERO,brillo())]:
@@ -139,6 +188,21 @@ static func ventana(x,y,z,w,h,cols=2,arch=false,rows=2):
 	for i in range(1,cols):m.caja(x-w*.5+w*i/cols,y,z+.14,.055,h,.04,frame)
 	for i in range(1,rows):m.caja(x,y-h*.5+h*i/rows,z+.14,w,.05,.04,frame)
 	m.caja(x,y-h*.5-.14,z+.12,w+.42,.1,.26,f.claro)
+# Ventana de verdad: hueco en la pared, marco, vidrio y cortinas a los costados.
+static func ventana_real(x,y,z,w,h,cols=2,rows=2,back=-.1):
+	huecos.append(Rect2(x-w*.5,y-h*.5,w,h))
+	marco(x,y,z+.04,w,h,.09,.14,f.marco)
+	marco(x,y,z+.02,w+.18,h+.18,.08,.1,f.claro)
+	marco(x,y,back-.02,w,h,.09,.08,f.marco)
+	vidrio(x,y,z,w,h)
+	for i in range(1,cols):m.caja(x-w*.5+w*i/cols,y,z+.03,.045,h,.05,f.marco)
+	for i in range(1,rows):m.caja(x,y-h*.5+h*i/rows,z+.03,w,.045,.05,f.marco)
+	for s in [-1,1]:
+		m.caja(x+s*w*.43,y,back-.09,w*.16,h+.1,.05,"fff6ee")
+		m.caja(x+s*w*.36,y+h*.28,back-.09,w*.1,h*.5,.05,"ffeede")
+	m.barra(Vector3(x-w*.58,y+h*.5+.08,back-.1),Vector3(x+w*.58,y+h*.5+.08,back-.1),.025,"c98a4a")
+	m.caja(x,y-h*.5-.12,z+.12,w+.42,.1,.26,f.claro)
+	m.caja(x,y-h*.5-.06,back-.08,w+.2,.06,.2,f.claro)
 static func postigos(x,y,z,w,h,c,heart=false):
 	for s in [-1,1]:
 		var px=x+s*(w*.5+.36)
@@ -233,13 +297,18 @@ static func mirador(x,z,w,sill=.85,top=2.75):
 	# Ventanal saliente de tres caras, con zócalo de piedra.
 	piedra(x,sill*.5,z+.3,w,sill,.6)
 	m.caja(x,sill+.04,z+.34,w+.2,.12,.76,f.claro)
-	m.caja(x,(sill+top)*.5,z+.28,w,top-sill,.5,f.marco)
-	l.caja(x,(sill+top)*.5,z+.33,w-.16,top-sill-.2,.5,"ffdc92")
-	for i in 4:m.caja(x-w*.5+.05+(w-.1)*i/3.,(sill+top)*.5,z+.57,.09,top-sill,.08,f.marco)
-	m.caja(x,top-.45,z+.59,w,.06,.05,f.marco)
-	for s in [-1,1]:m.caja(x+s*(w*.5-.17),(sill+top)*.5,z+.585,.2,top-sill-.15,.02,"fff6ee")
-	l.bolita(x+.12,sill+1.05,z+.59,.36,.3,.04,"fff6c4")
-	m.bolita(x-.1,sill+.32,z+.585,w*.6,.5,.05,"f0a08a")
+	huecos.append(Rect2(x-w*.5+.06,sill+.08,w-.12,top-sill-.08))
+	for s in [-1,1]:
+		m.caja(x+s*(w*.5-.04),(sill+top)*.5,z+.56,.09,top-sill,.09,f.marco)
+		m.caja(x+s*(w*.5-.04),(sill+top)*.5,z+.06,.09,top-sill,.12,f.marco)
+		v.caja(x+s*(w*.5-.04),(sill+top)*.5,z+.31,.02,top-sill-.1,.42,"d9f2fb2b")
+		m.caja(x+s*(w*.5-.16),(sill+top)*.5,z+.46,.18,top-sill-.15,.04,"fff6ee")
+	vidrio(x,(sill+top)*.5,z+.56,w-.14,top-sill-.1)
+	for i in [1,2]:m.caja(x-w*.5+w*i/3.,(sill+top)*.5,z+.56,.045,top-sill,.06,f.marco)
+	m.caja(x,top-.45,z+.57,w,.05,.05,f.marco)
+	# Banco con almohadones del lado de adentro.
+	m.caja(x,sill-.02,z+.18,w-.1,.14,.66,"d99a68")
+	for i in 2:m.bola(x+(i-.5)*w*.45,sill+.2,z+.3,w*.36,.3,.22,["f0a08a","a57be8"][i],Vector3(-.3,0,0))
 	m.caja(x,top+.05,z+.32,w+.2,.14,.7,f.claro)
 static func toldo(x,y,z,w,c,d=1.,light="fff6ee"):
 	var n=maxi(5,int(w/.32))
@@ -396,7 +465,6 @@ static func armar_abajo(kind,w):
 	var hw=w*.5
 	for s in [-1,1]:
 		var x=s*(hw+1.5)*.5
-		m.caja(x,2.,0,hw-1.5,4.,.2,f.muro)
 		piedra(x,.42,.1,hw-1.5,.84,.12)
 		m.caja(s*1.58,1.5,.06,.2,3.05,.26,f.claro)
 	m.caja(0,3.5,0,3.1,1.,.2,f.muro)
@@ -410,7 +478,7 @@ static func armar_abajo(kind,w):
 		0:
 			mirador(-2.3,.0,1.5)
 			alero(-3.05,-1.55,2.85,1.,.7)
-			ventana(2.3,1.75,.1,1.05,1.7,2)
+			ventana_real(2.3,1.75,.1,1.05,1.7,2)
 			pergola(1.9,4.3,.25,2.1)
 			mesita(3.2,1.2)
 			aguas_frente(0,3.05,.0,1.05,3.7,1.05,"",.22,true)
@@ -425,9 +493,9 @@ static func armar_abajo(kind,w):
 			buzon(-1.75,2.5,"3f9488")
 		1:
 			toldo(-2.28,2.95,.1,1.75,"a259d0",1.05)
-			ventana(-2.28,1.75,.1,1.15,1.4,3)
+			ventana_real(-2.28,1.75,.1,1.15,1.4,3)
 			jardinera(-2.28,.78,.1,1.45,VIOLETAS)
-			ventana(2.3,1.8,.1,.95,1.4,2)
+			ventana_real(2.3,1.8,.1,.95,1.4,2)
 			aguas_frente(0,3.05,.0,1.05,3.7,1.1,"",.22,true)
 			arbol(-4.15,.5,true,.9)
 			farolito(-3.55,1.7,.95,false)
@@ -439,8 +507,8 @@ static func armar_abajo(kind,w):
 			buzon(-1.6,2.85,"3fa79c")
 			for i in 5:m.caja(-1.1+i*.55,.1,.57,.45,.08,.02,["6f9fe0","fff6ee"][i%2])
 		2:
-			ventana(-2.3,1.85,.1,1.15,1.35,3)
-			ventana(2.3,1.85,.1,1.15,1.35,3,true)
+			ventana_real(-2.3,1.85,.1,1.15,1.35,3)
+			ventana_real(2.3,1.85,.1,1.15,1.35,3)
 			alero(-3.2,-1.7,3.1,1.,.75)
 			alero(1.7,3.2,3.1,1.,.75)
 			aguas_frente(0,3.15,.0,1.35,3.9,1.15,"",.24,true)
@@ -465,7 +533,7 @@ static func armar_abajo(kind,w):
 				piedra(x,.5,1.55,.44,1.,.44)
 				m.caja(x,2.05,1.55,.26,2.1,.26,"fdf4ea")
 				m.caja(x,3.,1.55,.4,.14,.4,"fdf4ea")
-			ventana(-2.3,1.85,.1,.9,1.3,2)
+			ventana_real(-2.3,1.85,.1,.9,1.3,2)
 			maceta(-2.35,.85,0)
 			arbol(-4.2,.5,false,1.)
 			arbol(4.25,.4,true,.85)
@@ -479,7 +547,7 @@ static func armar_abajo(kind,w):
 		4:
 			mirador(-2.3,.0,1.55)
 			alero(-3.25,-1.5,2.9,1.05,.75)
-			ventana(2.3,1.85,.1,1.2,1.4,3)
+			ventana_real(2.3,1.85,.1,1.2,1.4,3)
 			jardinera(2.3,.86,.1,1.3,["ff8f6a","ffb3dc"])
 			aguas_frente(0,3.1,.0,1.2,3.8,1.25,"",.24,true)
 			for s in [-1,1]:
@@ -493,6 +561,7 @@ static func armar_abajo(kind,w):
 			for x in [-1.75,1.75]:farol_bajo(x,2.6)
 			hortensia(3.1,2.,.36,VIOLETAS)
 			m.bola(3.75,.18,2.2,.55,.46,.44,"c9bcc4")
+	for s in [-1,1]:pared(s*(hw+1.5)*.5,2.,0,hw-1.5,4.,.2,f.muro)
 	# Césped del frente con borde de piedra.
 	for s in [-1,1]:
 		m.caja(s*3.15,.0,1.62,3.,.05,2.9,"8fd06a")
@@ -500,15 +569,16 @@ static func armar_abajo(kind,w):
 # Hoja de puerta con vidrio repartido, corona y picaporte.
 static func hoja(x,z,c,s,corona=true):
 	var dark=Color(c).darkened(.12).to_html(false)
-	m.caja(x,1.45,z,1.46,2.9,.12,c)
-	l.caja(x,2.05,z+.03,1.02,1.1,.1,"ffdc92")
-	for i in 2:m.caja(x-.17+i*.34,2.05,z+.09,.05,1.1,.04,c)
-	for i in 2:m.caja(x,1.87+i*.36,z+.09,1.02,.05,.04,c)
+	huecos=[Rect2(x-.51,1.5,1.02,1.1)]
+	pared(x,1.45,z,1.46,2.9,.12,c)
+	vidrio(x,2.05,z,1.02,1.1)
+	for i in 2:m.caja(x-.17+i*.34,2.05,z+.03,.05,1.1,.1,c)
+	for i in 2:m.caja(x,1.87+i*.36,z+.03,1.02,.05,.1,c)
 	for i in 2:m.caja(x-.3+i*.6,.78,z+.07,.46,.9,.04,dark)
 	m.barra(Vector3(x-s*.58,1.1,z+.14),Vector3(x-s*.58,1.42,z+.14),.035,"f0c060")
 	for i in 10 if corona else 0:
 		var a=TAU*i/10.
-		m.bolita(x+cos(a)*.24,2.05+sin(a)*.24,z+.14,.17,.17,.1,VERDES[i%4] if i%3 else "ff8fcb")
+		m.bolita(x+cos(a)*.24,2.05+sin(a)*.24,z+.12,.17,.17,.1,VERDES[i%4] if i%3 else "ff8fcb")
 # ---- Colocación ----
 # Cada pieza se arma una sola vez y se comparte. En mallas/ quedan ya armadas (qa/hornear.gd) para que el juego abra rápido.
 static var listas={}
@@ -518,19 +588,30 @@ static func pieza(parent,clave,armar,tag=""):
 		var path="res://mallas/"+clave
 		if not horneando and ResourceLoader.exists(path+".res"):
 			var solid=load(path+".res")
-			listas[clave]=[solid,load(path+"_luz.res") if ResourceLoader.exists(path+"_luz.res") else null,solid.get_meta("choques",[])]
+			listas[clave]=[solid,load(path+"_luz.res") if ResourceLoader.exists(path+"_luz.res") else null,load(path+"_vidrio.res") if ResourceLoader.exists(path+"_vidrio.res") else null,solid.get_meta("choques",[])]
 		else:
 			armar.call()
-			listas[clave]=[m.malla(),l.malla() if not l.vert.is_empty() else null,choques.duplicate()]
+			listas[clave]=[m.malla(),l.malla() if not l.vert.is_empty() else null,v.malla() if not v.vert.is_empty() else null,choques.duplicate()]
 	var ready=listas[clave]
-	for i in 2:
+	for i in 3:
 		if ready[i]==null:continue
 		var n=MeshInstance3D.new()
 		n.mesh=ready[i]
-		n.material_override=brillo() if i else Molde.pintura()
+		n.material_override=[Molde.pintura,brillo,cristal][i].call()
+		if i==2:n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(n)
 		if tag!="":n.set_meta("parte",tag)
-	return ready[2]
+	return ready[3]
+static func centros(span):
+	var many=maxi(1,int(span/3.4))
+	return range(many).map(func(i):return -span*.5+span*(i+.5)/many)
+# Pared lateral o de fondo con sus ventanas, igual para casas y comercios.
+static func medianera(ficha,parent,clave,span,centros):
+	return pieza(parent,"muro_%s_%d_%d"%[clave,int(span),centros.size()],func():
+		empezar(ficha)
+		for x in centros:ventana_real(x,2.05,.06,1.36,1.26,2,1,-.08)
+		pared(0,2.,0,span,3.96,.16,f.muro)
+		m.caja(0,1.13,.1,span,.1,.1,"ffefd9"))
 static func arriba(kind,parent,w,d):return pieza(parent,"casa_%d_techo_%d"%[kind,int(d)],func():armar_arriba(kind,w,d),"techo")
 static func abajo(kind,parent,w):return pieza(parent,"casa_%d_frente"%kind,func():armar_abajo(kind,w),"frente")
 static func llano(k):return {"Café":"cafe","Heladería":"heladeria","Veterinaria":"veterinaria","Súper":"super"}[k]
@@ -624,12 +705,21 @@ static func sombrilla(x,z,c,edge):
 		m.bolita(x+cos(a)*1.14,2.45,z+sin(a)*1.14,.62,.12,.62,edge)
 	m.bolita(x,3.04,z,.14,.18,.14,"b5763f")
 static func vidriera(x,z,w,sill=.8,top=2.85):
-	piedra(x,sill*.5,z+.04,w+.2,sill,.2)
-	m.caja(x,sill+.03,z+.18,w+.3,.12,.42,f.claro)
-	m.caja(x,(sill+top)*.5,z+.06,w+.16,top-sill,.14,f.marco)
-	l.caja(x,(sill+top)*.5,z+.1,w-.08,top-sill-.16,.12,"ffe3a0")
-	for i in 3:m.caja(x-w*.5+w*(i+1)*.25*1.,(sill+top)*.5,z+.18,.06,top-sill,.05,f.marco) if i==1 else null
-	m.caja(x,top-.5,z+.18,w,.06,.05,f.marco)
+	# Caja saliente: lo que se exhibe queda detrás del vidrio, y por atrás se ve el local.
+	piedra(x,sill*.5,z+.15,w+.2,sill,.42)
+	m.caja(x,sill+.03,z+.2,w+.3,.1,.62,f.claro)
+	m.caja(x,top+.04,z+.18,w+.24,.12,.52,f.marco)
+	huecos.append(Rect2(x-w*.5,sill+.08,w,top-sill-.1))
+	for s in [-1,1]:
+		m.caja(x+s*(w*.5+.03),(sill+top)*.5,z+.38,.1,top-sill,.1,f.marco)
+		m.caja(x+s*(w*.5+.03),(sill+top)*.5,z+.0,.1,top-sill,.12,f.marco)
+		v.caja(x+s*(w*.5+.03),(sill+top)*.5,z+.2,.02,top-sill-.1,.28,"d9f2fb2b")
+	vidrio(x,(sill+top)*.5,z+.39,w,top-sill-.06)
+	m.caja(x,top-.4,z+.4,w,.05,.05,f.marco)
+	m.caja(x,(sill+top)*.5,z+.4,.05,top-sill,.05,f.marco)
+	# Tira de focos que alumbra lo exhibido.
+	m.caja(x,top-.07,z+.2,w-.2,.06,.14,f.claro)
+	for i in 4:l.bolita(x+(i-1.5)*w*.24,top-.13,z+.2,.13,.1,.13,"fff0b0")
 static func frutero(x,y,z,k,s=1.):
 	m.caja(x,y,z,.5*s,.16*s,.3*s,"c98a4a")
 	for i in 6:m.bolita(x+((i%3)-1)*.15*s,y+.13*s+.07*s*floori(i/3.),z+.04*s,.18*s,.17*s,.18*s,["ff5f50","8fd04f","ffb03a","ffd257"][k%4])
@@ -661,7 +751,6 @@ static func armar_negocio(kind,w):
 	var hw=w*.5
 	# Pared del frente con el hueco de la puerta y dos vidrieras.
 	for s in [-1,1]:
-		m.caja(s*(hw+1.5)*.5,2.,0,hw-1.5,4.,.2,f.muro)
 		m.caja(s*1.6,1.5,.08,.24,3.05,.3,f.claro)
 		m.caja(s*(hw-.02),2.05,.1,.5,4.1,.42,f.claro if kind=="Heladería" else f.muro)
 		piedra(s*(hw-.02),.55,.14,.56,1.1,.46)
@@ -669,6 +758,7 @@ static func armar_negocio(kind,w):
 		farolito(s*(hw-.02),2.35,.34)
 	m.caja(0,3.6,0,3.1,1.2,.2,f.muro)
 	m.caja(0,3.1,.08,3.5,.18,.3,f.claro)
+	for s in [-1,1]:pared(s*(hw+1.5)*.5,2.,0,hw-1.5,4.,.2,f.muro)
 	var vx=(hw+1.62)*.5
 	m.caja(0,.025,1.05,2.1,.04,.95,"8a5fc0" if kind!="Súper" else "e0486a")
 	match kind:

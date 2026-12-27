@@ -4,8 +4,7 @@ extends RefCounted
 var g
 var foco_mat
 var faroles=[]
-var luces=[]
-var prendido=false
+var prendido=-1.
 func build(game):
 	g=game
 	foco_mat=g.home.paint("fff3c4").duplicate()
@@ -13,6 +12,9 @@ func build(game):
 		faroles.append(Vector3(7.3,0,z))
 		faroles.append(Vector3(13.9,0,z+(4.6 if z<60 else 0.)))
 	for x in [-26.,-8.,2.]:faroles.append(Vector3(x,0,69.4))
+	for x in [-31.,-13.2,-4.2,5.6,14.4]:
+		faroles.append(Vector3(x,0,86.4))
+		if x!=14.4:faroles.append(Vector3(x,0,91.6 if x<5. else 74.6))
 	for x in [-25.,-12.5,-5.6]:faroles.append(Vector3(x,0,33.6))
 	serie(faroles,[["box",Vector3(0,.12,0),Vector3(.34,.24,.34),"7a5cd0"],["box",Vector3(0,1.5,0),Vector3(.1,2.7,.1),"7a5cd0"],["pod",Vector3(0,3.,0),Vector3(.5,.56,.5),foco_mat],["pod",Vector3(0,3.3,0),Vector3(.62,.2,.62),"7a5cd0"]])
 	for p in faroles:g.world.solid(p.x,p.z,.3,.3)
@@ -29,15 +31,6 @@ func build(game):
 		g.city.b(n,0,.95,0,.09,1.9,.09,"8a4f36")
 		g.city.signboard(n,data[0],0,1.95,.08,1.5)
 		g.world.solid(data[1],data[2],.3,.3)
-	for i in 2:
-		var light=OmniLight3D.new()
-		g.city.add_child(light)
-		light.light_color=Color("ffe2a0")
-		light.omni_range=8.
-		light.light_energy=1.5
-		light.shadow_enabled=false
-		light.hide()
-		luces.append(light)
 # Súper: cada sector tiene su alfombra de color y en los cruces hay islas de ofertas.
 func super_mercado():
 	var tones=["bfe8a8","bfe3f5","ffd9a0","ffcdb8","d9ccff","b8efe2","ffc7dc","ffe89a","cfd8ff"]
@@ -69,18 +62,11 @@ func serie(places,parts):
 		n.material_override=part[3] if part[3] is Material else g.home.paint(part[3])
 		g.city.add_child(n)
 func tick(_dt):
-	var night=g.hour<6.8 or g.hour>18.2
-	if night!=prendido:
-		prendido=night
-		foco_mat.emission_enabled=night
-		preload("res://viviendas.gd").luz(1.35 if night else .16)
-		foco_mat.emission=Color("ffd98a")
-		foco_mat.emission_energy_multiplier=1.6
-	# Dos luces alcanzan: siempre alumbran los dos faroles más cercanos a Mora.
-	var p=g.mora.position
-	var on=night and p.z>13. and not g.house.upper
-	for l in luces:l.visible=on
-	if not on:return
-	var near=faroles.duplicate()
-	near.sort_custom(func(a,b):return a.distance_squared_to(p)<b.distance_squared_to(p))
-	for i in 2:luces[i].position=near[i]+Vector3(0,2.7,0)
+	# Las luces reales las reparte luces.gd. Acá se encienden los globos y las ventanas altas.
+	var night=preload("res://luces.gd").oscuridad(g.hour)
+	if absf(night-prendido)<.01:return
+	prendido=night
+	foco_mat.emission_enabled=night>.01
+	foco_mat.emission=Color("ffd98a")
+	foco_mat.emission_energy_multiplier=1.6*night
+	preload("res://viviendas.gd").luz(lerpf(.16,1.05,night))

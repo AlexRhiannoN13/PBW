@@ -11,13 +11,10 @@ var breeze=[]
 var flowers=[]
 var close_trees=[]
 var garden_trees=[]
-var clouds=[]
 var wet=[]
 var windows=[]
 var foam=[]
 var sky
-var moon
-var sky_mat
 var shower=0.
 var swimming=false
 var next_weather=0.
@@ -25,6 +22,7 @@ var lamps=[]
 var lights_on=true
 var outdoor
 var canopy=[]
+var firmamento=preload("res://firmamento.gd").new()
 var scoop=0
 var flavors=["Crema Oreo","Dulce de leche","Marroc","Crema con galletitas","Nevado de chocolate","Dulce de leche granizado","Bombón de maní"]
 var cone
@@ -34,7 +32,6 @@ var fun=1.
 var food=1.
 var care=true
 var water
-var stars=[]
 var gate
 var gift
 var unlocked=false
@@ -104,25 +101,7 @@ func build(game):
 	bath()
 	outdoor=group(self,0,0,0)
 	garden()
-	sky=Sky.new()
-	sky_mat=ProceduralSkyMaterial.new()
-	sky.sky_material=sky_mat
-	h.mood.sky=sky
-	h.mood.background_mode=Environment.BG_SKY
-	h.mood.fog_enabled=true
-	h.mood.fog_density=.004
-	h.mood.fog_light_color=Color("f9cfbf")
-	moon=egg(self,-11,14,-34,4,4,4,"fff4cf")
-	moon.material_override=moon.material_override.duplicate()
-	moon.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	for i in 34:
-		var n=egg(self,sin(i*4.72)*40,6+fmod(i*7.73,18),-31-fmod(i*3.9,12),.13,.13,.13,"fff4cf")
-		n.material_override=moon.material_override
-		stars.append(n)
-	for i in 9:
-		var cloud=group(self,i*9-30,7+i%4,-12-i%3*6)
-		for j in 3:egg(cloud,j*1.4,1 if j==1 else 0,0,4,2.2,2,"fff7ee")
-		clouds.append(cloud)
+	sky=firmamento.build(g,h.mood)
 	for i in 94:
 		wet.append(box(self,0,0,0,.027,.21,.027,"cceeff"))
 	for a in [g.mora,g.luma]:a.rebuild()
@@ -389,16 +368,10 @@ func tick(dt):
 		var n=breeze[i]
 		n.position=Vector3(4.+i*3.3+1.35*sin(t*.79+i),1.33+.41*sin(t*2.3+i),5.+.8*cos(t*.53+i))
 		n.scale.x=.28+.71*abs(sin(13.*t+i))
-	for i in clouds.size():clouds[i].position.x=-35+fmod(t*.19+9*i,84.)
+	firmamento.tick(dt)
 	if t>=next_weather:
 		next_weather=t+.18
 		var day=clampf(.5+.65*sin((g.hour-6)*PI/12),0,1)
-		var color=Color("90d9fb") if not g.rain else Color("a0b5ca")
-		sky_mat.sky_top_color=Color("1d1d52").lerp(color,day)
-		sky_mat.sky_horizon_color=Color("685688").lerp(Color("ffe7cf"),day)
-		h.mood.fog_light_color=sky_mat.sky_horizon_color
-		moon.visible=day<.45
-		for s in stars:s.visible=moon.visible
 		var power=.45 if RenderingServer.get_current_rendering_method()=="gl_compatibility" else 1.
 		for l in lamps:l.light_energy=power*(1.25-.8*day) if g.lamp else 0.
 		g.sound.weather.volume_db=linear_to_db(maxf(.00001,g.ambient*(.91 if not g.city.indoors(p) else .34)))
