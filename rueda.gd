@@ -77,6 +77,7 @@ func ir(k):
 func _abrir(titulo,lista):
 	if g.sheet!=null:return
 	g.modal("38234766")
+	g.sheet.set_meta("reabrir",_abrir.bind(titulo,lista))
 	var vista=g.hud.size
 	g.sound.play("clic")
 	var z=1.52 if g.face.tall() else 1.

@@ -1,3 +1,15 @@
+# PBW 0.12.0-dev · build 18 · rama opus-build18
+
+- Oclusión única por silueta completa para muros, techos, árboles, muebles, juegos y MultiMesh. Lo que se ve transparente no frena el toque.
+- Luz de cocina y baño corregida. Posiciones y colisiones validadas al recuperar partidas, con copia del guardado original.
+- Interfaz nueva: necesidades, reloj, botones redondos, rueda de ocho pétalos, mapa, mochila, heladera, recetario, hornallas y catálogo con dibujos propios. Se rearma al girar el teléfono.
+- Cocinar con las manos: once gestos para los 56 pasos de las siete recetas. Luma ayuda si se la toca.
+- Cama, sofá, tele, biblioteca, comedor, bañera, tocador y lavarropas se mueven y giran. Nueve piezas nuevas en el catálogo.
+- Partidas nuevas con 32 muebles puestos. Un toque usa el asiento o la lámpara; dejar apretado lo levanta.
+- Pruebas nuevas: oclusión, restauración, cocina, muebles, casa amueblada e interfaz. CI habilitado en esta rama.
+
+Detalle y pendientes en [CONTINUIDAD_18.md](CONTINUIDAD_18.md).
+
 # PBW 0.10.0 · compilación 16 · entrega parcial
 
 - Recorrido con el mando entre las dos plantas, descanso en L, guardado en escalera y ocultación del personaje en primera persona.

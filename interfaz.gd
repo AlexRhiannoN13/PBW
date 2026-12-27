@@ -18,7 +18,8 @@ func theme(window):
 	letter.variation_opentype={TextServerManager.get_primary_interface().name_to_tag("wght"):560}
 	var plain=ThemeDB.fallback_font
 	if plain is FontVariation:plain=plain.fallbacks[0]
-	letter.fallbacks=[plain]
+	# En la web no hay tipografías del sistema: todo signo usado tiene que venir en el juego.
+	letter.fallbacks=[plain,load("res://fuentes/Simbolos.ttf")]
 	# Como letra por defecto alcanza a todos los menús y también a los carteles del mundo.
 	ThemeDB.fallback_font=letter
 	ThemeDB.get_default_theme().default_font=letter
@@ -119,7 +120,29 @@ func install(game):
 	layout()
 	g.hud.resized.connect(layout)
 
+var stood=null
+# Al girar el teléfono, el menú abierto se rearma para la nueva forma o se cierra.
+func turned():
+	g.tray.hide()
+	if g.furniture.preview:
+		var bar=g.furniture.bar
+		if is_instance_valid(bar):bar.columns=4 if tall() else bar.get_child_count()
+		return
+	if g.sheet==null or g.chef.active():return
+	if g.sheet.has_meta("reabrir"):
+		var again=g.sheet.get_meta("reabrir")
+		g.close_panel()
+		again.call()
+	elif g.get_tree().paused:
+		g.close_panel()
+		g.vida.pause_game()
+	elif g.sheet.has_meta("caja"):g.close_panel()
+
 func layout():
+	if stood!=null and stood!=tall():
+		stood=tall()
+		turned.call_deferred()
+	stood=tall()
 	var wide=g.hud.size.x>g.hud.size.y
 	side.columns=2 if wide else 1
 	var box=92 if wide else 116

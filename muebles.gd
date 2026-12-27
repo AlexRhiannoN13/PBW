@@ -378,7 +378,9 @@ func build(d,parent):
 		31:
 			h.pod(n,0,.14,0,.95,.3,.86,c)
 			h.pod(n,0,.22,.03,.66,.2,.58,cream)
-			for s in [-1,1]:h.box(n,.31*s,.36,-.24,.2,.2,.1,c).rotation.z=PI/4
+			for s in [-1,1]:
+				h.pod(n,.3*s,.31,-.27,.22,.26,.12,c)
+				h.pod(n,.3*s,.32,-.22,.12,.15,.08,cream)
 		32:
 			for s in [-1,1]:
 				for t in [-1,1]:h.box(n,.82*s,.12,.32*t,.12,.24,.12,wood)
@@ -604,6 +606,7 @@ func history(back):
 	g.save()
 func catalog():
 	g.modal("4a2f6a8c")
+	g.sheet.set_meta("reabrir",catalog)
 	var big=g.face.tall()
 	var high=1080. if big else 640.
 	var y=g.hud.size.y*.5-high*.5

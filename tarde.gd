@@ -159,6 +159,7 @@ func toggle_fruit(item):
 func book():
 	if d.recipe!="":detail(d.recipe);return
 	v.panel("Mini Chef   •   Mi recetario")
+	g.sheet.set_meta("reabrir",book)
 	for i in 4:
 		if i%2:continue
 		var r=v.row(i)
@@ -204,7 +205,7 @@ func detail(name):
 		else:
 			var go=v.btn(v.row(2),"¡A cocinar!",g.house.prepare,"ffcf7f")
 			go.icon=v.icon("Cocinar")
-			g.face.tile(go,Vector2(230,104),64,22)
+			g.face.tile(go,Vector2(230,88),44,20)
 		v.btn(v.row(3),"Cancelar y devolver",cancel)
 	elif not left and v.state.plate=="guardado" and not v.state.mix.size() and g.rooms.room=="Cocina" and g.mora.position.z<3.25:
 		v.btn(v.row(2),"Preparar",start.bind(name),"ffcf7f")

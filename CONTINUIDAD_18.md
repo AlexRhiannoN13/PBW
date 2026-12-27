@@ -35,3 +35,50 @@ Retomar desde HEAD de casa-integral. 6158de4 conserva la auditoría y f96d909 el
 Pruebas Godot 4.5.1 Linux sin pantalla en qa/evidencia/18. Pasaron pasillos_test (36 cruces), editor_test, casa_test, mesada_test y build16_test tras corregir accesos. Tras la revisión de cámara pasaron camara_test y arquitectura_test. Espejo y lavadero tienen resultados anteriores a la última revisión. Repetir todo tras integrar. No hay prueba de dispositivo.
 
 Siguiente paso inmediato: validar visualmente visibilidad.gd en los dos pisos, exterior, zoom, tobogán y primera persona. Revisar doble atenuación de árboles, restauración de materiales, geometría móvil, rendimiento y recuperación extrema. Comprobar migración desde una partida 17 con muebles y verificar puertas superiores, escaleras y rutas tras edición. Continuar con iluminación, cocina, ambientes e interfaces según el rechazo. Revisar el mensaje de faltantes de tarde.gd. Pendientes comparativas web equivalentes, identificación de versión y commit, actualización de Service Worker desde ambos ZIP, exportación y regresión completa. El objetivo de 60 FPS y Safari en iPhone 17 Pro Max siguen sin medir.
+
+## Fase 2 · rama opus-build18
+
+Parte de 6fc1f16. No se fusionó con casa-integral. Nada de lo que sigue fue probado en un iPhone.
+
+### Dónde vive cada cosa
+
+| Tema | Archivo | Regla para ampliar |
+|---|---|---|
+| Oclusión | visibilidad.gd | Todo objeto se clasifica solo. Excepciones con `set_meta("oclusion","unidad")` o `"contenedor"` |
+| Toque | casa.gd, muebles.gd | Todo selector consulta `sight.solid(malla)` |
+| Partidas viejas | ubicador.gd, memoria.gd | Mueve sólo lo inválido. Copia original en `mora6_N_original_plano18.json` |
+| Tema, letra y tablero | interfaz.gd | `tile`, `round_button`, `panel_box`, `corner`. Un menú que deba sobrevivir al giro pone el meta `reabrir` |
+| Íconos | dibujos.gd | Lienzo de 64 × 64. Tienen prioridad sobre signos.gd y vida.gd |
+| Signos especiales | scripts/simbolos.py | La web no trae tipografías: todo signo nuevo se agrega acá |
+| Gestos de cocina | cocina.gd | Cada paso de receta apunta a un gesto en `PASOS`. Uno desconocido usa "llevar" |
+| Muebles fijos movibles | muebles.gd `FIXED` | Agregar el nombre. Todo lugar de uso se pide con `at`, `turn` o `front_of` |
+| Casa inicial | muebles.gd `STARTER` | Sólo partidas nuevas. `--sin-muebles` arranca vacía para pruebas |
+
+### Medidas
+
+| Qué | Antes | Después |
+|---|---|---|
+| Parte visible de Mora en la peor de 24 vistas | 0,42 | 0,94 |
+| Píxeles quemados en cocina | 48,5 % | 0,2 % o menos |
+| Píxeles quemados en baño | 33 a 36 % | cerca de 1 % |
+| Regresión completa | 27 pruebas | 34 pruebas, todas pasan en Linux |
+
+Comparaciones en qa/comparacion. Repetir con `qa/regresion.sh`, `qa/silueta.gd`, `qa/luz.gd`, `qa/pantallas.gd`, `qa/cuartos.gd` y `node qa/web.js build/web carpeta`.
+
+La exportación web se abrió en Chromium de escritorio con pantalla táctil simulada: inicio, juego, rueda y giro, sin errores de consola.
+
+### Correcciones a pruebas
+
+- recorrido.gd esperaba ver brazos en primera persona. Desde 0.10.0 se oculta todo el cuerpo; ya fallaba en 6fc1f16. Ahora comprueba eso.
+- autonomia_test simula los mismos cinco minutos a cuadro fijo en lugar de esperarlos.
+- expansion_test espera ocho pétalos y el cierre.
+- El trabajo ipa de iOS corre en esta rama sólo a mano o con `[ipa]` en el mensaje del commit.
+
+### Pendiente
+
+- iPhone: toque, tamaño de botones, FPS, sonido, memoria. Los FPS no se midieron.
+- Cocina: los gestos se juegan en una lámina. Falta acompañarlos con los brazos de Mora y los objetos 3D.
+- Muebles: placard, computadora y planta alta fijos. Giro de 90°.
+- Mochila: descartar y favorito. Vestidor, tienda, editor de cara y pintura conservan su diseño, con letra y colores nuevos.
+- Animaciones: sólo se sumaron las de menús, gestos y giro de muebles. Las de Mora y Luma siguen como estaban.
+- Ciudad: monedas, tareas, amigos y los demás lugares de las referencias no se empezaron.

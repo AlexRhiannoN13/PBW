@@ -40,8 +40,11 @@ func run():
 	v.finish_editor()
 	g.act("Primera")
 	g._process(.033)
-	assert(not g.mora.head.visible and g.mora.limbs[0].is_visible_in_tree())
+	# Desde 0.10.0 en primera persona no se ve ninguna parte de Mora.
+	assert(not g.mora.head.is_visible_in_tree() and not g.mora.limbs[0].is_visible_in_tree())
 	g.act("Primera")
+	g._process(.033)
+	assert(g.mora.head.is_visible_in_tree() and g.mora.limbs[0].is_visible_in_tree())
 	for k in ["Calle","Plaza","Heladería","Café","Veterinaria","Súper"]:
 		v.mapa()
 		v.go(k)

@@ -1,8 +1,8 @@
 ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evidencia,Trabajo restante,iPhone físico
 01.01,Base,Última rama funcional GitHub,Verificado,qa/matriz.csv,git log y version.gd,mora-expansion-07,Historial Git,Verificado,No aplica
 01.02,Base,Commit,Verificado,qa/matriz.csv,git log y version.gd,5fa9cb3c400a9d3ddeb66e8b9ddecb8a638e24f6,Historial Git,Verificado,No aplica
-01.03,Base,Versión,Verificado,qa/matriz.csv,git log y version.gd,0.10.0,Historial Git,Verificado,No aplica
-01.04,Base,Build,Verificado,qa/matriz.csv,git log y version.gd,16,Historial Git,Verificado,No aplica
+01.03,Base,Versión,Verificado,version.gd + export_presets.cfg,lectura de version.gd y captura web,0.12.0-dev,qa/comparacion/menus-parado.jpg,Verificado,No aplica
+01.04,Base,Build,Verificado,version.gd + export_presets.cfg,lectura de version.gd y captura web,18,qa/comparacion/menus-parado.jpg,Verificado,No aplica
 01.05,Base,Matriz previa,Verificado,qa/matriz.csv,git log y version.gd,8774935,Historial Git,Verificado,No aplica
 01.06,Base,Actualizar durante desarrollo,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
 01.07,Base,Probar individualmente en juego,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,No aplica
@@ -50,11 +50,11 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 03.32,Arquitectura,Quitar Subir,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 03.33,Arquitectura,Quitar Bajar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 03.34,Arquitectura,Redistribución funcional,Parcial,barrio.gd hogar.gd limites.gd taller.gd muebles.gd ambientes.gd,Godot sin pantalla · plano 18,36 cruces y rutas de estaciones. Falta revisión visual y migración,CONTINUIDAD_18.md y qa/evidencia/18/pasillos_test.log,Verificar distribución y partidas previas,Sin probar
-04.01,Cámara,Detección dinámica cámara-Mora,Parcial,visibilidad.gd casa.gd barrio.gd ciudad.gd,camara_test sin pantalla,Prueba básica aprobada. Visión global sin validar en pantalla,qa/evidencia/18/camara_test.log,"Probar ángulos, recuperación y transparencia",Sin probar
-04.02,Cámara,Atenuar solo árboles interpuestos,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log,Completar y verificar,Sin probar
-04.03,Cámara,Vegetación interpuesta,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log,Completar y verificar,Sin probar
-04.04,Cámara,Restauración suave,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log,Completar y verificar,Sin probar
-04.05,Cámara,Muebles visibles,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log,Completar y verificar,Sin probar
+04.01,Cámara,Detección dinámica cámara-Mora,Prueba automatizada,visibilidad.gd,oclusion_test.gd + oclusion_pantalla (render) + qa/silueta.gd,"Silueta visible en 24 vistas: mínimo 0,42 antes y 0,94 después",qa/comparacion/oclusion.jpg,Probar en iPhone; ángulos fuera de las 24 vistas,Sin probar
+04.02,Cámara,Atenuar solo árboles interpuestos,Prueba automatizada,visibilidad.gd,oclusion_test.gd + oclusion_pantalla (render) + qa/silueta.gd,"Silueta visible en 24 vistas: mínimo 0,42 antes y 0,94 después",qa/comparacion/oclusion.jpg,Probar en iPhone; ángulos fuera de las 24 vistas,Sin probar
+04.03,Cámara,Vegetación interpuesta,Prueba automatizada,visibilidad.gd,oclusion_test.gd + oclusion_pantalla (render) + qa/silueta.gd,"Silueta visible en 24 vistas: mínimo 0,42 antes y 0,94 después",qa/comparacion/oclusion.jpg,Probar en iPhone; ángulos fuera de las 24 vistas,Sin probar
+04.04,Cámara,Restauración suave,Prueba automatizada,visibilidad.gd,oclusion_test.gd + oclusion_pantalla (render) + qa/silueta.gd,"Silueta visible en 24 vistas: mínimo 0,42 antes y 0,94 después",qa/comparacion/oclusion.jpg,Probar en iPhone; ángulos fuera de las 24 vistas,Sin probar
+04.05,Cámara,Muebles visibles,Prueba automatizada,visibilidad.gd,oclusion_test.gd + oclusion_pantalla (render) + qa/silueta.gd,"Silueta visible en 24 vistas: mínimo 0,42 antes y 0,94 después",qa/comparacion/oclusion.jpg,Probar en iPhone; ángulos fuera de las 24 vistas,Sin probar
 04.06,Cámara,Apoyo platos,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 04.07,Cámara,Apoyo vasos,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 04.08,Cámara,Apoyo otros objetos,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log,Completar y verificar,Sin probar
@@ -63,10 +63,10 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 04.11,Cámara,Revisar PB,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 04.12,Cámara,Comparar PA,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 04.13,Cámara,Sin clipping,Parcial,visibilidad.gd casa.gd barrio.gd ciudad.gd,camara_test sin pantalla,Prueba básica aprobada. Visión global sin validar en pantalla,qa/evidencia/18/camara_test.log,"Probar ángulos, recuperación y transparencia",Sin probar
-04.14,Cámara,Primera persona sin cabeza,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-04.15,Cámara,Sin cuerpo,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
+04.14,Cámara,Primera persona sin cabeza,Prueba automatizada,casa.gd + recorrido.gd,recorrido.gd,En primera persona no se ve ninguna parte de Mora y vuelve al salir,qa/evidencia/recorrido.log,Probar en iPhone,Sin probar
+04.15,Cámara,Sin cuerpo,Prueba automatizada,casa.gd + recorrido.gd,recorrido.gd,En primera persona no se ve ninguna parte de Mora y vuelve al salir,qa/evidencia/recorrido.log,Probar en iPhone,Sin probar
 04.16,Cámara,Transiciones suaves,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-04.17,Cámara,Todos los ambientes y ángulos,Parcial,visibilidad.gd casa.gd barrio.gd ciudad.gd,camara_test sin pantalla,Prueba básica aprobada. Visión global sin validar en pantalla,qa/evidencia/18/camara_test.log,"Probar ángulos, recuperación y transparencia",Sin probar
+04.17,Cámara,Todos los ambientes y ángulos,Prueba automatizada,visibilidad.gd,oclusion_test.gd + oclusion_pantalla (render) + qa/silueta.gd,"Silueta visible en 24 vistas: mínimo 0,42 antes y 0,94 después",qa/comparacion/oclusion.jpg,Probar en iPhone; ángulos fuera de las 24 vistas,Sin probar
 05.01,Navegación,Mismas reglas táctil y joystick,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log,Completar y verificar,Sin probar
 05.02,Navegación,Cercas,Parcial,amiga.gd + barrio.gd + casa.gd + hogar.gd,recorrido_test.gd,Cerca frontal y pesas OK sin pantalla,qa/evidencia/recorrido_test.log,Completar y verificar,Sin probar
 05.03,Navegación,Paredes,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
@@ -95,10 +95,10 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 06.12,Escalera,Altura continua,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 06.13,Escalera,Cámara,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 06.14,Escalera,Navegación,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-07.01,Editor,Seleccionar individual,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-07.02,Editor,Mover,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
-07.03,Editor,Rotar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-07.04,Editor,Reubicar,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
+07.01,Editor,Seleccionar individual,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
+07.02,Editor,Mover,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
+07.03,Editor,Rotar,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
+07.04,Editor,Reubicar,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
 07.05,Editor,Añadir,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
 07.06,Editor,Retirar,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
 07.07,Editor,Mesadas nuevas,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
@@ -115,21 +115,21 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 07.18,Editor,Ventanas,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Agregar variantes de forma y verificar,Sin probar
 07.19,Editor,Puertas,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida",qa/evidencia/editor_test.log,Agregar variantes de forma y verificar,Sin probar
 07.20,Editor,Iluminación,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-07.21,Editor,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-07.22,Editor,Distribución ambientes,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
-07.23,Editor,Catálogo visual,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-07.24,Editor,Previsualizar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar en juego,Sin probar
-07.25,Editor,Confirmar,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Verificar interfaz en dispositivo,Sin probar
-07.26,Editor,Deshacer,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Verificar interfaz en dispositivo,Sin probar
-07.27,Editor,Rehacer,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Verificar interfaz en dispositivo,Sin probar
-07.28,Editor,Validar colisiones,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
+07.21,Editor,Decoración,Prueba automatizada,muebles.gd,amoblada_test.gd,"32 muebles en partidas nuevas sin encimar, sin tapar puertas ni lugares de uso",qa/comparacion/ambientes.jpg,Planta alta sin muebles nuevos,Sin probar
+07.22,Editor,Distribución ambientes,Prueba automatizada,muebles.gd,amoblada_test.gd,"32 muebles en partidas nuevas sin encimar, sin tapar puertas ni lugares de uso",qa/comparacion/ambientes.jpg,Planta alta sin muebles nuevos,Sin probar
+07.23,Editor,Catálogo visual,Prueba automatizada,muebles.gd + interfaz.gd,interfaz_test.gd,Catálogo por ambiente con dibujos y miniaturas,qa/comparacion/menus-parado.jpg,Más piezas,Sin probar
+07.24,Editor,Previsualizar,Prueba automatizada,muebles.gd + interfaz.gd,interfaz_test.gd,Catálogo por ambiente con dibujos y miniaturas,qa/comparacion/menus-parado.jpg,Más piezas,Sin probar
+07.25,Editor,Confirmar,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
+07.26,Editor,Deshacer,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
+07.27,Editor,Rehacer,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
+07.28,Editor,Validar colisiones,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
 07.29,Editor,Apoyos,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
-07.30,Editor,Accesibilidad,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
-07.31,Editor,Navegación,Parcial,muebles.gd,editor_test en Godot 4.5.1,"Pasillo de lavadora protegido, taza y mesa, historial, colisión en yoga y rutas de planta alta",qa/evidencia/editor_test.log,Ampliar a muebles originales y verificar,Sin probar
+07.30,Editor,Accesibilidad,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
+07.31,Editor,Navegación,Prueba automatizada,muebles.gd + casa.gd,muebles_test.gd + mesada_test.gd + editor_test.gd,"Ocho muebles fijos, seis equipos y los agregados se levantan apretando, se giran y se usan en su lugar nuevo",qa/evidencia/muebles_test.log,"El placard, la computadora y la tele de arriba siguen fijos; giro de 90°",Sin probar
 07.32,Editor,Persistir todo,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 08.01,Interfaz,Referencias directas,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 08.02,Interfaz,Ilustraciones reconocibles,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-08.03,Interfaz,Iconos propios coloridos coherentes,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+08.03,Interfaz,Iconos propios coloridos coherentes,Prueba automatizada,interfaz.gd + dibujos.gd + vida.gd,interfaz_test.gd,"Nueve menús en las dos orientaciones: nada fuera de pantalla, ni pisado, ni menor a 54 unidades",qa/comparacion/menus-parado.jpg,"Vestidor, tienda, editor de cara y pintura no están en la prueba",Sin probar
 08.04,Interfaz,Animar apertura,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 08.05,Interfaz,Animar cierre,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 08.06,Interfaz,Diseño por actividad,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
@@ -140,16 +140,16 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 08.11,Interfaz,Evitar panel administrativo,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 08.12,Interfaz,Sonidos suaves,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 08.13,Interfaz,Respuesta visual,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-08.14,Interfaz,Vertical,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-08.15,Interfaz,Horizontal,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-08.16,Interfaz,Sin recortes,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-08.17,Interfaz,Legibilidad,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-08.18,Interfaz,Accesibilidad táctil,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-08.19,Interfaz,Comprensión sin lectura a los seis años,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-09.01,Mochila,Icono ilustrado,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
+08.14,Interfaz,Vertical,Prueba automatizada,interfaz.gd + dibujos.gd + vida.gd,interfaz_test.gd,"Nueve menús en las dos orientaciones: nada fuera de pantalla, ni pisado, ni menor a 54 unidades",qa/comparacion/menus-parado.jpg,"Vestidor, tienda, editor de cara y pintura no están en la prueba",Sin probar
+08.15,Interfaz,Horizontal,Prueba automatizada,interfaz.gd + dibujos.gd + vida.gd,interfaz_test.gd,"Nueve menús en las dos orientaciones: nada fuera de pantalla, ni pisado, ni menor a 54 unidades",qa/comparacion/menus-parado.jpg,"Vestidor, tienda, editor de cara y pintura no están en la prueba",Sin probar
+08.16,Interfaz,Sin recortes,Prueba automatizada,interfaz.gd + dibujos.gd + vida.gd,interfaz_test.gd,"Nueve menús en las dos orientaciones: nada fuera de pantalla, ni pisado, ni menor a 54 unidades",qa/comparacion/menus-parado.jpg,"Vestidor, tienda, editor de cara y pintura no están en la prueba",Sin probar
+08.17,Interfaz,Legibilidad,Parcial,interfaz.gd,Ninguna automática,Menos texto y más dibujos,qa/comparacion/menus-parado.jpg,Que Mora lo use sin ayuda,Sin probar
+08.18,Interfaz,Accesibilidad táctil,Prueba automatizada,interfaz.gd + dibujos.gd + vida.gd,interfaz_test.gd,"Nueve menús en las dos orientaciones: nada fuera de pantalla, ni pisado, ni menor a 54 unidades",qa/comparacion/menus-parado.jpg,"Vestidor, tienda, editor de cara y pintura no están en la prueba",Sin probar
+08.19,Interfaz,Comprensión sin lectura a los seis años,Parcial,interfaz.gd,Ninguna automática,Menos texto y más dibujos,qa/comparacion/menus-parado.jpg,Que Mora lo use sin ayuda,Sin probar
+09.01,Mochila,Icono ilustrado,Parcial,vida.gd,interfaz_test.gd,Mochila con pestañas dibujadas y cantidades,qa/comparacion/menus-parado.jpg,Faltan descartar y favorito,Sin probar
 09.02,Mochila,Abrir mochila grande,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-09.03,Mochila,Objetos dentro,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-09.04,Mochila,Alimentos dibujados,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+09.03,Mochila,Objetos dentro,Parcial,vida.gd,interfaz_test.gd,Mochila con pestañas dibujadas y cantidades,qa/comparacion/menus-parado.jpg,Faltan descartar y favorito,Sin probar
+09.04,Mochila,Alimentos dibujados,Parcial,vida.gd,interfaz_test.gd,Mochila con pestañas dibujadas y cantidades,qa/comparacion/menus-parado.jpg,Faltan descartar y favorito,Sin probar
 09.05,Mochila,Herramientas,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 09.06,Mochila,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 09.07,Mochila,Dispositivos,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
@@ -158,29 +158,29 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 09.10,Mochila,Guardar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 09.11,Mochila,Retirar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 09.12,Mochila,Usar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-09.13,Mochila,Cantidades,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
+09.13,Mochila,Cantidades,Parcial,vida.gd,interfaz_test.gd,Mochila con pestañas dibujadas y cantidades,qa/comparacion/menus-parado.jpg,Faltan descartar y favorito,Sin probar
 09.14,Mochila,Sin duplicados,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 09.15,Mochila,Sin fantasmas,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 09.16,Mochila,Cocina,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 09.17,Mochila,Compras,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 09.18,Mochila,Jardinería,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
 09.19,Mochila,Actividades,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-10.01,Cocina física visible interactiva animada,Elegir receta,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
+10.01,Cocina física visible interactiva animada,Elegir receta,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Las 7 recetas y sus 56 pasos se completan sólo con gestos; sin tocar no avanzan,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
 10.02,Cocina física visible interactiva animada,Verificar ingredientes,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 10.03,Cocina física visible interactiva animada,Retirar de almacenamiento,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 10.04,Cocina física visible interactiva animada,Transportar a mesada,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-10.05,Cocina física visible interactiva animada,Lavar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-10.06,Cocina física visible interactiva animada,Cortar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-10.07,Cocina física visible interactiva animada,Mezclar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-10.08,Cocina física visible interactiva animada,Amasar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-10.09,Cocina física visible interactiva animada,Usar aparato correcto,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-10.10,Cocina física visible interactiva animada,Cocinar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-10.11,Cocina física visible interactiva animada,Servir,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+10.05,Cocina física visible interactiva animada,Lavar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Las 7 recetas y sus 56 pasos se completan sólo con gestos; sin tocar no avanzan,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+10.06,Cocina física visible interactiva animada,Cortar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Las 7 recetas y sus 56 pasos se completan sólo con gestos; sin tocar no avanzan,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+10.07,Cocina física visible interactiva animada,Mezclar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Las 7 recetas y sus 56 pasos se completan sólo con gestos; sin tocar no avanzan,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+10.08,Cocina física visible interactiva animada,Amasar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Las 7 recetas y sus 56 pasos se completan sólo con gestos; sin tocar no avanzan,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+10.09,Cocina física visible interactiva animada,Usar aparato correcto,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Las 7 recetas y sus 56 pasos se completan sólo con gestos; sin tocar no avanzan,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+10.10,Cocina física visible interactiva animada,Cocinar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Las 7 recetas y sus 56 pasos se completan sólo con gestos; sin tocar no avanzan,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+10.11,Cocina física visible interactiva animada,Servir,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Las 7 recetas y sus 56 pasos se completan sólo con gestos; sin tocar no avanzan,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
 10.12,Cocina física visible interactiva animada,Comer,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 10.13,Cocina física visible interactiva animada,Lavar utensilios,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 10.14,Cocina física visible interactiva animada,Secar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 10.15,Cocina física visible interactiva animada,Guardar,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-10.16,Cocina física visible interactiva animada,Evitar botón único,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
+10.16,Cocina física visible interactiva animada,Evitar botón único,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Las 7 recetas y sus 56 pasos se completan sólo con gestos; sin tocar no avanzan,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
 11.01,Almacenamiento,Abrir puertas físicas,Parcial,ambientes.gd vida.gd tarde.gd,heladera_test,"Abrió, retiró dos alimentos, desmarcó tomate, cerró y guardó una pera sin duplicar",qa/evidencia/heladera_test.log + salas/escenaheladera.png,Verificar visualmente y en dispositivo,Sin probar
 11.02,Almacenamiento,Cerrar,Parcial,ambientes.gd vida.gd tarde.gd,heladera_test,"Abrió, retiró dos alimentos, desmarcó tomate, cerró y guardó una pera sin duplicar",qa/evidencia/heladera_test.log + salas/escenaheladera.png,Verificar visualmente y en dispositivo,Sin probar
 11.03,Almacenamiento,Interior detallado,Parcial,ambientes.gd vida.gd tarde.gd,heladera_test,"Abrió, retiró dos alimentos, desmarcó tomate, cerró y guardó una pera sin duplicar",qa/evidencia/heladera_test.log + salas/escenaheladera.png,Completar y verificar,Sin probar
@@ -199,57 +199,57 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 11.16,Almacenamiento,Otros alimentos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 11.17,Almacenamiento,Alacena de secos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.01,Recetas,Pizza retirar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.02,Recetas,Pizza harina,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-12.03,Recetas,Pizza agua,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-12.04,Recetas,Pizza levadura,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-12.05,Recetas,Pizza sal,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-12.06,Recetas,Pizza otros ingredientes,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-12.07,Recetas,Pizza mezclar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.08,Recetas,Pizza amasar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.09,Recetas,Pizza estirar en mesada,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.10,Recetas,Pizza salsa,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
-12.11,Recetas,Pizza queso,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
+12.02,Recetas,Pizza harina,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.03,Recetas,Pizza agua,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.04,Recetas,Pizza levadura,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.05,Recetas,Pizza sal,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.06,Recetas,Pizza otros ingredientes,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.07,Recetas,Pizza mezclar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.08,Recetas,Pizza amasar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.09,Recetas,Pizza estirar en mesada,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.10,Recetas,Pizza salsa,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.11,Recetas,Pizza queso,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
 12.12,Recetas,Pizza extras,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.13,Recetas,Pizza hornear,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
+12.13,Recetas,Pizza hornear,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
 12.14,Recetas,Pizza cocción visible,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.15,Recetas,Pizza retirar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.16,Recetas,Pizza cortar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.17,Recetas,Pizza servir,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+12.15,Recetas,Pizza retirar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.16,Recetas,Pizza cortar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.17,Recetas,Pizza servir,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
 12.18,Recetas,Pizza comer,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.19,Recetas,Hamburguesa preparar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.20,Recetas,Hamburguesa cortar verduras,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.21,Recetas,Hamburguesa sartén,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Completar traslado físico y verificar,Sin probar
-12.22,Recetas,Hamburguesa voltear,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
-12.23,Recetas,Hamburguesa pan,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.24,Recetas,Hamburguesa agregar ingredientes,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.25,Recetas,Hamburguesa armar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.26,Recetas,Hamburguesa servir,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+12.20,Recetas,Hamburguesa cortar verduras,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.21,Recetas,Hamburguesa sartén,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.22,Recetas,Hamburguesa voltear,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.23,Recetas,Hamburguesa pan,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.24,Recetas,Hamburguesa agregar ingredientes,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.25,Recetas,Hamburguesa armar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.26,Recetas,Hamburguesa servir,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
 12.27,Recetas,Hamburguesa comer,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.28,Recetas,Fideos llenar olla,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.29,Recetas,Fideos apoyar en hornalla,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Completar traslado físico y verificar,Sin probar
-12.30,Recetas,Fideos fuego,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
-12.31,Recetas,Fideos hervor,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
-12.32,Recetas,Fideos agregar,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Completar traslado físico y verificar,Sin probar
-12.33,Recetas,Fideos cocer,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
-12.34,Recetas,Fideos colar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.35,Recetas,Fideos salsa,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-12.36,Recetas,Fideos servir,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+12.28,Recetas,Fideos llenar olla,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.29,Recetas,Fideos apoyar en hornalla,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.30,Recetas,Fideos fuego,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.31,Recetas,Fideos hervor,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.32,Recetas,Fideos agregar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.33,Recetas,Fideos cocer,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.34,Recetas,Fideos colar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.35,Recetas,Fideos salsa,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
+12.36,Recetas,Fideos servir,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Paso completado con su gesto,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,"El gesto se juega en una lámina, no sobre los objetos 3D",Sin probar
 12.37,Recetas,Fideos comer,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 12.38,Recetas,Consumo real de ingredientes por receta,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 12.39,Recetas,Utensilios correctos por receta,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 13.01,Tabla,Apoyar alimentos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-13.02,Tabla,Corte táctil frutas,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-13.03,Tabla,Corte táctil verduras,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+13.02,Tabla,Corte táctil frutas,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Cortar y mezclar con el dedo,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Brazos de Mora sin sincronizar con el gesto,Sin probar
+13.03,Tabla,Corte táctil verduras,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Cortar y mezclar con el dedo,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Brazos de Mora sin sincronizar con el gesto,Sin probar
 13.04,Tabla,Mora cortando,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 13.05,Tabla,Porciones visibles,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 13.06,Tabla,Recipientes,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 13.07,Tabla,Platos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 13.08,Tabla,Utensilios,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-13.09,Tabla,Mezclar,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+13.09,Tabla,Mezclar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Cortar y mezclar con el dedo,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Brazos de Mora sin sincronizar con el gesto,Sin probar
 13.10,Tabla,Manos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 13.11,Tabla,Brazos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 13.12,Tabla,Sin flotación ni desfase,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-13.13,Tabla,Minijuegos integrados,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+13.13,Tabla,Minijuegos integrados,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana,Cortar y mezclar con el dedo,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Brazos de Mora sin sincronizar con el gesto,Sin probar
 14.01,Hornallas,Encendido individual,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
 14.02,Hornallas,Apagado individual,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
 14.03,Hornallas,Llamas animadas,Parcial,hornallas.gd hogar.gd vida.gd tarde.gd sonido.gd,hornallas_test y build16_test,"Independencia, apagado, pausa, recarga, hervor, vuelta y reducción de nubes",qa/evidencia/hornallas_test.log y build16_test.log,Verificar interacción y presentación,Sin probar
@@ -296,19 +296,19 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 16.12,Microondas,Retirar caliente con vapor,Parcial,hogar.gd + sonido.gd,microondas_test.gd,Ciclo con pausa y recarga. Falta revisión audiovisual,qa/evidencia/reanudacion/microondas_test.log,Completar y verificar,Sin probar
 16.13,Microondas,Mover solo,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
 16.14,Microondas,Mover con mueble,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar
-17.01,Bebidas,Circuito licuadora,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
-17.02,Bebidas,Retirar fruta,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
-17.03,Bebidas,Lavar,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
-17.04,Bebidas,Cortar,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
-17.05,Bebidas,Introducir,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
-17.06,Bebidas,Líquidos,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
-17.07,Bebidas,Tapa,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
-17.08,Bebidas,Encender,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
+17.01,Bebidas,Circuito licuadora,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana + bebidas_test.gd,Licuado completo con gestos,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Sonido y animación por revisar en iPhone,Sin probar
+17.02,Bebidas,Retirar fruta,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana + bebidas_test.gd,Licuado completo con gestos,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Sonido y animación por revisar en iPhone,Sin probar
+17.03,Bebidas,Lavar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana + bebidas_test.gd,Licuado completo con gestos,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Sonido y animación por revisar en iPhone,Sin probar
+17.04,Bebidas,Cortar,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana + bebidas_test.gd,Licuado completo con gestos,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Sonido y animación por revisar en iPhone,Sin probar
+17.05,Bebidas,Introducir,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana + bebidas_test.gd,Licuado completo con gestos,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Sonido y animación por revisar en iPhone,Sin probar
+17.06,Bebidas,Líquidos,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana + bebidas_test.gd,Licuado completo con gestos,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Sonido y animación por revisar en iPhone,Sin probar
+17.07,Bebidas,Tapa,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana + bebidas_test.gd,Licuado completo con gestos,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Sonido y animación por revisar en iPhone,Sin probar
+17.08,Bebidas,Encender,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana + bebidas_test.gd,Licuado completo con gestos,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Sonido y animación por revisar en iPhone,Sin probar
 17.09,Bebidas,Giro,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
 17.10,Bebidas,Transformación líquida,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
 17.11,Bebidas,Audio,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
 17.12,Bebidas,Animación,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
-17.13,Bebidas,Servir en vaso,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
+17.13,Bebidas,Servir en vaso,Prueba automatizada,cocina.gd + hogar.gd + tarde.gd,cocina_test.gd: toques reales por la ventana + bebidas_test.gd,Licuado completo con gestos,qa/evidencia/cocina_test.log + qa/comparacion/cocinar.jpg,Sonido y animación por revisar en iPhone,Sin probar
 17.14,Bebidas,Beber,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
 17.15,Bebidas,Lavar componentes,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Completar animación y verificar,Sin probar
 17.16,Bebidas,Licuados,Parcial,tarde.gd vida.gd hogar.gd ciudad.gd casa.gd ambientes.gd sonido.gd,bebidas_test + build16_test en Godot 4.5.1,"Selección y devolución para 5 frutas, jugo mixto y licuado de banana por etapas, recarga durante giro, bebida y lavado",qa/evidencia/bebidas_test.log + build16_test.log,Verificar visualmente y en dispositivo,Sin probar
@@ -429,8 +429,8 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 24.09,Limpieza,Desaparición gradual,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
 24.10,Limpieza,Frecuencia no obligatoria,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
 25.01,Living,Diseño,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-25.02,Living,Distribución,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-25.03,Living,Sentarse bien,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+25.02,Living,Distribución,Prueba automatizada,muebles.gd,amoblada_test.gd,"32 muebles en partidas nuevas sin encimar, sin tapar puertas ni lugares de uso",qa/comparacion/ambientes.jpg,Planta alta sin muebles nuevos,Sin probar
+25.03,Living,Sentarse bien,Prueba automatizada,muebles.gd + ambientes.gd,amoblada_test.gd,Se sienta en los 7 asientos nuevos y se levanta en un lugar libre,qa/evidencia/amoblada_test.log,Revisar la pose de cerca,Sin probar
 25.04,Living,Encender TV,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 25.05,Living,Apagar TV,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 25.06,Living,Cambiar canales,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
@@ -727,7 +727,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 41.09,Detalle visual,Decoraciones,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 41.10,Detalle visual,Dispositivos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 41.11,Detalle visual,Materiales,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
-41.12,Detalle visual,Iluminación,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
+41.12,Detalle visual,Iluminación,Parcial,taller.gd + barrio.gd,"qa/luz.gd a las 9, 13 y 20 h en 9 ambientes","Píxeles quemados en cocina: 48,5 % antes y 0,2 % o menos después",qa/comparacion/cocina-luz.jpg,Juicio visual de Alex; iPhone,Sin probar
 41.13,Detalle visual,Sombras,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 41.14,Detalle visual,Reflejos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 41.15,Detalle visual,Partículas,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
@@ -763,8 +763,8 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 42.25,Audio sincronizado,Sin repetición molesta,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 42.26,Audio sincronizado,Sin estridencia,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
 42.27,Audio sincronizado,Sin desfase,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar en juego y corregir,Sin probar
-43.01,Persistencia,Muebles,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-43.02,Persistencia,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
+43.01,Persistencia,Muebles,Prueba automatizada,ubicador.gd + memoria.gd + muebles.gd,restauracion_test.gd + muebles_test.gd + migrar_test.gd + partida15_test.gd,Se recupera cada lugar y giro; lo inválido va al lugar libre más cercano y se guarda copia original,qa/evidencia/restauracion_test.log,Probar con una partida real,Sin probar
+43.02,Persistencia,Decoración,Prueba automatizada,ubicador.gd + memoria.gd + muebles.gd,restauracion_test.gd + muebles_test.gd + migrar_test.gd + partida15_test.gd,Se recupera cada lugar y giro; lo inválido va al lugar libre más cercano y se guarda copia original,qa/evidencia/restauracion_test.log,Probar con una partida real,Sin probar
 43.03,Persistencia,Materiales,Parcial,taller.gd hogar.gd barrio.gd muebles.gd,editor_test y recarga17,"6 superficies, vista previa, cancelar, guardar, deshacer, rehacer y lectura de partida, piso restaurado al reiniciar",qa/evidencia/editor_test.log + recarga17.log,Verificar texturas y tacto,Sin probar
 43.04,Persistencia,Inventario,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 43.05,Persistencia,Alimentos,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
@@ -775,13 +775,13 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 43.10,Persistencia,Cartas,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 43.11,Persistencia,Cultivos,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
 43.12,Persistencia,Árboles,Pendiente,—,No ejecutada,Sin evaluar,—,Implementar y verificar,Sin probar
-43.13,Persistencia,Electrodomésticos,Parcial,hogar.gd + memoria.gd,"microondas_test, migrar_test y partida15_test",Ciclo de microondas y perfiles históricos sintéticos. Faltan partidas reales,qa/evidencia,Completar y verificar,Sin probar
+43.13,Persistencia,Electrodomésticos,Prueba automatizada,ubicador.gd + memoria.gd + muebles.gd,restauracion_test.gd + muebles_test.gd + migrar_test.gd + partida15_test.gd,Se recupera cada lugar y giro; lo inválido va al lugar libre más cercano y se guarda copia original,qa/evidencia/restauracion_test.log,Probar con una partida real,Sin probar
 43.14,Persistencia,Recetas en curso,Parcial,hogar.gd + memoria.gd,"microondas_test, migrar_test y partida15_test",Ciclo de microondas y perfiles históricos sintéticos. Faltan partidas reales,qa/evidencia,Completar y verificar,Sin probar
 43.15,Persistencia,Limpieza,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 43.16,Persistencia,Mascotas,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
 43.17,Persistencia,Configuraciones,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar integración en juego,Sin probar
 43.18,Persistencia,Progreso general,Pendiente,—,No ejecutada,Sin evaluar,—,Revisar implementación y completar,Sin probar
-43.19,Persistencia,Migración de partidas,Parcial,hogar.gd + memoria.gd,"microondas_test, migrar_test y partida15_test",Ciclo de microondas y perfiles históricos sintéticos. Faltan partidas reales,qa/evidencia,Completar y verificar,Sin probar
+43.19,Persistencia,Migración de partidas,Prueba automatizada,ubicador.gd + memoria.gd + muebles.gd,restauracion_test.gd + muebles_test.gd + migrar_test.gd + partida15_test.gd,Se recupera cada lugar y giro; lo inválido va al lugar libre más cercano y se guarda copia original,qa/evidencia/restauracion_test.log,Probar con una partida real,Sin probar
 44.01,Rendimiento,iPhone Safari servidor local,Pendiente,—,No ejecutada,Sin evaluar,—,Medir en iPhone,Sin probar
 44.02,Rendimiento,60 FPS deseables,Pendiente,—,No ejecutada,Sin evaluar,—,Medir en iPhone,Sin probar
 44.03,Rendimiento,30 FPS estables mínimos,Pendiente,—,No ejecutada,Sin evaluar,—,Medir en iPhone,Sin probar
@@ -807,7 +807,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.06,QA,Prueba,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
 45.07,QA,Resultado,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
 45.08,QA,Evidencia,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
-45.09,QA,Árboles cámara,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log,Completar y verificar,Sin probar
+45.09,QA,Árboles cámara,Prueba automatizada,visibilidad.gd,oclusion_test.gd + qa/silueta.gd,Árbol y MultiMesh usan la misma regla que muros y muebles,qa/comparacion/oclusion.jpg,Probar en iPhone,Sin probar
 45.10,QA,Mesas desaparecen,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log,Completar y verificar,Sin probar
 45.11,QA,Platos flotan,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
 45.12,QA,Pared exterior prematura,Parcial,barrio.gd + casa.gd + hogar.gd + visibilidad.gd,camara_test.gd,Estado de escena OK sin render,qa/evidencia/camara_test.log,Completar y verificar,Sin probar
@@ -821,7 +821,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 45.20,QA,Espacio,Pendiente,—,No ejecutada,Sin evaluar,—,Control de alcance y entrega,Sin probar
 45.21,QA,Rodear obstáculos,Parcial,amiga.gd + hogar.gd,recorrido_test.gd,Cruces de cerca y pesas,qa/evidencia/recorrido_test.log,Completar y verificar,Sin probar
 45.22,QA,TV independientes,Prueba automatizada,canal.gd + casa.gd + hogar.gd,televisores_test.gd Godot 4.5.1,OK sin pantalla,qa/evidencia/tv.log,Verificar en juego,Sin probar
-45.23,QA,Menús cortados,Parcial,estudio.gd + signos.gd,dibujo_test.gd,Dibujo en cuatro tamaños. Falta iPhone,capturas/draw390.png,Completar y verificar,Sin probar
+45.23,QA,Menús cortados,Prueba automatizada,interfaz.gd + dibujos.gd + vida.gd,interfaz_test.gd,"Nueve menús en las dos orientaciones: nada fuera de pantalla, ni pisado, ni menor a 54 unidades",qa/comparacion/menus-parado.jpg,"Vestidor, tienda, editor de cara y pintura no están en la prueba",Sin probar
 45.24,QA,Dibujo,Parcial,estudio.gd + signos.gd,dibujo_test.gd,Dibujo en cuatro tamaños. Falta iPhone,capturas/draw390.png,Completar y verificar,Sin probar
 45.25,QA,Cocina completa,Parcial,casa.gd + hogar.gd,build16_test.gd,Pruebas de estados en Godot sin pantalla. Falta prueba visual individual,qa/evidencia/build16_test.log,Completar y verificar,Sin probar
 45.26,QA,Editor,Parcial,muebles.gd + memoria.gd + hogar.gd,mesada_test.gd,Traslado individual y en grupo. Historial y recarga con comida,qa/evidencia/reanudacion/mesada_test.log,Completar y verificar,Sin probar

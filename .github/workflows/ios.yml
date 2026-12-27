@@ -135,13 +135,13 @@ jobs:
           grep -q "CIUDAD OK" "$RUNNER_TEMP/ciudad.log"
           if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ciudad.log"; then exit 1; fi
           "$GODOT" --headless --export-release Web build/web/index.html
-          bash scripts/qa.sh
+          GODOT="$GODOT" bash scripts/qa.sh
           python3 scripts/web.py
           for ext in html pck wasm js; do test -s build/web/index.$ext; done
       - name: Empaquetar sitio sin publicar
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: PBW-0.6.0-Web
+          name: PBW-0.12.0-Web
           path: build/web/
           if-no-files-found: error
           retention-days: 7

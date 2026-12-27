@@ -287,6 +287,7 @@ func season(i):
 	close()
 func mapa():
 	panel("¿A dónde vamos?")
+	g.sheet.set_meta("reabrir",mapa)
 	var i=0
 	# Casa, aire libre y barrio: un color por zona.
 	for keys in [["Dormitorio","Living","Cocina","Baño","Lavadero","Playroom"],["Gimnasio","Jardín","Pileta","Canchita","Plaza","Calle"],["Súper","Heladería","Café","Veterinaria","Jacarandás","Rosales"]]:
@@ -610,6 +611,7 @@ func bag():
 	category="Todo"
 	choosing=false
 	inventory("Mochila",0)
+	if g.sheet:g.sheet.set_meta("reabrir",bag)
 
 func filter_bag(k):
 	category=k
@@ -755,6 +757,7 @@ func fridge():
 	selected_food.clear()
 	sync_fridge()
 	inventory("Heladera",0)
+	if g.sheet:g.sheet.set_meta("reabrir",fridge)
 func inventory(k,p):
 	if k!="Heladera":withdrawing=false
 	place=k
