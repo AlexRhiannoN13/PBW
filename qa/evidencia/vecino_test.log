@@ -2,11 +2,11 @@ Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
 
 OK entra al juego
 OK Nina existe
-pasos=2479 fase=en_casa pos=(21.94212, 0.055, 14.00822)
+pasos=1993 fase=en_casa pos=(21.98532, 0.0, 14.00414)
 OK Nina vuelve a su casa
 OK compra una pera y paga una vez
 OK termina en la casa
-OK rueda de vecina
+OK se abre la charla con la vecina
 OK la reconoce sin duplicar
 OK reserva la pera
 OK cancelar devuelve lo reservado
