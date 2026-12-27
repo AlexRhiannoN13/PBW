@@ -60,6 +60,9 @@ func llaves():
 		check(g.home.items.has(key) and g.city.sections.has(key),"sin llave: "+l.nombre)
 		check(g.gente.libre(g.city.sections[key]),"la llave no se alcanza: "+l.nombre)
 		g.luces.use(key)
+		check(g.luces.vidrios(l).all(func(n):return n.material_override==g.luces.oscuro()),"vidrios prendidos: "+l.nombre)
+		for other in g.city.locales:
+			if other!=l:check(g.luces.vidrios(other).all(func(n):return n.material_override!=g.luces.oscuro()),l.nombre+" apaga también "+other.nombre)
 		luz()
 		check(not g.luces.reales.any(func(r):return r.p!=null and r.p.lugar==l.nombre and r.e>.01),"no se apaga: "+l.nombre)
 		g.luces.use(key)
@@ -69,7 +72,7 @@ func llaves():
 func vidrios():
 	var V=preload("res://viviendas.gd")
 	for l in g.city.locales:
-		var panes=l.base.get_parent().find_children("*","MeshInstance3D",true,false).filter(func(n):return n.material_override==V.cristal() or n.mesh and n.mesh.get_surface_count() and n.mesh.surface_get_material(0)==V.cristal())
+		var panes=g.luces.vidrios(l)
 		check(panes.size()>0,"sin vidrio: "+l.nombre)
 	check(V.trozos(Rect2(0,0,4,3),[Rect2(1,1,1,1)]).reduce(func(t,r):return t+r.get_area(),0.)==11.,"el hueco no se corta")
 func cielo():

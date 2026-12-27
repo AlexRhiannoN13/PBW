@@ -178,6 +178,8 @@ func build():
 			pod(wall,x+.22*cos(t),2.97+.22*sin(t),-3.04,.31,.31,.12,"fff1cf")
 		pod(wall,x,2.97,-2.98,.29,.29,.14,"efb445")
 
+# De 0 a 1: Mora está en un local con la luz prendida. La luz de adentro manda sobre la de la calle.
+var interior=0.
 func atmosphere(t,h,rain,lamp):
 	var light=clampf(.5+.65*sin((h-6)*PI/12),0,1)*(0.72 if rain else 1.0)
 	var web=RenderingServer.get_current_rendering_method()=="gl_compatibility"
@@ -189,6 +191,9 @@ func atmosphere(t,h,rain,lamp):
 	var from=Firmamento.sol(h)
 	if from.y<=0.:from=Firmamento.luna(h)
 	sun.rotation=Vector3(-clampf(asin(clampf(from.y,-1.,1.)),.62,1.02),atan2(from.x,from.z)*.72,0)
+	mood.ambient_light_energy=lerpf(mood.ambient_light_energy,.33 if web else .7,interior)
+	mood.ambient_light_color=mood.ambient_light_color.lerp(Color("fff0dc"),interior*.85)
+	sun.light_energy*=1.-.55*interior
 	sun.light_color=Firmamento.color("sol",h).lerp(Color("ffeedd"),.45)
 	bulb.light_energy=(.69 if web else 2.3) if lamp else 0
 	for i in drops.size():

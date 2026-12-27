@@ -13,6 +13,13 @@ var prendida
 var apagada
 var charcos
 var charco_mat
+const Viviendas=preload("res://viviendas.gd")
+var oscuro_mat
+func oscuro():
+	if oscuro_mat==null:
+		oscuro_mat=Viviendas.cristal().duplicate()
+		oscuro_mat.set_shader_parameter("prendido",0.)
+	return oscuro_mat
 # De 0 (día) a 1 (noche), con amanecer y atardecer graduales.
 static func oscuridad(h):return maxf(1.-smoothstep(5.6,7.3,h),smoothstep(17.6,19.3,h))
 func punto(pos,lugar="",fuerza=1.,alcance=7.,color="ffdc9c"):
@@ -98,6 +105,10 @@ func tocar(k):
 	if apagado.has(k):apagado.erase(k)
 	else:apagado[k]=true
 	for n in focos[k]:n.material_override=apagada if apagado.has(k) else prendida
+	# Desde la calle también se nota: sus vidrios dejan de brillar.
+	for l in g.city.locales:
+		if l.nombre!=k:continue
+		for n in vidrios(l):n.material_override=oscuro() if apagado.has(k) else Viviendas.cristal()
 	g.sound.play("madera")
 # Cada farol deja además su redondel de luz en el piso, aunque esté lejos.
 func piso():
@@ -126,6 +137,18 @@ func piso():
 	charcos.material_override=charco_mat
 	charcos.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	g.city.add_child(charcos)
+# Los vidrios que pertenecen a un local, por el lugar que ocupan.
+func vidrios(l):
+	return g.city.find_children("*","MeshInstance3D",true,false).filter(func(n):
+		if n.material_override!=Viviendas.cristal() and n.material_override!=oscuro():return false
+		var q=l.base.to_local(n.global_transform*n.get_aabb().get_center())
+		return absf(q.x)<l.ancho*.5+.8 and absf(q.z)<l.hondo*.5+.8)
+# En qué local está parada Mora.
+func lugar(p):
+	for l in g.city.locales:
+		var q=l.base.to_local(p)
+		if absf(q.x)<l.ancho*.5 and absf(q.z)<l.hondo*.5:return l.nombre
+	return ""
 func fuerza(p):
 	if p.lugar=="":return p.fuerza*noche
 	if apagado.has(p.lugar):return 0.
@@ -142,6 +165,8 @@ func tick(dt):
 		charcos.visible=noche>.01
 	var p=g.mora.position
 	adentro=g.city.indoors(p)
+	var here=lugar(p) if not g.house.upper else ""
+	g.home.interior=move_toward(g.home.interior,1. if here!="" and not apagado.has(here) else 0.,dt*2.2)
 	var cupo=CUPO[g.quality]
 	var list=[]
 	if not g.house.upper and p.z>-14.:
