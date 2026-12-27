@@ -264,6 +264,7 @@ func mapa():
 	var r=row(3)
 	for j in 3:btn(r,["Caminar","Bici","Pedir auto"][j],ride.bind(j),"9eead6" if travel==j else "ffefda")
 	var end=row(4)
+	btn(end,"Lavadero",go.bind("Lavadero"),"b4e6d4")
 	btn(end,"Playroom",go.bind("Playroom"),"ffd8eb")
 	btn(end,"Gimnasio",go.bind("Gimnasio"),"caf2e3")
 	btn(end,"Canchita",go.bind("Canchita"),"b6f0dc")

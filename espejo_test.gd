@@ -15,7 +15,7 @@ func run():
 	var mirrors=g.house.mirrors
 	for i in 2:
 		g.house.upper=i==0
-		g.mora.position=Vector3(7.86,4.175,-1.15) if i==0 else Vector3(-9.55,.055,-1.15)
+		g.mora.position=Vector3(7.86,4.175,-5.15) if i==0 else Vector3(-9.55,.055,-5.15)
 		g.mora.rotation.y=PI
 		g.center=g.mora.position+Vector3(0,1.61,-.52)
 		for j in 6:g._process(.04)

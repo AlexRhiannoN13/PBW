@@ -48,7 +48,8 @@ func install(game):
 	h=g.home
 	for k in EQUIPMENT:
 		var n=h.items[k]
-		layout[k]=[n.position.x,n.position.z,n.rotation.y]
+		var rear=k in ["Heladera","Bacha","Tabla","Batidora"]
+		layout[k]=[n.position.x,n.position.z-(4. if rear else 0.),n.rotation.y]
 	apply_layout(layout)
 
 func apply_layout(saved):
@@ -65,7 +66,7 @@ func apply_layout(saved):
 		var a=saved.get(k)
 		if not a is Array or a.size()!=3:continue
 		if not a.all(func(x):return typeof(x) in [TYPE_FLOAT,TYPE_INT] and is_finite(x)):continue
-		if not Rect2(14.4,-3.2,9.6,6.4).has_point(Vector2(a[0],a[1])):continue
+		if not Rect2(14.4,-7.2,9.6,10.4).has_point(Vector2(a[0],a[1])):continue
 		layout[k]=a.duplicate()
 		var n=h.items[k]
 		n.position=Vector3(a[0],0,a[1])
@@ -91,10 +92,10 @@ func start_fixture(k,separate=false):
 	g.wake()
 	g.free_cam=false
 	g.follow=false
-	g.center=Vector3(19.2,.5,0)
+	g.center=Vector3(19.2,.5,-2.)
 	g.pitch=1.21
 	g.yaw=0
-	g.radius=14.
+	g.radius=20.
 	equipment=k
 	var source=h.items[k]
 	preview=source.duplicate(0)
@@ -128,7 +129,7 @@ func place_fixture(p):
 	preview.position=p
 	var size=EQUIPMENT[equipment].rotated(preview.rotation.y).abs()
 	var footprint=Rect2(Vector2(p.x,p.z)-size*.5,size)
-	valid=Rect2(14.53,-3.08,9.34,6.1).encloses(footprint)
+	valid=Rect2(14.53,-7.08,9.34,10.1).encloses(footprint)
 	var goal=preview.to_global(Vector3(0,.055,EQUIPMENT[equipment].y*.5+.54))
 	if not h.allowed(goal,h.items[equipment],.31):valid=false
 	if solo:
@@ -445,7 +446,7 @@ func move(p):
 	valid=h.allowed(p,skip,w*.5) and p.distance_to(g.mora.position)>w*.5+.29 and p.distance_to(g.luma.position)>w*.5+.23
 	if g.house.upper:
 		var footprint=Rect2(p.x-w*.5,p.z-w*.5,w,w)
-		valid=Rect2(-4.43,-2.94,18.35,5.82).encloses(footprint)
+		valid=Rect2(-13.8,-6.79,37.15,9.57).encloses(footprint)
 		for r in g.house.solids:
 			if r.intersects(footprint):valid=false
 		for goal in g.house.goals.values()+[g.mora.position]:
@@ -469,7 +470,7 @@ func move(p):
 	if abs(p.z)<.95 and abs(wrapf(p.x,-4.8,4.8))>3.7:valid=false
 	if int(draft.k)==24:
 		var approach=p+Vector3(0,0,1.04).rotated(Vector3.UP,draft.r)
-		valid=valid and h.allowed(approach,skip,.31) and not g.house.upper and Rect2(15.15,-2.49,8.1,4.9).has_point(Vector2(p.x,p.z))
+		valid=valid and h.allowed(approach,skip,.31) and not g.house.upper and Rect2(15.15,-6.49,8.1,8.9).has_point(Vector2(p.x,p.z))
 		for key in EQUIPMENT:
 			var dest=g.city.sections[key]
 			if abs(dest.x-p.x)<1. and abs(dest.z-p.z)<1.:valid=false

@@ -133,6 +133,8 @@ func _ready():
 	house.setup(self)
 	cinema.install(self,true)
 	furniture.install(self)
+	mora.rebuild()
+	luma.rebuild()
 	heart=Label3D.new()
 	heart.text="♥"
 	heart.modulate=Color("ff477f")

@@ -99,13 +99,14 @@ func build():
 	sun.directional_shadow_max_distance=32
 	sun.shadow_blur=1.6
 	add_child(sun)
-	box(self,0,-.19,0,9.8,.29,6.6,"ad6f61")
-	for j in 16:
+	box(self,0,-.19,-2,9.8,.29,10.6,"ad6f61")
+	for j in range(-10,16):
 		for i in 4:
 			var x=-4.8+i*2.4
 			box(self,x+1.2,-.034,j*.4-3,2.394,.066,.395,["f2c79e","edbe97","f6d0aa","f2c69e"][(j*7+i*i+j*i)%4])
 	wall=Node3D.new()
 	add_child(wall)
+	wall.position.z=-4.
 	box(wall,0,1.95,-3.28,9.78,3.94,.15,"f4c2bf")
 	for i in 32:
 		box(wall,i*.3-4.65,2.42,-3.198,.13,2.84,.012,"ffdad1")

@@ -184,7 +184,7 @@ func hang(file):
 	if not is_instance_valid(frame):
 		frame=Node3D.new()
 		g.house.loft.add_child(frame)
-		frame.position=Vector3(1.94,1.95,-2.94)
+		frame.position=Vector3(1.94,1.95,-6.94)
 		g.home.box(frame,0,0,0,1.54,1.05,.09,"ae6044")
 		g.home.box(frame,0,0,.05,1.43,.94,.04,"fff5d8")
 		framed_art=face(frame,1.32,.83,Vector3(0,0,.08))

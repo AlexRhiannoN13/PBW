@@ -124,7 +124,7 @@ func living():
 		h.pod(n,.66*s,.79,.1,1.52,.36,1.16,"ffb8cb")
 		h.pod(n,1.4*s,.79,0,.49,.79,1.42,"ec8ab3")
 		h.pod(n,.96*s,1.23,-.11,.68,.59,.28,"ffdf91").rotation.z=s*.29
-	n=add("Tele",Vector3(2.66,0,-2.31),Vector2(3.54,1.1))
+	n=add("Tele",Vector3(2.66,0,-6.31),Vector2(3.54,1.1))
 	h.box(n,0,.39,0,3.61,.67,1,"dfa474")
 	h.box(n,0,1.8,0,3.41,2.07,.16,"312745")
 	screen=h.box(n,0,1.8,.09,3.28,1.96,.03,"403753")
@@ -138,7 +138,7 @@ func living():
 	n=add("Consola",Vector3(2.67,.82,-1.95))
 	h.box(n,0,0,0,.94,.145,.36,"484063")
 	for s in [-1,1]:h.pod(n,.48*s,0,0,.22,.23,.42,"ffbf72")
-	n=add("Libros",Vector3(-3.03,0,-2.43),Vector2(2.45,.87))
+	n=add("Libros",Vector3(-3.03,0,-6.43),Vector2(2.45,.87))
 	for j in 4:
 		h.box(n,0,j*.67+.12,0,2.52,.14,.79,"ae7664")
 		for i in 9:

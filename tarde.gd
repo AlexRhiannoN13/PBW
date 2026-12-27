@@ -24,11 +24,13 @@ func setup(owner):
 	g=v.g
 	var c=v.c
 	var m=g.home.items.Lavadora
+	c.sections.Lavadora=m.position+Vector3(0,.055,1.42)
 	drum=c.node(m,0,.83,.83)
 	c.e(drum,0,0,0,1.08,1.08,.14,"f9eee3")
 	c.e(drum,0,0,.05,.89,.89,.15,"477b9d")
 	for i in 5:c.e(drum,.28*cos(i*TAU/5),.28*sin(i*TAU/5),.14,.24,.21,.08,["96d8f7","fff4da"][i%2])
 	var line=c.prop("Tendedero",-17,6,3.,.23)
+	c.sections.Tendedero=line.position+Vector3(0,.055,.79)
 	for s in [-1,1]:c.b(line,s*1.5,1,0,.09,2,.09,"935b58")
 	c.b(line,0,1.76,0,3,.05,.06,"ffe3be")
 	laundry=c.node(line,0,.79,0)

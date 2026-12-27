@@ -1,6 +1,6 @@
 extends Node3D
-const X={"Baño":-9.6,"Dormitorio":0.0,"Living":9.6,"Cocina":19.2}
-const DEST={"Baño":Vector3(-9.6,0,0),"Dormitorio":Vector3.ZERO,"Living":Vector3(9.6,0,0),"Cocina":Vector3(19.2,0,0),"Jardín":Vector3(9.6,0,6),"Pileta":Vector3(1,0,8),"Heladería":Vector3(16,0,25)}
+const X={"Baño":-9.6,"Dormitorio":0.0,"Living":9.6,"Cocina":19.2,"Lavadero":-19.2}
+const DEST={"Lavadero":Vector3(-19.2,0,0),"Baño":Vector3(-9.6,0,0),"Dormitorio":Vector3.ZERO,"Living":Vector3(9.6,0,0),"Cocina":Vector3(19.2,0,0),"Jardín":Vector3(9.6,0,6),"Pileta":Vector3(1,0,8),"Heladería":Vector3(16,0,25)}
 var h
 var g
 var doors=[]
@@ -41,7 +41,8 @@ var gate
 var gift
 var unlocked=false
 func zone(p):
-	if p.z>3.17:return "Jardín"
+	if p.z>3.2 or p.x< -24.:return "Jardín"
+	if p.x< -14.4:return "Lavadero"
 	return "Baño" if p.x< -4.8 else ("Dormitorio" if p.x<4.8 else ("Living" if p.x<14.4 else "Cocina"))
 func group(parent,x,y,z):
 	var n=Node3D.new()
@@ -83,13 +84,16 @@ func build(game):
 		var x=X[r]
 		if x!=0:interior(x,r)
 		facade(x,r)
-	for x in [-14.4,-4.8,4.8,14.4,24.]:
-		var outer=x== -14.4 or x==24.
+	for x in [-24.,-14.4,-4.8,4.8,14.4,24.]:
+		var outer=x== -24. or x==24.
 		var wall=group(self,x,0,0)
 		walls.append(wall)
 		for s in [-1,1]:
 			var d=3.2 if outer else 2.13
 			var z=s*(3.2-d*.5)
+			if s<0:
+				z-=2.
+				d+=4.
 			box(wall,0,1.88,z,.14,3.76,d,"ffe2c7")
 			box(wall,0,.44,z,.18,.88,d,"d6b0c8")
 			box(wall,0,.93,z,.22,.11,d,"fff7d9")
@@ -143,10 +147,10 @@ func door(parent,x,z,side):
 		egg(hinge,1.71,1.36,s*.119,.17,.17,.17,"efad42")
 	doors.append([frame,hinge])
 func interior(x,r):
-	var n=group(self,x,0,0)
+	var n=group(self,x,0,-4.)
 	rear.append(n)
-	var c={"Living":"f4bfac","Cocina":"a5d8c1","Baño":"98cfe4"}[r]
-	for i in 16:
+	var c={"Living":"f4bfac","Cocina":"a5d8c1","Baño":"98cfe4","Lavadero":"9ddbd4"}[r]
+	for i in range(-10,16):
 		box(self,x,-.038,-3+i*.4,9.59,.074,.394,["f2cca7","f8d7b6","ebc19a"][i%3] if r=="Living" else ["fff2dd","fae8d2"][i%2])
 	box(n,0,.7,-3.25,9.6,1.4,.15,c)
 	box(n,0,3.64,-3.25,9.6,.64,.15,c)
@@ -155,6 +159,10 @@ func interior(x,r):
 		for i in 10:box(n,s*(1.58+.33*i),2.35,-3.16,.09,2.44,.025,"fff1d7")
 		var pane=group(n,s*1.45,2.34,-3.17)
 		windows.append([pane,s])
+		var glass=box(pane,-s*.72,0,0,1.38,1.77,.024,"a0dae94c")
+		glass.material_override=h.paint("a0dae94c",.12)
+		glass.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.material_override.metallic=.24
 		box(pane,-s*.72,0,0,.07,1.89,.08,"fff6db")
 		for j in [-1,1]:box(pane,-s*.72,j*.9,0,1.47,.09,.12,"fff5db")
 		box(pane,-s*1.42,0,0,.08,1.89,.12,"fff6db")
@@ -164,7 +172,7 @@ func interior(x,r):
 	for i in 12:egg(n,i*.75-4.1,3.62+.09*cos(i),-3.04,.14,.15,.13,["ffad83","fff1b4","fba3be"][i%3])
 	var light=OmniLight3D.new()
 	n.add_child(light)
-	light.position=Vector3(0,2.7,0)
+	light.position=Vector3(0,2.7,2)
 	light.omni_range=6.
 	light.light_color=Color("ffcd98")
 	lamps.append(light)
@@ -195,10 +203,10 @@ func facade(x,r):
 	door(n,0,0,false)
 
 	for s in [-1,1]:
-		var roof=box(n,0,4.61,-3.2+s*1.77,9.65,.26,4.1,"ce6872")
+		var roof=box(n,0,4.85,-5.2+s*2.7,9.65,.26,6.04,"ce6872")
 		roof.rotation.x=s*.4
-		for j in 12:
-			box(n,0,5.36-j*.125,-3.2+s*j*.3,9.62,.14,.22,"d87378")
+		for j in 18:
+			box(n,0,5.99-j*.125,-5.2+s*j*.3,9.62,.14,.22,"d87378")
 func bath():
 	var n=item("Bañera",-11.5,-1.4,3.1,1.6)
 	egg(n,0,.49,0,3.4,1.19,1.87,"fffaf3")
@@ -206,13 +214,13 @@ func bath():
 	for i in 14:foam.append(egg(n,sin(i*5.)*1.05,1.1,cos(i*4.)*.53,.22,.23,.22,"e9faff"))
 	box(n,-1.34,1.45,0,.09,2.9,.09,"b29e8b")
 	egg(n,-1.17,2.8,0,.6,.22,.51,"fac05a")
-	n=item("Lavadora",-6.44,-2,1.5,1.46)
+	n=item("Lavadora",-21.9,-6.08,1.5,1.46)
 	box(n,0,.91,0,1.5,1.82,1.46,"fff9ed")
 	egg(n,0,.83,.74,1.24,1.24,.15,"61afb8")
 	egg(n,0,.83,.82,.97,.97,.13,"6f7799")
 	for i in 3:egg(n,-.46+i*.24,1.6,.76,.15,.15,.08,g.palette[i])
 	egg(n,0,2,0,1.4,.36,1,"ffa8bb")
-	n=item("Tocador",-9.55,-2.37,1.8,1)
+	n=item("Tocador",-9.55,-6.37,1.8,1)
 	box(n,0,.55,0,1.8,1.1,.98,"f0a6ac")
 	egg(n,0,1.13,0,1.6,.3,.93,"fff5dc")
 	box(n,0,2.14,-.44,1.29,1.44,.12,"ebaa63")
@@ -225,9 +233,9 @@ func tree(x,z,k):
 	for i in 3:egg(n,(i-1)*.84,2.44+int(i==1)*.94,0,2.53,2.61,2.44,["71b590","a5cb78","e799ac","64a291"][(k+i/2)%4])
 	for i in 5:egg(n,sin(i*3.91)*1.29,2.41+.55*sin(i*7),1,.35,.38,.34,["ffd77e","fff1b7","fc9592"][k%3])
 func garden():
-	solid(-23.4,3.2,18.,.2)
+	solid(-28.2,3.2,8.4,.2)
 	solid(-23.,13.4,18.8,.13)
-	box(outdoor,-23.4,.48,3.2,18.,1.1,.16,"fff0db")
+	box(outdoor,-28.2,.48,3.2,8.4,1.1,.16,"fff0db")
 	for j in 6:tree(-31,4+j*1.65,j)
 	# Leave an actual opening for the pool.
 	box(outdoor,5,-.18,-34.79,150,.27,80.42,"9bcd87")
@@ -239,7 +247,7 @@ func garden():
 	for i in 27:box(outdoor,-29+i*2.7,.002,17.5,1.29,.02,.14,"ffebbf")
 	for i in 20:
 		egg(outdoor,-47+i*5.4,0,-28,14,9+4*sin(i*8.),12,["7fae96","92bda3","a4cdb3"][i%3])
-		tree(i*3.-19,-8.-i%3,i)
+		tree(i*3.-19,-11.-i%3,i)
 	for side in [-1,1]:
 		for i in 8:tree((-34 if side<0 else 26),i*3-4,i)
 		for i in 21:box(outdoor,(-32.4 if side<0 else 24.45),.48,i*.52+3.3,.15,1.1,.37,"ffeed2")
@@ -370,7 +378,7 @@ func tick(dt):
 			n.scale=Vector3(.07,.07,.07) if mode else Vector3(.025,.23,.025)
 func outside_house():
 	var p=g.mora.position
-	return not g.house.upper and (absf(p.z)>3.2 or p.x< -14.4 or p.x>24.)
+	return not g.house.upper and (p.z>3.2 or p.z< -7.2 or p.x< -24. or p.x>24.)
 
 func tree_blocks(tree,camera,avatar):
 	var center=tree.global_position+Vector3.UP*2.32
@@ -409,10 +417,10 @@ func cutaway(camera,focus,dt=1.,eyes=false):
 			for n in group_list:n.show()
 		h.wall.show()
 		return
-	for n in rear:n.visible=camera.z> -3.12 or abs(n.position.x-focus.x)>5.
+	for n in rear:n.visible=camera.z> -7.12 or abs(n.position.x-focus.x)>5.
 	for n in walls:n.visible=not ((camera.x-n.position.x)*(focus.x-n.position.x)<0 or abs(focus.x-n.position.x)<.82)
 	for n in canopy:n.visible=(focus.z>4.55 and camera.z>4.2) or g.vida.first
-	h.wall.visible=camera.z> -3.12 or focus.x>4.8 or focus.x< -4.8
+	h.wall.visible=camera.z> -7.12 or focus.x>4.8 or focus.x< -4.8
 
 # Agrupar únicamente partes inmóviles del paisaje. Los interactivos mantienen sus nodos.
 func batch():

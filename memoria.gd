@@ -64,7 +64,7 @@ func number(d,k,maximum):
 func extra(d):
 	if not outfit_valid(d.get("look")):return false
 	if d.get("favorite")!={} and not outfit_valid(d.get("favorite")):return false
-	var rooms=["Dormitorio","Cocina","Living","Baño","Jardín"]
+	var rooms=["Dormitorio","Cocina","Living","Baño","Jardín","Lavadero"]
 	if d.get("room") not in rooms or not d.get("objects") is Dictionary:return false
 	if d.objects.size()!=3:return false
 	for k in ["Pelota","Pera","Osito"]:
