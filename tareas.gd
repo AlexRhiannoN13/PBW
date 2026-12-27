@@ -5,6 +5,21 @@ extends RefCounted
 # "abajo" deja a Mora a la vista y juega el gesto en una lámina chica.
 const TAREAS={
 	"Comer pizza":{"abajo":true,"pasos":[["¡A comer!",{"g":"porciones"}]]},
+	"Plantar":{"pasos":[
+		["El pocito",{"g":"frotar","sobre":"tierra","con":"palita","deja":"pozo"}],
+		["Las semillas",{"g":"echar","cosas":["semilla","semilla","semilla","semilla"],"en":"tierra"}],
+		["Tapar",{"g":"frotar","sobre":"tierra","con":"palita","saca":"pozo"}]]},
+	"Cuidar la planta":{"pasos":[
+		["¡Fuera, bichitos!",{"g":"tocar","que":"bicho","n":6}],
+		["Más agua",{"g":"frotar","sobre":"planta","con":"regadera","saca":"seco"}]]},
+	"Cosechar":{"pasos":[
+		["¡A juntar!",{"g":"tocar","que":"fruto","n":6}],
+		["A la cocina",{"g":"llevar","cosa":"*cosecha","a":"canasto"}]]},
+	"Pochoclos":{"pasos":[
+		["El maíz",{"g":"echar","cosas":["maiz","maiz","maiz"],"en":"olla"}],
+		["¡Fuego!",{"g":"perilla","con":"olla"}],
+		["¡Pop, pop!",{"g":"tocar","que":"pochoclo","n":10}],
+		["Al balde",{"g":"llevar","cosa":"pochoclo","a":"balde"}]]},
 	"Bañarse":{"pasos":[
 		["Abrir el agua",{"g":"perilla","con":"canilla"}],
 		["Juguetes al agua",{"g":"echar","cosas":["pato","barco","pelota"],"en":"bañera"}],
@@ -73,6 +88,7 @@ func begin():
 			for i in n:
 				var p=Vector2.from_angle(i*2.4+.6)*(18.+i*7.)
 				if c.info.que=="broche":p=Vector2(-54+i*36,-24)
+				if c.info.que=="fruto":p=Vector2([-52,-18,20,54,-34,36][i],[-22,-44,-40,-16,16,20][i])
 				if c.info.que=="lampara":p=Vector2(0,-6)
 				if c.info.que=="oveja":p=Vector2(-72+i*36,22 if i%2 else -14)
 				c.marks.append({"p":p,"ok":false,"t":0.})
@@ -112,7 +128,7 @@ func step(way):
 func pop(m):
 	m.ok=true
 	m.t=1.
-	c.puff(m.p,{"burbuja":"dff6ff","oveja":"ffffff","estrella":"ffe27a"}.get(c.info.que,"ffd9a0"),9)
+	c.puff(m.p,{"pochoclo":"fff6d8","burbuja":"dff6ff","oveja":"ffffff","estrella":"ffe27a"}.get(c.info.que,"ffd9a0"),9)
 	g.sound.play("timbre" if c.info.que in ["estrella","lampara"] else "clic")
 	c.gain(1.001/c.marks.size())
 
@@ -131,7 +147,7 @@ func drag():
 				if up:g.sound.play("clic")
 				c.gain(1.001/12.)
 		"tocar":
-			if c.info.que in ["burbuja","estrella"]:
+			if c.info.que in ["burbuja","estrella","pochoclo","fruto"]:
 				for m in c.marks:
 					if not m.ok and m.p.distance_to(p)<15.:pop(m)
 		"doblar":
@@ -200,6 +216,25 @@ func flower(p,r):
 	for i in 5:c.disc(p+Vector2.from_angle(i*TAU/5.-PI/2)*r,r*.72,"fff4d8")
 	c.disc(p,r*.62,"ffb23e")
 
+func crop():
+	var k=g.huerta.plots[g.huerta.current].k
+	return k if k!="" else "Frutilla"
+
+func popcorn(p,r):
+	for i in 4:c.disc(p+Vector2.from_angle(i*TAU/4.+.5)*r*.48,r*.62,"e8c98a")
+	for i in 4:c.disc(p+Vector2.from_angle(i*TAU/4.+.5)*r*.48,r*.5,"fff8e2")
+	c.disc(p,r*.42,"ffe9a8")
+
+func bush():
+	c.plank(Rect2(-70,50,140,34),"c98354",8)
+	for j in 9:c.blob(Vector2(-60+(j%5)*30,34-floori(j/5.)*44-(j%2)*14),31.,"6fbf72" if j%2 else "8fd07a")
+	for j in 5:c.disc(Vector2(-48+j*24,24-(j%2)*36),24.,"7cc878")
+
+func soil():
+	c.plank(Rect2(-92,-50,184,130),"c98354",14)
+	c.plank(Rect2(-82,-40,164,110),"8f6446",10)
+	for i in 3:c.plank(Rect2(-76,-28+i*34,152,12),"7a5138",6,false)
+
 func bubbles(p,n,r):
 	for i in n:
 		var q=p+Vector2.from_angle(i*2.4)*r*sqrt((i+.5)/n)
@@ -235,6 +270,10 @@ func tool(k,p):
 			for i in 5:
 				var y=fposmod(c.clock*80.+i*11.,34.)
 				c.draw_line(p+Vector2(-22+i*3,-30+y),p+Vector2(-23+i*3,-24+y),Color("5fbdf5"),2.4,true)
+		"palita":
+			c.draw_line(p+Vector2(4,-8),p+Vector2(26,-50),Color("5a3168"),10.,true)
+			c.draw_line(p+Vector2(4,-8),p+Vector2(26,-50),Color("ff8fb7"),6.,true)
+			c.blob(p,14.,"c7cfdf",1.2)
 		"escoba":
 			c.draw_line(p,p+Vector2(30,-84),Color("5a3168"),9.,true)
 			c.draw_line(p,p+Vector2(30,-84),Color("dba06b"),5.,true)
@@ -270,6 +309,7 @@ func rub():
 				c.draw_line(Vector2(0,28),Vector2(0,28)+way*lerpf(44.,82.,u),Color("5aa56a"),6.,true)
 				c.blob(Vector2(0,28)+way*lerpf(46.,86.,u),lerpf(8.,14.,u),"8fd07a" if i%2 else "6fbf72")
 				if u>.6:flower(Vector2(0,28)+way*86.,6.*(u-.4)/.6)
+		"tierra":soil()
 		"piso":
 			for j in 5:c.plank(Rect2(-92,-76+j*32,184,31),["f3c79c","eab98a"][j%2],3,false)
 	for i in c.marks.size():
@@ -283,6 +323,9 @@ func rub():
 			"mancha":c.disc(m.p,9.,Color("b98048bb"),.8)
 			"nudo":c.draw_arc(m.p+Vector2(0,-26),6.,0,TAU*.8,14,Color("8a5a66"),3.,true)
 			"seco":c.disc(m.p+Vector2(0,6),4.,Color("b9a07acc"))
+			"pozo":
+				c.disc(m.p,10.,"5f3d2c",.6)
+				c.disc(m.p+Vector2(0,2),7.,"46291d",.6)
 			"polvo":
 				for j in 3:c.disc(m.p+Vector2.from_angle(j*2.1+i)*6.,5.,"b9a99a",.7)
 	tool(c.info.con,c.point if c.finger>=0 else Vector2(58,-34)+Vector2(4,3)*sin(c.clock*3.))
@@ -299,11 +342,15 @@ func piece(p,i,r,tilt=0.):
 		var out=PackedVector2Array()
 		for q in list:out.append(q+p)
 		return out
-	c.draw_colored_polygon(at.call(pts),Color("e09a4c"))
-	c.draw_colored_polygon(at.call(inner),Color("ffd766"))
+	var cake=g.vida.round_food()=="Torta de frutillas"
+	c.draw_colored_polygon(at.call(pts),Color("f0bd72" if cake else "e09a4c"))
+	c.draw_colored_polygon(at.call(inner),Color("fff4e6" if cake else "ffd766"))
 	var loop=at.call(pts)
 	loop.append(loop[0])
 	c.draw_polyline(loop,Color("5a3168"),2.4,true)
+	if cake:
+		c.food("Frutilla",p+Vector2.from_angle(a0+.5)*r*.58,r*.42)
+		return
 	for j in 3:
 		var d=Vector2.from_angle(a0+[.28,.72,.5][j])*r*[.62,.64,.34][j]
 		c.disc(p+d,r*.115,"d5493c")
@@ -399,6 +446,14 @@ func touches():
 				c.draw_arc(p,r,0,TAU,32,Color(1,1,1,1.-m.t),2.4,true)
 				c.disc(p+Vector2(-r*.35,-r*.35),r*.2,Color(1,1,1,1.-m.t))
 			"estrella":c.star(p,14.+8.*m.t,"ffd257")
+			"bicho":
+				c.blob(p,11.+4.*m.t,"ff6f6f",.85)
+				c.disc(p+Vector2(0,-9),5.,"4a3350")
+				for s in [-1,1]:c.disc(p+Vector2(s*4.5,1),2.4,"4a3350")
+			"fruto":
+				if i==0:bush()
+				c.food(crop(),p,38.+14.*m.t)
+			"pochoclo":popcorn(p-Vector2(0,absf(sin(c.clock*5.+i*1.7))*12.),13.+9.*m.t)
 			"broche":
 				c.plank(Rect2(m.p.x-5,-44 if not m.ok else -36,10,26),"ffbe4d" if m.ok else "ffe6b0",3)
 			"oveja":
@@ -412,6 +467,7 @@ func touches():
 
 func vessel(kind):
 	match kind:
+		"tierra":soil()
 		"canasto","baul":
 			if kind=="baul":
 				c.plank(Rect2(-60,-2,120,22),"c98354",9)
@@ -460,6 +516,15 @@ func prop(k,p,s=1.):
 		"bloque":
 			c.plank(Rect2(p-Vector2(15,15)*s,Vector2(30,30)*s),"8fd3b6",5)
 			c.star(p,9.*s,"ffffff")
+		"semilla":c.blob(p,8.*s,"e9b36f",1.4)
+		"maiz":
+			c.blob(p,13.*s,"ffcf3f",1.15)
+			c.disc(p+Vector2(-3,-4)*s,4.*s,"fff0a8")
+		"pochoclo":for i in 3:popcorn(p+Vector2((i-1)*13,-abs(i-1)*-6)*s,12.*s)
+		"balde":
+			c.draw_colored_polygon(PackedVector2Array([p+Vector2(-26,-20)*s,p+Vector2(26,-20)*s,p+Vector2(19,30)*s,p+Vector2(-19,30)*s]),Color("e8506a"))
+			for i in [-1,1]:c.draw_colored_polygon(PackedVector2Array([p+Vector2(i*12-4,-20)*s,p+Vector2(i*12+4,-20)*s,p+Vector2(i*9+3,30)*s,p+Vector2(i*9-3,30)*s]),Color("fff6e2"))
+			for i in 5:popcorn(p+Vector2(-20+i*10,-23)*s,8.*s)
 		"libro":
 			c.plank(Rect2(p-Vector2(13,18)*s,Vector2(26,36)*s),"7fc4ff",3)
 			c.plank(Rect2(p-Vector2(7,11)*s,Vector2(14,8)*s),"ffffff",2,false)

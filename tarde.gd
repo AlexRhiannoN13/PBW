@@ -6,8 +6,9 @@ const RECIPES={
 	"Licuado":[["Banana","Leche"],["Retirar fruta","Lavar","Cortar","Abrir tapa","Volcar fruta","Agregar líquido","Cerrar tapa","Licuar","Servir en vaso"]],
 	"Helado":[["Leche","Frutilla"],["Batir","Congelar","Servir"]],
 	"Hamburguesa":[["Pan","Carne","Queso","Tomate"],["Cortar tomate","Colocar sartén","Dorar","Dar vuelta","Cocinar el otro lado","Armar el pan","Queso","Tomate y salsa","Servir"]],
-	"Fideos":[["Harina","Huevo","Agua","Tomate"],["Amasar","Cortar","Llenar olla","Colocar olla","Encender fuego","Hervir","Agregar fideos","Cocer","Escurrir","Salsa","Servir"]]}
-const TIMES={"Licuar":4,"Dorar":4,"Cocinar el otro lado":4,"Cocer":7,"Dejar levar":9,"Hornear":12,"Congelar":8,"Hervir":7,"A la sartén":5}
+	"Fideos":[["Harina","Huevo","Agua","Tomate"],["Amasar","Cortar","Llenar olla","Colocar olla","Encender fuego","Hervir","Agregar fideos","Cocer","Escurrir","Salsa","Servir"]],
+	"Torta de frutillas":[["Harina","Huevo","Leche","Frutilla"],["Masa de torta","Batir","Al molde","Hornear torta","Crema","Frutillas","Cortar la torta"]]}
+const TIMES={"Hornear torta":8,"Licuar":4,"Dorar":4,"Cocinar el otro lado":4,"Cocer":7,"Dejar levar":9,"Hornear":12,"Congelar":8,"Hervir":7,"A la sartén":5}
 var v
 var g
 var d={"schema":4,"oven_off":false,"fires":[false,false,false,false],"hood":false,"blend":["Banana","Leche"],"dirty_jar":false,"over":0.,"reserved":[],"due":false,"recipe":"","last":"","stage":0,"wait":0.,"open":false,"doses":6,"wash":"","garment":"","left":0.,"cat":"Luma","friend":"Coco","races":0,"Loro":"Pipo","Tortuga":"Menta","hasLoro":false,"hasTortuga":false,"goals":0,"baskets":0}

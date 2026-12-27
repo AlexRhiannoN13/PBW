@@ -13,7 +13,7 @@ func motor(key,on,distance):
 
 func _exit_tree():
 	for player in motors.values():player.stop()
-	for p in [music,fx,weather]:p.stop()
+	for p in [music,fx,weather]+voices:p.stop()
 
 func setup():
 	for p in [music,fx,weather]:add_child(p)
@@ -77,3 +77,71 @@ func play(k):
 	fx.play()
 func stop_water():
 	if fx.stream==bank.lluvia:fx.stop()
+
+# Instrumentos: varias notas a la vez, sintetizadas la primera vez que se usan.
+const TAMBORES=["bombo","caja","platillo","tom","choque"]
+var voices=[]
+var next_voice=0
+func instrument(kind):
+	for k in TAMBORES if kind=="bateria" else [kind]:tone(k)
+
+func note(kind,pitch):
+	if voices.is_empty():
+		for i in 10:
+			var player=AudioStreamPlayer.new()
+			add_child(player)
+			voices.append(player)
+	var player=voices[next_voice]
+	next_voice=(next_voice+1)%voices.size()
+	player.stream=tone(kind)
+	player.pitch_scale=pitch
+	player.volume_db=fx.volume_db+2.
+	player.play()
+
+# Todas las notas afinadas parten del do central; el tono se cambia al tocar.
+func tone(kind):
+	var key="nota_"+kind
+	if bank.has(key):return bank[key]
+	var rate=22050.
+	var samples=int(rate*{"piano":1.1,"xilo":.7,"cuerda":1.2,"coro":.6,"platillo":.35,"choque":.9}.get(kind,.4))
+	var bytes=PackedByteArray()
+	bytes.resize(samples*2)
+	var string=PackedFloat32Array()
+	var size_now=roundi(rate/261.63)
+	if kind=="cuerda":
+		for i in size_now:string.append(randf_range(-1.,1.))
+	var low=0.
+	var phase=0.
+	for i in samples:
+		var t=i/rate
+		var w=TAU*261.63*t
+		var a=0.
+		match kind:
+			"piano":a=(.5*sin(w)+.2*sin(2.*w)*exp(-3.*t)+.11*sin(3.*w)*exp(-5.*t)+.05*sin(4.*w)*exp(-8.*t))*exp(-3.2*t)
+			"xilo":a=(.5*sin(2.*w)+.2*sin(8.*w)*exp(-26.*t))*exp(-7.*t)
+			"coro":
+				var vib=w+.25*sin(TAU*5.5*t)
+				a=(.3*sin(vib)+.2*sin(2.*vib)+.14*sin(3.*vib)+.05*sin(4.*vib))*minf(1.,t*28.)
+			"cuerda":
+				var j=i%size_now
+				a=string[j]*.55
+				string[j]=(string[j]+string[(j+1)%size_now])*.498
+			"bombo":
+				phase+=TAU*(46.+110.*exp(-28.*t))/rate
+				a=.85*sin(phase)*exp(-9.*t)
+			"tom":
+				phase+=TAU*(105.+80.*exp(-16.*t))/rate
+				a=.7*sin(phase)*exp(-9.*t)
+			"caja":a=(.4*randf_range(-1.,1.)+.3*sin(TAU*185.*t))*exp(-17.*t)
+			_:
+				var n=randf_range(-1.,1.)
+				a=(n-low)*.34*exp(-(5. if kind=="choque" else 15.)*t)
+				low=n
+		a*=clampf(float(samples-i)/900.,0.,1.)
+		bytes.encode_s16(i*2,int(clampf(a,-1.,1.)*27000))
+	var s=AudioStreamWAV.new()
+	s.mix_rate=int(rate)
+	s.format=AudioStreamWAV.FORMAT_16_BITS
+	s.data=bytes
+	bank[key]=s
+	return s

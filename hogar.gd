@@ -370,14 +370,16 @@ func upstairs():
 	# Divisiones livianas: se ve de un lado al otro y se pasa por el medio.
 	for x in PASOS:partition(x)
 	playroom()
+	g.sala.build()
 	gym()
+	g.musica.build()
 	var n
 	n=station("Bajar",9.6,3.08,0.,0.,-.68)
 	b(n,0,.06,0,1.18,.11,.52,"db8664")
 	update_navigation()
 	loft.hide()
 
-const PASOS=[6.,18.]
+const PASOS=[-1.,6.,18.]
 func partition(x):
 	for s in [-1,1]:
 		var length=11.51 if s<0 else 1.91
@@ -474,7 +476,7 @@ func playroom():
 		b(n,s*1.17,.88,.3*s,.17,.045,.07,"c98354")
 	b(n,0,.94,0,.03,.2,1.72,"fff6e2")
 	e(n,.45,.9,-.2,.09,.09,.09,"fff6d8")
-	n=station("Metegol",.4,-4.2,2.15,1.35,1.35)
+	n=station("Metegol",-12.6,.8,2.15,1.35,1.35)
 	table_legs(n,.86,.5,.62,"8a4f36")
 	b(n,0,.78,0,2.1,.4,1.2,"b9754b")
 	b(n,0,.95,0,1.9,.08,1.,"58b368")
@@ -483,11 +485,11 @@ func playroom():
 		b(rod,0,0,0,.035,.035,1.5,"dfe6f2")
 		e(rod,0,0,.8 if i%2 else -.8,.09,.09,.16,"4a2a5e")
 		for j in [1,3,4,4,3,1][i]:b(rod,0,-.03,(j-([1,3,4,4,3,1][i]-1)*.5)*.24,.07,.22,.09,["ff6f91","4f8fe8"][i%2])
-	n=station("Caballete",3.6,-11.9,1.48,1.,1.21)
+	n=station("Caballete",-9.65,-11.9,1.48,1.,1.21)
 	for s in [-1,1]:b(n,s*.44,.96,0,.11,2.03,.12,"c37852").rotation.z=s*.2
 	b(n,0,1.42,.1,1.6,1.15,.09,"fff4cf")
 	g.studio.face(n,1.46,.93,Vector3(0,1.42,.158))
-	n=station("Oso",4.3,-7.6,1.1,1.,1.1)
+	n=station("Oso",-2.2,-7.4,1.1,1.,1.1)
 	bear(n,Vector3.ZERO,1.47)
 
 func gym():
@@ -533,7 +535,7 @@ func gym():
 	for i in 25:
 		var tile=b(n,(i%5-2)*.72,.045,(floori(i/5.)-2)*.72,.69,.07,.69,accent[i%5])
 		dance_floor.append(tile)
-	n=station("Yoga",26.6,-6.,1.42,2.47,1.84)
+	n=station("Yoga",12.,-4.6,1.42,2.47,1.84)
 	n.rotation.y=PI
 	b(n,0,.074,0,1.57,.11,2.72,"aa80d5")
 	for j in 7:b(n,0,.134,j*.33-1,1.48,.012,.027,"eedbff")
@@ -653,16 +655,7 @@ func use(k):
 		m.velocity=Vector2.ZERO
 		g.sound.play("madera")
 		return true
-	if k=="Xilófono":
-		var bar=toys[int(note)%7]
-		g.sound.play("timbre")
-		g.sound.fx.pitch_scale=.7+.12*fmod(note,7.)
-		note+=1
-		bar.position.y=.41
-		bar.create_tween().tween_property(bar,"position:y",.51,.27)
-		m.rotation.y=PI
-		m.pose("Comer",.28)
-		return true
+	if g.sala.use(k) or g.musica.use(k) or g.huerta.use(k):return true
 	if k in g.salon.JUEGOS and k in stations:
 		last_room=m.position
 		activity="Salón"
@@ -770,6 +763,7 @@ func exercise():
 		ball.position.y=.63
 
 func yard():
+	g.huerta.setup(g)
 	var basin=node(self,1,0,8)
 	b(basin,0,-1.12,0,7.3,.16,5.35,"368fbd")
 	for i in 18:
@@ -847,6 +841,9 @@ func pool_tick(dt):
 
 func tick(dt):
 	entrance.tick(dt)
+	g.sala.tick(dt)
+	g.musica.tick(dt)
+	g.huerta.tick(dt)
 	detail_tick(dt)
 	bed_tick(dt)
 	work(dt)
@@ -886,6 +883,9 @@ func cancel():
 func save_into(data):
 	entrance.save_into(data)
 	data["salon"]=g.salon.records
+	data["sala"]=g.sala.save()
+	data["musica"]=g.musica.save()
+	data["huerta"]=g.huerta.save()
 	data["micro17"]=[microwave,remaining,warm,turntable.rotation.y]
 	data["piso"]=upper
 	data["cine"]=g.cinema.channel
@@ -899,6 +899,9 @@ func save_into(data):
 func restore(data):
 	entrance.restore(data)
 	g.salon.records.clear()
+	g.sala.restore(data.get("sala"))
+	g.musica.restore(data.get("musica"))
+	g.huerta.restore(data.get("huerta"))
 	if data.get("salon") is Dictionary:
 		for k in data.salon:
 			if k in g.salon.JUEGOS and (data.salon[k] is float or data.salon[k] is int):g.salon.records[k]=maxi(0,int(data.salon[k]))
@@ -944,6 +947,9 @@ var steam=[]
 var sandwich=[]
 var stove=preload("res://hornallas.gd").new()
 var pot
+var bowl
+var batter
+var cake
 var noodles
 var broth
 var pasta_sauce
@@ -971,18 +977,18 @@ func details():
 			b(w.canopy[1],s*(1.61+i*.33),1.46,.37,.064,.4,.07,"588a4c")
 			e(w.canopy[1],s*(1.61+i*.33),1.69,.37,.22,.19,.18,"ff9a77")
 	for i in 5:
-		var chain=node(loft,3.26,2.35,-12.38)
+		var chain=node(loft,-3.3,2.35,-12.38)
 		b(chain,0,.4,0,.037,.92,.03,"91556c")
 		e(chain,0,0,0,.28,.39,.28,accent[i])
 		chain.position.x+=.29*i
 		chain.position.y+=.15*cos(i*2.)
-	shelf(loft,.8,2.32,-12.45)
+	shelf(loft,-9.65,2.42,-12.45)
 	for i in 8:
 		var a=i*TAU/8.
 		e(loft,cos(a)*2.26,.075,sin(a)*1.55,.23,.029,.23,"ffe9c7")
 	mirrors.install(g)
 	# Un espejo corrido en el gimnasio y otro en el estudio de baile.
-	for spot in [[12.,10.6,["Pedales","Cinta","Pesas","Rebote","Bolsa"]],[24.,9.,["Baile","Yoga"]]]:
+	for spot in [[12.,10.6,["Pedales","Cinta","Pesas","Rebote","Bolsa","Yoga"]],[24.,9.,["Baile","Guitarra","Batería"]]]:
 		var wide=spot[1]
 		mirrors.add(loft,Vector3(spot[0],1.72,-12.5),Vector2(wide,2.6),spot[2].map(func(k):return stations[k]))
 		for i in 4 if wide>10 else 2:
@@ -999,15 +1005,10 @@ func details():
 		solids.append(Rect2(x-.65,-12.5,1.3,1.2))
 	mirrors.add(h.items.Tocador,Vector3(0,2.14,-.34),Vector2(1.14,1.29))
 	for j in 3:
-		var cube=node(loft,2.72+.42*j,.225,1.52+.35*sin(j*3))
+		var cube=node(loft,-3.2+.42*j,.225,1.52+.35*sin(j*3))
 		b(cube,0,0,0,.39,.42,.41,accent[j])
 		star(cube,Vector3(0,0,.215),.069)
 		cube.rotation.y=j*.26
-	var keys=station("Xilófono",4.,-3.6,1.57,.87,1.14)
-	b(keys,0,.28,0,1.61,.37,.73,"98504c")
-	for i in 7:
-		var bar=b(keys,(i-3)*.21,.51,0,.19,.13,.97-i*.055,accent[i%5])
-		toys.append(bar)
 	for s in [-1,1]:
 		var c=node(loft,16.3+s*.22,.19,-10.)
 		b(c,0,0,0,.065,.09,.57,"e6739b")
@@ -1075,6 +1076,23 @@ func details():
 	for i in 5:
 		var layer=e(board,0,1.21+i*.084,0,.68,.13,.61,["eba054","944730","ffce50","e3463e","f8b361"][i])
 		sandwich.append(layer)
+	bowl=node(board,0,1.2,0)
+	e(bowl,0,.12,0,.76,.3,.76,"9fd8f2")
+	hoop(bowl,Vector3(0,.2,0),.36,.03,"e4f7ff")
+	batter=e(bowl,0,.21,0,.62,.1,.6,"ffe2ac")
+	cake=node(board,0,1.21,0)
+	for part in [["f0bd72",.0,.17,.4],["fff4e6",.15,.07,.42]]:
+		var layer=MeshInstance3D.new()
+		layer.mesh=CylinderMesh.new()
+		layer.mesh.top_radius=part[3]
+		layer.mesh.bottom_radius=part[3]
+		layer.mesh.height=part[2]
+		layer.mesh.radial_segments=24
+		layer.position.y=part[1]+part[2]*.5
+		layer.material_override=h.paint(part[0])
+		cake.add_child(layer)
+	var berries=node(cake,0,.24,0)
+	for i in 6:e(berries,.27*cos(i*TAU/6.),.02,.27*sin(i*TAU/6.),.14,.15,.14,"ef385a")
 	pot=node(board,0,1.18,0)
 	var stockpot=MeshInstance3D.new()
 	stockpot.mesh=CylinderMesh.new()
@@ -1399,6 +1417,22 @@ func detail_tick(dt):
 		else:layer.position.y=1.23+i*.091+.14*abs(sin(practice*5.24))
 		layer.visible=a.recipe=="Hamburguesa" and stage>=[6,1,7,8,8][i]
 	pot.visible=a.recipe=="Fideos"
+	# El bol y la torta acompañan a cualquier receta que los use.
+	var cake_on=a.recipe=="Torta de frutillas"
+	bowl.visible=(cake_on and stage<3) or (a.recipe=="Panqueques" and stage<2) or (a.recipe=="Helado" and stage<2) or (a.recipe=="Ensalada" and stage>1)
+	if bowl.visible:
+		batter.material_override=h.paint(g.chef.mix_color().to_html(false))
+		batter.visible=stage>0 or practice>0
+		batter.rotation.y=practice*9.
+	cake.visible=cake_on and stage>=3
+	if cake.visible:
+		var place=h.items.Horno if stage==4 and a.wait>0 else h.items.Tabla
+		if cake.get_parent()!=place:cake.reparent(place,false)
+		cake.position=Vector3(0,.42,.09) if place==h.items.Horno else Vector3(0,1.21,0)
+		var rise=1.-a.wait/8. if stage==4 else (0. if stage<4 else 1.)
+		cake.scale=Vector3(1,lerpf(.35,1.,rise),1)
+		cake.get_child(1).visible=stage>=5
+		cake.get_child(2).visible=stage>=6
 	var boiling=pot.visible and stage in [4,5,6,7,8]
 	var counter=h.items.Horno if boiling else (h.items.Bacha if stage==3 and pot.visible else h.items.Tabla)
 	if pot.get_parent()!=counter:pot.reparent(counter,false)
@@ -1440,6 +1474,7 @@ func workstation():
 	if a.recipe=="Fideos":
 		if a.stage in [2,8]:return "Bacha"
 		if a.stage in [3,4,5,6,7]:return "Horno"
+	if a.recipe=="Torta de frutillas" and a.stage==3:return "Horno"
 	if a.recipe=="Panqueques" and a.stage in [1,2]:return "Horno"
 	if a.recipe=="Helado" and a.stage==1:return "Heladera"
 	if a.recipe=="Ensalada" and a.stage==0:return "Bacha"

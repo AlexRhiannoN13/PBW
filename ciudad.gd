@@ -131,7 +131,11 @@ func fruit(n,k,x,y,z,s=1.):
 		"Ensalada","Licuado","Fideos","Panqueques":
 			e(q,0,.085,0,.44,.16,.44,"ffc766")
 			for i in 4:e(q,.12*cos(i*1.57),.16,.12*sin(i*1.57),.13,.1,.13,TONOS[i])
-		"Pera","Tomate","Frutilla","Manzana","Naranja":
+		"Frutilla":
+			for i in 3:e(q,0,.25-.075*i,0,.3-.07*i,.2,.29-.07*i,c)
+			for i in 6:e(q,.13*cos(i*1.05),.2-.05*(i%2),.13*sin(i*1.05),.025,.035,.025,"ffe08a")
+			for i in 5:e(q,.075*cos(i*1.26),.345,.075*sin(i*1.26),.13,.04,.07,"589748").rotation.y=-i*1.26
+		"Pera","Tomate","Manzana","Naranja":
 			e(q,0,.14,0,.33,.32,.31,c)
 			if k=="Pera":e(q,0,.26,0,.22,.29,.22,c)
 			b(q,0,.35,0,.038,.17,.034,"75452e").rotation.z=-.2

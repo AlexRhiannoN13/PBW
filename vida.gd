@@ -295,22 +295,23 @@ func mapa():
 	g.sheet.set_meta("reabrir",mapa)
 	var i=0
 	# Casa, aire libre y barrio: un color por zona.
-	for keys in [["Dormitorio","Living","Cocina","Baño","Lavadero","Playroom"],["Gimnasio","Jardín","Pileta","Canchita","Plaza","Calle"],["Súper","Heladería","Café","Veterinaria","Jacarandás","Rosales"]]:
+	for keys in [["Dormitorio","Living","Cocina","Baño","Lavadero","Invernadero"],["Playroom","Cine","Gimnasio","Música"],["Jardín","Pileta","Canchita","Plaza","Calle"],["Súper","Heladería","Café","Veterinaria","Jacarandás","Rosales"]]:
 		var r=row(i)
-		for k in keys:btn(r,k,go.bind(k),["ffe3ee","dff6e0","ffe9c2"][i]).custom_minimum_size=Vector2(143,146) if g.face.tall() else Vector2(134,86)
+		for k in keys:btn(r,k,go.bind(k),["ffe3ee","e6dcff","dff6e0","ffe9c2"][i]).custom_minimum_size=Vector2(143,146) if g.face.tall() else Vector2(134,86)
 		i+=1
-	var r=row(3)
+	var r=row(4)
 	for j in 3:btn(r,["Caminar","Bici","Pedir auto"][j],ride.bind(j),"9eead6" if travel==j else "ffefda")
-	var end=row(4)
-	btn(end,"Cerrar",close)
+	btn(r,"Cerrar",close)
 func ride(j):
 	travel=j
 	mapa()
+# Ambientes de la planta alta y el lugar donde se llega.
+const ARRIBA={"Playroom":"Cine","Gimnasio":"Cinta","Cine":"Pochoclera","Música":"Micrófono"}
 func go(k):
 	if g.house.climbing:return
-	if k in ["Playroom","Gimnasio"]:
+	if k in ARRIBA:
 		close()
-		var target="Cine" if k=="Playroom" else "Cinta"
+		var target=ARRIBA[k]
 		if g.house.upper:g.house.go_top("",g.house.goals[target])
 		else:g.house.travel(target)
 		return
@@ -356,7 +357,7 @@ func finish_editor():
 	close()
 # Hay dibujo propio para este nombre.
 func known(k):
-	return signs_art(k)!=null or k in ["Sueño","Juego","Pizza de Mora","Hamburguesa","Carne","Fideos","Ensalada","Panqueques","Manzana","Naranja","Pera","Vestido","Buzo","Original","Short","Moño","Lentes","Botas","Licuado","Helado","Frutilla","Tomate","Queso"]
+	return signs_art(k)!=null or k in ["Sueño","Juego","Pizza de Mora","Torta de frutillas","Hamburguesa","Carne","Fideos","Ensalada","Panqueques","Manzana","Naranja","Pera","Vestido","Buzo","Original","Short","Moño","Lentes","Botas","Licuado","Helado","Frutilla","Tomate","Queso"]
 func signs_art(k):return g.signs.get_icon(k) if g.signs.Dibujos.ICONS.has(k) else null
 func icon(k):
 	if icons.has(k):return icons[k]
@@ -366,6 +367,7 @@ func icon(k):
 	match k:
 		"Sueño":path='<path fill="#ffdf76" d="M39 4C-6 3 -4 60 32 59Q54 58 60 37C32 49 20 19 39 4Z"/><path d="M12 31Q16 37 21 31"/><path fill="#fff" d="M47 7L51 16L60 17L53 23L54 31L47 27L39 31L41 22L34 16L44 15Z"/>'
 		"Juego":path='<circle cx="32" cy="32" r="28" fill="#fff3da"/><path fill="#f07e66" d="M30 22Q4 18 4 36Q4 7 30 4Z"/><path fill="#54bfbd" d="M30 22Q48 26 59 42Q54 59 37 59Q45 37 30 22Z"/><circle cx="30" cy="22" r="7" fill="#ffd465"/>'
+		"Torta de frutillas":path='<path fill="#f0bd72" d="M6 30H58V54Q58 58 54 58H10Q6 58 6 54Z"/><path fill="#ff9fbe" d="M6 41H58V47H6Z"/><path fill="#fff8f0" d="M5 30Q5 22 32 22Q59 22 59 30Q59 38 53 37Q47 36 45 33Q41 39 36 35Q31 31 27 35Q20 39 17 33Q12 38 8 36Q5 34 5 30Z"/><path fill="#ef385a" d="M32 4Q43 5 40 14Q37 24 32 25Q27 24 24 14Q21 5 32 4Z"/>'
 		"Pizza de Mora":path='<circle cx="32" cy="32" r="28" fill="#eda05b"/><circle cx="32" cy="32" r="22" fill="#ffdd72"/><g fill="#e35a48" stroke="none"><circle cx="22" cy="21" r="6"/><circle cx="42" cy="28" r="6"/><circle cx="27" cy="43" r="6"/></g>'
 		"Hamburguesa":path='<rect x="6" y="31" width="52" height="17" rx="8" fill="#995241"/><path fill="#ffc060" d="M6 27C6 1 58 1 58 27ZM7 45H57Q57 56 47 56H17Q7 56 7 45Z"/><path fill="#86bb61" d="M5 28H59L53 37L43 32L27 40L14 33L6 36Z"/>'
 		"Carne":path='<ellipse cx="32" cy="34" rx="27" ry="16" fill="#ee8275"/><ellipse cx="23" cy="31" rx="8" ry="6" fill="#fff1db"/>'
@@ -958,7 +960,7 @@ func refresh():
 	tray.rotation.y=0
 	if state.plate!="limpio":state.drying=0.;state.collected=false
 	tray.visible=state.plate!="guardado"
-	var whole=state.plate=="servido" and state.meal==["Pizza de Mora","Pizza de Mora"]
+	var whole=state.plate=="servido" and round_food()!=""
 	for n in tray.get_children():
 		if n!=dish:n.visible=not whole
 	if state.plate!="sucio":state.sink=0
@@ -972,8 +974,8 @@ func refresh():
 		tray.position=Vector3(0,.54,.45)
 		tray.scale=Vector3.ONE*.68
 	for n in dish.get_children():n.free()
-	if state.plate=="servido" and state.meal==["Pizza de Mora","Pizza de Mora"]:
-		# Una pizza entera, cortada en seis. Cada porción es una pieza aparte.
+	if whole:
+		# Una comida redonda entera, cortada en seis. Cada porción es una pieza aparte.
 		var board=g.home.pod(dish,0,-.035,0,1.3,.06,1.3,"c98354")
 		board.name="Tabla"
 		for i in 6:
@@ -1004,7 +1006,7 @@ func eat():
 	g.mora.pose("Sentarse",999999.)
 	g.mora.rotation.y=g.furniture.turn("Comedor",0.)
 	g.mora.position=g.furniture.at("Comedor",Vector3(24.,.62,-3.12))
-	if state.meal==["Pizza de Mora","Pizza de Mora"]:
+	if round_food()!="":
 		g.look_at_mora(7.2)
 		g.pitch=.52
 		g.sight.keep=g.home.items.Comedor
@@ -1050,7 +1052,7 @@ func slice_tick(dt):
 	for i in 4:
 		if i>=cheese_threads.size():cheese_threads.append(c.h.box(self,0,0,0,.02,1.,.02,"ffe27a"))
 		var thread=cheese_threads[i]
-		thread.visible=u<.34 and is_instance_valid(slice)
+		thread.visible=u<.34 and round_food()=="Pizza de Mora" and is_instance_valid(slice)
 		if thread.visible:
 			var a=slice_from+Vector3(.05*(i-1.5),.05,.04*cos(i*2.))
 			var b=slice.global_position+Vector3(.05*(i-1.5),0,0)
@@ -1102,15 +1104,27 @@ func sector(radius,low,high):
 	sectors[key]=tool.commit()
 	return sectors[key]
 
+# Capas de cada comida que se corta en triángulos: radio, piso, techo y color.
+const REDONDAS={
+	"Pizza de Mora":[[.6,0.,.085,"e09a4c"],[.51,.085,.1,"d5493c"],[.485,.1,.118,"ffd766"]],
+	"Torta de frutillas":[[.52,0.,.14,"f0bd72"],[.525,.14,.18,"ff9fbe"],[.52,.18,.31,"f0bd72"],[.54,.31,.36,"fff4e6"]]}
+func round_food():
+	return state.meal[0] if state.meal.size()==2 and state.meal[0]==state.meal[1] and state.meal[0] in REDONDAS else ""
+
 func portion(parent,i):
 	var n=c.node(parent,0,0,0)
 	n.set_meta("porcion",i)
-	for part in [[.6,0.,.085,"e09a4c"],[.51,.085,.1,"d5493c"],[.485,.1,.118,"ffd766"]]:
+	var kind=round_food()
+	for part in REDONDAS.get(kind,REDONDAS["Pizza de Mora"]):
 		var m=MeshInstance3D.new()
 		m.mesh=sector(part[0],part[1],part[2])
 		m.material_override=c.h.paint(part[3]).duplicate()
 		m.material_override.cull_mode=BaseMaterial3D.CULL_DISABLED
 		n.add_child(m)
+	if kind=="Torta de frutillas":
+		c.fruit(n,"Frutilla",.36*cos(.52),.33,.36*sin(.52),.62)
+		for j in 3:c.h.pod(n,.47*cos(.2+j*.32),.38,.47*sin(.2+j*.32),.1,.08,.1,"ffb9cf")
+		return n
 	for j in 5:
 		var a=.09+j*.215
 		c.h.pod(n,.565*cos(a),.075,.565*sin(a),.13,.1,.13,"eaa95d")

@@ -90,6 +90,11 @@ var signs=preload("res://signos.gd").new()
 var face=preload("res://interfaz.gd").new()
 var chef=preload("res://cocina.gd").new()
 var salon=preload("res://salon.gd").new()
+var sala=preload("res://sala.gd").new()
+var musica=preload("res://musica.gd").new()
+var huerta=preload("res://huerta.gd").new()
+# Lo que se juega encima de la pantalla y vive entre un cuadro y otro.
+var overlays=[chef,salon,sala,musica]
 var decorado=preload("res://decorado.gd").new()
 var frames=[]
 var ambient=.65
@@ -107,6 +112,8 @@ func _ready():
 	face.theme(get_window())
 	chef.g=self
 	salon.g=self
+	sala.setup(self)
+	musica.setup(self)
 	get_window().size_changed.connect(fit_view)
 	fit_view()
 	randomize()
@@ -319,7 +326,7 @@ func accommodate():
 func _exit_tree():
 	ready_game=false
 	# La cocina entra y sale de los cuadros: si quedó afuera, se libera acá.
-	for overlay in [chef,salon]:
+	for overlay in overlays:
 		if is_instance_valid(overlay) and overlay.get_parent()==null:overlay.free()
 
 func _notification(what):
@@ -400,8 +407,7 @@ func _process(dt):
 	heart.visible=luma.state=="Mimos"
 	heart.position=luma.position+Vector3(0,1.25-.2*luma.timer,0)
 	camera(dt)
-	chef.beat(dt)
-	salon.beat(dt)
+	for overlay in overlays:overlay.beat(dt)
 	face.tick()
 	info.visible=time<=tips or show_stats
 	if show_stats:
@@ -418,7 +424,7 @@ func camera(dt):
 	if follow:
 		var aim=mora.position+Vector3.UP*.8
 		# Con una lámina chica abierta, Mora se corre a la parte libre de la pantalla.
-		if chef.low():aim+=Vector3.DOWN*radius*.13 if face.tall() else Vector3(cos(yaw),0,-sin(yaw))*radius*.17
+		if chef.low() or sala.low() or musica.low():aim+=Vector3.DOWN*radius*.13 if face.tall() else Vector3(cos(yaw),0,-sin(yaw))*radius*.17
 		center=center.lerp(aim,minf(1,dt*5))
 	if vida.scanning and not free_cam:center=center.lerp(Vector3(1,1.,39.5),minf(1,dt*8))
 	center.x=clampf(center.x,Bounds.WEST,Bounds.EAST)
@@ -1114,6 +1120,8 @@ func modal(bg="382347ea"):
 
 func close_panel():
 	if studio.active():studio.finish()
+	for overlay in overlays:
+		if sheet and overlay.get_parent()==sheet:sheet.remove_child(overlay)
 	if sheet:sheet.hide();sheet.queue_free()
 	top.show()
 	actions.show()
@@ -1126,9 +1134,10 @@ var ui_fingers={}
 var touch_start={}
 func _input(e):
 	if not ready_game:return
-	if (chef.active() and chef.handle(e)) or (salon.active() and salon.handle(e)):
-		get_viewport().set_input_as_handled()
-		return
+	for overlay in overlays:
+		if overlay.active() and overlay.handle(e):
+			get_viewport().set_input_as_handled()
+			return
 	if hud.visible and sheet==null and pad.visible and pad.handle(e):
 		get_viewport().set_input_as_handled()
 		return

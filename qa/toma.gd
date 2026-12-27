@@ -186,3 +186,140 @@ func tocador():
 	steps(20)
 	g.interact("Tocador")
 	steps(6)
+
+func con(k,n=30):
+	g.hud.show()
+	g.free_cam=false
+	g.follow=true
+	g.vida.close()
+	if k in g.house.goals:
+		g.house.upper=true
+		g.mora.position=g.house.goals[k]
+	else:
+		g.house.upper=false
+		g.mora.position=g.city.sections[k]
+	g.interact(k)
+	steps(n)
+func piano():
+	con("Piano")
+	g.musica.song="Estrellita"
+	for i in 5:
+		g.musica.strike(g.musica.notes()[g.musica.index])
+		steps(2)
+func bateria():
+	con("Batería")
+	g.musica.strike(1)
+	g.musica.strike(2)
+	steps(1)
+func guitarra():
+	con("Guitarra")
+	g.musica.strike(2)
+	steps(1)
+func canto():
+	con("Micrófono")
+	g.musica.song="Que los cumplas"
+	g.musica.strike(0)
+	steps(2)
+func xilofono():con("Xilófono")
+func musica():
+	subir()
+	look(24,Y+.8,-6.,15.,.6)
+	steps(20)
+const Y=4.12
+func subir():
+	g.vida.close()
+	g.house.upper=true
+	g.mora.position=g.house.goals.Bajar
+	g.hud.hide()
+	steps(3)
+func cine():
+	subir()
+	g.mora.position=g.house.goals.Pochoclera
+	look(2.5,Y+.8,-7.,14.5,.6)
+	steps(20)
+func cartelera():con("Cartelera")
+func pelicula(i=0,when=20.):
+	con("Butacas")
+	g.sala.popcorn=1
+	g.sala.watch(i)
+	g.sala.t=when
+	steps(20)
+func pelicula2():pelicula(1,20.)
+func pelicula3():pelicula(2,13.)
+func pelicula4():pelicula(0,4.)
+func pelicula5():pelicula(3,6.)
+func pelicula6():pelicula(1,31.)
+func pochoclos(i=2):
+	con("Pochoclera",4)
+	g.chef.task.i=i
+	g.chef.next_step()
+	steps(6)
+func balde():pochoclos(3)
+func huerta():
+	g.vida.close()
+	g.house.upper=false
+	for i in 4:
+		g.huerta.plots[i]={"k":["Frutilla","Tomate","Manzana","Pera"][i],"e":[5,5,4,2][i],"t":[0.,0.,10.,20.][i]}
+	g.huerta.redraw_all()
+	g.mora.position=Vector3(27,.055,11.)
+	g.hud.hide()
+	look(27,.9,8.,13.,.6)
+	steps(20)
+func cantero():
+	await huerta()
+	g.free_cam=false
+	g.follow=true
+	g.mora.position=g.city.sections["Cantero 1"]
+	g.autofocus()
+	steps(30)
+func plantar(i=0):
+	g.hud.show()
+	g.huerta.plots[0]={"k":"Frutilla","e":5,"t":0.}
+	g.mora.position=g.city.sections["Cantero 1"]
+	g.chef.play("Plantar")
+	g.chef.task.i=i
+	g.chef.next_step()
+	steps(6)
+	if i==0:
+		for m in g.chef.marks.slice(0,3):m.ok=true
+func bichos():
+	plantar()
+	g.chef.play("Cuidar la planta")
+	steps(5)
+func cosecha():
+	plantar()
+	g.chef.play("Cosechar")
+	steps(5)
+func torta():
+	await pizza()
+	g.chef.leave()
+	g.vida.state.plate="servido"
+	g.vida.state.meal=["Torta de frutillas","Torta de frutillas"]
+	g.vida.state.slices=6
+	g.vida.refresh()
+	g.interact("Comedor")
+	steps(30)
+func porcion_torta():
+	await torta()
+	g.chef.tareas.take(1)
+	steps(16)
+func receta(stage):
+	g.vida.close()
+	g.hud.show()
+	var a=g.vida.afternoon
+	a.d.recipe="Torta de frutillas"
+	a.d.stage=stage
+	a.d.wait=0.
+	g.mora.position=g.city.sections[g.house.workstation()]
+	g.autofocus()
+	g.chef.open_step(a.RECIPES[a.d.recipe][1][stage],func():pass)
+	steps(4)
+	for i in 14:g.chef.auto(.05);g.chef.beat(.05)
+func crema():receta(4)
+func frutillas():receta(5)
+func cortar_torta():receta(6)
+func mapa():
+	g.vida.close()
+	g.hud.show()
+	g.vida.mapa()
+	steps(4)

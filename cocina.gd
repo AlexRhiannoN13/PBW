@@ -10,6 +10,8 @@ const PASOS={
 	"Agregar líquido":{"g":"echar","cosas":["*líquido"],"en":"jarra"},
 	"Agregar fideos":{"g":"echar","cosas":["Fideos","Fideos","Fideos"],"en":"olla"},
 	"Armar el pan":{"g":"echar","cosas":["Pan","Carne"],"en":"plato"},
+	"Masa de torta":{"g":"echar","cosas":["Harina","Huevo","Leche"]},"Al molde":{"g":"llevar","cosa":"masa","a":"bandeja"},"Hornear torta":{"g":"perilla","con":"horno"},
+	"Crema":{"g":"pintar","base":"torta"},"Frutillas":{"g":"espolvorear","con":"Frutilla"},"Cortar la torta":{"g":"cortar","cosa":"torta"},
 	"Mezclar":{"g":"revolver"},"Batir":{"g":"revolver"},
 	"Amasar":{"g":"amasar"},"Estirar":{"g":"estirar"},
 	"Dejar levar":{"g":"llevar","cosa":"trapo","a":"masa"},
@@ -151,6 +153,7 @@ func subject():
 	var k=info.get("cosa","")
 	if k=="*fruta" or k=="":k=d.blend[0] if d.recipe=="Licuado" else ("Frutilla" if d.recipe=="Ensalada" else "masa")
 	if k=="*plato":k=d.recipe
+	if k=="*cosecha":k=tareas.crop()
 	return k
 
 func gain(amount):
@@ -434,6 +437,11 @@ func prop(k,p,s=1.):
 			blob(p,28.*s,"9fd8f2",.55)
 			disc(p+Vector2(0,-4)*s,22.*s,"ffb9cf",.5)
 		"pizza":pizza(p,30.*s)
+		"torta":
+			disc(p,30.*s+2.4,"5a3168")
+			disc(p,30.*s,"f0bd72")
+			disc(p,26.*s,"fff8f0")
+			for i in 6:food("Frutilla",p+Vector2.from_angle((i+.5)*TAU/6.)*17.*s,13.*s)
 		_:food(k,p,56.*s)
 
 func pizza(p,r):
@@ -447,7 +455,7 @@ func pizza(p,r):
 func mix_color():
 	var d=g.vida.afternoon.d
 	if d.recipe=="Licuado":return Color(g.city.color(d.blend[0])).lerp(Color("fff3dd"),.35 if d.blend[-1]=="Leche" else .1)
-	return Color({"Panqueques":"ffe7a6","Helado":"ffb9cf","Ensalada":"ffd98c"}.get(d.recipe,"ffe2ac"))
+	return Color({"Torta de frutillas":"ffe9b8","Panqueques":"ffe7a6","Helado":"ffb9cf","Ensalada":"ffd98c"}.get(d.recipe,"ffe2ac"))
 
 func vessel(kind):
 	if tareas.vessel(kind):return
@@ -593,28 +601,31 @@ func scene():
 			else:
 				blob(Vector2(0,4),68.,"e9a75c")
 				disc(Vector2(0,4),60.,"ffe2ac")
+			var spread="fff8f0" if info.get("base","")=="torta" else "e2553f"
 			for m in marks:
-				if m.ok:disc(m.p*.93+Vector2(0,4),14.5,"e2553f")
-			if finished>0:disc(Vector2(0,4),58.,"e2553f")
+				if m.ok:disc(m.p*.93+Vector2(0,4),14.5,spread)
+			if finished>0:disc(Vector2(0,4),58.,spread)
 			var q=point if finger>=0 else Vector2(66,-52)
 			draw_line(q,q+Vector2(26,-46),Color("5a3168"),9.,true)
 			draw_line(q,q+Vector2(26,-46),Color("c7cfdf"),5.,true)
-			blob(q,9.,"e2553f",.8)
+			blob(q,9.,spread,.8)
 		"espolvorear":
+			var topping=info.get("con","Queso")
 			blob(Vector2(0,4),68.,"e9a75c")
-			disc(Vector2(0,4),59.,"e2553f")
+			disc(Vector2(0,4),59.,"e2553f" if topping=="Queso" else "fff8f0")
 			for m in marks:
+				if topping!="Queso":food(topping,m.p+Vector2(0,4),24.);continue
 				draw_set_transform(center+(m.p+Vector2(0,4))*unit,m.a,Vector2(unit,unit))
 				plank(Rect2(-9,-3.6,18,7.2),"ffe27a",3,false)
 				plank(Rect2(-3.4,-8,6.8,16),"fff0a8",3,false)
 				base()
-			food("Queso",Vector2(74,-70),44.)
+			food(topping,Vector2(74,-70),44.)
 		"cortar":
 			plank(Rect2(-92,-58,184,120),"dba06b",10)
 			var k=subject()
 			var cuts=marks.filter(func(m):return m.ok).size()
-			if k=="pizza":
-				pizza(Vector2(0,4),54.)
+			if k in ["pizza","torta"]:
+				prop(k,Vector2(0,4),1.8)
 				for i in cuts:
 					var a=i*PI/4.
 					draw_line(Vector2(0,4)-Vector2.from_angle(a)*55.,Vector2(0,4)+Vector2.from_angle(a)*55.,Color("fff7e6"),4.,true)

@@ -61,10 +61,10 @@ func mascotas():
 	otra("Luma",[["Acariciar",accion.bind("Acariciar")],["Llamar",accion.bind("Llamar")],["Jugar",accion.bind("Jugar")],["Siesta",accion.bind("Siesta")]])
 
 func jugar_solo():
-	otra("Jugar",[["Pelota",accion.bind("Pelota")],["Osito",accion.bind("Osito")],["Playroom",ir.bind("Playroom")],["Canchita",ir.bind("Canchita")],["Plaza",ir.bind("Plaza")]])
+	otra("Jugar",[["Pelota",accion.bind("Pelota")],["Osito",accion.bind("Osito")],["Playroom",ir.bind("Playroom")],["Cine",ir.bind("Cine")],["Música",ir.bind("Música")],["Canchita",ir.bind("Canchita")],["Plaza",ir.bind("Plaza")]])
 
 func actividades():
-	otra("Actividades",[["Cocinar",recetario],["Pintar",accion.bind("Pintar")],["TV",accion.bind("TV")],["Lavadero",ir.bind("Lavadero")],["Pileta",ir.bind("Pileta")],["Gimnasio",ir.bind("Gimnasio")],["Súper",ir.bind("Súper")]])
+	otra("Actividades",[["Cocinar",recetario],["Invernadero",ir.bind("Invernadero")],["Pintar",accion.bind("Pintar")],["TV",accion.bind("TV")],["Lavadero",ir.bind("Lavadero")],["Pileta",ir.bind("Pileta")],["Gimnasio",ir.bind("Gimnasio")],["Súper",ir.bind("Súper")]])
 
 func recetario():
 	cerrar()

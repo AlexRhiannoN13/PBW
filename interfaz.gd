@@ -128,7 +128,7 @@ func turned():
 		var bar=g.furniture.bar
 		if is_instance_valid(bar):bar.columns=4 if tall() else bar.get_child_count()
 		return
-	if g.sheet==null or g.chef.active() or g.salon.active():return
+	if g.sheet==null or g.overlays.any(func(o):return o.active()):return
 	if g.sheet.has_meta("reabrir"):
 		var again=g.sheet.get_meta("reabrir")
 		g.close_panel()
