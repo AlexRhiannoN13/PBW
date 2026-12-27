@@ -109,6 +109,7 @@ func _ready():
 	mora.setup(home,false,Vector3(0,.055,.58))
 	luma.setup(home,true,Vector3(-.97,.055,.91))
 	add_child(cam)
+	cam.near=.055
 	cam.fov=34
 	cam.current=true
 	add_child(sound)
@@ -406,15 +407,8 @@ func camera(dt):
 	world.cutaway(cam.position,center,dt,eyes)
 	city.cut(cam.position,center,eyes)
 	home.items.Flor.scale=Vector3.ONE*(1.+minf(.36,bouquet*.07))
-	for k in ["Ropa","Dibujo","Flor","Cama"]:
-		var obj=home.items[k]
-		var rel=obj.position+Vector3.UP-mora.position-Vector3.UP*.82
-		var axis=(cam.position-mora.position-Vector3.UP*.82).normalized()
-		obj.visible=look.opened or not (rel.dot(axis)>.4 and rel.cross(axis).length()<1.08)
-
-	if rest and not sitting:home.items.Cama.show()
 	house.cut()
-	sight.update(self,eyes)
+	sight.update(self,eyes,dt)
 	house.mirrors.update(self)
 
 func screen_floor(p):

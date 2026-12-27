@@ -415,15 +415,12 @@ func cutaway(camera,focus,dt=1.,eyes=false):
 	var avatar=g.mora.position+Vector3.UP*.92
 	for tree in garden_trees:
 		fade_tree(tree,not eyes and not g.free_cam and tree_blocks(tree,camera,avatar),dt)
-	if outside_house():
-		for group_list in [rear,walls,canopy]:
-			for n in group_list:n.show()
-		h.wall.show()
-		return
-	for n in rear:n.visible=camera.z> -12.72 or abs(n.position.x-focus.x)>6.
-	for n in walls:n.visible=not ((camera.x-n.position.x)*(focus.x-n.position.x)<0 or abs(focus.x-n.position.x)<.82)
-	for n in canopy:n.visible=(focus.z>4.55 and camera.z>4.2) or g.vida.first
-	h.wall.visible=camera.z> -12.72 or abs(focus.x)>6.
+	for group_list in [rear,walls,canopy]:
+		for n in group_list:n.show()
+	h.wall.show()
+	# El alero del lavadero queda debajo del corte solo al entrar.
+	for child in canopy[-1].get_children():
+		if child.position.y>4.:child.visible=outside_house() or eyes
 
 # Agrupar únicamente partes inmóviles del paisaje. Los interactivos mantienen sus nodos.
 func batch():

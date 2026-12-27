@@ -57,3 +57,7 @@ En `qa/matriz.csv`, la columna Trabajo restante separa implementación, ampliaci
 ### Alcance de la regresión
 
 El registro estado.txt agrupa ejecuciones con Godot 4.5.1 en Linux. Las dos migraciones usan perfiles históricos. El ensayo de autonomía observa cinco minutos de la rutina preexistente de Nina. Se inició antes de corregir las macetas y redondear la olla. Después del cambio se repitieron los ensayos afectados, incluidos arquitectura, hornallas y mesada. El archivo ultimos.log lista siete repeticiones adicionales. Se importó el árbol de juego de 8a0496a en limpio y se repitieron seis pruebas enumeradas en archivo.log. La prueba adicional recarga17 recuperó 3,4 segundos de secado restante. El ZIP web se descomprimió antes de la prueba HTTP en Chromium con WebGL 2 y tacto emulado. Las capturas de inicio, vertical y horizontal están en qa/evidencia/web17. No se midieron FPS físicos.
+
+## Interrupción por presupuesto
+
+Build 17 rechazado en dispositivo. Continuar en [CONTINUIDAD_18.md](CONTINUIDAD_18.md) desde la punta de casa-integral.

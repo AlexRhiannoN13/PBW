@@ -27,3 +27,11 @@ Por planta se midieron los bordes de los pisos y el eje de los cerramientos. En 
 | Eje de circulación transversal PA | 38,4 | 48 |
 
 El comedor y el vestidor son sectores abiertos dentro de sus ambientes. Los recorridos transversales comparten piso con las habitaciones. No suman superficie adicional. El paso libre del marco de entrada mide aproximadamente 1,97. La prueba pasillos_test atraviesa los nueve vanos de planta baja con ambos personajes en dos sentidos. arquitectura_test consulta el grafo de la planta superior y los accesos a estaciones. La validación no cubre distribuciones arbitrarias de partidas personalizadas.
+
+## Pausa solicitada por Alex al 4 %
+
+Retomar desde HEAD de casa-integral. 6158de4 conserva la auditoría y f96d909 el plano. El último commit guarda la primera revisión de visibilidad con índice espacial, cinco rayos, atenuación por material y recuperación de posición. No se publicó un nuevo build. La versión visible todavía dice 17. No usar los ZIP 17 como evidencia de estos cambios.
+
+Pruebas Godot 4.5.1 Linux sin pantalla en qa/evidencia/18. Pasaron pasillos_test (36 cruces), editor_test, casa_test, mesada_test y build16_test tras corregir accesos. Tras la revisión de cámara pasaron camara_test y arquitectura_test. Espejo y lavadero tienen resultados anteriores a la última revisión. Repetir todo tras integrar. No hay prueba de dispositivo.
+
+Siguiente paso inmediato: validar visualmente visibilidad.gd en los dos pisos, exterior, zoom, tobogán y primera persona. Revisar doble atenuación de árboles, restauración de materiales, geometría móvil, rendimiento y recuperación extrema. Comprobar migración desde una partida 17 con muebles y verificar puertas superiores, escaleras y rutas tras edición. Continuar con iluminación, cocina, ambientes e interfaces según el rechazo. Revisar el mensaje de faltantes de tarde.gd. Pendientes comparativas web equivalentes, identificación de versión y commit, actualización de Service Worker desde ambos ZIP, exportación y regresión completa. El objetivo de 60 FPS y Safari en iPhone 17 Pro Max siguen sin medir.

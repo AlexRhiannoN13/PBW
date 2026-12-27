@@ -424,11 +424,7 @@ func cut(cam,focus,first):
 		var d=focus-pos
 		var near=abs(d.z)<r[2]*.5+2 if r[1] else abs(d.x)<r[2]*.5+2
 		r[0].visible=first or not near or ((a.x*d.x>0 and abs(d.x)>.52) if r[1] else (a.z*d.z>0 and abs(d.z)>.52))
-	for n in trees:
-		var p=n.position+Vector3.UP*2.9
-		n.visible=Geometry3D.get_closest_point_to_segment(p,cam,focus).distance_to(p)>3.18
 
-# La pared de fondo se ve de frente desde la entrada de cada local.
 func interior(k,z,col):
 	var back=node(self,21.98,0,z)
 	back.rotation.y=-PI/2.
