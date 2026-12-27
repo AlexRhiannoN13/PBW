@@ -33,6 +33,8 @@ var unit=1.
 var left=0.
 var right=0.
 var shots=0
+# Peloteo largo: Luma se cansa y llega más tarde.
+var rally=0
 
 func active():return is_instance_valid(sheet) and sheet==g.sheet and kind!=""
 
@@ -133,6 +135,8 @@ func beat(dt):
 		# Pasos cortos: una pelota rápida nunca atraviesa una pared.
 		for i in 5:
 			if over<=0.:call("mover_"+kind,dt/5.)
+		# Un partido no dura más de dos minutos: gana quien va adelante.
+		if over<=0. and kind in ["pong","meta"] and clock>120. and score!=rival:finish(score>rival)
 	queue_redraw()
 
 # Pool: se tira de la bola blanca hacia atrás y se suelta.
@@ -224,10 +228,11 @@ func empezar_pong():serve(1)
 func serve(way):
 	ball=Vector2(50,70)
 	speed=Vector2(randf_range(-18,18),52.*way)
+	rally=0
 	wait=.7
 func mover_pong(dt):
 	if fingers.size():paddle=move_toward(paddle,clampf(point.x,11,89),dt*260.)
-	foe=move_toward(foe,clampf(ball.x+9.*sin(clock*1.3),11,89),dt*(30.+3.*score))
+	foe=move_toward(foe,clampf(ball.x+13.*sin(clock*1.3),11,89),dt*maxf(9.,30.+3.*score-rally*2.2))
 	if wait>0.:return
 	ball+=speed*dt
 	if ball.x<4. or ball.x>96.:
@@ -238,6 +243,7 @@ func mover_pong(dt):
 		var x=paddle if side==0 else foe
 		var coming=speed.y>0. if side==0 else speed.y<0.
 		if coming and absf(ball.y-y)<3.4 and absf(ball.x-x)<13.:
+			rally+=1
 			speed.y=-signf(speed.y)*minf(112.,absf(speed.y)*1.05+1.)
 			speed.x=clampf((ball.x-x)*5.2+speed.x*.3,-70,70)
 			g.sound.play("clic")
@@ -264,11 +270,11 @@ func dibujar_pong():
 	if clock<2. and fingers.is_empty():finger(Vector2(50+26*sin(clock*3.),126))
 
 # Metegol: las varillas siguen al dedo y patean solas para adelante.
-func rods():return [[124.,[50.],1],[98.,[26.,50.,74.],1],[60.,[18.,39.,61.,82.],1],[80.,[18.,39.,61.,82.],-1],[42.,[26.,50.,74.],-1],[16.,[50.],-1]]
+func rods():return [[124.,[50.],1],[98.,[26.,50.,74.],1],[60.,[18.,39.,61.,82.],1],[80.,[24.,50.,76.],-1],[42.,[34.,66.],-1],[16.,[50.],-1]]
 func empezar_meta():serve(1)
 func mover_meta(dt):
 	if fingers.size():paddle=move_toward(paddle,clampf(point.x,34,66),dt*170.)
-	foe=move_toward(foe,clampf(ball.x,34,66),dt*(17.+4.*score))
+	foe=move_toward(foe,clampf(ball.x,34,66),dt*maxf(5.,15.+3.*score-rally*.5))
 	if wait>0.:return
 	ball+=speed*dt
 	speed=speed.limit_length(96.)
@@ -276,7 +282,7 @@ func mover_meta(dt):
 	if ball.x<5. or ball.x>95.:
 		ball.x=clampf(ball.x,5,95)
 		speed.x*=-.95
-	var mouth=ball.x>34. and ball.x<66.
+	var mouth=ball.x>29. and ball.x<71.
 	if (ball.y<6. or ball.y>H-6.) and not mouth:
 		ball.y=clampf(ball.y,6,H-6)
 		speed.y*=-1.
@@ -287,7 +293,8 @@ func mover_meta(dt):
 			if ball.distance_to(p)<6.6:
 				var n=(ball-p).normalized()
 				ball=p+n*6.7
-				speed=Vector2(n.x*44.+randf_range(-8,8),-r[2]*(62.+3.*score))
+				rally+=1
+				speed=Vector2(n.x*44.+randf_range(-14,14),-r[2]*(72.+3.*score))
 				g.sound.play("madera")
 				burst(ball,2)
 	if ball.y<-3. or ball.y>H+3.:
@@ -302,8 +309,8 @@ func dibujar_meta():
 	for i in 5:rect(0,i*28,W,14,"63c074",0)
 	circle_line(Vector2(50,70),15.,Color(1,1,1,.7),.9)
 	line(Vector2(0,70),Vector2(W,70),Color(1,1,1,.7),.9)
-	rect(34,-3,32,5,"fff6e0",1)
-	rect(34,H-2,32,5,"fff6e0",1)
+	rect(29,-3,42,5,"fff6e0",1)
+	rect(29,H-2,42,5,"fff6e0",1)
 	for r in rods():
 		line(Vector2(-6,r[0]),Vector2(W+6,r[0]),"dfe6f2",1.8)
 		var shift=(paddle if r[2]>0 else foe)-50.

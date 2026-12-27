@@ -244,7 +244,7 @@ func tool(k,p):
 func rub():
 	match c.info.sobre:
 		"mora":
-			c.disc(Vector2(0,88),92.,"9fd8f2",.42)
+			c.disc(Vector2(0,66),88.,"9fd8f2",.36)
 			c.plank(Rect2(-34,34,68,60),skin(),24)
 			face(Vector2(0,-8),50.)
 			c.disc(Vector2(0,100),84.,"d9f3ff",.3)
@@ -368,7 +368,8 @@ func touches():
 			c.plank(Rect2(-92,-84,184,172),"4a4a86",12,false)
 			for i in 14:c.disc(Vector2(-84+fmod(i*47.,170.),-76+fmod(i*29.,70.)),1.6+i%2,"ffe9a8")
 			c.disc(Vector2(66,-60),13.,"ffe9a8")
-			c.disc(Vector2(0,96),120.,"5f9e78",.36)
+			c.plank(Rect2(-92,50,184,38),"5f9e78",12,false)
+			for i in 6:c.disc(Vector2(-75+i*30,54),17.,"5f9e78",.5)
 			c.draw_line(Vector2(-90,52),Vector2(90,52),Color("e9c9a0"),5.,true)
 			for i in 7:c.draw_line(Vector2(-78+i*26,34),Vector2(-78+i*26,70),Color("e9c9a0"),5.,true)
 		"broche":
@@ -384,9 +385,9 @@ func touches():
 		"estrella":
 			face(Vector2(0,10),44.)
 		"burbuja":
-			c.disc(Vector2(0,96),110.,"9fd8f2",.42)
+			c.disc(Vector2(0,66),88.,"9fd8f2",.36)
 			face(Vector2(0,22),36.)
-			bubbles(Vector2(0,82),16,64.)
+			bubbles(Vector2(0,60),16,58.)
 	for i in c.marks.size():
 		var m=c.marks[i]
 		var p=m.p+Vector2(2.*sin(c.clock*2.+i),3.*cos(c.clock*2.4+i))

@@ -119,8 +119,12 @@ func app(k):
 	if k=="Galería":g.studio.command("Galería")
 func console():
 	v.panel("Tarde de juegos")
-	v.btn(v.row(0),"Parejas",memory,"aff0dc")
-	v.btn(v.row(1),"Autitos   •   "+str(v.afternoon.d.races),race,"ffcf8e")
+	var r=v.row(0)
+	v.btn(r,"Parejas",memory,"aff0dc")
+	v.btn(r,"Autitos",race,"ffcf8e")
+	# Los mismos fichines del playroom, también en la compu y la consola.
+	r=v.row(1)
+	for k in ["Estrellas","Topos","Ladrillos","Pinball"]:v.btn(r,k,g.salon.open.bind(k),"d9ccff")
 	v.btn(v.row(4),"Salir",v.close)
 func memory():
 	v.close()

@@ -153,3 +153,36 @@ func regar():
 	casero("Regar")
 	g.chef.assist()
 	steps(30)
+
+func cuarto(x,z,dist,pitch):
+	if g.house.upper:g.house.upper=false
+	g.mora.position=Vector3(x,.055,-6.6)
+	steps(20)
+	g.hud.hide()
+	g.follow=true
+	g.free_cam=false
+	g.yaw=0.
+	g.pitch=pitch
+	g.radius=dist
+	steps(40)
+func fondo_baño():cuarto(-12,-6.,16.,.6)
+func fondo_lavadero():cuarto(-24,-6.,16.,.6)
+
+func consola():
+	g.hud.show()
+	g.vida.games.console()
+	steps(4)
+func compu():
+	g.hud.show()
+	g.vida.games.desktop()
+	steps(4)
+func tele():
+	g.hud.show()
+	g.act("TV")
+	steps(4)
+func tocador():
+	g.hud.show()
+	g.mora.position=Vector3(-12,.055,-10.6)
+	steps(20)
+	g.interact("Tocador")
+	steps(6)

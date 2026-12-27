@@ -120,6 +120,50 @@ func dress(index,bow):
 	skirt.material_override=room.paint(tint)
 	cloth.material_override=room.paint(["ffeaff","69cfbd","ad8be4","f7bc54","699ee6"][index]) if index else limbs[0].material_override
 
+# Cuando Mora espera, mira alrededor, saluda, se estira o da un saltito.
+var gesture=-1
+var gesture_time=0.
+var rest_time=4.
+func live(dt,t,occupied):
+	var game=get_parent()
+	var chef=game.get("chef") if game else null
+	if chef!=null and chef.active() and not chef.low():
+		# Mientras se cocina o se limpia, las manos trabajan.
+		gesture=-1
+		for i in 2:limbs[i].rotation.x=lerpf(limbs[i].rotation.x,-1.15+.28*sin(t*7.+i*PI),1.-exp(-dt*12.))
+		head.rotation.x=.16
+		return
+	if occupied or not path.is_empty() or (game and (game.get("rest") or (game.get("house") and game.house.activity!=""))):
+		gesture=-1
+		rest_time=3.5
+		return
+	if gesture<0:
+		rest_time-=dt
+		if rest_time<=0.:
+			gesture=randi()%4
+			gesture_time=0.
+		return
+	gesture_time+=dt
+	var u=clampf(gesture_time/2.2,0.,1.)
+	var k=smoothstep(0.,.18,u)*(1.-smoothstep(.8,1.,u))
+	match gesture:
+		0:
+			head.rotation.y+=.62*sin(u*TAU)*k
+			body.rotation.y+=.14*sin(u*TAU)*k
+		1:
+			limbs[1].rotation.z=(2.5+.34*sin(t*11.))*k
+			head.rotation.z+=.13*k
+		2:
+			for i in 2:limbs[i].rotation.z=(1 if i else -1)*2.75*k
+			body.position.y+=.05*k
+			head.rotation.x-=.2*k
+		3:
+			body.position.y+=.13*absf(sin(u*TAU))*k
+			for i in 2:limbs[i].rotation.z=(1 if i else -1)*.7*absf(sin(u*TAU))*k
+	if u>=1.:
+		gesture=-1
+		rest_time=randf_range(4.,9.)
+
 func tick(dt,t,held):
 	if state=="Dormir" or state=="Sentarse":timer=999999
 	timer=maxf(0,timer-dt)
@@ -189,6 +233,10 @@ func tick(dt,t,held):
 		if i>=2 and not cat:a+=maxf(0,cos(phase)*(1 if i==2 else -1))*.44*sprint
 		if i<2 and held:a=-1.17
 		if i>=2 and sit:a=-1.46
-		limbs[i].rotation.x=a
-		limbs[i].rotation.z=(1.83+.32*wave if dance and i<2 else 0.)*(-1 if i==0 else 1)
+		# Los brazos y las piernas pasan de una pose a otra sin saltos.
+		var ease=1.-exp(-dt*(26. if moving else 13.))
+		var side=(1.83+.32*wave if dance and i<2 else 0.)*(-1 if i==0 else 1)
+		limbs[i].rotation.x=lerpf(limbs[i].rotation.x,a,ease)
+		limbs[i].rotation.z=lerpf(limbs[i].rotation.z,side,ease)
+	if not cat:live(dt,t,moving or held or state!="")
 	if cat:head.get_node("Orejas").rotation.z=.11*sin(t*3.2);hat.rotation.z=.62*sin(t*(7 if state=="Mimos" else 2))

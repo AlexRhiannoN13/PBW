@@ -1,6 +1,6 @@
 extends Node3D
 const X={"Baño":-12.,"Dormitorio":0.0,"Living":12.,"Cocina":24.,"Lavadero":-24.}
-const DEST={"Lavadero":Vector3(-24.,0,0),"Baño":Vector3(-12.,0,0),"Dormitorio":Vector3.ZERO,"Living":Vector3(12.,0,0),"Cocina":Vector3(24.,0,0),"Jardín":Vector3(9.6,0,6),"Pileta":Vector3(1,0,8),"Heladería":Vector3(16,0,25)}
+const DEST={"Lavadero":Vector3(-24.,0,-6.8),"Baño":Vector3(-12.,0,-6.8),"Dormitorio":Vector3.ZERO,"Living":Vector3(12.,0,0),"Cocina":Vector3(24.,0,0),"Jardín":Vector3(9.6,0,6),"Pileta":Vector3(1,0,8),"Heladería":Vector3(16,0,25)}
 var h
 var g
 var doors=[]
@@ -143,12 +143,29 @@ func door(parent,x,z,side):
 		egg(hinge,.96,2.09,.055*s,1.18,1.18,.048,"ffe9b8")
 		egg(hinge,1.71,1.36,s*.119,.17,.17,.17,"efad42")
 	doors.append([frame,hinge])
+# Cuartos que ocupan sólo el fondo: adelante queda una sala libre.
+const DIVISION=-5.
+const CHICOS={"Baño":"98cfe4","Lavadero":"9ddbd4"}
+func divider(x,c):
+	for s in [-1,1]:
+		var n=group(self,x+s*3.52,0,DIVISION)
+		n.set_meta("oclusion","unidad")
+		solid(x+s*3.52,DIVISION,4.72,.16)
+		h.finish_part(box(n,0,.56,0,4.72,1.12,.14,c),"Pared")
+		for y in [.09,1.14,2.62]:box(n,0,y,0,4.76,.1,.22,"fff6de")
+		for i in 9:box(n,-2.2+i*.55,1.88,0,.07,1.42,.08,["ffb9c8","9fd9cf","ffe1a0","c9b4f2"][i%4])
+		box(n,-s*2.4,1.33,0,.18,2.66,.24,"fff6de")
+	var arch=group(self,x,2.76,DIVISION)
+	box(arch,0,0,0,2.7,.24,.24,"ff9fb4")
+	for i in 5:egg(arch,-.9+i*.45,.02,.13,.17,.17,.08,["ffe188","fff6de"][i%2])
+
 func interior(x,r):
 	var n=group(self,x,0,-9.6)
 	rear.append(n)
 	var c={"Living":"f4bfac","Cocina":"a5d8c1","Baño":"98cfe4","Lavadero":"9ddbd4"}[r]
+	if r in CHICOS:divider(x,CHICOS[r])
 	for i in range(-24,16):
-		h.finish_part(box(self,x,-.038,-3+i*.4,11.99,.074,.394,["f2cca7","f8d7b6","ebc19a"][i%3] if r=="Living" else {"Cocina":["f3dcc2","d5e6d6"],"Baño":["d3e4ea","b7d4df"],"Lavadero":["e9e2d6","cfe2dd"]}[r][i%2]),"Piso")
+		h.finish_part(box(self,x,-.038,-3+i*.4,11.99,.074,.394,["f2cca7","f8d7b6","ebc19a"][i%3] if r=="Living" or (r in CHICOS and -3+i*.4>DIVISION) else {"Cocina":["f3dcc2","d5e6d6"],"Baño":["d3e4ea","b7d4df"],"Lavadero":["e9e2d6","cfe2dd"]}[r][i%2]),"Piso")
 	h.finish_part(box(n,0,.7,-3.25,12.,1.4,.15,c),"Pared")
 	h.finish_part(box(n,0,3.64,-3.25,12.,.64,.15,c),"Pared")
 	for s in [-1,1]:

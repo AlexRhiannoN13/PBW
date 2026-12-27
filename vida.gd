@@ -87,8 +87,9 @@ func restore(data):
 	paint()
 	sync_fridge()
 	refresh()
-func skin_color():return Color(SKIN[state.skin])
-func hair_color():return Color(HAIR[state.hair])
+# El dibujo usa el mismo tono con que se ve Mora en la casa.
+func skin_color():return Color(SKIN[state.skin]).srgb_to_linear().lightened(.12)
+func hair_color():return Color(HAIR[state.hair]).srgb_to_linear().lightened(.1)
 func paint():
 	for pair in faces:
 		var m=pair[0]

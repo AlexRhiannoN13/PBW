@@ -13,7 +13,7 @@ func run():
 	f.command("Listo")
 	assert(f.preview and f.data.is_empty())
 	print("Acceso lavadora protegido")
-	var p=Vector3(-24,0,-4)
+	var p=Vector3(-24,0,-1.6)
 	f.move(p)
 	assert(f.valid)
 	f.command("Listo")
