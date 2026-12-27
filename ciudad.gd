@@ -13,7 +13,7 @@ const Figura=preload("res://figura.gd")
 const Viviendas=preload("res://viviendas.gd")
 const CALLE=10.6
 const TONOS=["ff8786","78cfc4","ffc862","bba1e6","8bc987","8ebfee","ffaabb","f09c66"]
-const DEST={"Jacarandás":Vector3(0,0,72),"Rosales":Vector3(0,0,86),"Casa":Vector3(9.6,0,4.4),"Plaza":Vector3(-5,0,26),"Súper":Vector3(-8,0,41),"Heladería":Vector3(22,0,25),"Veterinaria":Vector3(22,0,35),"Café":Vector3(22,0,48),"Calle":Vector3(9.6,0,14.5)}
+const DEST={"Jacarandás":Vector3(0,0,72),"Rosales":Vector3(0,0,89),"Casa":Vector3(9.6,0,4.4),"Plaza":Vector3(-5,0,26),"Súper":Vector3(-8,0,41),"Heladería":Vector3(22,0,25),"Veterinaria":Vector3(22,0,35),"Café":Vector3(22,0,48),"Calle":Vector3(9.6,0,14.5)}
 var g
 var h
 var w
@@ -50,14 +50,27 @@ func signboard(n,label,x,y,z,width,col="fff1cd",angle=0.):
 	b(q,0,0,.071,width-.08,.55,.06,col)
 	w.sign_at(q,label,0,0,.114,minf(.0065,width/(label.length()*46.)))
 	return q
-func house(title,x,z,a,d,col,west):
+# "modelo" es un comercio o el número de una de las cinco casas oficiales: el frente y el techo salen de viviendas.gd.
+func house(title,x,z,a,d,col,west,modelo=null):
+	var shop=modelo is String
+	var ficha=null
+	if modelo!=null:
+		ficha=Viviendas.NEGOCIO[modelo] if shop else Viviendas.FICHA[modelo]
+		col=ficha.muro
+	var front_width=d if west else a
 	var base=node(self,x,0,z)
 	for j in int(d):
 		b(base,0,-.012,j-d/2.+.5,a,.06,.994,["ffe3c3","ffecd5"][j%2])
 	var roof=node(base,0,0,0)
 	roof.set_meta("oclusion","unidad")
-	b(roof,0,4.24,0,a+.46,.35,d+.42,col)
-	b(roof,0,4,0,a+.28,.16,d+.25,"fff2d5")
+	if modelo!=null:
+		var crown=node(roof,-a*.5 if west else 0.,0,0. if west else -d*.5)
+		crown.rotation.y=-PI/2. if west else PI
+		if shop:Viviendas.cumbre(modelo,crown,front_width,a if west else d)
+		else:Viviendas.arriba(modelo,crown,front_width,d)
+	if modelo==null or (shop and modelo in ["Súper","Heladería"]):
+		b(roof,0,4.24,0,a+.1,.3,d+.1,Color(ficha.teja).to_html(false) if shop else col)
+		b(roof,0,4,0,a+.06,.16,d+.06,"fff2d5")
 	buildings.append([base,roof,a,d])
 	for j in 4:
 		var side=j%2==1
@@ -66,6 +79,20 @@ func house(title,x,z,a,d,col,west):
 		var wall=node(base,0 if not side else (-a/2. if j==1 else a/2.),0,0 if side else (-d/2. if j==0 else d/2.))
 		wall.rotation.y=[PI,-PI/2.,0.,PI/2.][j]
 		walls.append([wall,side,length])
+		if gate and modelo!=null:
+			var bumps=Viviendas.negocio(modelo,wall,front_width) if shop else Viviendas.abajo(modelo,wall,front_width)
+			for s in [-1,1]:
+				var mid=wall.to_global(Vector3(s*(front_width+3.)*.25,0,0))
+				var span=(front_width-3.)*.5
+				w.solid(mid.x,mid.z,.2 if side else span,span if side else .2)
+				var door=node(wall,s*.74,0,0)
+				fronts.append([door,s,wall])
+				Viviendas.puerta(ficha,door,s,not shop,Viviendas.llano(modelo) if shop else "casa_%d"%modelo)
+			for c in bumps:
+				var p=wall.to_global(Vector3(c[0],0,c[1]))
+				w.solid(p.x,p.z,c[3] if side else c[2],c[2] if side else c[3])
+			rotulo(title,modelo,wall,roof)
+			continue
 		var span=(length-3.)/2. if gate else length
 		for s in ([-1,1] if gate else [0]):
 			var dx=s*(1.5+span*.5)
@@ -73,7 +100,16 @@ func house(title,x,z,a,d,col,west):
 			b(wall,dx,3.43,0,span,1.08,.17,col)
 			b(wall,dx,1.13,0,span,.12,.3,"ffefd9")
 			for i in range(0,int(span)+1,2):
-				b(wall,dx-span*.5+i,2,0,.14,1.93,.17,"fff2de")
+				if modelo==null:b(wall,dx-span*.5+i,2,0,.14,1.93,.17,"fff2de")
+			if modelo!=null:
+				# Medianeras cerradas, con ventanas de los dos lados.
+				var many=maxi(1,int(span/3.4))
+				b(wall,dx,2,0,span,1.93,.15,col)
+				for i in many:
+					var at=dx-span*.5+span*(i+.5)/many
+					b(wall,at,2.05,0,1.66,1.46,.22,ficha.claro)
+					b(wall,at,2.05,0,1.46,1.26,.25,ficha.marco)
+					for t in [-1,1]:b(wall,at+t*.35,2.05,0,.62,1.14,.28,"d7f3f7")
 			var p=wall.to_global(Vector3(dx,0,0))
 			w.solid(p.x,p.z,.2 if side else span,span if side else .2)
 		if gate:
@@ -94,6 +130,23 @@ func house(title,x,z,a,d,col,west):
 	walls.append([back,false,a])
 	for i in range(-int(a/2)+2,int(a/2),4):
 		b(roof,i,3.8,0,2.6,.12,.58,"fffbe5")
+func rotulo(title,modelo,wall,roof):
+	var letters
+	match modelo:
+		"Café":letters=w.sign_at(roof.get_child(0),"Café",0,4.42,.42,.0098)
+		"Veterinaria":letters=w.sign_at(roof.get_child(0),"Huellitas",0,4.35,.46,.0092)
+		"Heladería":letters=w.sign_at(wall,"Heladería",0,4.7,.48,.0098)
+		"Súper":letters=w.sign_at(wall,"SÚPER",0,5.1,.48,.0135)
+		_:
+			var z=[1.36,1.36,1.7,1.98,1.52][modelo]
+			var y=[3.0,3.0,3.1,2.86,3.05][modelo]
+			b(wall,0,y,z,1.5,.42,.07,Viviendas.FICHA[modelo].puerta)
+			b(wall,0,y,z+.03,1.4,.32,.05,"fff6e6")
+			letters=w.sign_at(wall,title,0,y,z+.065,.0042)
+	if modelo is String:
+		letters.modulate=Color("fff6e0" if modelo!="Veterinaria" else "6a3fae")
+		letters.outline_modulate=Color({"Café":"5a3424","Heladería":"b83a80","Súper":"8a4420","Veterinaria":"ffffff"}[modelo])
+		letters.outline_size=14
 func person(k,x,z,_c,path=[],angle=PI):
 	var a=prop(k,x,z)
 	a.rotation.y=angle
@@ -157,7 +210,7 @@ func color(k):
 	if i>=0:return ["add53c","ffcd36","ef385a","fa5131","b4daef","ea7daf","ffbd52","ffdc84","f96793","834834","c58350","c26f47","d08c4f","ffe5bb","e49342","fff2d8"][i]
 	return TONOS[absi(k.hash())%8]
 func market():
-	house("Mercado Arcoíris",-8,52,26.,30.,"62b7af",false)
+	house("Mercado Arcoíris",-8,52,26.,30.,"62b7af",false,"Súper")
 	for i in SECTORES.size():
 		var key=SECTORES.keys()[i]
 		var x=-16.+(i%4)*6. if i<8 else -8.
@@ -229,7 +282,11 @@ func shopping(q):
 	for i in 6:b(q,i*.13-.32,.61,.37,.054,.46,.05,"95cfda")
 	b(q,0,.84,.36,.77,.07,.07,"6399b5")
 func cafe(k,z,c,name):
-	house(k,23,z,11.,9.,c,true)
+	house(k,23,z,11.,9.,c,true,k)
+	for j in [-1,1]:
+		var out=prop(k+" afuera "+str(j),15.2,z+2.9*j,.9,2.1)
+		out.rotation.y=-PI/2.
+		Viviendas.terraza(k,out)
 	interior(k,z,c)
 	var n=prop(k,25,z,1.46,5.)
 	b(n,0,.51,0,1.48,1.02,5,c)
@@ -482,42 +539,31 @@ func pool():
 var owners={}
 var bells={}
 var residents={}
+const CALLES_Z=[72.,89.]
+const LOTES=[-37.,-27.2,-9.,1.,19.2]
 func residential():
-	b(self,-14,-.065,85,100,.08,30,"93cd82")
+	b(self,-14,-.065,85,100,.08,34,"93cd82")
+	b(self,-14,-.066,104,100,.08,12,"93cd82")
 	for x in [CALLE,-18.]:
 		b(self,x,-.008,83,5.6,.035,28,"8d8fa5")
 		for s in [-1,1]:b(self,x+s*3.45,.003,83,1.3,.028,28,"eadbc1")
 		for j in 14:b(self,x,.021,69+j*2,.12,.018,.83,"fff2b8")
 	for row in 2:
-		var z=72+14*row
-		b(self,-4,.021,z,56,.023,3.6,"8d8fa5")
-		for s in [-1,1]:b(self,-4,.027,z+s*2.44,56,.024,1.28,"f6ddc3")
+		var z=CALLES_Z[row]
+		b(self,-9,.021,z,66,.023,3.6,"8d8fa5")
+		for s in [-1,1]:b(self,-9,.027,z+s*2.44,66,.024,1.28,"f6ddc3")
 		for x in [CALLE,-18.]:
 			for j in 8:b(self,x-2.38+j*.68,.044,z,.39,.015,3.23,"fff8dc")
 		for j in 5:
-			cottage(row*5+j,[-26.7,-11.,-4.,3.,18.2][j],z+8)
+			cottage(row*5+j,LOTES[j],z+9.7)
 
 func cottage(i,x,z):
 	var k=preload("res://acciones.gd").GENTE[i+3]
 	var street=("Jacarandás " if i<5 else "Rosales ")+str(101+i)
 	var color=TONOS[i%8]
 	var depth=6.+i%2
-	house(k,x,z,6.,depth,color,false)
-	var roof=buildings.back()[1]
+	house(k,x,z,6.,depth,color,false,Viviendas.ORDEN[i%10])
 	var front=z-depth*.5
-	var kind=Viviendas.ORDEN[i%10]
-	var tile=Viviendas.TEJAS[(i*2+kind)%6]
-	Viviendas.alto(kind,roof,6.,depth,color,tile)
-	Viviendas.frente(kind,buildings.back()[0],6.,depth,color,tile)
-	for side in [-1,1]:w.solid(x+side*2.2,front-1.45,1.8,.5)
-	if i%5 in [0,4]:
-		var tree=node(self,x+(-3.9 if i%5==0 else 3.9),0,z-3)
-		trees.append(tree)
-		w.solid(tree.position.x,tree.position.z,.52,.52)
-		b(tree,0,1.4,0,.43,2.8,.43,"8c594b")
-		for j in 7:
-			var leaf=e(tree,cos(j)*.72,2.94+.47*sin(j*2),sin(j)*.79,2.,2.17,2.1,"91bd5f")
-			greens.append(leaf)
 	var room=buildings.back()[0]
 	e(room,0,.055,.1,3.3,.04,2.52,color)
 	e(room,0,.076,.1,2.88,.035,2.12,"ffe3ba")
@@ -527,14 +573,6 @@ func cottage(i,x,z):
 		e(seat,0,.79,0,1.62,.44,1.59,color)
 		e(seat,0,1.22,.42,1.53,1,.58,"fff2cb")
 		w.solid(x+s*1.88,z+1.92,1.5,1.55)
-		var planter=node(room,s*2.36,0,-depth*.5-.33)
-		b(planter,0,.43,0,1.14,.7,.55,"b66e52")
-		w.solid(x+s*2.36,front-.33,1.14,.55)
-		for j in 4:
-			var dx=(j-1.5)*.26
-			e(planter,dx,.89,0,.36,.46,.39,"53996e")
-			e(planter,dx,1.1+.08*sin(j),0,.29,.24,.3,["fff1ac","ff88ae"][j%2])
-	for j in 3:b(room,0,.024,-depth*.5-.43-j*.65,1.94,.04,.56,"fff1ce")
 	var bell=prop(street,x-1.33,front-.67,.36,.32)
 	b(bell,0,.68,0,.13,1.36,.14,"966853")
 	b(bell,0,1.34,0,.44,.54,.31,color)

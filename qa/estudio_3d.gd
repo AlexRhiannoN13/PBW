@@ -60,7 +60,7 @@ func run():
 		kit.muestra(n,kind)
 		n.rotation.y=PI
 		aim=Vector3(0,3.4,0)
-		far=27.
+		far=27. if what.begins_with("casa") else 30.
 		if a.size()>2:n.rotation.y=PI+float(a[2])
 	cam.position=aim+Vector3(0,far*.13,far)
 	cam.look_at(aim)

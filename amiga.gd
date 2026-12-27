@@ -70,7 +70,7 @@ func rebuild():
 		var rect=Rect2i(a,b-a+Vector2i.ONE).intersection(graph.region)
 		if rect.has_area():graph.fill_solid_region(rect,true)
 	var r=graph.region
-	for rect in [Rect2i(-312,-64,152,131),Rect2i(-312,340,152,152)]:graph.fill_solid_region(rect,true)
+	graph.fill_solid_region(Rect2i(-312,-64,152,131),true)
 	for rect in [Rect2i(r.position,Vector2i(r.size.x,2)),Rect2i(r.end-Vector2i(r.size.x,4),Vector2i(r.size.x,4)),Rect2i(r.position,Vector2i(2,r.size.y)),Rect2i(r.end-Vector2i(2,r.size.y),Vector2i(2,r.size.y))]:graph.fill_solid_region(rect,true)
 func near(p):
 	var c=Vector2i(roundi(p.x*5),roundi(p.z*5)).clamp(graph.region.position+Vector2i(2,2),graph.region.end-Vector2i(3,5))

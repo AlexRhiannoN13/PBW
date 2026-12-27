@@ -17,6 +17,17 @@ static func forma(k):
 			m=SphereMesh.new()
 			m.radial_segments=16
 			m.rings=8
+		"bolita":
+			m=SphereMesh.new()
+			m.radial_segments=7
+			m.rings=4
+		"palo":
+			m=CylinderMesh.new()
+			m.top_radius=.5
+			m.bottom_radius=.5
+			m.height=1.
+			m.radial_segments=8
+			m.rings=0
 		"tubo","cono":
 			m=CylinderMesh.new()
 			m.top_radius=.5 if k=="tubo" else 0.
@@ -38,6 +49,13 @@ func pieza(k,pos,size,c,rot=Vector3.ZERO):
 		col.append(tint)
 	for i in a[12]:idx.append(start+i)
 func caja(x,y,z,w,h,d,c,rot=Vector3.ZERO):pieza("caja",Vector3(x,y,z),Vector3(w,h,d),c,rot)
+func bolita(x,y,z,w,h,d,c,rot=Vector3.ZERO):pieza("bolita",Vector3(x,y,z),Vector3(w,h,d),c,rot)
+# Barra redonda entre dos puntos.
+func barra(a,b,r,c,cuadrada=false):
+	var dir=(b-a).normalized()
+	var side=dir.cross(Vector3.FORWARD if absf(dir.z)<.9 else Vector3.RIGHT).normalized()
+	pieza("caja" if cuadrada else "palo",(a+b)*.5,Vector3(r*2.,a.distance_to(b),r*2.),c,Basis(side,dir,side.cross(dir)).get_euler())
+func palo_v(x,y,z,r,h,c):pieza("palo",Vector3(x,y,z),Vector3(r*2.,h,r*2.),c)
 func bola(x,y,z,w,h,d,c,rot=Vector3.ZERO):pieza("bola",Vector3(x,y,z),Vector3(w,h,d),c,rot)
 func tubo(x,y,z,r,h,c,rot=Vector3.ZERO):pieza("tubo",Vector3(x,y,z),Vector3(r*2.,h,r*2.),c,rot)
 func cono(x,y,z,r,h,c,rot=Vector3.ZERO):pieza("cono",Vector3(x,y,z),Vector3(r*2.,h,r*2.),c,rot)

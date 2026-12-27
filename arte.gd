@@ -37,7 +37,7 @@ static func burbuja(b,color,art,label,font,centre=Vector2.ZERO,dots=false):
 		# Brillo superior.
 		var shine=PackedVector2Array()
 		for i in 25:shine.append(c+Vector2.from_angle(PI+PI*i/24.)*r*.86)
-		for i in 25:shine.append(c+Vector2(cos(TAU-PI*i/24.)*r*.86,sin(TAU-PI*i/24.)*r*.6-r*.02))
+		for i in range(1,24):shine.append(c+Vector2(cos(TAU-PI*i/24.)*r*.86,sin(TAU-PI*i/24.)*r*.6))
 		b.draw_colored_polygon(shine,Color(1,1,1,.13))
 		var lines=label.split("\n")
 		var size=int(r*(.29 if label.length()<11 else .25))

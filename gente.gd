@@ -90,6 +90,9 @@ func places():
 	for shop in [["helado","Heladería",25.],["cafe","Café",48.],["vete","Veterinaria",35.]]:
 		for j in [-1,1]:
 			for s in [-1,1]:spot(shop[0],Vector3(20.55+s*1.11,0,shop[2]+2.63*j),Vector3(20.55,0,shop[2]+2.63*j),"Merienda" if shop[0]!="vete" else "Sentarse",15.,.1,"dentro")
+			for s in [-1,1]:
+				spot("afuera" if shop[0]!="vete" else "vete",Vector3(15.2,0,shop[2]+2.9*j+s*.78),Vector3(15.2,0,shop[2]+2.9*j),"Merienda" if shop[0]!="vete" else "Sentarse",26.,-.13)
+				sitios["afuera" if shop[0]!="vete" else "vete"][-1].par=sitios["afuera" if shop[0]!="vete" else "vete"].size()-1+(1 if s<0 else -1)
 		var line=[]
 		for i in 4:line.append(Vector3(23.5-i*1.02,.055,shop[2]))
 		filas[shop[0]]=Fila.new(shop[1],line,Vector3(26,0,shop[2]),3.6)
@@ -248,9 +251,9 @@ func afuera():return todos.values().filter(func(a):return a.estado!="casa").size
 func elegir(a):
 	soltar(a)
 	if de_noche() or a.n.has_meta("cansado") or (a.estado=="casa" and afuera()>=AFUERA):volver(a);return
-	var options={"banco":1.,"plaza":1.,"juego":1.,"helado":1.,"cafe":1.,"vete":.4,"mercado":1.,"hamacas":1.,"subibaja":.6,"calesita":1.1}
+	var options={"banco":1.,"plaza":1.,"juego":1.,"helado":1.,"cafe":1.,"vete":.4,"mercado":1.,"hamacas":1.,"subibaja":.6,"calesita":1.1,"afuera":1.2}
 	if not g.plaza.funcion().is_empty():options.funcion=6.
-	if g.rain:for k in ["banco","plaza","juego","hamacas","subibaja","calesita","funcion"]:options.erase(k)
+	if g.rain:for k in ["banco","plaza","juego","hamacas","subibaja","calesita","funcion","afuera"]:options.erase(k)
 	for k in PERSONAS[a.k].lugares:
 		if options.has(k):options[k]+=2.
 	if g.hour<11 and options.has("cafe"):options.cafe+=1.5
@@ -266,7 +269,7 @@ func elegir(a):
 	planear(a,kind)
 func planear(a,kind):
 	match kind:
-		"helado","cafe":a.plan=[["fila",kind],["sitio",kind]]
+		"helado","cafe":a.plan=[["fila",kind],["sitio","afuera" if rng.randf()<.6 and not g.rain else kind]]
 		"mercado":a.plan=[["sitio","mercado"],["sitio","mercado"],["fila","caja"],["casa"]]
 		_:a.plan=[["sitio",kind]]
 	seguir(a)

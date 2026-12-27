@@ -16,14 +16,14 @@ func build(game):
 	for x in [-25.,-12.5,-5.6]:faroles.append(Vector3(x,0,33.6))
 	serie(faroles,[["box",Vector3(0,.12,0),Vector3(.34,.24,.34),"7a5cd0"],["box",Vector3(0,1.5,0),Vector3(.1,2.7,.1),"7a5cd0"],["pod",Vector3(0,3.,0),Vector3(.5,.56,.5),foco_mat],["pod",Vector3(0,3.3,0),Vector3(.62,.2,.62),"7a5cd0"]])
 	for p in faroles:g.world.solid(p.x,p.z,.3,.3)
-	var cestos=[Vector3(7.2,0,24.),Vector3(14.,0,29.8),Vector3(7.2,0,40.6),Vector3(14.,0,42.6),Vector3(-20.6,0,33.6),Vector3(-1.6,0,24.2),Vector3(7.2,0,68.4)]
+	var cestos=[Vector3(7.2,0,24.),Vector3(14.,0,29.8),Vector3(7.2,0,40.6),Vector3(14.,0,41.4),Vector3(-20.6,0,33.6),Vector3(-1.6,0,24.2),Vector3(7.2,0,68.4)]
 	serie(cestos,[["box",Vector3(0,.4,0),Vector3(.44,.74,.44),"8fd3b6"],["box",Vector3(0,.8,0),Vector3(.5,.1,.5),"fff6de"],["pod",Vector3(0,.45,-.22),Vector3(.24,.24,.06),"fff6de"]])
 	for p in cestos:g.world.solid(p.x,p.z,.4,.4)
 	var canteros=[Vector3(7.2,0,28.4),Vector3(7.2,0,49.6),Vector3(14.,0,44.),Vector3(-17.6,0,36.2),Vector3(-12.2,0,36.2),Vector3(-4.,0,36.2),Vector3(2.4,0,36.2)]
 	serie(canteros,[["box",Vector3(0,.24,0),Vector3(1.,.46,.5),"ff9d6b"],["pod",Vector3(-.28,.58,0),Vector3(.44,.42,.44),"6fbf72"],["pod",Vector3(.06,.62,.02),Vector3(.44,.46,.44),"8fd07a"],["pod",Vector3(.34,.58,0),Vector3(.4,.4,.42),"6fbf72"],["pod",Vector3(-.26,.82,-.06),Vector3(.2,.18,.2),"ff8fb7"],["pod",Vector3(.08,.88,.03),Vector3(.2,.18,.2),"ffd257"],["pod",Vector3(.34,.8,-.03),Vector3(.2,.18,.2),"fff6de"]])
 	for p in canteros:g.world.solid(p.x,p.z,.96,.5)
 	super_mercado()
-	for data in [["Plaza",-1.4,21.9,PI],["Súper",3.9,36.3,PI],["Heladería",14.,21.4,PI],["Veterinaria",14.,39.2,PI],["Café",14.,44.8,PI],["Jacarandás",7.2,74.6,PI],["Rosales",7.2,88.6,PI]]:
+	for data in [["Plaza",-1.4,21.9,PI],["Súper",4.4,33.9,PI],["Heladería",14.,19.4,PI],["Veterinaria",14.,30.,PI],["Café",14.,42.6,PI],["Jacarandás",7.2,74.6,PI],["Rosales",7.2,91.6,PI]]:
 		var n=g.city.node(g.city,data[1],0,data[2])
 		n.rotation.y=data[3]
 		g.city.b(n,0,.95,0,.09,1.9,.09,"8a4f36")
@@ -73,6 +73,7 @@ func tick(_dt):
 	if night!=prendido:
 		prendido=night
 		foco_mat.emission_enabled=night
+		preload("res://viviendas.gd").luz(1.35 if night else .16)
 		foco_mat.emission=Color("ffd98a")
 		foco_mat.emission_energy_multiplier=1.6
 	# Dos luces alcanzan: siempre alumbran los dos faroles más cercanos a Mora.

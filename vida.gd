@@ -414,7 +414,7 @@ func interact(k):
 	if k in c.SECTORES:
 		department(k)
 		return true
-	if k.begins_with("Banco") or k in ["Café-1","Café1","Heladería1","Heladería-1"]:
+	if k.begins_with("Banco") or " afuera " in k or k in ["Café-1","Café1","Heladería1","Heladería-1"]:
 		g.mora.pose("Sentarse",5.)
 		g.world.energy=1.
 		bag()
@@ -1071,7 +1071,7 @@ func tick(dt):
 		var key=nearest()
 		speaker.visible=key!=""
 		if key!="":
-			speaker.text=key if not key.begins_with("Banco") else "Banco"
+			speaker.text="Banco" if key.begins_with("Banco") else ("Mesita" if " afuera " in key else key)
 			speaker.reset_size()
 			speaker.position.x=g.hud.size.x-speaker.size.x-34
 	if watching:

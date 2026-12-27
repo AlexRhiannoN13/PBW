@@ -674,8 +674,8 @@ func vista(x,z,yaw,dist=16.,pitch=.42,hour=11.):
 	steps(60)
 func vereda():vista(14.6,40.,PI-.35)
 func vereda_cafe():vista(14.4,44.,PI-.5,12.)
-func casas_a():vista(-5.,71.,PI,22.,.3)
-func casas_b():vista(10.,85.,PI+.5,22.,.3)
+func casas_a():vista(-4.,73.,PI,25.,.3)
+func casas_b():vista(-24.,89.,PI+.4,25.,.3)
 func cine_nuevo():
 	g.house.upper=true
 	g.sala.popcorn=1
@@ -738,3 +738,10 @@ func sofa():
 	hud_casa()
 	g.rueda.sofa()
 	steps(5)
+
+func frente_cafe():vista(12.2,48.,-PI/2,16.,.2)
+func frente_helado():vista(12.2,25.,-PI/2,16.,.2)
+func frente_vete():vista(12.2,35.,-PI/2,16.,.2)
+func frente_super():vista(-8.,33.5,PI,20.,.2)
+func noche_barrio():vista(-4.,73.,PI,24.,.24,21.)
+func noche_helado():vista(12.2,27.,-PI/2-.3,18.,.24,21.)
