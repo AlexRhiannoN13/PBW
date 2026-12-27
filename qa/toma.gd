@@ -748,3 +748,17 @@ func noche_helado():vista(12.2,27.,-PI/2-.3,18.,.24,21.)
 func fachada():vista(9.6,17.,0.,26.,.22)
 func fachada_lejos():vista(0.,17.,.25,40.,.3)
 func fachada_noche():vista(9.6,17.,0.,26.,.22,21.)
+func parque():
+	vista(-46.,37.,.35,24.,.42)
+func parque_alto():
+	vista(-44.,40.,.1,42.,.62)
+func paseo():
+	for a in g.vivo.paseantes:a.n.position=Vector3(6.1+g.vivo.paseantes.find(a)*.01,.055,38.+g.vivo.paseantes.find(a)*2.2) if a.tipo!="bici" else a.n.position
+	vista(7.,36.,PI,13.,.3)
+func heladeria_cola():
+	g.house.upper=false
+	for i in 3:
+		var a=g.gente.todos[["Ana","Paz","Max"][i]]
+		a.n.position=Vector3(22.-i,.055,25.)
+		g.gente.planear(a,"helado")
+	vista(21.,23.,-PI/2+.5,10.,.4)

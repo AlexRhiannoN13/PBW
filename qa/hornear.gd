@@ -15,6 +15,7 @@ func _init():
 		for s in [-1,1]:V.puerta(V.NEGOCIO[k],bin,s,false,V.llano(k))
 		if V.JUEGOS.has(k):V.terraza(k,bin)
 	V.extras(bin)
+	preload("res://parque.gd").extras(bin)
 	DirAccess.make_dir_recursive_absolute("res://mallas")
 	var total=0
 	for key in V.listas:

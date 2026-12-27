@@ -13,6 +13,7 @@ func motor(key,on,distance):
 
 func _exit_tree():
 	for player in motors.values():player.stop()
+	for r in fondos.values():r[0].stop()
 	for p in [music,fx,weather]+voices:p.stop()
 
 func setup():
@@ -145,3 +146,105 @@ func tone(kind):
 	s.data=bytes
 	bank[key]=s
 	return s
+
+# ---------- Sonidos de la ciudad ----------
+# Fondos que suben y bajan según qué hay cerca, y sonidos sueltos (risas, rebotes, timbres).
+var fondos={}
+var metas={}
+const RATE=22050.
+func onda(k):
+	if bank.has("c_"+k):return bank["c_"+k]
+	var secs={"murmullo":3.2,"pajaros":4.6,"ciudad":2.4,"risa":.95,"rebote":.16,"bici":.55,"ladrido":.34,"pato":.3}[k]
+	var n=int(RATE*secs)
+	var data=PackedFloat32Array()
+	data.resize(n)
+	var rng=RandomNumberGenerator.new()
+	rng.seed=hash(k)
+	match k:
+		"murmullo":
+			# Muchas voces suaves: sílabas con dos resonancias, repartidas en el tiempo.
+			for v in 46:
+				var at=rng.randi()%n
+				var size_now=int(RATE*rng.randf_range(.09,.2))
+				var pitch=rng.randf_range(150.,330.)
+				var form=rng.randf_range(420.,900.)
+				var level=rng.randf_range(.02,.055)
+				for i in size_now:
+					var t=i/RATE
+					var env=sin(PI*i/size_now)
+					data[(at+i)%n]+=level*env*env*(sin(TAU*pitch*t+.5*sin(TAU*5.*t))+.6*sin(TAU*form*t)*sin(TAU*pitch*t))
+		"pajaros":
+			for v in 11:
+				var at=rng.randi()%n
+				var pitch=rng.randf_range(2100.,3900.)
+				for c in rng.randi_range(2,4):
+					var phase=0.
+					var size_now=int(RATE*rng.randf_range(.05,.1))
+					for i in size_now:
+						var u=i/float(size_now)
+						phase+=TAU*(pitch*(1.+.22*sin(u*PI*(1.5 if c%2 else 2.5))))/RATE
+						data[(at+int(c*RATE*.13)+i)%n]+=.05*sin(phase)*sin(PI*u)
+		"ciudad":
+			var low=0.
+			for i in n:
+				low=lerpf(low,rng.randf_range(-1.,1.),.03)
+				data[i]=low*.32*sin(PI*i/n)
+		"risa":
+			var phase=0.
+			for i in n:
+				var t=i/RATE
+				var beat=fmod(t*6.4,1.)
+				phase+=TAU*(430.-120.*t+90.*(1.-beat))/RATE
+				data[i]=.16*(sin(phase)+.45*sin(phase*2.)+.2*sin(phase*3.))*exp(-beat*4.)*minf(1.,beat*14.)*(1.-t/secs)
+		"rebote":
+			for i in n:data[i]=.4*sin(TAU*(170.-500.*i/RATE)*i/RATE)*exp(-i/RATE*26.)
+		"bici":
+			for i in n:
+				var t=i/RATE
+				data[i]=.13*(sin(TAU*2350.*t)+.5*sin(TAU*3710.*t))*(exp(-fmod(t,.16)*17.) if t<.32 else exp(-(t-.16)*17.))
+		"ladrido":
+			var phase=0.
+			for i in n:
+				var t=fmod(i/RATE,.17)
+				phase+=TAU*(520.-1500.*t)/RATE
+				data[i]=.24*(sin(phase)+.5*sin(phase*2.)+rng.randf_range(-.3,.3))*exp(-t*22.)*minf(1.,t*200.)
+		"pato":
+			for i in n:
+				var t=fmod(i/RATE,.15)
+				data[i]=.16*(fmod(t*(330.-300.*t),1.)-.5)*2.*sin(TAU*1050.*t)*exp(-t*15.)*minf(1.,t*150.)
+	var bytes=PackedByteArray()
+	bytes.resize(n*2)
+	for i in n:bytes.encode_s16(i*2,int(clampf(data[i],-.95,.95)*32000))
+	var s=AudioStreamWAV.new()
+	s.mix_rate=int(RATE)
+	s.format=AudioStreamWAV.FORMAT_16_BITS
+	s.data=bytes
+	if k in ["murmullo","pajaros","ciudad"]:
+		s.loop_mode=AudioStreamWAV.LOOP_FORWARD
+		s.loop_end=n
+	bank["c_"+k]=s
+	return s
+func ambiente(levels_now):
+	metas=levels_now
+	for k in metas:
+		if metas[k]>0. and not fondos.has(k):
+			var player=AudioStreamPlayer.new()
+			add_child(player)
+			player.stream=onda(k)
+			player.volume_db=-60.
+			fondos[k]=[player,0.]
+func _process(dt):
+	for k in fondos:
+		var r=fondos[k]
+		r[1]=move_toward(r[1],metas.get(k,0.),dt*.7)
+		r[0].volume_db=fx.volume_db+linear_to_db(maxf(.0001,r[1]*.8))
+		if r[1]>.01 and not r[0].playing:r[0].play()
+		elif r[1]<=.01 and r[0].playing:r[0].stop()
+func suelto(k,level):
+	if voices.is_empty():note("xilo",.001);voices[0].stop()
+	var player=voices[next_voice]
+	next_voice=(next_voice+1)%voices.size()
+	player.stream=onda(k)
+	player.pitch_scale=randf_range(.88,1.16)
+	player.volume_db=fx.volume_db+linear_to_db(maxf(.001,level))
+	player.play()

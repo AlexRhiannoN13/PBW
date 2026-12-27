@@ -64,7 +64,7 @@ func setup(game):
 
 func spot(kind,p,face,act,secs,y=0.,where="fuera"):
 	if not sitios.has(kind):sitios[kind]=[]
-	sitios[kind].append({"p":p,"mira":face,"act":act,"t":secs,"y":y,"de":null,"zona":where,"par":-1})
+	sitios[kind].append({"p":p,"mira":face,"act":act,"t":secs,"y":y,"de":null,"clase":kind,"zona":where,"par":-1})
 	despejar(p)
 # Donde alguien se queda parado no conviene pasar: el camino lo rodea si hay por dónde.
 func despejar(p):
@@ -99,6 +99,16 @@ func places():
 		filas[shop[0]].al_atender=served
 	for k in g.city.SECTORES:
 		for s in [-1,1]:spot("mercado",g.city.sections[k]+Vector3(s*.72,0,0),g.city.sections[k]+Vector3(s*.72,0,3),"Elegir",5.,0.,"dentro")
+	# El parque grande: glorieta, orillas de la laguna, picnics y canchita.
+	for r in [["parque",-43.1,49.6,-41.1,49.6,"Charlar"],["parque",-47.4,22.,-44.8,22.,"Mirar"],["parque",-38.2,30.,-38.2,31.4,"Charlar"],["parque",-46.6,34.,-45.2,34.,"Charlar"],["picnic",-55.3,43.9,-53.7,43.9,"Merienda"],["picnic",-30.8,45.9,-29.2,45.9,"Merienda"],["partido",-53.,61.,-48.,60.,"Pelota"],["partido",-45.,62.,-40.,61.,"Pelota"]]:
+		var one=Vector3(r[1],0,r[2])
+		var two=Vector3(r[3],0,r[4])
+		var low=-.36 if r[0]=="picnic" else 0.
+		var face=Vector3(0,0,-1.) if r[0]=="picnic" else Vector3.ZERO
+		spot(r[0],one,Vector3(-46.,0,28.) if r[5]=="Mirar" else two+face,r[5],22.,low)
+		sitios[r[0]][-1].par=sitios[r[0]].size()
+		spot(r[0],two,Vector3(-46.,0,28.) if r[5]=="Mirar" else one+face,r[5],22.,low)
+		sitios[r[0]][-1].par=sitios[r[0]].size()-2
 	for till in [["caja","Caja",1.,-.98],["caja2","Caja 2",-3.7,-.98],["caja3","Caja 3",-15.8,.98]]:
 		var line=[]
 		for i in 3:line.append(Vector3(till[2]+i*till[3],.055,38.3))
@@ -251,9 +261,9 @@ func afuera():return todos.values().filter(func(a):return a.estado!="casa").size
 func elegir(a):
 	soltar(a)
 	if de_noche() or a.n.has_meta("cansado") or (a.estado=="casa" and afuera()>=AFUERA):volver(a);return
-	var options={"banco":1.,"plaza":1.,"juego":1.,"helado":1.,"cafe":1.,"vete":.4,"mercado":1.,"hamacas":1.,"subibaja":.6,"calesita":1.1,"afuera":1.2}
+	var options={"banco":1.,"plaza":1.,"juego":1.,"helado":1.,"cafe":1.,"vete":.4,"mercado":1.,"hamacas":1.,"subibaja":.6,"calesita":1.1,"afuera":1.2,"picnic":.9,"parque":1.1,"partido":.9}
 	if not g.plaza.funcion().is_empty():options.funcion=6.
-	if g.rain:for k in ["banco","plaza","juego","hamacas","subibaja","calesita","funcion","afuera"]:options.erase(k)
+	if g.rain:for k in ["banco","plaza","juego","hamacas","subibaja","calesita","funcion","afuera","picnic","parque","partido"]:options.erase(k)
 	for k in PERSONAS[a.k].lugares:
 		if options.has(k):options[k]+=2.
 	if g.hour<11 and options.has("cafe"):options.cafe+=1.5
@@ -268,6 +278,7 @@ func elegir(a):
 		if roll<=0.:break
 	planear(a,kind)
 func planear(a,kind):
+	a.con_mascota=kind=="vete" or (kind in ["parque","plaza"] and absi(hash(a.k))%3==0)
 	match kind:
 		"helado","cafe":a.plan=[["fila",kind],["sitio","afuera" if rng.randf()<.6 and not g.rain else kind]]
 		"mercado":a.plan=[["sitio","mercado"],["sitio","mercado"],["fila","caja"],["casa"]]
@@ -310,6 +321,8 @@ func served(a):
 	a.fila=null
 	if not a.has("k"):return
 	if a.plan.size()>0 and a.plan[0][0]=="casa":bolsa(a,true)
+	for f in filas.values():
+		if f.al_atender.is_valid() and f.mira.distance_to(a.n.position)<6.:g.vivo.premio(a,f.nombre)
 	globo(a,"Saludar",1.4)
 	seguir(a)
 func bolsa(a,on):
@@ -528,8 +541,8 @@ func hacer(a,dt,near):
 	if s.has("en") and s.act=="Sentarse" and s.en in g.plaza.caballos:a.n.rotation.y=s.en.global_rotation.y+PI*.5
 	else:girar(a,s.mira,dt)
 	if near:gesto(a,s)
-	var mate=sitios.plaza[s.par].de if s.act=="Charlar" and s.par>=0 and s.zona=="fuera" else null
-	if near and s.act=="Charlar" and a.globo_t<-2.5 and (mate!=null or s.zona=="dentro"):
+	var mate=sitios[s.clase][s.par].de if s.act in ["Charlar","Merienda"] and s.par>=0 and s.zona=="fuera" else null
+	if near and s.act in ["Charlar","Merienda"] and a.globo_t<-2.5 and (mate!=null or s.zona=="dentro"):
 		globo(a,["Charlar","Música","Pelota","Luma","Helado"][rng.randi()%5] if rng.randf()<.6 else PERSONAS[a.k].gustos[rng.randi()%2],1.8)
 	if a.dur<a.t:return
 	if a.estado=="visita":
@@ -555,7 +568,7 @@ func gesto(a,s):
 
 # Dos personas en los lugares de juego se pasan una pelota de verdad.
 func pasar_pelotas():
-	var list=sitios.juego
+	var list=sitios.juego+sitios.get("partido",[])
 	while pelotas.size()<list.size()/2:
 		var ball=g.city.node(g.city,0,0,0)
 		g.city.e(ball,0,0,0,.36,.36,.36,"ff7a94")
