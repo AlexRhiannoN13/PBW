@@ -159,7 +159,7 @@ func closed():
 		g.city.kitten.rotation=Vector3.ZERO
 	g.autofocus()
 func casilla(i):return Rect2(2+(i%3)*53,2+floori(i/3.)*49,50,46)
-func boton(i):return Rect2(62+(i%2)*49,34+floori(i/2.)*32,46,29)
+func boton(i):return Rect2(62+(i%2)*49,31+floori(i/2.)*26.5,46,25)
 func chapita(i):return Rect2(2+(i%4)*39.5,8+floori(i/4.)*25,37,22)
 func atras():return Rect2(2,84,40,15)
 func toca(p,_id):
@@ -338,10 +338,10 @@ func pinta():
 				rect(r.position.x,r.position.y,r.size.x,r.size.y,["ffc9d9","b6f0c2","ffe08a","ffd257" if ready_now else "e3d3ff"][i],7,true)
 				var c=r.get_center()
 				if i==0:corazon(c+Vector2(0,-4+sin(clock*6.)),7,"ff5f86")
-				elif i==1:icon("Pelota",c+Vector2(0,-4),18)
-				elif i==2:icon(BICHOS[quien].come,c+Vector2(0,-4),18)
-				else:icon("Casa" if ready_now else "Pintar",c+Vector2(0,-4),18)
-				text(["Revisar","Jugar","Comer","Adoptar" if ready_now else "Nombre"][i],c+Vector2(0,10),5.6)
+				elif i==1:icon("Pelota",c+Vector2(0,-4),15)
+				elif i==2:icon(BICHOS[quien].come,c+Vector2(0,-4),15)
+				else:icon("Casa" if ready_now else "Pintar",c+Vector2(0,-4),15)
+				text(["Revisar","Jugar","Comer","Adoptar" if ready_now else "Nombre"][i],c+Vector2(0,8.5),5.6)
 			volver_boton()
 			rect(100,84,58,15,"ffc6e4",6,true)
 			adorno(4,Vector2(112,91.5),6.)

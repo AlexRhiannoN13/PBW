@@ -778,3 +778,7 @@ func rueda_calle():
 	g.hud.show()
 	g.rueda.abrir()
 	steps(30)
+func ficha_vete():
+	tienda()
+	g.vete.modo="ficha"
+	steps(4)

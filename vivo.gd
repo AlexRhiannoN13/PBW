@@ -181,7 +181,9 @@ func andar(a,dt,me):
 		move-=side*clampf(off,-1.,1.)*.6*a.freno if a.ruta.size()<4 else Vector3.ZERO
 	n.position+=move*dt
 	n.rotation.y=lerp_angle(n.rotation.y,atan2(way.x,way.z),minf(1.,dt*5.))
-	if not n.visible:return
+	if not n.visible:
+		if a.extra and a.tipo=="perro":a.extra.position=n.position+side*.72
+		return
 	var moving=move.length()>.2
 	a.paso+=dt*7.*a.vel/1.15
 	Figura.vivir(a.look,reloj+a.vel*9.,false)
