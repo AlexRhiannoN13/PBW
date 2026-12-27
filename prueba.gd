@@ -1,9 +1,6 @@
 extends SceneTree
 var g
 func _initialize():call_deferred("start")
-func guard():
-	await create_timer(50).timeout
-	quit(1)
 func tap(b):
 	for n in 2:
 		var e=InputEventScreenTouch.new()
@@ -14,7 +11,7 @@ func tap(b):
 func advance(n=160):
 	for i in n:g._process(.033)
 func start():
-	guard()
+	create_timer(50).timeout.connect(quit.bind(1))
 	root.size=Vector2i(1560,720)
 	root.content_scale_size=Vector2i(1280,720)
 	if FileAccess.file_exists("user://mora6_0.json") or FileAccess.file_exists("user://mora5_0.json") or FileAccess.file_exists("user://mora4_0.json") or FileAccess.file_exists("user://mora2.json"):
@@ -124,5 +121,7 @@ func start():
 	g.set_process(false)
 	for a in [g.sound.music,g.sound.fx,g.sound.weather]:a.stop()
 	await create_timer(.55).timeout
+	g.free()
+	await process_frame
 	print("PBW OK")
 	quit()
