@@ -3,6 +3,14 @@ var music=AudioStreamPlayer.new()
 var fx=AudioStreamPlayer.new()
 var weather=AudioStreamPlayer.new()
 var bank={}
+var motors={}
+func motor(key,on,distance):
+	var player=motors[key]
+	player.volume_db=fx.volume_db-3.-distance*1.6
+	if on and distance<14.:
+		if not player.playing:player.play()
+	else:player.stop()
+
 func _exit_tree():
 	for p in [music,fx,weather]:p.stop()
 
@@ -11,8 +19,8 @@ func setup():
 	music.stream=load("res://luna.ogg")
 	music.stream.loop=true
 	music.play()
-	for k in ["microondas","paso","pasto","gato","clic","lluvia","madera","comer","timbre","tecla","agua"]:
-		var samples=22050 if k in ["lluvia","microondas"] else (8200 if k in ["gato","timbre"] else 2700)
+	for k in ["lavadora","licuadora","microondas","paso","pasto","gato","clic","lluvia","madera","comer","timbre","tecla","agua"]:
+		var samples=22050 if k in ["lluvia","microondas","lavadora","licuadora"] else (8200 if k in ["gato","timbre"] else 2700)
 		var bytes=PackedByteArray()
 		bytes.resize(samples*2)
 		var phase=0.
@@ -23,6 +31,8 @@ func setup():
 			low=lerpf(low,noise,.22)
 			var a=noise*.18
 			match k:
+				"lavadora":a=(.11*sin(TAU*x*67)+.13*low)*(.68+.32*sin(TAU*x))
+				"licuadora":a=.095*sin(TAU*x*166+sin(TAU*x*4))+.14*low+.032*sin(TAU*x*336)
 				"microondas":a=.13*sin(TAU*x*97)+.06*sin(TAU*x*194)+.035*low
 				"paso":a=low*.095*sin(PI*x)**2
 				"pasto":a=(.012*noise+.04*low)*sin(PI*x)**2
@@ -35,16 +45,21 @@ func setup():
 				"timbre":a=.26*sin(.22*i)+.11*sin(.444*i)
 				"madera":a=.35*sin(.068*i)+low*.25
 				"lluvia":a=.19*low+.046*noise
-			if k not in ["lluvia","microondas"]:a*=sin(PI*x) if k=="gato" else (1-x)**3
+			if k not in ["lluvia","microondas","lavadora","licuadora"]:a*=sin(PI*x) if k=="gato" else (1-x)**3
 			bytes.encode_s16(i*2,int(a*29000))
 		var s=AudioStreamWAV.new()
 		s.mix_rate=22050
 		s.format=AudioStreamWAV.FORMAT_16_BITS
 		s.data=bytes
-		if k in ["lluvia","microondas"]:
+		if k in ["lluvia","microondas","lavadora","licuadora"]:
 			s.loop_mode=AudioStreamWAV.LOOP_FORWARD
 			s.loop_end=samples
 		bank[k]=s
+	for key in ["lavadora","licuadora"]:
+		var player=AudioStreamPlayer.new()
+		add_child(player)
+		player.stream=bank[key]
+		motors[key]=player
 	weather.stream=bank.lluvia
 func levels(m,e,r):
 	music.volume_db=linear_to_db(maxf(.00001,m*.45))

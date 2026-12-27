@@ -347,7 +347,7 @@ func _process(dt):
 		follow=true
 		mora.stick=v
 	else:mora.stick=Vector2.ZERO
-	if house.climbing or not house.locked():mora.tick(dt,time,held!="")
+	if house.climbing or not house.locked():mora.tick(dt,time,held!="" or vida.afternoon.carrying())
 	update_bites(dt)
 	luma.tick(dt,time,false)
 	if busy!="" and mora.path.is_empty() and (not house.locked() or busy=="Llegada"):
@@ -530,6 +530,7 @@ func nap():
 	luma.pose("Dormir",12)
 
 func interact(k):
+	if k=="Ropa" and vida.afternoon.d.wash=="Doblada":vida.afternoon.wash_menu();return
 	sound.play("madera")
 	if house.use(k):return
 	if k=="Acostarse":sleep_now();return

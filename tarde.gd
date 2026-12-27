@@ -10,7 +10,11 @@ const RECIPES={
 const TIMES={"Licuar":4,"Dorar":6,"Cocer":7,"Dejar levar":9,"Hornear":12,"Congelar":8,"Hervir":7,"A la sartén":5}
 var v
 var g
-var d={"schema":2,"over":0.,"reserved":[],"due":false,"recipe":"","last":"","stage":0,"wait":0.,"wash":"","garment":"","left":0.,"cat":"Luma","friend":"Coco","races":0,"Loro":"Pipo","Tortuga":"Menta","hasLoro":false,"hasTortuga":false,"goals":0,"baskets":0}
+var d={"schema":2,"over":0.,"reserved":[],"due":false,"recipe":"","last":"","stage":0,"wait":0.,"open":false,"doses":6,"wash":"","garment":"","left":0.,"cat":"Luma","friend":"Coco","races":0,"Loro":"Pipo","Tortuga":"Menta","hasLoro":false,"hasTortuga":false,"goals":0,"baskets":0}
+var lid
+var cloth
+var bottle
+var drops=[]
 var drum
 var laundry
 var oven
@@ -25,6 +29,15 @@ func setup(owner):
 	var c=v.c
 	var m=g.home.items.Lavadora
 	c.sections.Lavadora=m.position+Vector3(0,.055,1.42)
+	lid=c.node(m,-.55,.83,1.09)
+	for i in 32:
+		var a=TAU*i/32
+		c.b(lid,.55+.55*cos(a),.55*sin(a),0,.105,.12,.09,"a1d7dd").rotation.z=a
+	var pane=c.e(lid,.55,0,0,1.,1.,.08,"a3d8fc")
+	pane.material_override=c.h.paint("a3d8fc55",.1)
+	pane.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	c.b(lid,1.04,0,.09,.1,.3,.1,"ffe8be")
+	bottle=c.fruit(m,"Detergente",.43,1.82,.45,1.45)
 	drum=c.node(m,0,.83,.83)
 	c.e(drum,0,0,0,1.08,1.08,.14,"f9eee3")
 	c.e(drum,0,0,.05,.89,.89,.15,"477b9d")
@@ -35,6 +48,7 @@ func setup(owner):
 	c.b(line,0,1.76,0,3,.05,.06,"ffe3be")
 	laundry=c.node(line,0,.79,0)
 	for i in [-1,1]:c.b(laundry,i*.24,.97,0,.06,.17,.09,"ffb64e")
+	for i in 5:drops.append(c.e(laundry,.15*(i-2),0,0,.049,.095,.049,"70cde8"))
 	oven=c.prop("Horno",23.38,-.95,1.1,1.)
 	oven.rotation.y=-PI/2
 	c.b(oven,0,.65,-.45,1.36,1.3,.14,"47506b")
@@ -197,42 +211,136 @@ func advance():
 	else:
 		g.save()
 		detail(d.recipe)
+func destination():
+	if d.wash=="Doblada":return "Ropa"
+	if d.wash in ["En brazos","Secando","Seca","Recogida"]:return "Tendedero"
+	return "Lavadora"
+
+func nearby():
+	var target=destination()
+	var p=Vector3(-2.55,.055,1.35) if target=="Ropa" else v.c.sections[target]
+	return not g.house.upper and g.mora.position.distance_to(p)<1.05
+
+func walk_to_load():
+	v.close()
+	g.tapped(destination(),Vector2.ZERO)
+
 func wash_menu():
 	v.panel("Lavadero   •   "+d.garment+"   "+d.wash)
-	if d.wash=="":
-		var r=v.row(1)
-		for s in v.c.SECTORES["Ropa nueva"]:
-			if s in v.state.stock:v.card(r,s,load_wash.bind(s))
-		if r.get_child_count()==0:v.btn(r,"Buscar ropa en el súper",v.go.bind("Súper"))
-		v.btn(v.row(2),"Pijama rápido",quick)
-	elif d.left>0:v.btn(v.row(1),str(ceili(d.left))+" segundos   ·   Actualizar",wash_menu)
-	else:v.btn(v.row(1),{"Lista":"Jabón e iniciar","Húmeda":"Colgar afuera","Seca":"Guardar en placard"}.get(d.wash,"Seguir"),cycle)
-	if d.wash!="":v.btn(v.row(3),"Devolver al placard",finish)
-	var footer=v.row(4)
-	v.btn(footer,"Mezcla libre",v.kitchen)
-	v.btn(footer,"Cerrar",v.close)
-func quick():
-	v.close()
-	g.world.interact("Lavadora")
+	var r=v.row(1)
+	if not nearby():
+		v.btn(r,"Ir a "+destination(),walk_to_load)
+	elif d.left>0:
+		v.btn(r,str(ceili(d.left))+" segundos   ·   Actualizar",wash_menu)
+	elif d.wash in ["","Lista","Con jabón","Húmeda"]:
+		v.btn(r,"Cerrar puerta" if d.open else "Abrir puerta",door)
+		if d.open and d.wash=="":
+			var clothes=v.row(2)
+			for s in v.c.SECTORES["Ropa nueva"]:
+				if s in v.state.stock:v.card(clothes,s,load_wash.bind(s))
+			v.btn(v.row(3),"Pijama",load_wash.bind("Pijama"))
+		elif d.wash=="Lista":v.btn(v.row(2),"Agregar detergente",cycle)
+		elif not d.open and d.wash=="Con jabón":v.btn(v.row(2),"Iniciar lavado",cycle)
+		elif d.open and d.wash=="Húmeda":v.btn(v.row(2),"Retirar ropa",cycle)
+	else:
+		v.btn(r,{"En brazos":"Tender","Seca":"Recoger","Recogida":"Doblar","Doblada":"Guardar en placard"}[d.wash],cycle)
+	v.btn(v.row(4),"Cerrar",v.close)
+
+func door():
+	if not nearby() or d.wash not in ["","Lista","Con jabón","Húmeda"]:return
+	d.open=not d.open
+	g.sound.play("madera")
+	g.save()
+	wash_menu()
+
 func load_wash(s):
-	if d.wash!="" or s not in v.state.stock:return
-	v.state.stock.erase(s)
+	if not nearby() or not d.open or d.wash!="":return
+	if s!="Pijama":
+		if s not in v.c.SECTORES["Ropa nueva"] or s not in v.state.stock:return
+		v.state.stock.erase(s)
 	d.garment=s
 	d.wash="Lista"
 	g.save()
 	wash_menu()
+
 func cycle():
+	if not nearby() or d.left>0:return
 	match d.wash:
-		"Lista":d.wash="Lavando";d.left=22.;g.sound.play("lluvia")
-		"Húmeda":d.wash="Secando";d.left=16.
-		"Seca":finish();return
-	v.close()
+		"Lista":
+			if d.doses==0:
+				if "Detergente" in v.state.stock:v.state.stock.erase("Detergente")
+				elif "Detergente" in v.state.bag:v.state.bag.erase("Detergente")
+				else:
+					g.say("Buscá detergente en Limpieza")
+					return
+				d.doses=6
+			d.doses-=1
+			d.wash="Con jabón"
+			var pour=g.create_tween()
+			pour.tween_property(bottle,"rotation:z",1.9,.42)
+			pour.tween_property(bottle,"rotation:z",0.,.42)
+			g.sound.play("clic")
+		"Con jabón":
+			if d.open:return
+			d.wash="Lavando"
+			d.left=22.
+			g.sound.play("clic")
+		"Húmeda":
+			if not d.open or g.held!="":return g.say("Abrí la puerta con las manos libres")
+			d.wash="En brazos"
+			d.open=false
+		"En brazos":
+			d.wash="Secando"
+			d.left=16.
+		"Seca":
+			if g.held!="":return g.say("Dejá el objeto para recoger la ropa")
+			d.wash="Recogida"
+		"Recogida":d.wash="Doblada"
+		"Doblada":finish();return
+		_:return
+	sync_cloth(0.)
+	g.save()
+	if d.wash in ["Con jabón","Recogida"]:wash_menu()
+	else:
+		v.close()
+		g.say(d.garment+" · "+d.wash+" · "+destination())
+
 func finish():
-	if d.garment!="":v.state.stock.append(d.garment)
+	if d.wash!="Doblada" or not nearby():return
+	if d.garment!="Pijama":v.state.stock.append(d.garment)
 	d.garment=""
 	d.wash=""
 	d.left=0.
+	sync_cloth(0.)
 	v.close()
+	g.save()
+	g.say("¡Ropa limpia en el placard!")
+
+func carrying():return d.wash in ["En brazos","Recogida","Doblada"]
+
+func sync_cloth(dt):
+	lid.rotation.y=move_toward(lid.rotation.y,-1.87 if d.open else 0.,dt*4.)
+	laundry.visible=d.wash in ["Secando","Seca"]
+	if d.wash=="Lavando":drum.rotate_z(dt*5.)
+	if d.garment=="":
+		if is_instance_valid(cloth):cloth.free()
+		return
+	var parent=g.mora if carrying() else (laundry if laundry.visible else drum)
+	var pos=Vector3(0,.42,.41) if carrying() else (Vector3.ZERO if laundry.visible else Vector3(0,-.26,.16))
+	var size=2.4 if laundry.visible else (1. if carrying() else 1.16)
+	if not is_instance_valid(cloth):
+		cloth=v.c.fruit(parent,"Buzo" if d.garment=="Pijama" else d.garment,pos.x,pos.y,pos.z,size)
+		if d.wash=="Lista":cloth.position.z+=.68
+	if parent!=cloth.get_parent():cloth.reparent(parent)
+	var folded=d.wash=="Doblada"
+	cloth.position=cloth.position.lerp(pos,1.-exp(-dt*9.))
+	cloth.scale=cloth.scale.lerp(Vector3(1.,.42,1.8) if folded else Vector3.ONE*size,1.-exp(-dt*8.))
+	cloth.quaternion=cloth.quaternion.slerp(Quaternion.IDENTITY,1.-exp(-dt*8.))
+	for i in drops.size():
+		var drop=drops[i]
+		drop.visible=d.wash=="Secando" and d.left>i*3.
+		drop.position.y=-fposmod(g.time*1.8+i*.2,.72)
+
 func tick(dt):
 	scanner.visible=v.scanning and absf(v.c.checkout.position.x)<.39
 	var pizza=d.recipe=="Pizza de Mora"
@@ -242,14 +350,13 @@ func tick(dt):
 		var was=d.over
 		d.over+=dt
 		if was<20 and d.over>=20:g.say("¡Uy, se tostó! Tocá el horno para retirar")
-	laundry.visible=d.wash in ["Secando","Seca"]
-	if laundry.visible and laundry.get_child_count()==2:v.c.fruit(laundry,d.garment,0,0,0,2.4)
-	if not laundry.visible and laundry.get_child_count()>2:laundry.get_child(2).free()
-	if d.wash=="Lavando":drum.rotate_z(dt*5.)
+	sync_cloth(dt)
+	g.sound.motor("lavadora",d.wash=="Lavando",g.mora.position.distance_to(drum.global_position))
 	if d.left>0:
 		d.left=maxf(0,d.left-dt*(.38 if g.rain and d.wash=="Secando" else 1.))
 		if d.left==0:
 			d.wash="Húmeda" if d.wash=="Lavando" else "Seca"
+			sync_cloth(0.)
 			g.say(d.garment+"   •   "+d.wash)
 			g.sound.play("clic")
 			g.save()

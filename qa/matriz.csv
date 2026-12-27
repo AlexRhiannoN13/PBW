@@ -36,7 +36,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 03.18,Arquitectura,Colisiones,Parcial,barrio.gd hogar.gd taller.gd ambientes.gd limites.gd muebles.gd casa.gd tarde.gd,Godot 4.5.1 sin interfaz · arquitectura_test,"Rutas disponibles en cinco ambientes inferiores, ocho destinos y trece puntos superiores",qa/evidencia/arquitectura_test.log,Completar y verificar,Sin probar
 03.19,Arquitectura,Navegación,Parcial,barrio.gd hogar.gd taller.gd ambientes.gd limites.gd muebles.gd casa.gd tarde.gd,Godot 4.5.1 sin interfaz · arquitectura_test,"Rutas disponibles en cinco ambientes inferiores, ocho destinos y trece puntos superiores",qa/evidencia/arquitectura_test.log,Completar y verificar,Sin probar
 03.20,Arquitectura,Coherencia vertical,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-03.21,Arquitectura,Lavadero funcional,Parcial,barrio.gd hogar.gd taller.gd ambientes.gd limites.gd muebles.gd casa.gd tarde.gd,Godot 4.5.1 sin interfaz · arquitectura_test,"Rutas disponibles en cinco ambientes inferiores, ocho destinos y trece puntos superiores",qa/evidencia/arquitectura_test.log,Completar y verificar,Sin probar
+03.21,Arquitectura,Lavadero funcional,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Completar contacto de manos y verificar,Sin probar
 03.22,Arquitectura,Preservar jardín,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 03.23,Arquitectura,Reorganizar jardín,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 03.24,Arquitectura,Materiales,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
@@ -405,19 +405,19 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 22.16,Baño,Almacenamiento,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 22.17,Baño,Decoración,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 22.18,Baño,Animaciones para cada acción,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.01,Lavadero,Puerta lavadora,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.02,Lavadero,Meter ropa,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.03,Lavadero,Detergente,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.04,Lavadero,Iniciar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.05,Lavadero,Tambor girando,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.06,Lavadero,Temporizador,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.07,Lavadero,Aviso,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.08,Lavadero,Retirar húmeda,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.09,Lavadero,Tender,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.10,Lavadero,Secado visible,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.11,Lavadero,Recoger,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.12,Lavadero,Doblar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-23.13,Lavadero,Guardar en armario,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+23.01,Lavadero,Puerta lavadora,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.02,Lavadero,Meter ropa,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.03,Lavadero,Detergente,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.04,Lavadero,Iniciar,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.05,Lavadero,Tambor girando,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.06,Lavadero,Temporizador,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.07,Lavadero,Aviso,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.08,Lavadero,Retirar húmeda,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Completar contacto de manos y verificar,Sin probar
+23.09,Lavadero,Tender,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.10,Lavadero,Secado visible,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.11,Lavadero,Recoger,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.12,Lavadero,Doblar,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Verificar animación y tacto,Sin probar
+23.13,Lavadero,Guardar en armario,Parcial,tarde.gd casa.gd sonido.gd,tarde_test y lavadero_test con Godot 4.5.1,"Ciclo completo, lluvia, recarga y ruta desde inicio al placard",qa/evidencia/tarde_test.log + lavadero_test.log + salas/salaLavadora.png,Completar contacto de manos y verificar,Sin probar
 24.01,Limpieza,Barrer,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 24.02,Limpieza,Aspirar,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 24.03,Limpieza,Mesas,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
@@ -751,7 +751,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 42.13,Audio sincronizado,Licuadora,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 42.14,Audio sincronizado,Extractor,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 42.15,Audio sincronizado,Mordiscos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
-42.16,Audio sincronizado,Lavadora,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
+42.16,Audio sincronizado,Lavadora,Pendiente,—,No ejecutada,Sin evaluar,—,Verificar audio y sincronización,Sin probar
 42.17,Audio sincronizado,Juguetes,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 42.18,Audio sincronizado,Instrumentos,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
 42.19,Audio sincronizado,Gimnasio,Pendiente,—,No ejecutada,Sin evaluar,—,Auditar implementación,Sin probar
