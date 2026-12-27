@@ -67,7 +67,7 @@ func outfit_valid(o):
 	for k in ["bow","glasses","boots","printed"]:
 		if not o.get(k) is bool:return false
 	for k in ["kind","primary","trim"]:
-		if not number(o,k,11 if k=="kind" else 6):return false
+		if not number(o,k,18 if k=="kind" else 6):return false
 	return true
 func number(d,k,maximum):
 	return (d is Array or d.has(k)) and typeof(d[k]) in [TYPE_FLOAT,TYPE_INT] and d[k]>=0 and d[k]<=maximum

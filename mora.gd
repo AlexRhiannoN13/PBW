@@ -196,6 +196,14 @@ class Titere extends "res://esqueleto.gd":
 		puestas=[]
 		var P=preload("res://prenda.gd")
 		var skin=piezas.Cuerpo
+		var modelado=P.modelado(kind)
+		if modelado!="":
+			for k in ["Buzo_violeta","Short_jean","Medias","Zapatillas_rosas"]:piezas[k].hide()
+			piezas.Mochila.visible=pack
+			piezas.Colita_rosa.visible=not hat and not modelado in P.CON_GORRO
+			puestas=P.traer(modelado,skin)
+			return
+		piezas.Zapatillas_rosas.show()
 		piezas.Buzo_violeta.visible=kind in [0,3,6,10]
 		piezas.Short_jean.visible=kind in [0,2,3,6,9]
 		tela("Buzo_violeta",color if kind in [3,10] else "")

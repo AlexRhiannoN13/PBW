@@ -35,6 +35,38 @@ const CONJUNTOS={
 	10:[["calzas","B"]],
 	11:[["remera","T"],["puno_corto","B"]]}
 const FALDAS={1:[.68,.36,.165,.31,"T","B",10],5:[.68,.5,.165,.36,"B","T",16],11:[.68,.43,.165,.265,"B","T",12]}
+# Conjuntos modelados en Blender sobre el mismo esqueleto (modelos/ropa). Ya traen calzado.
+# Sumar uno es copiar el .glb y agregar su nombre al final. El número guardado es PRIMERO más su lugar.
+const PRIMERO=12
+const MODELADOS=["jardinero","piloto","vestido","pijama","deportivo","invierno","bruja"]
+const CON_GORRO=["invierno","bruja"]
+static func modelado(kind):return MODELADOS[kind-PRIMERO] if kind>=PRIMERO and kind<PRIMERO+MODELADOS.size() else ""
+# Viste un conjunto modelado: sus mallas pasan a usar los huesos del cuerpo.
+static func traer(k,body):
+	var scene=load("res://modelos/ropa/"+k+".glb").instantiate()
+	var bones=scene.find_children("*","Skeleton3D",true,false)[0]
+	var ours=body.get_node(body.skeleton)
+	var out=[]
+	for n in scene.find_children("*","MeshInstance3D",true,false):
+		var skin=n.skin.duplicate()
+		# Se enlaza por nombre: no depende del orden en que se exportó.
+		for i in skin.get_bind_count():
+			var bone=skin.get_bind_name(i)
+			if bone=="":bone=bones.get_bone_name(skin.get_bind_bone(i))
+			assert(ours.find_bone(bone)>=0)
+			skin.set_bind_name(i,bone)
+		var copy=MeshInstance3D.new()
+		copy.name="Prenda_"+k
+		copy.mesh=n.mesh
+		var mat=n.mesh.surface_get_material(0).duplicate()
+		mat.metallic_specular=.25
+		copy.material_override=mat
+		body.get_parent().add_child(copy)
+		copy.skin=skin
+		copy.skeleton=body.skeleton
+		out.append(copy)
+	scene.free()
+	return out
 static var mallas={}
 static func malla(k,body):
 	if mallas.has(k):return mallas[k]

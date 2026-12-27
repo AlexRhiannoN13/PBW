@@ -69,7 +69,41 @@ func run():
 		check(t.piezas.Mochila.visible==(k==0),"mochila en conjunto "+str(k))
 		check(t.piezas.Medias.visible!=(k==4),"botas en conjunto "+str(k))
 		for n in t.puestas:if n.skin:check(n.get_node(n.skeleton)==t.sk,"prenda sin esqueleto")
+	# Los conjuntos modelados comparten huesos y reposo con el cuerpo, y tienen su miniatura.
+	var P=g.look.Prenda
+	for i in P.MODELADOS.size():
+		g.look.build_outfit(m,{"kind":P.PRIMERO+i,"primary":1,"trim":2,"bow":true,"glasses":false,"printed":false,"boots":true,"pack":false,"hat":true})
+		check(t.puestas.size()==1 and not t.piezas.Buzo_violeta.visible and not t.piezas.Zapatillas_rosas.visible,"ropa encimada "+P.MODELADOS[i])
+		var piece=t.puestas[0]
+		for j in piece.skin.get_bind_count():
+			var bone=t.sk.find_bone(piece.skin.get_bind_name(j))
+			check(bone>=0,"hueso perdido "+P.MODELADOS[i])
+			var gap=(t.sk.get_bone_global_rest(bone)*piece.skin.get_bind_pose(j)).origin
+			check(gap.length()<.01,"reposo distinto %s %s %s"%[P.MODELADOS[i],piece.skin.get_bind_name(j),gap])
+		check(m.hat.visible!=(P.MODELADOS[i] in P.CON_GORRO),"moño con gorro")
+	for k in g.look.CONJUNTOS:check(ResourceLoader.exists("res://arte/ropa/%d.png"%k),"sin miniatura "+str(k))
 	g.look.build_outfit(m,g.look.outfit)
+	# El vestidor: tocar una miniatura viste, los colores no estorban y Mora entra en la parte libre.
+	g.look.enter()
+	paso.call(30)
+	for size in [Vector2i(1280,720),Vector2i(720,1560)]:
+		root.size=size
+		await process_frame
+		await process_frame
+		g.look.reacomodar()
+		paso.call(30)
+		for k in g.look.CONJUNTOS:
+			g.look.fichas[k].pressed.emit()
+			check(int(g.look.draft.kind)==k,"la miniatura no viste "+str(k))
+		var area=g.sheet.get_global_rect()
+		for b in g.look.fichas.values()+g.look.tonos+g.look.perchas+g.look.extras.values():
+			check(area.encloses(b.get_global_rect()) and b.size.x>=33,"botón afuera %s"%b.get_global_rect())
+		var ratio=Vector2(g.get_viewport().get_visible_rect().size)/area.size
+		for part in [Vector3(0,.05,0),Vector3(0,1.9,0)]:
+			check(g.look.libre.grow(8).has_point(g.cam.unproject_position(m.position+part)/ratio),"Mora tapada %s %s"%[size,part])
+	g.look.modelo("bruja")
+	g.look.choose("Listo")
+	check(g.store.outfit_valid(g.look.outfit) and g.look.outfit.kind==18,"no se guarda el conjunto nuevo")
 	# Luma: se sienta sola al esperar, se acuesta a dormir y se para para caminar.
 	var l=g.luma
 	var d=l.get_node("Titere")

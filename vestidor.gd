@@ -1,5 +1,11 @@
 extends RefCounted
 const Modelo=preload("res://mora.gd")
+const Prenda=preload("res://prenda.gd")
+const Arte=preload("res://arte.gd")
+# Orden en que se ofrecen los conjuntos y colores con que se muestran.
+const CONJUNTOS=[0,12,13,14,15,16,17,18,1,2,3,4,5,6,7,8,9,10,11]
+const MUESTRA={1:[1,2],2:[2,4],3:[3,5],4:[4,5],5:[0,5],6:[6,2],7:[3,0],8:[4,2],9:[6,2],10:[3,5],11:[2,6]}
+const EXTRAS=["Moño","Sombrero","Lentes","Botas","Mochilita","Dibujo"]
 var g
 var h
 var doors=[]
@@ -8,8 +14,11 @@ var draft={}
 var favorite={}
 var sets=[{},{},{}]
 var group=0
-var slot_button
-var mirror
+var fichas={}
+var tonos=[]
+var perchas=[]
+var extras={}
+var libre=Rect2()
 var saved=[]
 var colors=["ff86ae","8154c9","ffde80","75dace","6ba0eb","fff9ed","ec6066"]
 var light
@@ -17,6 +26,7 @@ var opened=false
 var closing=false
 var mix=0.
 var panel
+var aim=[Vector3.ZERO,5.]
 
 func init(game):
 	g=game
@@ -80,15 +90,17 @@ func build_outfit(a,d):
 	if kind==5:
 		for s in [-1,1]:h.pod(root,s*.05,.12,.17,.09,.06,.04,color)
 	if d.printed:
-		var stamp=g.studio.face(root,.304,.19,Vector3(0,.27,.205 if kind in [0,3,6,10] else .165))
+		var stamp=g.studio.face(root,.304,.19,Vector3(0,.27,.232 if kind>=12 else .205 if kind in [0,3,6,10] else .165))
 		stamp.material_override=stamp.material_override.duplicate()
 	var crown=a.head.get_node("Gorro")
 	for n in crown.get_children():
 		if n.has_meta("wear"):n.free()
-	if d.get("hat",false)==true:
+	var own=Prenda.modelado(kind) in Prenda.CON_GORRO
+	a.hat.visible=d.bow and not own
+	if d.get("hat",false)==true and not own:
 		h.pod(crown,0,.37,0,1.13,.095,.99,trim).set_meta("wear",true)
 		h.pod(crown,0,.46,0,.8,.44,.77,color).set_meta("wear",true)
-	if d.get("corona",false)==true:
+	if d.get("corona",false)==true and not own:
 		var ring=MeshInstance3D.new()
 		ring.mesh=TorusMesh.new()
 		ring.mesh.outer_radius=.27
@@ -119,7 +131,7 @@ func build_outfit(a,d):
 
 func preview():
 	build_outfit(g.mora,draft)
-	if mirror:build_outfit(mirror,draft)
+	marcar()
 
 # Se puede abrir desde cualquier perchero: la cámara se acomoda a ese lugar.
 var place=Vector3(-3.65,.055,-5.4)
@@ -137,53 +149,155 @@ func enter(at=Vector3(-3.65,.055,-5.4)):
 	light.show()
 	for i in 2:h.create_tween().tween_property(doors[i],"rotation:y",(-1 if i==0 else 1)*1.73,.48)
 	draft=outfit.duplicate()
+	# Luma acompaña sentada al lado, sin tapar a Mora.
+	if not g.luma.position.distance_to(at)>9.:
+		g.cat_rest=false
+		g.luma.path.clear()
+		g.luma.pose("",0.)
+		g.luma.position=at+Vector3(cos(.59),0,-sin(.59))*.78
+		g.luma.rotation.y=.35
+	g.next_cat=g.time+99999.
 	g.modal("00000000")
 	panel=g.sheet
-	mirror_setup()
-	var col=VBoxContainer.new()
-	panel.add_child(col)
-	col.position=Vector2(panel.size.x-410,(panel.size.y-515)*.5)
-	col.add_theme_constant_override("separation",10)
-	var extra=VBoxContainer.new()
-	panel.add_child(extra)
-	extra.position=Vector2(344,48)
-	for k in ["Pijama","Tutú","Capa","Jardinero","Sombrero"]:
-		var item=g.button(extra,k,choose.bind(k),"ffdfae")
-		item.custom_minimum_size=Vector2(137,54)
-		item.add_theme_font_size_override("font_size",18)
-		item.icon=g.signs.get_icon(k)
-		item.add_theme_constant_override("icon_max_width",38)
-	var sport=VBoxContainer.new()
-	panel.add_child(sport)
-	sport.position=Vector2(55,382)
-	for k in ["Malla","Deporte","Abrigo","Pollera","Mochilita"]:
-		var row=HBoxContainer.new() if k in ["Malla","Abrigo","Mochilita"] else sport.get_child(-1)
-		if row.get_parent()==null:sport.add_child(row)
-		var item=g.button(row,k,choose.bind(k),"d8f9f0")
-		item.custom_minimum_size=Vector2(128,45)
-		item.add_theme_font_size_override("font_size",17)
-		item.icon=g.signs.get_icon("Mochila" if k=="Mochilita" else k)
-		item.add_theme_constant_override("icon_max_width",28)
-	slot_button=g.button(sport.get_child(-1),"Set "+str(group+1),choose.bind("Set"),"ffd585")
-	slot_button.custom_minimum_size=Vector2(110,45)
-	slot_button.add_theme_font_size_override("font_size",18)
-	for keys in [["Vestido","Short"],["Buzo","Original"],["Moño","Botas"],["Lentes","Dibujo"],["Girar","Favorito"],["Guardar","Quitar diseño"],["Cancelar","Listo"]]:
-		var row=HBoxContainer.new()
-		col.add_child(row)
-		for k in keys:
-			var b=g.button(row,k,choose.bind(k),"ffdb8c" if k=="Listo" else "fff5f1")
-			if k in ["Vestido","Short","Buzo","Original","Moño","Botas","Lentes"]:b.icon=g.vida.icon(k)
-			b.custom_minimum_size=Vector2(162,65)
-	for i in 2:
-		var row=HBoxContainer.new()
-		panel.add_child(row)
-		row.position=Vector2(80,panel.size.y-188+i*83)
-		g.button(row,"Tela" if i==0 else "Borde",pick.bind(i,5))
-		for j in colors.size():
-			g.button(row," ",pick.bind(i,j),colors[j]).custom_minimum_size=Vector2(74,74)
+	armar()
+	panel.resized.connect(func():reacomodar.call_deferred())
 	preview()
 
+# Bandeja con dibujos: conjuntos, accesorios y colores. Va abajo con el teléfono parado y al costado acostado.
+func armar():
+	fichas={}
+	tonos=[]
+	perchas=[]
+	extras={}
+	var area=panel.size
+	var tall=area.y>area.x
+	var tray=Panel.new()
+	panel.add_child(tray)
+	tray.add_theme_stylebox_override("panel",g.skin("efe7ff"))
+	var cols=7 if tall else 5
+	var tile=Vector2((area.x-32-36-(cols-1)*8)/cols,150) if tall else Vector2(106,92)
+	var rows=ceili(CONJUNTOS.size()/float(cols))
+	var small=78 if tall else 60
+	var width=area.x-32 if tall else cols*tile.x+(cols-1)*8+36.
+	var high=rows*tile.y+(rows-1)*8+small*(3 if tall else 2)+(20 if tall else 16)+8*3+34+(78 if tall else 62)
+	tray.size=Vector2(width,minf(high,area.y-20))
+	tray.position=Vector2(16,area.y-tray.size.y-22) if tall else Vector2(area.x-width-14,(area.y-tray.size.y)*.5)
+	libre=Rect2(0,0,area.x,tray.position.y) if tall else Rect2(0,0,tray.position.x,area.y)
+	var col=VBoxContainer.new()
+	tray.add_child(col)
+	col.position=Vector2(18,16)
+	col.add_theme_constant_override("separation",8)
+	var grid=GridContainer.new()
+	grid.columns=cols
+	col.add_child(grid)
+	grid.add_theme_constant_override("h_separation",8)
+	grid.add_theme_constant_override("v_separation",8)
+	for k in CONJUNTOS:
+		var b=ficha(grid,tile,modelo.bind(k),Arte.ver("res://arte/ropa/%d.png"%k))
+		fichas[k]=b
+	var line=fila(col)
+	for k in EXTRAS:extras[k]=ficha(line,Vector2(small,small),choose.bind(k),g.signs.get_icon(k) if k=="Sombrero" else g.vida.icon("Mochila" if k=="Mochilita" else "Pintar" if k=="Dibujo" else k))
+	if tall:line=fila(col)
+	# Con el teléfono acostado entran en dos renglones con las perchas.
+	for i in 2:
+		var row=line if tall and i==0 else fila(col) if i==0 or tall else line
+		if not tall:
+			line=row
+			row.add_theme_constant_override("separation",5)
+		for j in colors.size():
+			var dot=ficha(row,Vector2(small if tall else 33,small if tall else 60),pick.bind(i,j),null,colors[j])
+			dot.set_meta("tono",[i,j])
+			tonos.append(dot)
+		if i==0 and not tall:
+			var gap=Control.new()
+			gap.custom_minimum_size=Vector2(6,1)
+			row.add_child(gap)
+	var foot=fila(col)
+	var big=78 if tall else 62
+	for i in 3:
+		var b=ficha(foot,Vector2(big,big),percha.bind(i),null,"fff5fb")
+		perchas.append(b)
+	for k in ["Guardar","Girar"]:ficha(foot,Vector2(big,big),choose.bind(k),g.signs.get_icon(k) if g.signs.get_icon(k) else g.vida.icon(k))
+	ficha(foot,Vector2(big,big),choose.bind("Cancelar"),g.signs.get_icon("Cancelar"),"ffd9df")
+	ficha(foot,Vector2(big*1.5,big),choose.bind("Listo"),g.signs.get_icon("Listo"),"ffdb8c")
+
+# Si se gira el teléfono con el vestidor abierto, la bandeja se rehace.
+func reacomodar():
+	if not opened or not is_instance_valid(panel):return
+	for n in panel.get_children():n.free()
+	armar()
+	marcar()
+func fila(parent):
+	var row=HBoxContainer.new()
+	parent.add_child(row)
+	row.add_theme_constant_override("separation",8)
+	return row
+func ficha(parent,box,fn,art=null,c="ffffff"):
+	var b=g.button(parent,"",fn,c)
+	b.icon=art
+	b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	b.expand_icon=true
+	b.add_theme_constant_override("icon_max_width",0)
+	b.add_theme_stylebox_override("disabled",g.skin(c))
+	b.custom_minimum_size=box
+	b.set_meta("fondo",c)
+	for mode in ["normal","hover","pressed","focus","disabled"]:
+		var s=b.get_theme_stylebox(mode)
+		s.set_corner_radius_all(int(minf(24,minf(box.x,box.y)*.3)))
+		for side in ["left","right","top","bottom"]:s.set("content_margin_"+side,4)
+	return b
+func elegida(b,on):
+	for mode in ["normal","hover","focus"]:
+		var s=b.get_theme_stylebox(mode)
+		s.border_color=Color("ff8a3c") if on else Color.WHITE
+		s.set_border_width_all(6 if on else 3)
+# Lo puesto se ve marcado. Lo que no va con este conjunto queda apagado.
+func marcar():
+	if not opened or fichas.is_empty() or not is_instance_valid(fichas[0]):return
+	var whole=Prenda.modelado(int(draft.kind))!=""
+	for k in fichas:elegida(fichas[k],int(draft.kind)==k)
+	for b in tonos:
+		var t=b.get_meta("tono")
+		b.disabled=whole
+		b.modulate.a=.28 if whole else 1.
+		elegida(b,not whole and int(draft.primary if t[0]==0 else draft.trim)==t[1])
+	var keys={"Moño":"bow","Sombrero":"hat","Lentes":"glasses","Botas":"boots","Mochilita":"pack","Dibujo":"printed"}
+	for k in extras:
+		var off=whole and (k=="Botas" or k in ["Moño","Sombrero"] and Prenda.modelado(int(draft.kind)) in Prenda.CON_GORRO)
+		extras[k].disabled=off
+		extras[k].modulate.a=.28 if off else 1.
+		elegida(extras[k],not off and draft.get(keys[k],false)==true)
+	for i in 3:
+		var full=not sets[i].is_empty()
+		perchas[i].icon=Arte.ver("res://arte/ropa/%d.png"%int(sets[i].kind)) if full else g.vida.icon("Favorito")
+		perchas[i].modulate.a=1. if full else .55
+		elegida(perchas[i],i==group)
+func modelo(k):
+	if k is String:k=Prenda.PRIMERO+Prenda.MODELADOS.find(k)
+	draft.kind=k
+	if MUESTRA.has(k):
+		draft.primary=MUESTRA[k][0]
+		draft.trim=MUESTRA[k][1]
+	draft.pack=k==0
+	draft.hat=false
+	draft.corona=false
+	draft.alas=false
+	alegrar()
+	preview()
+# Las tres perchas guardan conjuntos: una vacía queda elegida para guardar, una llena se pone.
+func percha(i):
+	group=i
+	favorite=sets[i].duplicate()
+	if not favorite.is_empty():
+		draft=favorite.duplicate()
+		alegrar()
+	preview()
+func alegrar():
+	g.sound.play("timbre")
+	g.mora.pose("Saltar",.64)
+
 func pick(i,j):
+	if Prenda.modelado(int(draft.kind))!="":return
 	draft["primary" if i==0 else "trim"]=j
 	if int(draft.kind)==0:draft.kind=1
 	preview()
@@ -199,7 +313,6 @@ func choose(k):
 		"Mochilita":draft.pack=not draft.get("pack",false)
 		"Set":
 			group=(group+1)%3
-			slot_button.text="Set "+str(group+1)
 			favorite=sets[group].duplicate()
 			if not favorite.is_empty():draft=favorite.duplicate()
 		"Sombrero":draft.hat=not draft.get("hat",false)
@@ -220,13 +333,14 @@ func choose(k):
 		"Cancelar","Listo":
 			if k=="Listo":outfit=draft.duplicate()
 			opened=false
-			mirror=null
+			fichas={}
 			g.close_panel()
 			light.hide()
 			for hinge in doors:h.create_tween().tween_property(hinge,"rotation:y",0.,.38)
 			g.follow=saved[4]
 			g.mora.rotation.y=saved[1]
 			closing=true
+			g.next_cat=g.time+2.
 			g.bow=outfit.bow
 			g.style()
 			g.save()
@@ -235,52 +349,19 @@ func choose(k):
 
 func tick(dt):
 	if not opened and not closing:return
-	if opened and is_instance_valid(mirror):
-		mirror.rotation.y=g.mora.rotation.y-.56
-		mirror.tick(dt,g.time,false)
-		mirror.acomodar(dt)
 	mix=move_toward(mix,1 if opened else 0,dt*1.85)
 	var v=smoothstep(0,1,mix)
-	g.center=saved[0].lerp(place+Vector3(-.44,.645,-.57),v)
+	if opened and is_instance_valid(panel):
+		# Mora entera en la parte libre de la pantalla, sea cual sea el teléfono.
+		var area=panel.size
+		var part=libre.size/area
+		var half=tan(deg_to_rad(g.vida.fov)*.5)*2.
+		var radius=maxf(2.55/(part.y*half),2.15/(part.x*half*area.x/area.y))
+		var shift=(libre.get_center()/area-Vector2(.5,.5))*Vector2(area.x/area.y,1.)*half*radius
+		var right=Vector3(cos(.59),0,-sin(.59))
+		aim=[place+Vector3.UP*(1.0+shift.y)-right*shift.x,radius]
+	g.center=saved[0].lerp(aim[0],v)
 	g.yaw=lerp_angle(saved[1],.59,v)
-	g.pitch=lerpf(saved[2],.21,v)
-	g.radius=lerpf(saved[3],4.94,v)
+	g.pitch=lerpf(saved[2],.12,v)
+	g.radius=lerpf(saved[3],aim[1],v)
 	if closing and mix==0:closing=false
-
-func mirror_setup():
-	var view=SubViewport.new()
-	view.size=Vector2i(264,340)
-	view.own_world_3d=true
-	view.transparent_bg=true
-	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
-	panel.add_child(view)
-	mirror=preload("res://amiga.gd").new()
-	view.add_child(mirror)
-	mirror.setup(h,false,Vector3.ZERO)
-	g.vida.paint(mirror)
-	var lens=Camera3D.new()
-	view.add_child(lens)
-	lens.position=Vector3(0,.82,3.55)
-	lens.fov=31
-	lens.current=true
-	var lamp=DirectionalLight3D.new()
-	view.add_child(lamp)
-	lamp.rotation_degrees=Vector3(-25,25,0)
-	lamp.light_energy=.92
-	var edge=Panel.new()
-	panel.add_child(edge)
-	edge.position=Vector2(98,51)
-	edge.size=Vector2(229,310)
-	edge.add_theme_stylebox_override("panel",g.skin("f9d898"))
-	var glass=Panel.new()
-	edge.add_child(glass)
-	glass.position=Vector2(9,9)
-	glass.size=Vector2(211,292)
-	glass.add_theme_stylebox_override("panel",g.skin("d1f5fd"))
-	var photo=TextureRect.new()
-	edge.add_child(photo)
-	photo.texture=view.get_texture()
-	photo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	photo.flip_h=true
-	photo.position=Vector2(6,12)
-	photo.size=Vector2(217,278)

@@ -848,3 +848,10 @@ func luma_vestida():
 	g.vete.puesto["cat"]={"cuello":3,"cabeza":5}
 	g.vete.vestir("cat")
 	luma_en("",8,.3)
+func probador(modelo=""):
+	g.vida.close()
+	g.house.upper=false
+	g.look.enter()
+	if modelo!="":g.look.modelo(modelo)
+	steps(30)
+func probador2():probador("bruja")

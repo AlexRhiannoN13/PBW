@@ -290,3 +290,8 @@ Dirección artística (Alex diseña personajes, casas, comercios, ropa) → mode
 - Manda `disenos/referencias/mora_y_luma_oficial.png`: «Este vamos a renderizarlos». Mora con cola alta, buzo violeta con estrella y zapatillas rosas. Luma es una perrita: en el juego hoy es una gatita.
 - Astra modela en Blender. Encargo en `disenos/pedidos/PEDIDO_MORA_Y_LUMA.md`.
 - Al integrarla: esqueleto movido por las mismas poses de hoy (`limbs` de amiga.gd), y cambiar cuerpo, sonidos y textos de Luma.
+- Hecho en el build 24: Mora, Luma y los siete conjuntos de Astra integrados.
+
+### Para la próxima tanda (27/12)
+
+- «Anótate, implementar luces reales en la calle y dentro de los establecimientos, que las ventanas tengan vidrio y permitan ver a través de ellas en negocios y casas».

@@ -124,7 +124,7 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 - esqueleto.gd es la base de todo personaje en .glb con huesos. mora.gd (Titere) y perrita.gd la usan.
 - El juego sigue moviendo los nodos de siempre: body, head, eyes, limbs. casa.gd/mover_cuerpos los copia a los huesos al final del cuadro. Nadie más tiene que tocar huesos.
 - prenda.gd: cada prenda es la piel inflada y cortada por altura y ancho. Una prenda nueva es una línea en CORTES y su uso en CONJUNTOS.
-- Los conjuntos que modele Astra reemplazan a los de prenda.gd, uno por uno.
+- Conjuntos modelados: modelos/ropa/<nombre>.glb y su nombre al final de MODELADOS en prenda.gd. Agregarlo a CONJUNTOS en vestidor.gd, subir el máximo de kind en memoria.gd y correr qa/miniaturas.gd.
 - modelos/mora.glb y luma.glb son los cuerpos anteriores: quedan en el proyecto y no viajan en la versión web.
 
 ### Pendiente

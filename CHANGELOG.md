@@ -4,6 +4,8 @@ Mora y Luma nuevas, modeladas en Blender
 - Mora de la lámina definitiva, con esqueleto: dobla codos y rodillas, inclina el cuello y le rebota la cola de pelo. Parpadea, sonríe, mastica y se pone triste si algo le falta.
 - Luma ahora es una perrita. Se sienta sola cuando espera, se acuesta a dormir, jadea al correr, mueve la cola y ladra. Los accesorios de Huellitas viajan con su cuello y su cabeza.
 - Los doce conjuntos del vestidor están rehechos: la ropa sigue el cuerpo y se dobla con él. Faldas con tablas, capa, botas y puños.
+- Siete conjuntos modelados en Blender: jardinero, piloto con botas, vestido, pijama de nubes, deportivo, invierno con gorro y bruja con sombrero y capa.
+- Vestidor nuevo: diecinueve miniaturas de Mora vestida, accesorios y colores en dibujos, tres perchas para guardar conjuntos. Mora se ve entera con el teléfono parado o acostado, y Luma la acompaña.
 - Los tonos de piel, pelo y ojos del editor siguen funcionando.
 - Retrato, íconos y dibujos de las dos actualizados.
 
