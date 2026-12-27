@@ -34,6 +34,7 @@ var reloj=0.
 var turno=0.
 var visita_en=150.
 var fiesta=null
+var equipo={}
 var pelotas=[]
 var rng=RandomNumberGenerator.new()
 
@@ -89,10 +90,16 @@ func places():
 		filas[shop[0]].al_atender=served
 	for k in g.city.SECTORES:
 		for s in [-1,1]:spot("mercado",g.city.sections[k]+Vector3(s*.72,0,0),g.city.sections[k]+Vector3(s*.72,0,3),"Elegir",5.,0.,"dentro")
-	var line=[]
-	for i in 5:line.append(Vector3(1.-i*1.05,.055,38.3))
-	filas.caja=Fila.new("Caja",line,Vector3(1,0,41),4.2)
-	filas.caja.al_atender=served
+	for till in [["caja","Caja",1.,-.98],["caja2","Caja 2",-3.7,-.98],["caja3","Caja 3",-15.8,.98]]:
+		var line=[]
+		for i in 3:line.append(Vector3(till[2]+i*till[3],.055,38.3))
+		filas[till[0]]=Fila.new(till[1],line,Vector3(till[2],0,41),4.2)
+		filas[till[0]].al_atender=served
+	for r in g.city.people:
+		if r[4]=="Tito":equipo={"n":r[0],"arms":r[3],"path":[],"i":0,"trabado":0.,"pide":null,"t":2.,"caja":null,"paso":0.,"k":"Tito"}
+	equipo.caja=g.city.node(equipo.n,0,.86,.44)
+	g.city.b(equipo.caja,0,0,0,.52,.36,.36,"d9a066")
+	for i in 3:g.city.e(equipo.caja,-.15+i*.15,.22,0,.17,.18,.17,["ff6f86","8fd86f","ffd257"][i])
 	for p in [[Vector3(12,0,-5.6),Vector3(12,0,-12),"Mirar"],[Vector3(13.6,0,-3.4),Vector3(13,0,0),"Bailar"],[Vector3(24,0,-4.),Vector3(24,0,-12),"Charlar"],[Vector3(-2,0,-1.6),Vector3(0,0,0),"Bailar"],[Vector3(-20.6,0,-3.2),Vector3(-20.6,0,-6),"Mirar"],[Vector3(-8.4,0,-1.7),Vector3(-8.4,0,-6),"Mirar"],[Vector3(8,0,-1.6),Vector3(12,0,-4),"Charlar"]]:spot("visita",p[0],p[1],p[2],14.,0.,"dentro")
 
 # ---------- Amistad ----------
@@ -260,6 +267,10 @@ func seguir(a):
 			ir(a,s.p)
 		"fila":
 			var f=filas[step[1]]
+			if step[1]=="caja":
+				# Cada uno elige la caja con menos gente.
+				for k in ["caja2","caja3"]:
+					if filas[k].gente.size()<f.gente.size() or (filas[k].gente.size()==f.gente.size() and rng.randf()<.4):f=filas[k]
 			# El lugar se toma al llegar, no desde lejos: así el orden es el que se ve.
 			a.estado="acerca"
 			a.meta=f
@@ -375,6 +386,7 @@ func tick(dt):
 		else:vivir(a,dt,true)
 	visitas(dt)
 	pasar_pelotas()
+	reponer(dt)
 
 func vivir(a,dt,near):
 	a.globo_t-=dt
@@ -537,6 +549,31 @@ func pasar_pelotas():
 			pelotas[i].position=s.p+(s.mira-s.p).normalized()*.55+Vector3.UP*(.25+.75*absf(sin(reloj*4.)))
 		pelotas[i].rotation=Vector3(reloj*4.,0,reloj*3.)
 
+# Tito repone: agarra una caja, camina hasta una góndola y acomoda.
+func reponer(dt):
+	var a=equipo
+	var near=a.n.position.distance_to(g.mora.position)
+	a.n.visible=near<LEJOS
+	if near>CERCA:return
+	if a.path.size():
+		a.i=paso(a.n,a.path,a.i,dt,1.1,a)
+		if a.i>=a.path.size():a.path=[];a.t=5.
+		if a.trabado>5.:a.path=[];a.t=0.
+		a.paso+=dt*7.
+		caminar(a.arms,a.paso)
+		for i in 2:a.arms[i][0].rotation=Vector3(-1.25,0,0)
+		return
+	a.t-=dt
+	a.caja.visible=a.t>2.5
+	quieto(a.arms)
+	girar(a,a.n.position+Vector3(0,0,3),dt)
+	a.arms[1][0].rotation.x=-1.5-.6*sin(reloj*4.)
+	if a.t<=0.:
+		a.caja.show()
+		var free=sitios.mercado.filter(func(s):return s.de==null)
+		if free.is_empty():a.t=2.
+		else:camino(a,free[rng.randi()%free.size()].p)
+
 # Los amigos pasan a saludar cuando Mora está en casa y no está ocupada.
 func visitas(dt):
 	if fiesta!=null or de_noche() or g.rain or g.house.upper or g.mora.position.z>3.2 or g.sheet or not g.hud.visible or g.house.activity!="":return
@@ -592,3 +629,10 @@ func restore(d):
 	# Quien ya era conocido en una partida anterior lo sigue siendo.
 	for k in g.vecinos.conocidos:
 		if PERSONAS.has(k):puntos[k]=maxi(1,puntos.get(k,0))
+# Las referencias cruzadas entre vecinos y lugares se sueltan a mano al cerrar.
+func apagar():
+	for a in todos.values():a.clear()
+	equipo.clear()
+	todos.clear()
+	sitios.clear()
+	filas.clear()

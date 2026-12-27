@@ -159,14 +159,6 @@ func sentar(k):
 	elif k=="TV":g.act("Luma TV")
 	elif k=="Con Luma":g.act(k)
 
-func gondola(k):
-	var items=[]
-	for s in g.city.SECTORES[k]:
-		items.append([s+"  $"+str(g.vida.afternoon.price(s)),g.vida.add.bind(k,s)])
-	items.append(["Ver todo",g.vida.department.bind(k)])
-	if g.vida.state.basket.size():items.append(["Caja",g.vida.cash])
-	_abrir(k,items)
-
 func libre():
 	var ahora=Time.get_ticks_msec()
 	if ahora-usado<1500:return false

@@ -52,7 +52,7 @@ func empezar():
 	open_card("¡Fiesta!")
 	g.radius=17.5
 	g.pitch=.62
-	g.yaw=-.42
+	g.yaw=-.75
 func decorar():
 	if adorno:adorno.free()
 	var o=g.house
@@ -141,14 +141,7 @@ func pinta():
 		2:
 			for i in lista.size():
 				var x=80+(i-(lista.size()-1)*.5)*20
-				cara(lista[i],Vector2(x,52-6*absf(sin(clock*6.+i))),8.5)
+				var p=Vector2(x,52-6*absf(sin(clock*6.+i)))
+				g.amigos.cara_en(self,lista[i],p,8.5,1.)
+				poly([p+Vector2(-4.2,-7.6),p+Vector2(4.2,-7.6),p+Vector2(0,-17)],"ffd257")
 			for s in [-1,1]:icon("Música",Vector2(80+s*62,30+3*sin(clock*5.)*s),15)
-func cara(k,p,r):
-	var look=g.gente.todos[k].row[5]
-	dot(p+Vector2(0,r*1.25),r*.95,look.color,.62)
-	dot(p+Vector2(0,-r*.16),r*1.08,look.hair)
-	dot(p+Vector2(0,r*.08),r*.93,look.skin)
-	for i in 5:dot(p+Vector2((i-2)*r*.36,-r*(.62-.05*absf(i-2.))),r*.33,look.hair)
-	poly([p+Vector2(-r*.5,-r*.9),p+Vector2(r*.5,-r*.9),p+Vector2(0,-r*2.)],"ffd257")
-	for s in [-1,1]:draw_arc(at(p+Vector2(s*r*.36,r*.16)),r*.17*unit,PI,TAU,10,Color("462544"),r*.1*unit,true)
-	draw_arc(at(p+Vector2(0,r*.32)),r*.34*unit,.25,PI-.25,14,Color("9e414c"),r*.1*unit,true)

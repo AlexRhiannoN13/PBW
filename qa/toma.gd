@@ -477,3 +477,82 @@ func fiesta(phase=0):
 	steps(12)
 func fiesta2():fiesta(1)
 func fiesta3():fiesta(2)
+func compra(k="Verdulería"):
+	g.house.upper=false
+	g.hour=12.
+	g.hud.show()
+	g.gondola.receta="Torta de frutillas"
+	g.vida.state.basket=["Leche","Huevo","Pera"]
+	g.mora.position=g.city.sections[k]
+	g.vida.department(k)
+	g.radius=9.
+	steps(40)
+func compra2():compra("Lácteos")
+func caja(phase=0):
+	g.house.upper=false
+	g.hour=12.
+	g.hud.show()
+	g.vida.state.basket=["Leche","Huevo","Pera","Queso","Frutilla"]
+	g.mora.position=g.city.sections.Caja
+	g.turno.pedir(g.gente.filas.caja,g.caja.abrir.bind(0))
+	if phase:g.vida.afternoon.d.due=true;g.vida.scanning=false
+	if phase==2:g.vida.state.paid=true
+	for i in 2:g.caja.pasar()
+	steps(40)
+func caja2():caja(1)
+func caja3():caja(2)
+func turno():
+	g.house.upper=false
+	g.hour=12.
+	g.hud.show()
+	g.vida.state.basket=["Leche"]
+	var f=g.gente.filas.caja
+	for i in 2:
+		var a=g.gente.todos[["Ana","Max"][i]]
+		g.gente.soltar(a)
+		a.path=[]
+		a.n.position=f.puntos[i]
+		f.entrar(a)
+		a.fila=f
+		a.estado="fila"
+	g.mora.position=f.puntos[2]
+	g.vida.turno_caja(0)
+	g.yaw=PI-.9
+	g.radius=10.
+	steps(30)
+func mercado():
+	g.house.upper=false
+	g.hour=12.
+	g.hud.hide()
+	g.mora.position=Vector3(-8,.055,42)
+	look(-7,1.,46.,26.,.62,PI)
+	steps(30)
+func heladeria(eat=false,k="Heladería"):
+	g.house.upper=false
+	g.hour=12.
+	g.hud.show()
+	g.mora.position=g.city.sections[k]
+	var m=g.mostrador
+	m.abrir(k)
+	m.bolas=[1,4,0]
+	m.toques=[0,3]
+	m.bebida=0
+	m.lleno=.8
+	m.plato=["Medialuna","Alfajor"]
+	if eat:
+		var a=g.gente.todos.Dante
+		var s=g.gente.sitios["helado" if k=="Heladería" else "cafe"][0]
+		g.gente.soltar(a)
+		a.path=[]
+		a.sitio=s
+		s.de=a
+		a.estado="hace"
+		a.dur=0.
+		a.t=99.
+		a.n.position=s.p
+		m.sentarse()
+		m.mordidas=2
+	steps(40)
+func heladeria2():heladeria(true)
+func cafe():heladeria(false,"Café")
+func cafe2():heladeria(true,"Café")

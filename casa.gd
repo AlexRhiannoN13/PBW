@@ -101,10 +101,14 @@ var cielo=preload("res://cielo.gd").new()
 var gente=preload("res://gente.gd").new()
 var amigos=preload("res://amigos.gd").new()
 var fiesta=preload("res://fiesta.gd").new()
+var turno=preload("res://turno.gd").new()
+var gondola=preload("res://gondola.gd").new()
+var caja=preload("res://caja.gd").new()
+var mostrador=preload("res://mostrador.gd").new()
 var remoto=preload("res://remoto.gd").new()
 var compu=preload("res://compu.gd").new()
 # Lo que se juega encima de la pantalla y vive entre un cuadro y otro.
-var overlays=[chef,salon,sala,musica,pasarela,cuentos,cielo,remoto,compu,amigos,fiesta]
+var overlays=[chef,salon,sala,musica,pasarela,cuentos,cielo,remoto,compu,amigos,fiesta,turno,gondola,caja,mostrador]
 var decorado=preload("res://decorado.gd").new()
 var frames=[]
 var ambient=.65
@@ -334,7 +338,7 @@ func accommodate():
 	print("PARTIDA ACOMODADA ",", ".join(moved))
 
 func _exit_tree():
-	gente.filas.clear()
+	gente.apagar()
 	ready_game=false
 	# La cocina entra y sale de los cuadros: si quedó afuera, se libera acá.
 	for overlay in overlays:
@@ -440,7 +444,6 @@ func camera(dt):
 		for o in overlays:
 			if o.low() and o.has_method("foco") and o.foco()!=null:aim+=o.foco()-mora.position
 		center=center.lerp(aim,minf(1,dt*5))
-	if vida.scanning and not free_cam:center=center.lerp(Vector3(1,1.,39.5),minf(1,dt*8))
 	center.x=clampf(center.x,Bounds.WEST,Bounds.EAST)
 	center.z=clampf(center.z,Bounds.NORTH,Bounds.SOUTH)
 	var view_pitch=pitch

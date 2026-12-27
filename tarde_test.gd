@@ -22,7 +22,7 @@ func run():
 	v.state.basket=a.missing(name)+["Short","Sal"]
 	g.mora.position=Vector3(1,.055,38.3)
 	v.checkout()
-	for i in 180:g._process(.033)
+	scan_all()
 	assert(a.d.due)
 	a=reload_game()
 	assert(a.d.due)
@@ -121,3 +121,15 @@ func run():
 	await create_timer(.8).timeout
 	print("TARDE OK")
 	quit()
+
+# Pasa cada producto por el lector con el dedo.
+func scan_all():
+	for i in 400:
+		if g.caja.fase()!="cinta":break
+		g._process(.05)
+		if g.caja.pos.x>124.:continue
+		for step in 3:
+			var e=InputEventScreenTouch.new() if step!=1 else InputEventScreenDrag.new()
+			if step!=1:e.pressed=step==0
+			e.position=g.caja.at(g.caja.pos if step==0 else Vector2(40,54))
+			g._input(e)

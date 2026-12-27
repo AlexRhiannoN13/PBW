@@ -234,23 +234,24 @@ func visitar(k):
 	g.mora.go(p+Vector3(0,0,-1.1),true)
 	g.say(k+" · "+g.gente.donde(k))
 
-func piel(k):return g.gente.todos[k].row[5].skin
-func cara(k,p,r,mood=0.,known=true):
+func cara(k,p,r,mood=0.,known=true):cara_en(self,k,p,r,mood,known)
+# La misma cara sirve en cualquier lámina: "on" es quien la está dibujando.
+func cara_en(on,k,p,r,mood=0.,known=true):
 	var look=g.gente.todos[k].row[5]
 	var skin=look.skin if known else "d3c4de"
 	var hair=look.hair if known else "b8a5c8"
-	dot(p+Vector2(0,r*1.25),r*.95,look.color if known else "cbb8d8",.62)
-	if look.bun:dot(p+Vector2(r*.45,-r*.98),r*.45,hair)
-	dot(p+Vector2(0,-r*.16),r*1.08,hair)
-	dot(p+Vector2(0,r*.08),r*.93,skin)
-	for i in 5:dot(p+Vector2((i-2)*r*.36,-r*(.62-.05*absf(i-2.))),r*.33,hair)
-	if not look.bun:dot(p+Vector2(0,-r*.92),r*.9,look.color if known else "cbb8d8",.24)
-	var blink=.15 if fmod(clock+k.length()*.7,3.4)<.12 else 1.
+	on.dot(p+Vector2(0,r*1.25),r*.95,look.color if known else "cbb8d8",.62)
+	if look.bun:on.dot(p+Vector2(r*.45,-r*.98),r*.45,hair)
+	on.dot(p+Vector2(0,-r*.16),r*1.08,hair)
+	on.dot(p+Vector2(0,r*.08),r*.93,skin)
+	for i in 5:on.dot(p+Vector2((i-2)*r*.36,-r*(.62-.05*absf(i-2.))),r*.33,hair)
+	if not look.bun:on.dot(p+Vector2(0,-r*.92),r*.9,look.color if known else "cbb8d8",.24)
+	var blink=.15 if fmod(on.clock+k.length()*.7,3.4)<.12 else 1.
 	for s in [-1,1]:
-		if mood>.35:draw_arc(at(p+Vector2(s*r*.36,r*.16)),r*.17*unit,PI,TAU,10,Color("462544"),r*.1*unit,true)
-		else:dot(p+Vector2(s*r*.36,r*.1),r*.13,"462544",blink)
-		dot(p+Vector2(s*r*.58,r*.36),r*.16,Color("ff7f8e88"),.7)
-	draw_arc(at(p+Vector2(0,r*.32)),r*(.24+.1*mood)*unit,.25,PI-.25,14,Color("9e414c"),r*.1*unit,true)
+		if mood>.35:on.draw_arc(on.at(p+Vector2(s*r*.36,r*.16)),r*.17*on.unit,PI,TAU,10,Color("462544"),r*.1*on.unit,true)
+		else:on.dot(p+Vector2(s*r*.36,r*.1),r*.13,"462544",blink)
+		on.dot(p+Vector2(s*r*.58,r*.36),r*.16,Color("ff7f8e88"),.7)
+	on.draw_arc(on.at(p+Vector2(0,r*.32)),r*(.24+.1*mood)*on.unit,.25,PI-.25,14,Color("9e414c"),r*.1*on.unit,true)
 func corazon(p,r,c):
 	for s in [-1,1]:dot(p+Vector2(s*r*.5,-r*.25),r*.58,c)
 	poly([p+Vector2(-r*1.02,0),p+Vector2(r*1.02,0),p+Vector2(0,r*1.15)],c)

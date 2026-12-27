@@ -110,12 +110,7 @@ func total(n=32):
 	for s in v.state.basket.slice(0,n):sum+=price(s)
 	return sum
 func payment():
-	if not d.due:return
-	v.panel("Caja de Vera   •   "+str(v.state.basket.size())+" productos   •   $"+str(total()))
-	var amount=(int(total()/10)+1)*10
-	v.btn(v.row(0),"Tarjeta de juguete",pay.bind(0),"9eead6")
-	v.btn(v.row(1),"Billetes y monedas   $"+str(amount)+"   •   Vuelto $"+str(amount-total()),pay.bind(amount),"ffdc9e")
-	v.btn(v.row(3),"Pagar después",v.close)
+	if d.due:v.checkout()
 func pay(amount):
 	if not d.due:return
 	d.due=false
@@ -129,7 +124,7 @@ func pay(amount):
 		var swipe=g.create_tween()
 		swipe.tween_property(card_mesh,"position:z",-.12,.37)
 		swipe.tween_callback(card_mesh.hide)
-	v.checkout()
+	if not g.caja.active():v.checkout()
 	g.say("Vuelto $"+str(amount-total()) if amount else "¡Tarjeta aceptada!")
 const FRUITS=["Banana","Frutilla","Pera","Manzana","Naranja"]
 func ingredients(name):
@@ -213,10 +208,8 @@ func detail(name):
 	elif v.state.plate=="limpio":v.btn(v.row(2),"Guardar plato",v.store_dish)
 	elif v.state.plate!="guardado" or v.state.mix:v.btn(v.row(2),"Terminar lo anterior",v.kitchen)
 	elif left:
-		var label=Label.new()
-		label.text="Falta comprar lo rosa"
-		label.add_theme_font_size_override("font_size",24)
-		v.row(2).add_child(label)
+		# La lista acompaña a Mora por las góndolas.
+		v.btn(v.row(2),"Ir al súper",func():g.gondola.receta=name;v.go("Súper"),"ffcf7f")
 	else:v.btn(v.row(2),"Ir a la cocina",v.go.bind("Cocina"))
 	var r=v.row(4)
 	if not active:v.btn(r,"Recetas",book)

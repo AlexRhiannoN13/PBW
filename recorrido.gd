@@ -59,8 +59,11 @@ func run():
 		v.close()
 	v.cash()
 	walk()
+	for j in 1200:
+		if v.scanning:break
+		g._process(.05)
 	assert(v.scanning)
-	for j in 260:g._process(.033)
+	scan_all()
 	assert(v.afternoon.d.due and not v.state.paid)
 	v.afternoon.pay(0)
 	assert(v.state.paid)
@@ -89,3 +92,15 @@ func run():
 	await create_timer(.7).timeout
 	print("CIUDAD OK")
 	quit()
+
+# Pasa cada producto por el lector con el dedo.
+func scan_all():
+	for i in 400:
+		if g.caja.fase()!="cinta":break
+		g._process(.05)
+		if g.caja.pos.x>124.:continue
+		for step in 3:
+			var e=InputEventScreenTouch.new() if step!=1 else InputEventScreenDrag.new()
+			if step!=1:e.pressed=step==0
+			e.position=g.caja.at(g.caja.pos if step==0 else Vector2(40,54))
+			g._input(e)

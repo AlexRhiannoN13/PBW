@@ -428,8 +428,7 @@ func interact(k):
 		g.rueda.abrir_objetivo(k)
 		return true
 	if k in c.SECTORES:
-		if scanning or state.paid or afternoon.d.due:checkout()
-		else:g.rueda.gondola(k)
+		department(k)
 		return true
 	if k.begins_with("Banco") or k in ["Café-1","Café1","Heladería1","Heladería-1"]:
 		g.mora.pose("Sentarse",5.)
@@ -443,7 +442,7 @@ func interact(k):
 		"Horno":g.house.stove.panel()
 		"Lavadora","Tendedero":afternoon.wash_menu()
 		"Carritos":state.cart=true;g.say("¡A llenar el carrito! Tocá una góndola")
-		"Caja","Vera":checkout()
+		"Caja","Vera","Caja 2","Caja 3":turno_caja(maxi(0,["Caja","Caja 2","Caja 3"].find(k)))
 		"Lola","Heladería":counter("Heladería")
 		"Bruno","Café":counter("Café")
 		"Ada","Veterinaria","Coco","Veterinaria-1","Veterinaria1":
@@ -499,22 +498,7 @@ func pet(s):
 		t.tween_property(n,"position:y",1.6,randf_range(.8,2.))
 		t.tween_callback(n.queue_free)
 func counter(k):
-	panel("Lola · ¿Qué gusto querés?" if k=="Heladería" else "Bruno · La merienda")
-	var choices=g.world.flavors if k=="Heladería" else ["Medialuna","Leche","Galleta"]
-	for i in 4:
-		var r=row(i)
-		for s in choices.slice(i*2,i*2+2):btn(r,s,order.bind(s))
-	btn(row(4),"Cerrar",close)
-func order(s):
-	panel(s)
-	var r=row(1)
-	btn(r,"Comer acá",snack.bind(s))
-	btn(r,"Para llevar",take.bind(s))
-	btn(row(3),"Cerrar",close)
-func take(s):
-	state.bag.append(s)
-	close()
-	g.say("¡Está en tu mochila!")
+	g.turno.pedir(g.gente.filas["helado" if k=="Heladería" else "cafe"],g.mostrador.abrir.bind(k))
 func snack(s):
 	close()
 	if s in g.world.flavors:g.world.treat(s)
@@ -527,70 +511,35 @@ func snack(s):
 		t.tween_property(n,"scale",Vector3.ONE*.01,1.75)
 		t.tween_callback(n.queue_free)
 func department(k):
-	if scanning or state.paid or afternoon.d.due:checkout();return
-	panel(k+"  ·  Carrito "+str(state.basket.size()))
-	var r=row(1)
-	g.sheet.set_meta("sector",k)
-	for i in c.SECTORES[k].size():
-		var s=c.SECTORES[k][i]
-		if i==4:r=row(2)
-		card(r,s,add.bind(k,s))
-	var a=row(3)
-	if state.basket.size():
-		btn(a,"Quitar último",undo.bind(k))
-		btn(a,"Ir a caja",cash,"96ebce")
-	btn(a,"Seguir",close)
+	if state.paid or afternoon.d.due:checkout();return
+	g.gondola.abrir(k)
 func add(k,s):
-	if state.paid or afternoon.d.due or scanning:return
+	if state.paid or afternoon.d.due or scanning or s not in c.SECTORES[k]:return false
 	state.cart=true
-	if state.basket.size()<32:
-		state.basket.append(s)
-		g.save()
-	else:g.say("Carrito lleno")
+	if state.basket.size()>=32:
+		g.say("Carrito lleno")
+		return false
+	state.basket.append(s)
+	g.save()
 	g.sound.play("clic")
-	department(k)
-func undo(k):
+	return true
+func undo(_k):
 	if state.paid or afternoon.d.due or scanning:return
 	state.basket.pop_back()
 	g.save()
-	department(k)
+# Va a la caja con menos gente.
 func cash():
 	close()
-	g.tapped("Caja",Vector2.ZERO)
-func checkout():
-	if scanning:return
-	if afternoon.d.due:afternoon.payment();return
-	if state.paid:
-		if state.basket.is_empty():state.paid=false;return
-		panel("¡Tus compras están listas!")
-		var r=row(1)
-		btn(r,"Recoger bolsas",receive.bind(false),"ffda95")
-		btn(r,"Enviar a casa",receive.bind(true),"a0e5d6")
-		btn(row(3),"Cerrar",close)
-	elif state.basket.is_empty():g.say("Elegí productos en las góndolas")
-	else:
-		g.mora.rotation.y=0.
-		scanning=true
-		elapsed=0.
-		step=0
-		g.yaw=PI-.99
-		g.pitch=.41
-		g.radius=7.6
-		scan_item()
-func scan_item():
-	for n in c.checkout.get_children():n.free()
-	if step>=state.basket.size():
-		scanning=false
-		afternoon.d.due=true
-		g.save()
-		checkout()
-		return
-	var s=state.basket[step]
-	c.checkout.position.x=1.48
-	c.fruit(c.checkout,s,0,0,0,1.2)
-	afternoon.label.text=s+"   $"+str(afternoon.price(s))+"   •   $"+str(afternoon.total(step+1))
-	g.say("Vera · "+s+"   "+str(step+1)+" / "+str(state.basket.size()))
-	g.sound.play("clic")
+	var best=0
+	var lines=[g.gente.filas.caja,g.gente.filas.caja2,g.gente.filas.caja3]
+	for i in 3:
+		if lines[i].gente.size()<lines[best].gente.size():best=i
+	g.tapped(["Caja","Caja 2","Caja 3"][best],Vector2.ZERO)
+func turno_caja(i):
+	if state.basket.is_empty():checkout(i);return
+	g.turno.pedir(g.gente.filas[["caja","caja2","caja3"][i]],checkout.bind(i))
+func checkout(i=0):
+	if not scanning:g.caja.abrir(i)
 func receive(delivery):
 	if not state.paid:return
 	afternoon.label.text=""
@@ -1177,18 +1126,6 @@ func tick(dt):
 		old_count=state.basket.size()
 		for n in cart_goods.get_children():n.free()
 		for i in mini(6,old_count):c.fruit(cart_goods,state.basket[i],.16*(i%3-1),0,.28*floori(i/3.)-.14,.67)
-	if scanning and p.distance_to(c.sections.Caja)>2.2:
-		scanning=false
-		for item in c.checkout.get_children():item.free()
-		afternoon.label.text=""
-	if scanning and g.sheet==null:
-		g.mora.rotation.y=0.
-		elapsed+=dt
-		c.checkout.position.x=1.48-elapsed*3.7
-		if elapsed>=.8:
-			elapsed=0.
-			step+=1
-			scan_item()
 	if cook>=0 and g.sheet==null:
 		if not g.tray.visible:g.options("Revolvé y esperá el verde",["Servir ahora"])
 		cook+=dt
