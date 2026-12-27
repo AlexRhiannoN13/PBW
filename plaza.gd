@@ -236,11 +236,12 @@ func closed():
 		if puntos>=5:g.world.fun=1.
 	modo=""
 	g.autofocus()
-func sentada(seat,local,lift):
+# "manos": giro de los brazos, para agarrarse de lo que haya.
+func sentada(seat,local,lift,manos=Vector3(-1.5,0,.3)):
 	g.mora.global_position=seat.to_global(local)+Vector3(0,lift,0)
 	for i in 2:
 		g.mora.limbs[2+i].rotation.x=-1.35
-		g.mora.limbs[i].rotation=Vector3(-1.5,0,(1 if i else -1)*.3)
+		g.mora.limbs[i].rotation=Vector3(manos.x,0,(1 if i else -1)*manos.z)
 
 func toca(p,_id):
 	match modo:
@@ -281,7 +282,7 @@ func late(dt):
 			veloz*=1.-.12*dt
 			veloz=clampf(veloz,-2.4,2.4)
 			angulo=clampf(angulo+veloz*dt,-1.05,1.05)
-			sentada(hamacas[0],Vector3(0,-1.95,0),-.34)
+			sentada(hamacas[0],Vector3(0,-1.95,0),-.03,Vector3(-2.75,0,.34))
 			g.mora.rotation=Vector3(0,PI,0)
 			g.mora.body.rotation.x=-angulo*.6
 		"Subibaja":
@@ -291,12 +292,12 @@ func late(dt):
 			if angulo<=-.27:veloz=0.
 			if angulo>=.27:veloz=minf(veloz,-.2)
 			tabla.rotation.z=-angulo
-			sentada(tabla,Vector3(-1.4,.1,0),-.36)
+			sentada(tabla,Vector3(-1.4,.1,0),-.04)
 			g.mora.rotation.y=PI*.5
 		"Calesita":
 			agarre=maxf(0.,agarre-dt)
 			if veloz>0.:sortija=fmod(sortija+dt*(.42+.12*puntos*.3),2.)
-			sentada(caballos[0],Vector3(0,.25,0),-.34)
+			sentada(caballos[0],Vector3(0,.25,0),-.03)
 			g.mora.rotation.y=caballos[0].global_rotation.y+PI*.5
 			if agarre>0.:g.mora.limbs[1].rotation=Vector3(0,0,2.6)
 func pinta():

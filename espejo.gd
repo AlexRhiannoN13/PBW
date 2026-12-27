@@ -114,8 +114,11 @@ func update(g):
 		copy.mesh=real.mesh
 		copy.material_override=real.material_override
 		# Las mallas con esqueleto se reflejan con la misma pose y la misma cara.
-		copy.skin=real.skin
-		copy.skeleton=copy.get_path_to(real.get_node(real.skeleton)) if real.skin else NodePath()
+		if pair.size()<3 or pair[2]!=real:
+			copy.skin=real.skin
+			copy.skeleton=copy.get_path_to(real.get_node(real.skeleton)) if real.skin else NodePath()
+			pair.resize(3)
+			pair[2]=real
 		for i in copy.get_blend_shape_count():copy.set_blend_shape_value(i,real.get_blend_shape_value(i))
 		copy.transform=reflection*real.global_transform
 	ground.position=Vector3(0,local.basis.y.y*((g.house.Y if g.house.upper else 0.)-plate.global_position.y)+.0,-15.)

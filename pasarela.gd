@@ -198,7 +198,7 @@ func doll(p,d):
 	if d.kind==6:poly([p+Vector2(-4,1),p+Vector2(4,1),p+Vector2(9,13),p+Vector2(-9,13)],trim)
 	poly([p+Vector2(-3,1),p+Vector2(3,1),p+Vector2(7,11),p+Vector2(-7,11)],c)
 	if d.kind==5:dot(p+Vector2(0,9),8.,trim,.4)
-	for s in [-1,1]:dot(p+Vector2(s*6,-9),3.,g.vida.hair_color())
+	for q in [[4.,-10.5,2.8],[7.,-8.,2.8],[8.,-4.5,2.3]]:dot(p+Vector2(q[0],q[1]),q[2],g.vida.hair_color())
 	dot(p+Vector2(0,-4.4),6.6,g.vida.hair_color())
 	dot(p+Vector2(0,-3.4),5.4,g.vida.skin_color())
 	for s in [-1,1]:dot(p+Vector2(s*2.1,-3),.8,"3a2433")

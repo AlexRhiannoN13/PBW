@@ -4,7 +4,7 @@ const FIGURAS={
 	"Corazón":[[80,78],[52,52],[50,34],[64,26],[80,38],[96,26],[110,34],[108,52]],
 	"Cohete":[[80,14],[94,34],[94,62],[108,78],[80,70],[52,78],[66,62],[66,34]],
 	"Pez":[[36,30],[56,48],[80,30],[108,34],[126,48],[108,62],[80,66],[56,48],[36,66]],
-	"Gatita":[[48,22],[66,34],[94,34],[112,22],[114,56],[96,76],[64,76],[46,56]],
+	"Perrita":[[62,22],[98,22],[122,40],[116,64],[102,48],[94,74],[66,74],[58,48],[44,64],[38,40]],
 	"Casita":[[80,14],[116,42],[106,42],[106,78],[54,78],[54,42],[44,42]]}
 var figure=""
 var linked=0
@@ -68,9 +68,9 @@ func pinta():
 	if reveal>0.:
 		var pts=PackedVector2Array()
 		for i in n:pts.append(at(point(i)))
-		var color=Color({"Corazón":"ff6f96","Cohete":"8fd8ff","Pez":"ffb04d","Gatita":"ffb34c","Casita":"ff9fbe"}[figure],minf(.8,reveal))
+		var color=Color({"Corazón":"ff6f96","Cohete":"8fd8ff","Pez":"ffb04d","Perrita":"ffb34c","Casita":"ff9fbe"}[figure],minf(.8,reveal))
 		if not Geometry2D.triangulate_polygon(pts).is_empty():draw_colored_polygon(pts,color)
-		if figure in ["Gatita","Corazón"]:
+		if figure in ["Perrita","Corazón"]:
 			for s in [-1,1]:dot(Vector2(80+s*12,50),2.6,"3a2433")
 			draw_arc(at(Vector2(80,55)),6*unit,.3,PI-.3,14,Color("3a2433"),1.4*unit,true)
 		if figure=="Cohete":ring(Vector2(80,44),7,"fff6c8")

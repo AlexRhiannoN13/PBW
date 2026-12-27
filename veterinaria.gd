@@ -1,7 +1,7 @@
 extends "res://tarjeta.gd"
 # Huellitas: conocer a cada animal, cuidarlo, encariñarse, ponerle nombre y adoptarlo.
 const BICHOS={
-	"cat":{"color":"ffb34c","oreja":"eb8444","tipo":"gato","cuento":["Casa","Dormir","Pelota"],"come":"Leche"},
+	"cat":{"color":"c96a30","oreja":"99451f","tipo":"perro","cuento":["Casa","Dormir","Pelota"],"come":"Galleta"},
 	"friend":{"color":"e3ac6b","oreja":"8c5a47","tipo":"gato","cuento":["Lluvia","Casa","Manos"],"come":"Leche"},
 	"Perro":{"color":"c98354","oreja":"8a4f36","tipo":"perro","cuento":["Plaza","Pelota","Casa"],"come":"Galleta"},
 	"Conejo":{"color":"fff0e6","oreja":"ffb0c8","tipo":"conejo","cuento":["Flor","Jardín","Casa"],"come":"Manzana"},
@@ -37,7 +37,7 @@ func llevar(i):
 	burst(Vector2(28,40),16,[COSAS[i][2],"ffd257"])
 	g.save()
 # Puntos de apoyo en el modelo 3D: cuello, ancho del cuello, copete y boca.
-const APOYO={"cat":[Vector3(0,.055,.13),.36,Vector3(0,.3,.0),Vector3(0,-.12,.34)],"friend":[Vector3(0,.37,.13),.22,Vector3(0,.65,.18),Vector3(0,.42,.42)],"Perro":[Vector3(0,.46,.2),.3,Vector3(0,.79,.28),Vector3(0,.5,.62)],"Conejo":[Vector3(0,.47,.16),.42,Vector3(0,.9,.24),Vector3(0,.5,.58)],"Loro":[Vector3(0,.42,.22),.3,Vector3(0,.74,.32),Vector3(0,.42,.62)],"Tortuga":[Vector3(0,.16,.22),.26,Vector3(0,.38,.34),Vector3(0,.14,.56)]}
+const APOYO={"cat":[Vector3(0,.0,.045),.3,Vector3(0,.29,.03),Vector3(0,.02,.27)],"friend":[Vector3(0,.37,.13),.22,Vector3(0,.65,.18),Vector3(0,.42,.42)],"Perro":[Vector3(0,.46,.2),.3,Vector3(0,.79,.28),Vector3(0,.5,.62)],"Conejo":[Vector3(0,.47,.16),.42,Vector3(0,.9,.24),Vector3(0,.5,.58)],"Loro":[Vector3(0,.42,.22),.3,Vector3(0,.74,.32),Vector3(0,.42,.62)],"Tortuga":[Vector3(0,.16,.22),.26,Vector3(0,.38,.34),Vector3(0,.14,.56)]}
 func vestir(id):
 	for n in vestidos.get(id,[]):n.free()
 	vestidos[id]=[]
@@ -45,11 +45,14 @@ func vestir(id):
 	if body==null:return
 	var c=g.city
 	var at=APOYO[id]
+	# El collar de siempre se saca cuando se prueba otro.
+	if id=="cat":body.get_node("Titere").piezas.Collar.visible=not puesto.get(id,{}).has("cuello")
 	for where in puesto.get(id,{}):
 		var i=int(puesto[id][where])
 		var tint=COSAS[i][2]
 		var parent=body
-		if id=="cat":parent=body.head if where!="cuello" else body.body
+		if id=="cat":
+			parent=body.get_node("Titere/Cuello" if where=="cuello" else "Titere/Frente")
 		var n=c.node(parent,0,0,0)
 		vestidos[id].append(n)
 		n.position=at[{"cuello":0,"cabeza":2,"boca":3}[where]]
@@ -175,7 +178,7 @@ func toca(p,_id):
 					modo="ficha"
 					title=nombre(quien)
 					feliz=1.
-					g.sound.play("gato" if BICHOS[quien].tipo=="gato" else "clic")
+					g.sound.play({"gato":"gato","perro":"guau"}.get(BICHOS[quien].tipo,"clic"))
 					return
 		"ficha":
 			for i in 4:
@@ -187,7 +190,7 @@ func toca(p,_id):
 			if Rect2(0,0,56,80).has_point(p):
 				feliz=1.
 				burst(p,8,["ff5f86","ffb0c8"])
-				g.sound.play("gato" if BICHOS[quien].tipo=="gato" else "clic")
+				g.sound.play({"gato":"gato","perro":"guau"}.get(BICHOS[quien].tipo,"clic"))
 		"revisar":
 			if Vector2(80,46).distance_to(p)<30.:
 				# Se escucha el corazón: cada latido que se acompaña suma.
@@ -269,7 +272,7 @@ func late(dt):
 			cuenta+=1
 			feliz=1.
 			burst(meta,8)
-			g.sound.play("gato" if BICHOS[quien].tipo=="gato" else "clic")
+			g.sound.play({"gato":"gato","perro":"guau"}.get(BICHOS[quien].tipo,"clic"))
 			meta=Vector2(randf_range(20,140),randf_range(30,64))
 			if cuenta>=5:cuidado()
 func corazones(p,r):
@@ -296,6 +299,8 @@ func dibujo(id,p,r,mood=0.):
 			dot(p+Vector2(0,r*.75),r*1.35,b.oreja,.62)
 			for i in 3:dot(p+Vector2((i-1)*r*.72,r*.72),r*.24,"b98f62")
 	dot(p,r,b.color,.92)
+	if id=="cat":
+		dot(p+Vector2(0,-r*.35),r*.17,"fffaf2",3.)
 	if kind in ["gato","perro"]:dot(p+Vector2(0,r*.38),r*.5,"fff6e6",.75)
 	for s in [-1,1]:
 		if mood>.4:draw_arc(at(p+Vector2(s*r*.4,0)),r*.17*unit,PI,TAU,10,Color("3a2433"),r*.1*unit,true)

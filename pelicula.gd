@@ -17,10 +17,10 @@ func star(x,y,r,c):
 func words(txt,y,s,c="ffffff"):
 	draw_string(get_theme_default_font(),Vector2(0,y*unit),txt,HORIZONTAL_ALIGNMENT_CENTER,160*unit,int(s*unit),Color(c))
 func luma(x,y,s,happy=true):
-	for e in [-1,1]:
-		tri(Vector2(x+e*3*s,y-7*s),Vector2(x+e*9*s,y-6*s),Vector2(x+e*8*s,y-14*s),"eb8444")
-	dot(x,y+9*s,7*s,"ffad4a")
-	dot(x,y,9*s,"ffb34c")
+	dot(x,y+9*s,7*s,"fff8ee")
+	dot(x,y,9*s,"c96a30")
+	for i in 4:dot(x,y+(-7.+i*2.4)*s,1.7*s,"fff8ee")
+	for e in [-1,1]:for i in 3:dot(x+e*(8.6+.4*i)*s,y+(-2.6+i*2.8)*s,3.1*s,"99451f")
 	for e in [-1,1]:
 		dot(x+e*3.6*s,y-s,1.4*s,"40264b")
 		dot(x+e*2*s,y+3*s,2.6*s,"fff3e2")
@@ -28,8 +28,9 @@ func luma(x,y,s,happy=true):
 	if happy:draw_arc(Vector2(x,y+3*s)*unit,2.4*s*unit,.3,PI-.3,12,Color("723b57"),.7*s*unit,true)
 func mora(x,y,s,arms=0.):
 	var hair=g.vida.hair_color()
-	for e in [-1,1]:dot(x+e*8*s,y-8*s,4.4*s,hair)
-	tri(Vector2(x,y+5*s),Vector2(x-8*s,y+21*s),Vector2(x+8*s,y+21*s),"f0506e")
+	for q in [[6.,-10.,4.],[10.,-7.,4.],[11.5,-2.,3.4]]:dot(x+q[0]*s,y+q[1]*s,q[2]*s,hair)
+	dot(x+4.6*s,y-10*s,1.8*s,"ff7fb8")
+	tri(Vector2(x,y+5*s),Vector2(x-8*s,y+21*s),Vector2(x+8*s,y+21*s),"9a55e0")
 	for e in [-1,1]:draw_line(Vector2(x+e*4*s,y+11*s)*unit,Vector2(x+e*11*s,y+(12-10*arms)*s)*unit,g.vida.skin_color(),3*s*unit,true)
 	dot(x,y-s,9.6*s,hair)
 	dot(x,y+s,8.2*s,g.vida.skin_color())

@@ -1,3 +1,19 @@
+# PBW 0.12.0-dev · build 24 · rama opus-build18
+
+Mora y Luma nuevas, modeladas en Blender
+- Mora de la lámina definitiva, con esqueleto: dobla codos y rodillas, inclina el cuello y le rebota la cola de pelo. Parpadea, sonríe, mastica y se pone triste si algo le falta.
+- Luma ahora es una perrita. Se sienta sola cuando espera, se acuesta a dormir, jadea al correr, mueve la cola y ladra. Los accesorios de Huellitas viajan con su cuello y su cabeza.
+- Los doce conjuntos del vestidor están rehechos: la ropa sigue el cuerpo y se dobla con él. Faldas con tablas, capa, botas y puños.
+- Los tonos de piel, pelo y ojos del editor siguen funcionando.
+- Retrato, íconos y dibujos de las dos actualizados.
+
+Correcciones
+- Las poses que una actividad pone al final del cuadro no llegaban al cuerpo. Se resolvió para todas: la hamaca fue donde se vio.
+- Altura de Mora en la hamaca, el subibaja, la calesita y la bici. Altura de la guitarra.
+- espejo_test medía la primera pieza de Mora aunque estuviera oculta. Ahora mide todas las visibles y que usen su mismo esqueleto.
+
+Prueba nueva: cuerpos_test.
+
 # PBW 0.12.0-dev · build 23 · rama opus-build18
 
 - Primera casa modelada afuera, en Blender: la casa azul, con su lote completo en la esquina de Rosales. Vive Paz.

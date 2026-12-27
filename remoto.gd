@@ -83,8 +83,9 @@ func picture(i,r):
 			for j in 5:dot(p+Vector2.from_angle(j*TAU/5.+clock*.4)*7,4.4,["ff8fb7","ffd257","8fd3b6","9fb8ff","c9a9ec"][j])
 			dot(p,4,"fff6de")
 func cat(p,s):
-	for e in [-1,1]:poly([p+Vector2(e*2,-6)*s,p+Vector2(e*8,-5)*s,p+Vector2(e*7,-12)*s],"eb8444")
-	dot(p,8*s,"ffb34c")
+	dot(p,8*s,"c96a30")
+	for i in 3:dot(p+Vector2(0,-6.+i*2.6)*s,1.7*s,"fff8ee")
+	for e in [-1,1]:for i in 2:dot(p+Vector2(e*8,-2.+i*3.6)*s,3.*s,"99451f")
 	for e in [-1,1]:
 		dot(p+Vector2(e*3,-1)*s,1.2*s,"40264b")
 		dot(p+Vector2(e*1.7,2.6)*s,2.2*s,"fff3e2")

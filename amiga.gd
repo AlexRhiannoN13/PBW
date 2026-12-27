@@ -1,6 +1,7 @@
 extends Node3D
 const Bounds=preload("res://limites.gd")
 const Modelo=preload("res://mora.gd")
+const Perrita=preload("res://perrita.gd")
 var body
 var head
 var eyes
@@ -25,11 +26,7 @@ func setup(home,is_cat,p):
 	room=home
 	cat=is_cat
 	position=p
-	if cat:
-		var model=room.original("luma")
-		model.reparent(self,false)
-		model.transform=Transform3D.IDENTITY
-		body=model.get_node("Cadera")
+	if cat:body=Perrita.crear(self).body
 	else:body=Modelo.crear(self)
 	base=body.position
 	head=body.get_node("Cabeza")
@@ -37,10 +34,7 @@ func setup(home,is_cat,p):
 	for k in ["Brazo","Brazo2","Pierna","Pierna2"]:
 		limbs.append(body.get_node(k))
 	if cat:
-		scale=Vector3.ONE*1.39
-		hat=room.pod(body,0,.085,-.27,.07,.32,.077,"e99658")
-		room.pod(body,0,.06,.13,.4,.064,.32,"66bdbe")
-		room.pod(body,0,.012,.235,.062,.062,.062,"ffcb59")
+		hat=body.get_node("Cola")
 	else:
 		hat=Node3D.new()
 		head.get_node("Gorro").add_child(hat)
@@ -51,12 +45,14 @@ func setup(home,is_cat,p):
 	graph.region=Bounds.GRID
 	graph.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	graph.update()
+	acomodar(.01)
 	if get_parent()==home.get_parent():rebuild()
 
 var boost=1.
 var stick=Vector2.ZERO
 var velocity=Vector2.ZERO
 var sprint=0.
+var reloj=0.
 func rebuild():
 	graph.fill_solid_region(graph.region,false)
 	var margin=.21 if cat else .28
@@ -111,7 +107,9 @@ func can_step(candidate):
 
 # Último paso del cuadro: la pose terminada pasa al esqueleto.
 func acomodar(dt,animo=1.):
-	if cat:return
+	if cat:
+		get_node("Titere").acomodar(dt,state,gait,sprint,reloj)
+		return
 	var mood=state
 	var game=get_parent()
 	if game and game.get("rueda") and game.rueda.saludo>0.:mood="Saludo"
@@ -242,7 +240,7 @@ func tick(dt,t,held):
 	if sleep and not cat:
 		body.rotation.x=-PI/2
 		body.position=Vector3(0,.32+.013*sin(t*3),0)
-	if sit:body.position.y-=.23 if cat else .23+Modelo.ALTO
+	if sit and not cat:body.position.y-=.23+Modelo.ALTO
 	if state=="Saltar":body.position.y+=.62*sin(PI*timer/.64)
 	if state=="Mimos":body.position.y+=.11*abs(sin(timer*7))
 	for i in 4:
@@ -256,4 +254,6 @@ func tick(dt,t,held):
 		limbs[i].rotation.x=lerpf(limbs[i].rotation.x,a,ease)
 		limbs[i].rotation.z=lerpf(limbs[i].rotation.z,side,ease)
 	if not cat:live(dt,t,moving or held or state!="")
-	if cat:head.get_node("Orejas").rotation.z=.11*sin(t*3.2);hat.rotation.z=.62*sin(t*(7 if state=="Mimos" else 2))
+	if cat:
+		reloj=t
+		hat.rotation.z=(.62 if state!="Mimos" else .95)*sin(t*(15. if state=="Mimos" else 9. if gait>.3 else 4.))

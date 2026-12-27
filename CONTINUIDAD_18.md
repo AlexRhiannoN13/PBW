@@ -120,6 +120,13 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 3. Ubicarla en `ESPECIALES` de ciudad.gd. Con lote propio ocupa 14,7 × 13,2.
 4. Correr `qa/hornear.gd`, importar y ciudad_test.
 
+### Build 24 · cuerpos con esqueleto
+- esqueleto.gd es la base de todo personaje en .glb con huesos. mora.gd (Titere) y perrita.gd la usan.
+- El juego sigue moviendo los nodos de siempre: body, head, eyes, limbs. casa.gd/mover_cuerpos los copia a los huesos al final del cuadro. Nadie más tiene que tocar huesos.
+- prenda.gd: cada prenda es la piel inflada y cortada por altura y ancho. Una prenda nueva es una línea en CORTES y su uso en CONJUNTOS.
+- Los conjuntos que modele Astra reemplazan a los de prenda.gd, uno por uno.
+- modelos/mora.glb y luma.glb son los cuerpos anteriores: quedan en el proyecto y no viajan en la versión web.
+
 ### Pendiente
 
 - Barrio: canasto además del carrito, decoración de comercios según la estación (hoy cambian árboles y flores), interiores más grandes en las casas de vecinos.
@@ -130,5 +137,4 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 - Cocina: los gestos se juegan en una lámina. Falta acompañarlos con los brazos de Mora y los objetos 3D.
 - Muebles: placard, computadora y planta alta fijos. Giro de 90°.
 - Mochila: descartar y favorito. Vestidor, tienda, editor de cara y pintura conservan su diseño, con letra y colores nuevos.
-- Animaciones: sólo se sumaron las de menús, gestos y giro de muebles. Las de Mora y Luma siguen como estaban.
 - Ciudad: monedas, tareas, amigos y los demás lugares de las referencias no se empezaron.

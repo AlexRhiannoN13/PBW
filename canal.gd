@@ -80,13 +80,14 @@ func caption(txt,x,y,size=24):
 	draw_string(ThemeDB.fallback_font,Vector2(x,y),txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("432252"))
 func cat(x,y,s):
 	draw_set_transform(Vector2(x,y),.08*sin(t*4),Vector2.ONE*s)
-	draw_arc(Vector2(40,5),28,-1,1.5,17,Color("e68842"),12,true)
-	dot(0,13,31,"ffad4a")
+	draw_arc(Vector2(40,5),28,-1,1.5,17,Color("99451f"),12,true)
+	dot(0,13,31,"fff8ee")
 	for a in [-1,1]:
 		dot(a*22,36,10,"fff0cf")
-		dot(a*27,-48,15,"eb8444")
-		dot(a*27,-48,9,"ffadac")
-	dot(0,-22,40,"ffb34c")
+		dot(a*40,-24,14,"99451f")
+		dot(a*42,-8,15,"99451f")
+	dot(0,-22,40,"c96a30")
+	for i in 4:dot(0,-52+i*11,7+i,"fff8ee")
 	for a in [-1,1]:
 		dot(a*16,-23,6,"40264b")
 		dot(a*18,-25,2,"ffffff")

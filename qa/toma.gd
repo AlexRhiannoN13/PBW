@@ -802,3 +802,49 @@ func azul_noche():
 	azul()
 	g.hour=21.
 	steps(20)
+# Mora de cerca en las posturas donde el cuerpo apoya sobre algo.
+func apoyada(yaw=.7,dist=4.2,lift=.8):
+	steps(24)
+	look(g.mora.position.x,g.mora.position.y+lift,g.mora.position.z,dist,.3,yaw)
+	steps(6)
+func puf():
+	g.sit_now()
+	apoyada()
+func cama():
+	g.sleep_now()
+	steps(30)
+	apoyada(.6,5.,.9)
+func bici():
+	vista(9.6,24.,PI-.6,6.,.25)
+	g.vida.travel=1
+	g.look_at_mora(5.)
+	steps(10)
+func hamaca_cerca():
+	hamacas()
+	steps(4)
+	look(-27.4,1.2,29.9,4.,.15,PI+.5)
+	steps(3)
+# Luma en sus posturas.
+func luma_en(estado,espera=60,yaw=.7,dist=3.2):
+	vista(-4.,8.,yaw,9.,.3,15.)
+	g.hud.hide()
+	g.luma.position=g.mora.position+Vector3(.8,0,.5)
+	g.luma.rotation.y=.2
+	g.luma.path.clear()
+	g.next_cat=g.time+999.
+	if estado!="":g.luma.pose(estado,999.)
+	look(g.luma.position.x-.3,.65,g.luma.position.z,dist,.22,yaw)
+	steps(espera)
+func luma_sentada():luma_en("")
+func luma_duerme():luma_en("Dormir")
+func luma_mimos():luma_en("Mimos",30)
+func luma_corre():
+	luma_en("",2,1.3)
+	g.luma.go(g.luma.position+Vector3(0,0,1.8),true)
+	steps(9)
+	look(g.luma.position.x-.3,.55,g.luma.position.z,3.2,.2,1.3)
+	steps(1)
+func luma_vestida():
+	g.vete.puesto["cat"]={"cuello":3,"cabeza":5}
+	g.vete.vestir("cat")
+	luma_en("",8,.3)

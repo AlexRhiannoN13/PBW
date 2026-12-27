@@ -376,7 +376,7 @@ func _process(dt):
 		home.atmosphere(scene_clock,hour,rain,lamp)
 		luma.tick(dt,scene_clock,false)
 		mora.head.rotation.z=.065*sin(Time.get_ticks_msec()*.002)
-		luma.hat.rotation.z=.58*sin(Time.get_ticks_msec()*.004)
+		mover_cuerpos(dt)
 		return
 	frames.append(raw_dt*1000)
 	if frames.size()>180:frames.pop_front()
@@ -435,6 +435,7 @@ func _process(dt):
 	heart.position=luma.position+Vector3(0,1.25-.2*luma.timer,0)
 	camera(dt)
 	for overlay in overlays:overlay.beat(dt)
+	mover_cuerpos(dt)
 	face.tick()
 	info.visible=time<=tips or show_stats
 	if show_stats:
@@ -447,6 +448,10 @@ func _process(dt):
 		info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Barrio" if mora.position.z>13.4 else (house.ambiente(mora.position.x) if house.upper else rooms.room)]
 	elif time>tips:info.text="%02d:%02d   •   %s"%[int(hour),int(fmod(hour,1)*60),"Lluvia" if rain else rooms.room]
 
+# Al final del cuadro, cuando todos terminaron de posar.
+func mover_cuerpos(dt):
+	mora.acomodar(dt,minf(world.food,minf(world.energy,world.fun)))
+	luma.acomodar(dt)
 func camera(dt):
 	if follow:
 		var aim=mora.position+Vector3.UP*.8
@@ -475,7 +480,6 @@ func camera(dt):
 	home.items.Flor.scale=Vector3.ONE*(1.+minf(.36,bouquet*.07))
 	house.cut()
 	sight.update(self,eyes,dt)
-	mora.acomodar(dt,minf(world.food,minf(world.energy,world.fun)))
 	house.mirrors.update(self)
 
 func screen_floor(p):
@@ -630,7 +634,7 @@ func interact(k):
 		"Flor":options("Mi jardín",["Regar","Lluvia"])
 		"Luma":
 			luma.pose("Mimos",2)
-			sound.play("gato")
+			sound.play("guau")
 			next_cat=time+2
 			count+=1
 			say("Mimos para "+vida.afternoon.d.cat+"   ♥   "+str(count))
@@ -1086,7 +1090,7 @@ func act(k):
 		"Llamar":
 			cat_rest=false
 			luma.go(mora.position+Vector3(.61,0,.31),true)
-			sound.play("gato")
+			sound.play("guau")
 			next_cat=time+5
 		"Acariciar":tapped("Luma",Vector2.ZERO)
 		"Siesta":

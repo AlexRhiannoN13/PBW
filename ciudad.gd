@@ -492,7 +492,7 @@ func tick(dt,l):
 	for q in bikes:q.hide()
 	if l.travel and outside and p.z>13.5:
 		bikes[l.travel-1].show()
-		g.mora.body.position.y+=.12
+		g.mora.body.position.y+=.215-g.mora.Modelo.ALTO
 		for i in 2:
 			g.mora.limbs[i].rotation.x=-1.19
 			g.mora.limbs[2+i].rotation.x=-1.18+(.36*sin(t*8+i*PI) if l.travel==1 else 0.)

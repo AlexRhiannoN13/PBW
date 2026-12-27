@@ -25,10 +25,16 @@ func run():
 		if DisplayServer.get_name()!="headless":
 			for frame in 5:await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("/tmp/espejo%d.png"%i)
-		var before=mirrors.pairs[0][1].transform
+		# Una parte que se ve: las ocultas no se actualizan.
+		var shown=mirrors.pairs.filter(func(p):return p[1].visible and g.mora.is_ancestor_of(p[0]))
+		assert(shown.size()>8)
+		var before=shown.map(func(p):return p[1].transform)
 		g.mora.rotation.y=PI*.5
 		g._process(.09)
-		assert(mirrors.pairs[0][1].transform!=before)
+		for j in shown.size():assert(shown[j][1].transform!=before[j])
+		# Las mallas con huesos usan el mismo esqueleto que Mora.
+		var skinned=shown.filter(func(p):return p[0].skin)
+		assert(skinned.size()>=8 and skinned.all(func(p):return p[1].get_node_or_null(p[1].skeleton)==p[0].get_node(p[0].skeleton)))
 	g.center=Vector3(1,0,8)
 	for delta in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
 		g.house.ride=true

@@ -221,7 +221,8 @@ func tick(dt):
 
 func face(p,r):
 	var hair=g.vida.hair_color()
-	for s in [-1,1]:c.blob(p+Vector2(s*.98*r,-.78*r),r*.42,hair)
+	# Cola de pelo alta con colita rosa, como el modelo 3D.
+	for q in [[.62,-1.12,.42],[1.06,-.86,.42],[1.26,-.38,.38],[1.24,.1,.3]]:c.blob(p+Vector2(q[0],q[1])*r,r*q[2],hair)
 	c.blob(p+Vector2(0,-.12*r),r*1.08,hair)
 	c.disc(p+Vector2(0,.12*r),r*.92,skin(),.94)
 	for s in [-1,1]:
@@ -231,7 +232,7 @@ func face(p,r):
 	c.draw_arc(p+Vector2(0,.3*r),r*.24,.35,PI-.35,18,Color("3a2433"),r*.07,true)
 	# Flequillo
 	for i in 5:c.disc(p+Vector2((i-2)*.34*r,-.62*r),r*.3,hair,.8)
-	flower(p+Vector2(.72*r,-.5*r),r*.2)
+	for i in 3:c.disc(p+Vector2(.4+.17*i,-1.06+.13*i)*r,r*.15,"ff7fb8")
 
 func flower(p,r):
 	for i in 5:c.disc(p+Vector2.from_angle(i*TAU/5.-PI/2)*r,r*.72,"fff4d8")

@@ -109,7 +109,7 @@ func use(k):
 	if k in ["Piano","Batería"]:g.radius=8.
 	if k=="Guitarra":
 		guitar.reparent(g.mora,false)
-		guitar.position=Vector3(.04,.66,.34)
+		guitar.position=Vector3(.04,.79,.31)
 		guitar.rotation=Vector3(0,0,1.15)
 		guitar.scale=Vector3.ONE*.62
 	g.sound.music.volume_db-=18.

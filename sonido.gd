@@ -21,8 +21,8 @@ func setup():
 	music.stream=load("res://luna.ogg")
 	music.stream.loop=true
 	music.play()
-	for k in ["campana","hornalla","lavadora","licuadora","microondas","paso","pasto","gato","clic","lluvia","madera","comer","timbre","tecla","agua"]:
-		var samples=22050 if k in ["lluvia","microondas","campana","hornalla","lavadora","licuadora"] else (8200 if k in ["gato","timbre"] else 2700)
+	for k in ["campana","hornalla","lavadora","licuadora","microondas","paso","pasto","gato","guau","clic","lluvia","madera","comer","timbre","tecla","agua"]:
+		var samples=22050 if k in ["lluvia","microondas","campana","hornalla","lavadora","licuadora"] else (8200 if k in ["gato","timbre","guau"] else 2700)
 		var bytes=PackedByteArray()
 		bytes.resize(samples*2)
 		var phase=0.
@@ -43,13 +43,18 @@ func setup():
 				"gato":
 					phase+=TAU*(480+270*sin(PI*x))/22050
 					a=.33*sin(phase)+.08*sin(2*phase)
+				"guau":
+					# Dos ladriditos agudos de cachorra.
+					var u=fmod(x,.45)/.45
+					phase+=TAU*(780.-420.*u)/22050
+					a=(.3*sin(phase)+.17*sin(2.*phase)+.08*noise)*minf(1.,u*14.)*exp(-u*6.)*float(x<.9)
 				"tecla":a=(.11*noise+.12*sin(.39*i))*exp(-x*13)
 				"agua":a=low*.35+.14*sin(.12*i+x*x*180.)
 				"clic":a=.27*sin(.24*i)
 				"timbre":a=.26*sin(.22*i)+.11*sin(.444*i)
 				"madera":a=.35*sin(.068*i)+low*.25
 				"lluvia":a=.19*low+.046*noise
-			if k not in ["lluvia","microondas","campana","hornalla","lavadora","licuadora"]:a*=sin(PI*x) if k=="gato" else (1-x)**3
+			if k not in ["lluvia","microondas","campana","hornalla","lavadora","licuadora"]:a*=sin(PI*x) if k=="gato" else 1. if k=="guau" else (1-x)**3
 			bytes.encode_s16(i*2,int(a*29000))
 		var s=AudioStreamWAV.new()
 		s.mix_rate=22050

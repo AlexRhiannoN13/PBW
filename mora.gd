@@ -9,7 +9,6 @@ const ALTO=.264
 const PIEL="ffbd97"
 const PELO="6d3829"
 const OJOS="6b4028"
-const GESTOS=["Feliz","Sorpresa","Curiosa","Triste","Enojada","Asombro","Guino","Parpadeo","Boca_abierta"]
 # Dónde queda la cabeza del modelo respecto del cuello, para apoyar gorros y anteojos.
 const GORRO=Vector3(0,.255,0)
 const CAJA=AABB(Vector3(-.33,-.02,-.36),Vector3(.66,.57,.66))
@@ -38,48 +37,20 @@ static func gris(tex):
 		i.generate_mipmaps()
 		grises[tex]=ImageTexture.create_from_image(i)
 	return grises[tex]
-class Titere extends Node3D:
+class Titere extends "res://esqueleto.gd":
 	const M=preload("res://mora.gd")
-	var sk
 	var body
 	var head
 	var eyes
 	var limbs=[]
-	var piezas={}
-	var reposo={}
-	var padre={}
-	var orden=[]
 	var ajuste={}
-	var caras=[]
-	var gesto={}
-	var meta={}
 	var cola=Vector2.ZERO
 	var cola_v=Vector2.ZERO
 	var antes
 	var giro=0.
 	func montar(cadera):
 		body=cadera
-		var scene=load(M.MODELO).instantiate()
-		add_child(scene)
-		scene.scale=Vector3.ONE*M.K
-		sk=scene.find_children("*","Skeleton3D",true,false)[0]
-		for n in scene.find_children("*","MeshInstance3D",true,false):
-			piezas[String(n.name)]=n
-			var mat=n.mesh.surface_get_material(0).duplicate()
-			mat.roughness=.8
-			mat.metallic_specular=.25
-			n.material_override=mat
-			n.set_meta("original",mat.albedo_texture)
-			if n.get_blend_shape_count()>0:caras.append(n)
-		for g in M.GESTOS:
-			gesto[g]=0.
-			meta[g]=0.
-		for i in sk.get_bone_count():
-			var k=sk.get_bone_name(i)
-			orden.append(k)
-			reposo[k]=sk.get_bone_global_rest(i)
-			var p=sk.get_bone_parent(i)
-			padre[k]=sk.get_bone_name(p) if p>=0 else ""
+		cargar(M.MODELO,M.K)
 		# Los nodos que mueve el juego se paran sobre las articulaciones del modelo.
 		var hip=(reposo.Pierna_I.origin.y)*M.K
 		body.position=Vector3(0,hip,0)
@@ -99,12 +70,6 @@ class Titere extends Node3D:
 			var down=(reposo[r[1].replace("Brazo","Mano") if "Brazo" in r[1] else r[1].replace("Pierna","Pie")].origin-reposo[r[1]].origin).normalized()
 			var want=Vector3((.2 if r[1].ends_with("I") else -.2),-1.,.04).normalized() if "Brazo" in r[1] else down
 			ajuste[r[1]]=Basis(Quaternion(down,want))
-	func nodo(parent,k,at):
-		var n=Node3D.new()
-		n.name=k
-		parent.add_child(n)
-		n.position=at
-		return n
 	# Copia la pose del juego al esqueleto. Se llama al final de cada cuadro.
 	func acomodar(dt,estado="",marcha=0.,animo=1.):
 		var g={}
@@ -151,29 +116,8 @@ class Titere extends Node3D:
 					fold=asin(clampf(room,0.,1.))*smoothstep(.95,1.3,-a)
 				poner(g,"Pierna"+end,turn*r*ajuste["Pierna"+end])
 				doblar(g,"Pantorrilla"+end,turn*r*Vector3.RIGHT,fold)
-		for k in orden:
-			var p=padre[k]
-			var local=g[p].affine_inverse()*g[k] if p!="" else sk.global_transform.affine_inverse()*global_transform*Transform3D(Basis.from_scale(Vector3.ONE*M.K),Vector3.ZERO)*g[k]
-			var i=sk.find_bone(k)
-			sk.set_bone_pose_position(i,local.origin)
-			sk.set_bone_pose_rotation(i,local.basis.get_rotation_quaternion())
+		aplicar(g)
 		expresar(dt,estado,animo)
-	func hijos(k):
-		var out=[]
-		for q in orden:
-			var p=padre[q]
-			while p!="" and p!=k:p=padre[p]
-			if p==k:out.append(q)
-		return out
-	var ramas={}
-	func girar(g,k,by):
-		var o=g[k].origin
-		if not ramas.has(k):ramas[k]=[k]+hijos(k)
-		for q in ramas[k]:g[q]=Transform3D(by*g[q].basis,o+by*(g[q].origin-o))
-	func poner(g,k,basis_now):
-		# Gira toda la rama para que el hueso quede en "basis_now" por su reposo.
-		girar(g,k,basis_now*reposo[k].basis*g[k].basis.inverse())
-	func doblar(g,k,axis,angle):girar(g,k,Basis(axis.normalized(),angle))
 	# La cola de pelo queda atrás cuando Mora arranca, frena o gira.
 	func mover_cola(g,dt):
 		var at=head.global_position
@@ -207,12 +151,7 @@ class Titere extends Node3D:
 			_:
 				if animo<.18:meta.Triste=.8
 		if closed>.5 and meta.Feliz==0.:meta.Parpadeo=1.
-		for k in meta:
-			var speed=26. if k=="Parpadeo" else 9.
-			gesto[k]=move_toward(gesto[k],meta[k],dt*speed)
-			for n in caras:
-				var i=n.find_blend_shape_by_name(k)
-				if i>=0:n.set_blend_shape_value(i,gesto[k])
+		mezclar(dt)
 	# Tonos elegidos en el editor. El primero de cada lista es el del modelo.
 	func pintar(skin,hair,eye):
 		for k in ["Cabeza_piel","Cuerpo"]:piezas[k].material_override.albedo_color=razon(skin,M.PIEL)
