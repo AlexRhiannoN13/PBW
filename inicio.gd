@@ -5,10 +5,16 @@ var card
 var status
 var names=["Mora","Mariposa","Estrella","Caramelo"]
 const BUILD=preload("res://version.gd")
+func zoom():return 1.6 if g.face.tall() else 1.
+func option(txt,fn,c="fffbf5"):
+	var b=g.button(card,txt,fn,c)
+	b.add_theme_font_size_override("font_size",int(26*zoom()))
+	b.custom_minimum_size=Vector2(330*zoom(),70*zoom())
+	return b
 func label(n,txt,font,c):
 	var l=Label.new()
 	l.text=txt
-	l.add_theme_font_size_override("font_size",font)
+	l.add_theme_font_size_override("font_size",int(font*zoom()))
 	l.add_theme_color_override("font_color",Color(c))
 	l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	n.add_child(l)
@@ -44,11 +50,11 @@ func main():
 	title("El mundo de Mora")
 	var sub=label(card,"✦    "+names[g.store.slot]+"    •    La casa de Mora    ✦",22,"fff5da")
 	sub.add_theme_stylebox_override("normal",g.skin("57395be5"))
-	g.button(card,"Continuar" if FileAccess.file_exists(g.store.FILE) or g.store.read_save().size()>0 else "¡A jugar!",g.act.bind("Inicio"),"ffdd89")
-	g.button(card,"Mis mundos",profiles,"fbc9d9")
-	g.button(card,"Mi personaje",dress,"c2f1e1")
-	g.button(card,"Ajustes",settings,"e9dfff")
-	g.button(card,"Novedades y créditos",notes,"fff6e9")
+	option("Continuar" if FileAccess.file_exists(g.store.FILE) or g.store.read_save().size()>0 else "¡A jugar!",g.act.bind("Inicio"),"ffdd89")
+	option("Mis mundos",profiles,"fbc9d9")
+	option("Mi personaje",dress,"c2f1e1")
+	option("Ajustes",settings,"e9dfff")
+	option("Novedades y créditos",notes,"fff6e9")
 func dress():
 	g.act("Inicio")
 	g.act("Ropa")
@@ -61,8 +67,8 @@ func profiles():
 		if not FileAccess.file_exists(path):path="user://mora4_%d.json"%i
 		var exists=FileAccess.file_exists(path) or (i==0 and (FileAccess.file_exists("user://mora3.json") or FileAccess.file_exists("user://mora2.json")))
 		var text=names[i]+("   •   Jugar" if exists else "   •   Crear")
-		g.button(card,text,select.bind(i),["ffd399","bedde9","efc0dd","beebca"][i])
-	g.button(card,"Volver",main)
+		option(text,select.bind(i),["ffd399","bedde9","efc0dd","beebca"][i])
+	option("Volver",main)
 func select(i):
 	if g.store.slot==i:g.act("Inicio");return
 	g.save()
@@ -76,8 +82,8 @@ func settings():
 	clear()
 	title("Ajustes")
 	for pair in [["Gráficos   •   "+["Eco 30","Alta 60","Ultra 60","Cine 30"][g.quality],"Calidad"],["Música   •   %d %%"%int(g.tune*100),"Música"],["Efectos   •   %d %%"%int(g.fx*100),"Efectos"],["Mando   •   "+("Izquierda" if g.pad.left else "Derecha"),"Lado"],["Tamaño   •   %d %%"%int(g.pad.mult*100),"Tamaño"],["Cámara   •   %d %%"%int(g.sensitivity*100),"Sensibilidad"]]:
-		g.button(card,pair[0],adjust.bind(pair[1]),"fff1dc").custom_minimum_size.y=66
-	g.button(card,"Volver",main,"b2efcf")
+		option(pair[0],adjust.bind(pair[1]),"fff1dc").custom_minimum_size.y=66*zoom()
+	option("Volver",main,"b2efcf")
 func adjust(k):
 	match k:
 		"Lado":g.pad.left=not g.pad.left
@@ -93,4 +99,4 @@ func notes():
 	for line in ["Subí y bajá con el mando por la escalera del patio.","Tocá un objeto para acercarte y usarlo.","Poné muebles y tocá uno para volver a editarlo.","Tocá Mochila → Recetario para preparar pizza.","Para Mora, con amor de tu tío Alex  ♥","PBW   •   Godot Engine   •   godotengine.org/license"]:
 		var l=label(card,line,20,"fff2e1")
 		l.add_theme_stylebox_override("normal",g.skin("49355bef"))
-	g.button(card,"Volver",main)
+	option("Volver",main)

@@ -1,4 +1,5 @@
 extends RefCounted
+const Dibujos=preload("res://dibujos.gd")
 const ICONS={
 "Goma":'<path fill="#f39abc" d="M6 39L34 8L57 29L34 55H23Z"/><path fill="#a9d7fa" d="M19 25L34 8L57 29L42 46Z"/><path d="M24 55H56"/>',
 "Grosor":'<path d="M10 12H54M10 30H54" stroke="#8850ad" stroke-width="5"/><path d="M14 49H50" stroke="#d85b80" stroke-width="14"/>',
@@ -47,10 +48,11 @@ const ICONS={
 }
 var cache={}
 func get_icon(k):
-	if not ICONS.has(k):return null
+	var art=Dibujos.ICONS.get(k,ICONS.get(k,""))
+	if art=="":return null
 	if not cache.has(k):
 		var i=Image.new()
-		var svg='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><g fill="none" stroke="#502f54" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.6">'+ICONS[k]+'</g></svg>'
-		if i.load_svg_from_string(svg,1.5)!=OK:return null
+		var svg='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><g fill="none" stroke="#502f54" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.6">'+art+'</g></svg>'
+		if i.load_svg_from_string(svg,3.)!=OK:return null
 		cache[k]=ImageTexture.create_from_image(i)
 	return cache[k]

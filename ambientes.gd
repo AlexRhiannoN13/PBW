@@ -229,10 +229,10 @@ func interact(k):
 				chef.detail("Licuado")
 			else:g.say("Primero lavá y cortá")
 		"Comedor":
-			if g.held=="Pera":g.drop(Vector3(26.55,.96,-3.6))
+			if g.held=="Pera":g.drop(g.furniture.at("Comedor",Vector3(26.55,.96,-3.6)))
 			elif prop_room.Pera==room:g.hold("Pera")
 			g.options("A la mesa",["Comer","Soltar"] if g.held=="Pera" else ["Pera"])
-		"Sofá":g.mora.position=Vector3(14.15,.94,-6.46);g.mora.rotation.y=PI;g.rest=true;g.sitting=true;g.mora.pose("Sentarse",15)
+		"Sofá":g.mora.position=g.furniture.at("Sofá",Vector3(14.15,.94,-6.46));g.mora.rotation.y=g.furniture.turn("Sofá",PI);g.rest=true;g.sitting=true;g.mora.pose("Sentarse",15)
 		"Tele":g.act("TV")
 		"Consola":play_memory()
 		"Libros":g.draw_panel()

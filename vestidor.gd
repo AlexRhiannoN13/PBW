@@ -184,7 +184,7 @@ func enter():
 		var item=g.button(row,k,choose.bind(k),"d8f9f0")
 		item.custom_minimum_size=Vector2(128,45)
 		item.add_theme_font_size_override("font_size",17)
-		item.icon=g.signs.get_icon("Manos" if k=="Mochilita" else k)
+		item.icon=g.signs.get_icon("Mochila" if k=="Mochilita" else k)
 		item.add_theme_constant_override("icon_max_width",28)
 	slot_button=g.button(sport.get_child(-1),"Set "+str(group+1),choose.bind("Set"),"ffd585")
 	slot_button.custom_minimum_size=Vector2(110,45)

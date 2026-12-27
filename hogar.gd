@@ -3,7 +3,9 @@ extends Node3D
 const Y=4.12
 const FOOT=Vector3(15.7,.055,4.5)
 const TOP=Vector3(9.6,Y+.055,4.5)
-const BED_EXIT=Vector3(-3.4,.055,-9.37)
+const BED_HOME=Vector3(-3.4,.055,-9.37)
+var BED_EXIT:
+	get:return g.furniture.at("Cama",BED_HOME)
 var g
 var h
 var w
@@ -238,7 +240,7 @@ func bed_tick(dt):
 		m.body.position=Vector3(0,lerpf(m.base.y,.235,u)+.009*sin(g.time*3),0)
 		m.head.rotation.x=-.18*u
 		m.eyes.scale.y=lerpf(1.,.06,smoothstep(.47,.88,rest_mix))
-		m.rotation.y=0
+		m.rotation.y=g.furniture.turn("Cama",0.)
 		for i in 2:m.limbs[i].rotation.x=-.52*sin(PI*u)
 		if rest_mix==1.:g.world.energy=minf(1.,g.world.energy+dt*.054)
 
@@ -523,8 +525,10 @@ func use(k):
 		return true
 	if k=="Preparar pizza":
 		if m.position.distance_to(g.city.sections[workstation()])>.6:g.say("Despejá el camino");return true
-		practice=1.2
 		m.rotation.y=PI+h.items[workstation()].rotation.y
+		var chef=g.vida.afternoon
+		if chef.d.recipe=="" or chef.d.wait>0:return true
+		g.chef.open_step(chef.RECIPES[chef.d.recipe][1][chef.d.stage],func():practice=1.2)
 		g.sound.play("madera")
 		return true
 	if k in ["Hamaca","Tobogán"]:
@@ -1270,7 +1274,8 @@ func detail_tick(dt):
 			g.vida.afternoon.advance()
 			if g.sheet and a.recipe!="":
 				g.close_panel()
-				if a.wait<=0:g.say(g.vida.afternoon.RECIPES[a.recipe][1][a.stage]+" · "+workstation())
+				# Sigue sola al próximo paso: no hace falta volver al recetario.
+				if a.wait<=0:prepare()
 
 func workstation():
 	var a=g.vida.afternoon.d
@@ -1280,13 +1285,16 @@ func workstation():
 	if a.recipe=="Fideos":
 		if a.stage in [2,8]:return "Bacha"
 		if a.stage in [3,4,5,6,7]:return "Horno"
+	if a.recipe=="Panqueques" and a.stage in [1,2]:return "Horno"
+	if a.recipe=="Helado" and a.stage==1:return "Heladera"
+	if a.recipe=="Ensalada" and a.stage==0:return "Bacha"
 	return "Tabla"
 
 func prepare():
 	var state=g.vida.afternoon.d
 	if stove.paused(state):stove.panel();return
-	if practice>0 or state.wait>0:return
-	if g.vida.afternoon.d.recipe not in ["Pizza de Mora","Hamburguesa","Fideos","Licuado"]:g.vida.afternoon.advance();return
+	if state.recipe=="" or practice>0 or state.wait>0 or g.chef.active():return
+	if state.over>=20:g.vida.afternoon.advance();return
 	g.close_panel()
 	var stage=g.vida.afternoon.d.stage
 	g.wake()

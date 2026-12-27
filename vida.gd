@@ -29,6 +29,7 @@ var faces=[]
 var icons={}
 var pause_button
 var bag_button
+var needs
 var meters=[]
 var saved_view=[]
 var page=0
@@ -107,81 +108,100 @@ func ui():
 	speaker.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	speaker.position.x-=38
 	speaker.hide()
-	pause_button=g.button(g.hud,"Ⅱ",pause_game,"fff6db")
-	pause_button.custom_minimum_size=Vector2(72,72)
+	g.face.g=g
+	pause_button=g.face.round_button(g.hud,"Ajustes",pause_game,"fff6ff",84)
 	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	pause_button.position+=Vector2(-34,18)
-	bag_button=g.button(g.hud,"Mochila",bag,"ffdf9b")
-	bag_button.icon=g.signs.get_icon("Manos")
-	bag_button.add_theme_constant_override("icon_max_width",46)
+	pause_button.position=Vector2(g.hud.size.x-106,18)
+	bag_button=g.face.round_button(g.hud,"Mochila",bag,"ffdf9b",118)
 	bag_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	bag_button.position-=Vector2(38,30)
-	var row=HBoxContainer.new()
-	g.hud.add_child(row)
-	row.position=Vector2(22,102)
+	needs=PanelContainer.new()
+	g.hud.add_child(needs)
+	needs.position=Vector2(20,18)
+	needs.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var frame=g.skin(g.face.LILA)
+	frame.set_corner_radius_all(40)
+	frame.content_margin_top=8
+	frame.content_margin_bottom=8
+	needs.add_theme_stylebox_override("panel",frame)
+	var whole=HBoxContainer.new()
+	needs.add_child(whole)
+	var face_art=TextureRect.new()
+	face_art.texture=g.signs.get_icon("Mora")
+	face_art.custom_minimum_size=Vector2(104,104)
+	face_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	face_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	whole.add_child(face_art)
+	var row=VBoxContainer.new()
+	row.alignment=BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation",2)
+	whole.add_child(row)
 	for i in 3:
-		var box=VBoxContainer.new()
+		var box=HBoxContainer.new()
 		row.add_child(box)
 		var t=TextureRect.new()
 		t.texture=icon(["Sueño","Pera","Juego"][i])
 		t.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		t.custom_minimum_size=Vector2(59,48)
+		t.custom_minimum_size=Vector2(38,36)
 		t.tooltip_text=["Sueño","Comida","Juego"][i]
-		t.pivot_offset=Vector2(30,24)
+		t.pivot_offset=Vector2(19,18)
 		t.add_theme_font_size_override("font_size",17)
 		t.add_theme_color_override("font_outline_color",Color("432c5f"))
 		t.add_theme_constant_override("outline_size",6)
 		box.add_child(t)
 		var p=ProgressBar.new()
-		p.custom_minimum_size=Vector2(59,13)
+		p.custom_minimum_size=Vector2(118,20)
+		p.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 		p.show_percentage=false
 		for key in ["background","fill"]:
 			var style=StyleBoxFlat.new()
-			style.bg_color=Color("472f50" if key=="background" else ["c5a5ff","ffbb64","62dfbe"][i])
-			style.set_corner_radius_all(7)
+			style.bg_color=Color("5b3a96" if key=="background" else ["c5a5ff","ffbb64","62dfbe"][i])
+			style.set_corner_radius_all(10)
 			p.add_theme_stylebox_override(key,style)
 		box.add_child(p)
 		meters.append(p)
-func panel(title,bg="352144c9"):
+func panel(title,bg="4a2f6a8c"):
 	if g.sheet:g.close_panel()
 	g.modal(bg)
 	g.sheet.process_mode=Node.PROCESS_MODE_ALWAYS
-	var y=g.hud.size.y*.5-294
+	var high=970. if g.face.tall() else 636.
+	var y=g.hud.size.y*.5-high*.5-2.
 	g.sheet.set_meta("title",title)
 	var box=Panel.new()
 	g.sheet.add_child(box)
-	box.size=Vector2(944,584)
+	box.size=Vector2(944,high)
+	g.sheet.set_meta("caja",Rect2(Vector2(g.hud.size.x*.5-472.,y),box.size))
 	box.position=Vector2(g.hud.size.x*.5-472,y)
 	var kind="bolso" if title.begins_with("Mochila de Mora") else ("frio" if title.begins_with("Heladera  ") else "")
 	if title.begins_with("Mini Chef") or title.get_slice("    •",0) in afternoon.RECIPES:kind="chef"
-	var style=g.skin("4d3964fa")
-	style.set_corner_radius_all(46)
-	style.set_border_width_all(4)
-	style.border_color=Color("e9c8ed")
-	style.shadow_size=18
+	var style=g.face.panel_box(g.face.LILA)
 	box.add_theme_stylebox_override("panel",style)
 	if kind:
 		var art=preload("res://panel_casa.gd").new()
 		art.kind=kind
+		art.scale.y=high/584.
 		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		box.add_child(art)
 		box.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-		box.pivot_offset=Vector2(472,530)
+		box.pivot_offset=Vector2(472,high*.9)
 		box.scale=Vector2(.94,.73)
 		box.create_tween().tween_property(box,"scale",Vector2.ONE,.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	g.sheet.modulate.a=.64
 	g.sheet.create_tween().tween_property(g.sheet,"modulate:a",1.,.12)
 	var label=Label.new()
 	label.text=title
-	label.add_theme_font_size_override("font_size",32)
-	label.add_theme_color_override("font_color",Color("ffedc6"))
+	label.add_theme_font_size_override("font_size",44 if g.face.tall() else 32)
+	label.add_theme_color_override("font_color",Color.WHITE)
 	g.line(g.sheet,y+17).add_child(label)
-func row(i):return g.line(g.sheet,g.hud.size.y*.5-189+i*93)
+func row(i):return g.line(g.sheet,g.hud.size.y*.5-(355-i*158 if g.face.tall() else 226-i*109))
 func btn(bar,k,fn,color="fff6eb"):
+	if k in ["Cerrar","Volver"] and g.sheet.has_meta("caja"):return g.face.corner(k,fn)
 	var b=g.button(bar,k,fn,color)
 	b.text=k
-	b.add_theme_font_size_override("font_size",22)
+	b.add_theme_font_size_override("font_size",32 if g.face.tall() else 22)
+	if g.face.tall():b.custom_minimum_size=Vector2(96,104)
+	if b.icon and k.length()<15:g.face.tile(b,Vector2(116,84),44,17)
 	return b
 func close():
 	if g.rooms.open:g.rooms.interact("Heladera")
@@ -268,18 +288,14 @@ func season(i):
 func mapa():
 	panel("¿A dónde vamos?")
 	var i=0
-	for keys in [["Dormitorio","Living","Cocina","Baño"],["Jardín","Pileta","Calle","Plaza"],["Súper","Heladería","Café","Veterinaria"]]:
+	# Casa, aire libre y barrio: un color por zona.
+	for keys in [["Dormitorio","Living","Cocina","Baño","Lavadero","Playroom"],["Gimnasio","Jardín","Pileta","Canchita","Plaza","Calle"],["Súper","Heladería","Café","Veterinaria","Jacarandás","Rosales"]]:
 		var r=row(i)
-		for k in keys:btn(r,k,go.bind(k),"ffdfb1" if i==2 else "f9f3ff")
+		for k in keys:btn(r,k,go.bind(k),["ffe3ee","dff6e0","ffe9c2"][i]).custom_minimum_size=Vector2(143,146) if g.face.tall() else Vector2(134,86)
 		i+=1
 	var r=row(3)
 	for j in 3:btn(r,["Caminar","Bici","Pedir auto"][j],ride.bind(j),"9eead6" if travel==j else "ffefda")
 	var end=row(4)
-	btn(end,"Lavadero",go.bind("Lavadero"),"b4e6d4")
-	btn(end,"Playroom",go.bind("Playroom"),"ffd8eb")
-	btn(end,"Gimnasio",go.bind("Gimnasio"),"caf2e3")
-	btn(end,"Canchita",go.bind("Canchita"),"b6f0dc")
-	for k in ["Jacarandás","Rosales"]:btn(end,k,go.bind(k),"ffceb9")
 	btn(end,"Cerrar",close)
 func ride(j):
 	travel=j
@@ -332,8 +348,14 @@ func finish_editor():
 	g.mora.rotation.y=saved_view[3]
 	g.follow=true
 	close()
+# Hay dibujo propio para este nombre.
+func known(k):
+	return signs_art(k)!=null or k in ["Sueño","Juego","Pizza de Mora","Hamburguesa","Carne","Fideos","Ensalada","Panqueques","Manzana","Naranja","Pera","Vestido","Buzo","Original","Short","Moño","Lentes","Botas","Licuado","Helado","Frutilla","Tomate","Queso"]
+func signs_art(k):return g.signs.get_icon(k) if g.signs.Dibujos.ICONS.has(k) else null
 func icon(k):
 	if icons.has(k):return icons[k]
+	var drawn=signs_art(k)
+	if drawn:return drawn
 	var path=""
 	match k:
 		"Sueño":path='<path fill="#ffdf76" d="M39 4C-6 3 -4 60 32 59Q54 58 60 37C32 49 20 19 39 4Z"/><path d="M12 31Q16 37 21 31"/><path fill="#fff" d="M47 7L51 16L60 17L53 23L54 31L47 27L39 31L41 22L34 16L44 15Z"/>'
@@ -341,7 +363,8 @@ func icon(k):
 		"Pizza de Mora":path='<circle cx="32" cy="32" r="28" fill="#eda05b"/><circle cx="32" cy="32" r="22" fill="#ffdd72"/><g fill="#e35a48" stroke="none"><circle cx="22" cy="21" r="6"/><circle cx="42" cy="28" r="6"/><circle cx="27" cy="43" r="6"/></g>'
 		"Hamburguesa":path='<rect x="6" y="31" width="52" height="17" rx="8" fill="#995241"/><path fill="#ffc060" d="M6 27C6 1 58 1 58 27ZM7 45H57Q57 56 47 56H17Q7 56 7 45Z"/><path fill="#86bb61" d="M5 28H59L53 37L43 32L27 40L14 33L6 36Z"/>'
 		"Carne":path='<ellipse cx="32" cy="34" rx="27" ry="16" fill="#ee8275"/><ellipse cx="23" cy="31" rx="8" ry="6" fill="#fff1db"/>'
-		"Fideos","Ensalada":path='<path fill="#ffcd51" d="M10 32Q10 11 22 18Q29 1 39 16Q54 9 54 32Z"/><path d="M17 31Q25 6 31 31Q39 3 46 31"/><path fill="#6ec4ba" d="M3 30H61Q54 56 32 56Q10 56 3 30Z"/>'
+		"Fideos":path='<path d="M22 19Q18 13 22 6M33 17Q29 11 33 4M44 19Q40 13 44 6"/><path fill="#ffd96b" d="M9 34Q9 20 32 20Q55 20 55 34Z"/><path stroke="#d79a2b" d="M15 32Q18 23 24 32M24 32Q30 22 36 32M36 32Q42 23 49 32"/><circle fill="#ef5a4a" cx="32" cy="22" r="6"/><path fill="#ff9fbe" d="M3 33H61Q56 57 32 57Q8 57 3 33Z"/>'
+		"Ensalada":path='<path fill="#8fd06c" d="M8 32Q5 17 18 17Q22 6 33 11Q44 4 48 16Q60 18 56 32Z"/><circle fill="#ef5a4a" cx="22" cy="26" r="7"/><circle fill="#ffb74a" cx="42" cy="25" r="6"/><path fill="#6ec4ba" d="M3 30H61Q54 56 32 56Q10 56 3 30Z"/>'
 		"Panqueques":path='<g fill="#ffbf5e"><ellipse cx="32" cy="43" rx="27" ry="12"/><ellipse cx="32" cy="33" rx="27" ry="12"/><ellipse cx="32" cy="23" rx="27" ry="12"/></g><rect x="22" y="17" width="18" height="10" fill="#ffef98"/>'
 		"Manzana","Naranja":path='<circle cx="32" cy="36" r="23"/><path d="M31 15Q30 3 18 6Q18 15 31 15L36 4" fill="#73ac48"/><path d="M14 37Q14 28 21 25" stroke="#fff4c7"/>'
 		"Pera":path='<path d="M33 18Q31 10 38 4M32 14Q16 14 16 5Q28 4 32 14" fill="#569851"/><path d="M21 24Q23 13 32 14Q42 15 43 26C47 36 60 41 50 54C42 64 19 62 13 53C4 40 19 36 21 24Z"/>'
@@ -359,7 +382,7 @@ func icon(k):
 		"Galleta","Alfajor","Huevo":path='<ellipse cx="32" cy="33" rx="21" ry="26"/><circle cx="24" cy="28" r="3" fill="white"/>'
 		_:path='<rect x="10" y="10" width="44" height="44" rx="8"/><path stroke="#fff4cd" stroke-width="9" d="M12 32H52"/>'
 	var img=Image.new()
-	if img.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><g stroke="#673f50" stroke-width="3" stroke-linejoin="round" fill="#'+c.color(k)+'">'+path+'</g></svg>')==OK:
+	if img.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><g stroke="#673f50" stroke-width="3" stroke-linejoin="round" fill="#'+c.color(k)+'">'+path+'</g></svg>',3.)==OK:
 		icons[k]=ImageTexture.create_from_image(img)
 		return icons[k]
 	return null
@@ -367,8 +390,7 @@ func card(r,k,fn):
 	var b=btn(r,k,fn)
 	if k in c.SECTORES.get(g.sheet.get_meta("sector",""),[]):b.text+=" $"+str(afternoon.price(k))
 	b.icon=icon(k)
-	b.add_theme_constant_override("icon_max_width",52)
-	b.custom_minimum_size=Vector2(202,78)
+	g.face.tile(b,Vector2(164,86),52,17)
 func nearest():
 	var pick=""
 	var best=2.88
@@ -428,7 +450,7 @@ func interact(k):
 			g.say({"Sol":"Sol · ¡Bailemos!","Leo":"Leo · ¿Conocés a Coco?","Nina":"Nina · La caja está al lado de la entrada","Fuente":"¡Pedí un deseo!"}[k])
 		"Tabla","Batidora":
 			if g.held=="Pera":return false
-			if afternoon.d.recipe in ["Pizza de Mora","Hamburguesa","Fideos","Licuado"] and afternoon.d.wait<=0:g.house.prepare()
+			if afternoon.d.recipe!="" and afternoon.d.wait<=0:g.house.prepare()
 			elif not state.mix and state.plate=="guardado":afternoon.book()
 			else:kitchen()
 		"Comedor":
@@ -615,6 +637,21 @@ func transfer():
 	g.save()
 	bag()
 
+# Dibujo grande y cantidad en una burbuja, sin leer.
+func stack_look(b,s,amount):
+	b.icon=icon(s)
+	g.face.tile(b,Vector2(176,84),52,17)
+	if amount<2:return
+	var badge=Label.new()
+	b.add_child(badge)
+	badge.text="×"+str(amount)
+	badge.size=Vector2(46,36)
+	badge.position=Vector2(b.custom_minimum_size.x-54,6)
+	badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	badge.add_theme_font_size_override("font_size",24)
+	badge.add_theme_color_override("font_color",Color.WHITE)
+	badge.add_theme_stylebox_override("normal",g.face.pill("ef6f95"))
+
 func backpack():
 	var counts={}
 	for s in state.bag:
@@ -625,8 +662,8 @@ func backpack():
 	var bar=row(0)
 	for k in ["Todo","Comida","Ropa","Otros"]:
 		var tab=btn(bar,k,filter_bag.bind(k),"ffdb83" if category==k else "ffeaf9")
-		tab.icon=g.signs.get_icon("Manos" if k=="Todo" else "Ropa") if k in ["Todo","Ropa"] else icon("Pera" if k=="Comida" else "Champú")
-		tab.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
+		tab.icon=icon({"Todo":"Mochila","Comida":"Comer y beber","Ropa":"Vestir","Otros":"Juguetes"}[k])
+		g.face.tile(tab,Vector2(130,78),42,16)
 	if counts.is_empty():
 		var empty=Label.new()
 		empty.text="Este bolsillo está vacío"
@@ -635,10 +672,8 @@ func backpack():
 	for j in 2:
 		bar=row(j+1)
 		for s in counts.keys().slice(page*8+j*4,page*8+j*4+4):
-			var b=btn(bar,s+" ×"+str(counts[s]),pick_stack.bind(s),"a6f4d5" if s in chosen else "fff6ec")
-			b.icon=icon(s)
-			b.add_theme_font_size_override("font_size",18)
-			b.custom_minimum_size=Vector2(195,80)
+			var b=btn(bar,s,pick_stack.bind(s),"a6f4d5" if s in chosen else "fff6ec")
+			stack_look(b,s,counts[s])
 	bar=row(3)
 	if page>0:btn(bar,"‹",inventory.bind("Mochila",page-1))
 	if g.mora.position.z<3.25:
@@ -737,7 +772,8 @@ func inventory(k,p):
 		var r=row(j)
 		for s in a.slice(page*8+j*4,page*8+j*4+4):
 			card(r,s,take_stack.bind(s) if k=="Heladera" else select.bind(s))
-			r.get_child(-1).text+=" ×"+str(all.count(s))+(" ✓" if withdrawing and s in selected_food else "")
+			stack_look(r.get_child(-1),s,all.count(s))
+			if withdrawing and s in selected_food:r.get_child(-1).text+=" ✓"
 	var bar=row(2)
 	if page>0:btn(bar,"‹",inventory.bind(k,page-1))
 	if k=="Heladera":
@@ -834,11 +870,21 @@ func select(s):
 		inventory(place,page)
 		return
 	panel(s)
-	var r=row(1)
-	if g.mora.position.z<3.25:btn(r,"Guardar · "+dest(s),put.bind(s))
-	if dest(s) in ["Heladera","Freezer"]:btn(r,"Comer",consume.bind(s))
-	if dest(s)=="Placard":btn(r,"Vestir",wear.bind(s))
-	btn(row(3),"Volver",bag)
+	var shown=TextureRect.new()
+	shown.texture=icon(s)
+	shown.custom_minimum_size=Vector2(150,150)
+	shown.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	shown.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row(0).add_child(shown)
+	var r=row(2)
+	var actions=[]
+	if dest(s) in ["Heladera","Freezer"] or preload("res://acciones.gd").es_comida(s,g.world.flavors):actions.append([preload("res://acciones.gd").verbo(s),consume.bind(s),"ffdf9b"])
+	if dest(s)=="Placard":actions.append(["Vestir",wear.bind(s),"ffcfe2"])
+	if g.mora.position.z<3.25:actions.append(["Guardar",put.bind(s),"c8f0d2"])
+	for a in actions:
+		var b=btn(r,a[0],a[1],a[2])
+		g.face.tile(b,Vector2(170,130),76,22)
+	btn(row(4),"Volver",bag)
 func wear(s):
 	close()
 	g.look.enter()
@@ -942,8 +988,8 @@ func refresh():
 		for j in 6:g.home.pod(dish,.24*cos(j),.015,.24*sin(j),.085,.025,.093,"b36c40")
 func eat():
 	g.mora.pose("Sentarse",4.)
-	g.mora.rotation.y=PI
-	g.mora.position=Vector3(26.55,.59,-2.48)
+	g.mora.rotation.y=g.furniture.turn("Comedor",PI)
+	g.mora.position=g.furniture.at("Comedor",Vector3(26.55,.59,-2.48))
 	eating=4.
 func tick(dt):
 	drying_tick(dt)
@@ -976,7 +1022,7 @@ func tick(dt):
 			g.world.fun=minf(1.,g.world.fun+dt*.035)
 			g.next_cat=g.time+2.
 			g.luma.rotation.y=PI
-	meters[0].get_parent().get_parent().visible=pause_button.visible and g.world.care
+	needs.visible=pause_button.visible and g.world.care
 	for i in 3:
 		var level=[g.world.energy,g.world.food,g.world.fun][i]
 		meters[i].value=move_toward(meters[i].value,level*100,dt*99)

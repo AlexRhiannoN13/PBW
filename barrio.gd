@@ -297,7 +297,8 @@ func interact(k):
 		"Tocador":g.act("Ropa")
 		"Bañera":
 			shower=5.
-			g.mora.position=Vector3(-15.,.55,-8.1)
+			g.mora.position=g.furniture.at("Bañera",Vector3(-15.,.55,-8.1))
+			g.mora.rotation.y=g.furniture.turn("Bañera",g.mora.rotation.y)
 			g.mora.pose("Sentarse",5)
 			g.sound.play("lluvia")
 			energy=1.

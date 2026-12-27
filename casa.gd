@@ -86,6 +86,8 @@ var studio=preload("res://estudio.gd").new()
 var look=preload("res://vestidor.gd").new()
 var decor=preload("res://decoracion.gd").new()
 var signs=preload("res://signos.gd").new()
+var face=preload("res://interfaz.gd").new()
+var chef=preload("res://cocina.gd").new()
 var frames=[]
 var ambient=.65
 var quality=1
@@ -98,6 +100,9 @@ var garden=false
 var before_move=[]
 var after_move=[]
 func _ready():
+	face.g=self
+	face.theme(get_window())
+	chef.g=self
 	get_window().size_changed.connect(fit_view)
 	fit_view()
 	randomize()
@@ -154,6 +159,7 @@ func _ready():
 	style()
 	ui()
 	vida.ui()
+	face.install(self)
 	camera(1.)
 	home.atmosphere(time,hour,rain,lamp)
 	ready_game=true
@@ -384,6 +390,8 @@ func _process(dt):
 	heart.visible=luma.state=="Mimos"
 	heart.position=luma.position+Vector3(0,1.25-.2*luma.timer,0)
 	camera(dt)
+	face.tick()
+	info.visible=time<=tips or show_stats
 	if show_stats:
 		var f=frames.duplicate()
 		f.sort()
@@ -522,7 +530,7 @@ func sleep_now():
 	sitting=false
 	rest=true
 	mora.pose("Dormir",999999)
-	mora.rotation.y=0
+	mora.rotation.y=furniture.turn("Cama",0.)
 	mora.position=house.BED_EXIT
 	mora.velocity=Vector2.ZERO
 
@@ -685,6 +693,11 @@ func press(id,p,down):
 		else:multi=true
 	elif touch.has(id):
 		touch.erase(id)
+		# Modo mover, o dejar apretado un mueble: se levanta para cambiarlo de lugar.
+		if not dragged and not multi and (furniture.picking or time-hold_time>.55) and target not in MOVABLE:
+			if furniture.lift(p,target):
+				touch.clear()
+				return
 		if not dragged and not multi:
 			if time-hold_time>.48 and target in MOVABLE:options("Decoración",["Girar","Deshacer","Rehacer"])
 			else:tapped(target,p)
@@ -726,10 +739,12 @@ func say(msg):
 func skin(c):
 	var box=StyleBoxFlat.new()
 	box.bg_color=Color(c)
-	box.set_corner_radius_all(28)
-	box.content_margin_left=19
-	box.content_margin_right=19
-	box.shadow_color=Color("47235933")
+	box.set_corner_radius_all(30)
+	box.border_color=Color("ffffff")
+	box.set_border_width_all(4)
+	box.content_margin_left=16
+	box.content_margin_right=16
+	box.shadow_color=Color("3a1f5c4d")
 	box.shadow_size=5
 	box.shadow_offset=Vector2(0,4)
 	return box
@@ -738,6 +753,7 @@ func button(parent,title,fn,c="fffbf5"):
 	var b=Button.new()
 	b.text=title
 	var icon=signs.get_icon(title)
+	b.add_theme_constant_override("icon_max_width",46)
 	if icon:
 		b.icon=icon
 		b.add_theme_constant_override("icon_max_width",46)
@@ -777,30 +793,30 @@ func ui():
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	top=line(hud,18)
-	button(top,"Casa",act.bind("Casa"),"ffdae1")
+	# Los avisos van abajo del tablero y desaparecen solos.
+	top=line(hud,150)
 	info=Label.new()
-	info.add_theme_stylebox_override("normal",skin("452f61e6"))
+	info.add_theme_stylebox_override("normal",skin("8a63d2"))
 	info.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-	info.add_theme_font_size_override("font_size",23)
+	info.add_theme_font_size_override("font_size",28)
 	info.custom_minimum_size=Vector2(260,60)
 	info.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(info)
-	button(top,"Vista",act.bind("Vista"),"c4f1e5")
-	tray=line(hud,0)
+	tray=GridContainer.new()
+	hud.add_child(tray)
+	tray.add_theme_constant_override("h_separation",12)
+	tray.add_theme_constant_override("v_separation",12)
 	tray.anchor_top=1
 	tray.anchor_bottom=1
-	tray.set_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	tray.offset_top=-190
-	tray.offset_bottom=-118
 	tray.hide()
 	actions=line(hud,0)
 	actions.anchor_top=1
 	actions.anchor_bottom=1
-	actions.offset_top=-101
-	actions.offset_bottom=-29
-	for k in ["Mora","Mapa","Clima","Más…"]:
-		button(actions,k,act.bind(k),"ffdbeb" if k=="Mora" else "fff9eb")
+	actions.offset_top=-146
+	actions.offset_bottom=-28
+	for k in ["Mora","Manos","Clima"]:
+		face.g=self
+		face.round_button(actions,k,act.bind(k),{"Mora":"ffcfe2","Manos":"ffe0b0","Clima":"c9ecff"}[k],118 if k=="Mora" else 92)
 	opening=ColorRect.new()
 	layer.add_child(opening)
 	opening.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -821,17 +837,27 @@ func options(msg,keys):
 	for b in tray.get_children():
 		tray.remove_child(b)
 		b.queue_free()
-	for k in keys:button(tray,k,act.bind(k),"fff0c6")
+	face.g=self
+	var drawn=keys.all(func(k):return signs.get_icon(k)!=null or vida.known(k))
+	for k in keys:
+		var b=button(tray,k,act.bind(k),"fff6ff")
+		b.text=k
+		if b.icon==null and vida.known(k):b.icon=vida.icon(k)
+		if drawn:face.tile(b,Vector2(150,106) if face.tall() else Vector2(124,112))
+		elif face.tall():
+			b.add_theme_font_size_override("font_size",32)
+			b.custom_minimum_size.y=104
+	var limit=4 if hud.size.x<hud.size.y else 8
+	tray.columns=keys.size() if keys.size()<=limit else ceili(keys.size()/ceilf(keys.size()/float(limit)))
 	tray.show()
-	tray.grow_horizontal=Control.GROW_DIRECTION_BOTH
+	tray.reset_size()
+	var box=tray.get_combined_minimum_size()
 	tray.anchor_left=.5
 	tray.anchor_right=.5
-	var w=tray.get_combined_minimum_size().x
-	tray.offset_left=-w*.5
-	tray.offset_right=w*.5
-	tray.offset_top=-275
-	tray.offset_bottom=-203
-	tray.alignment=BoxContainer.ALIGNMENT_CENTER
+	tray.offset_left=-box.x*.5
+	tray.offset_right=box.x*.5
+	tray.offset_bottom=-(262 if hud.size.x<hud.size.y else 170)
+	tray.offset_top=tray.offset_bottom-box.y
 
 func autofocus():
 	free_cam=false
@@ -901,7 +927,9 @@ func act(k):
 		"Manos":
 			if held=="":options("Elegí algo para llevar",TOYS)
 			else:options(held,["Soltar","Comer"] if held=="Pera" else ["Soltar","Jugar"])
-		"Casa":options("Mi casa",["Inicio ▸","Luz","Dormir","TV","Sonido","Más"])
+		"Casa":options("Mi casa",["Dormir","Recetario","Lavadero","Luz","TV","Pintar","Sonido","Inicio ▸"])
+		"Recetario":vida.afternoon.book()
+		"Lavadero":vida.go("Lavadero")
 		"Vista":options("Arrastrá para girar · Dos dedos para mover y acercar",["Primera","Centrar","Libre","Foto","Acercar","Alejar"])
 		"Clima":options("Miremos el cielo",["Día","Ocaso","Noche","Lluvia","Nieve","Estación","Ventanas"])
 		"Foto":hud.hide()
@@ -1043,6 +1071,7 @@ func modal(bg="382347ea"):
 	hud.add_child(sheet)
 	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sheet.color=Color(bg)
+	face.tick()
 
 func close_panel():
 	if studio.active():studio.finish()
@@ -1058,6 +1087,9 @@ var ui_fingers={}
 var touch_start={}
 func _input(e):
 	if not ready_game:return
+	if chef.active() and chef.handle(e):
+		get_viewport().set_input_as_handled()
+		return
 	if hud.visible and sheet==null and pad.visible and pad.handle(e):
 		get_viewport().set_input_as_handled()
 		return

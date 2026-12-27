@@ -4,7 +4,8 @@ var value=Vector2.ZERO
 var left=true
 var mult=1.
 func layout():
-	size=Vector2(182,182)*mult
+	var room=get_parent().size
+	size=Vector2(182,182)*mult*(1.35 if room.y>room.x else 1.)
 	position=Vector2(48 if left else get_parent().size.x-size.x-48,get_parent().size.y-size.y-47)
 	queue_redraw()
 func _draw():

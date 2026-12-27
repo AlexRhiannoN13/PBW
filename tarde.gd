@@ -160,12 +160,23 @@ func book():
 	if d.recipe!="":detail(d.recipe);return
 	v.panel("Mini Chef   •   Mi recetario")
 	for i in 4:
+		if i%2:continue
 		var r=v.row(i)
-		for name in RECIPES.keys().slice(i*2,i*2+2):
+		for name in RECIPES.keys().slice(i*2,i*2+4):
 			var left=missing(name).size()
-			var card=v.btn(r,name+("   −"+str(left) if left else "   ✓"),choose_drink if name=="Licuado" else detail.bind(name),"ffdfae" if left else "9eead6")
+			var card=v.btn(r,name,choose_drink if name=="Licuado" else detail.bind(name),"fff1dc" if left else "b9f2d2")
 			card.icon=v.icon(name)
-			card.custom_minimum_size=Vector2(347,78)
+			g.face.tile(card,Vector2(186,176),96,19)
+			var badge=Label.new()
+			card.add_child(badge)
+			badge.text="−"+str(left) if left else "✓"
+			badge.position=Vector2(card.custom_minimum_size.x-50,6)
+			badge.size=Vector2(42,42)
+			badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			badge.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+			badge.add_theme_font_size_override("font_size",24)
+			badge.add_theme_color_override("font_color",Color.WHITE)
+			badge.add_theme_stylebox_override("normal",g.face.pill("ff8fa8" if left else "3fbf83"))
 	var footer=v.row(4)
 	v.btn(footer,"Mezcla libre",v.kitchen)
 	v.btn(footer,"Cerrar",v.close)
@@ -186,10 +197,14 @@ func detail(name):
 		for s in needs.slice(i*4,i*4+4):
 			var b=v.btn(r,s,locate.bind(s),"ffa9bd" if not active and s in left else "c0efda")
 			b.icon=v.icon(s)
+			g.face.tile(b,Vector2(150,88),50,17)
 	if active:
 		if d.wait>0:v.btn(v.row(2),"Esperar   "+str(ceili(d.wait))+" s   ·   Actualizar",detail.bind(name))
 		elif g.house.stove.paused(d):v.btn(v.row(2),"Volver a encender",g.house.stove.panel)
-		else:v.btn(v.row(2),RECIPES[name][1][d.stage],g.house.prepare,"ffcf7f")
+		else:
+			var go=v.btn(v.row(2),"¡A cocinar!",g.house.prepare,"ffcf7f")
+			go.icon=v.icon("Cocinar")
+			g.face.tile(go,Vector2(230,104),64,22)
 		v.btn(v.row(3),"Cancelar y devolver",cancel)
 	elif not left and v.state.plate=="guardado" and not v.state.mix.size() and g.rooms.room=="Cocina" and g.mora.position.z<3.25:
 		v.btn(v.row(2),"Preparar",start.bind(name),"ffcf7f")
@@ -197,7 +212,7 @@ func detail(name):
 	elif v.state.plate!="guardado" or v.state.mix:v.btn(v.row(2),"Terminar lo anterior",v.kitchen)
 	elif left:
 		var label=Label.new()
-		label.text="Faltan · "+", ".join(left)
+		label.text="Falta comprar lo rosa"
 		label.add_theme_font_size_override("font_size",24)
 		v.row(2).add_child(label)
 	else:v.btn(v.row(2),"Ir a la cocina",v.go.bind("Cocina"))
