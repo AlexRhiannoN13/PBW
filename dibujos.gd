@@ -126,5 +126,16 @@ const ICONS={
 "Cafetera":'<path fill="#b79cf0" d="M10 5H54V19H26V47H54V59H10Z"/><path fill="#fff" d="M31 28H49V45H31Z"/>',
 "Radio":'<path d="M18 19L44 5"/><rect x="5" y="19" width="54" height="38" rx="8" fill="#ffb066"/><circle fill="#fff" cx="22" cy="38" r="11"/><path stroke-width="5" d="M40 31H52M40 41H52"/>',
 "Buscar":'<circle fill="#d8f2ff" cx="27" cy="27" r="20"/><path stroke-width="8" d="M43 43L57 57"/>',
+"Fuego":'<path fill="#ff8a4a" d="M33 3Q55 22 52 41Q49 61 32 61Q14 60 12 42Q12 30 21 22Q22 30 27 31Q24 14 33 3Z"/><path fill="#ffd44f" d="M33 30Q44 40 41 49Q38 57 32 57Q23 56 23 47Q24 39 33 30Z"/>',
+"Hornalla":'<circle fill="#7f86a8" cx="32" cy="32" r="27"/><circle fill="#a9b0cc" cx="32" cy="32" r="12"/><path d="M32 5V20M32 44V59M5 32H20M44 32H59"/>',
+"Campana":'<path fill="#a9b8d8" d="M22 4H42V24L58 40V48H6V40L22 24Z"/><path stroke="#6fc9e8" stroke-width="4" d="M18 54V60M32 54V60M46 54V60"/>',
+"Seguir jugando":'<circle fill="#7bdba5" cx="32" cy="32" r="27"/><path fill="#fff" d="M25 18L46 32L25 46Z"/>',
+"Opciones":'<path stroke-width="5" d="M8 16H56M8 32H56M8 48H56"/><circle fill="#ff8fb0" cx="22" cy="16" r="7"/><circle fill="#ffd166" cx="42" cy="32" r="7"/><circle fill="#8fd8ff" cx="26" cy="48" r="7"/>',
+"Respaldo":'<path fill="#b6e3ff" d="M16 50C2 50 3 32 16 32Q18 12 34 13Q48 14 49 29Q62 31 59 43Q57 50 48 50Z"/><path stroke-width="5" d="M32 58V34M24 41L32 33L40 41"/>',
+"Freezer":'<rect x="8" y="14" width="48" height="42" rx="7" fill="#cfeeff"/><path fill="#fff" d="M6 8H58V20H6Z"/><path stroke="#5fb4e8" d="M32 26V48M22 31L42 43M42 31L22 43"/>',
+"Placard":'<rect x="8" y="4" width="48" height="54" rx="5" fill="#d9a3e8"/><path d="M32 4V58M26 28V35M38 28V35M14 58V62M50 58V62"/>',
+"Alacena":'<rect x="5" y="10" width="54" height="44" rx="5" fill="#eeb06a"/><path fill="#fff1da" d="M12 17H29V47H12ZM35 17H52V47H35Z"/><path d="M12 32H29M35 32H52"/>',
+"Elegir varios":'<rect x="5" y="5" width="24" height="24" rx="6" fill="#a9ecc9"/><rect x="35" y="5" width="24" height="24" rx="6" fill="#fff"/><rect x="5" y="35" width="24" height="24" rx="6" fill="#a9ecc9"/><rect x="35" y="35" width="24" height="24" rx="6" fill="#fff"/><path d="M11 17L16 22L24 12M11 47L16 52L24 42"/>',
+"Mezclar":'<path fill="#8fd8ff" d="M5 28H59Q58 56 32 56Q6 56 5 28Z"/><path fill="#ffe2ac" d="M10 28Q32 18 54 28Q32 38 10 28Z"/><path stroke="#a5673f" stroke-width="6" d="M34 28L50 5"/>',
 "masa":'<ellipse cx="32" cy="36" rx="27" ry="20" fill="#ffe2ac"/>'
 }

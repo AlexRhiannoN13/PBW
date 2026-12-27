@@ -77,6 +77,7 @@ func open_step(name,after):
 	sheet=g.sheet
 	sheet.set_meta("cocina",true)
 	sheet.add_child(self)
+	place()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	match info.g:
@@ -96,7 +97,6 @@ func open_step(name,after):
 		"frotar":
 			for i in 9:marks.append({"p":Vector2.from_angle(i*2.4)*(12.+i*4.6),"ok":false})
 		"llevar":things.append({"k":info.cosa,"p":Vector2(-56,18),"in":false})
-	set_process(true)
 	queue_redraw()
 
 func active():return is_instance_valid(sheet) and sheet==g.sheet and step!=""
@@ -268,7 +268,8 @@ func auto(dt):
 			squash=absf(sin(clock*8.))
 			gain(dt*1.3)
 
-func _process(dt):
+# Lo llama el juego, para que cocina y mundo compartan el mismo reloj.
+func beat(dt):
 	if not active():return
 	dt=minf(dt,.06)
 	clock+=dt
@@ -406,13 +407,19 @@ func vessel(kind):
 			disc(Vector2(0,33),42.,"e4f7ff",.66)
 			if progress>0.:disc(Vector2(0,37),34.*sqrt(progress),mix_color(),.62)
 
-func _draw():
-	if step=="":return
-	var w=minf(size.x-36.,940.)
-	var h=minf(size.y-30.,1080.)
-	card=Rect2((size-Vector2(w,h))*.5,Vector2(w,h))
+func place():
+	var room=g.hud.size
+	var w=minf(room.x-36.,940.)
+	var h=minf(room.y-30.,1080.)
+	card=Rect2((room-Vector2(w,h))*.5,Vector2(w,h))
 	unit=minf(w-60.,h-196.)/200.
 	center=card.position+Vector2(w*.5,(h-196.)*.5+112.)
+
+func _draw():
+	if step=="":return
+	place()
+	var w=card.size.x
+	var h=card.size.y
 	var back=g.face.panel_box("fff7ff")
 	draw_style_box(back,card)
 	var d=g.vida.afternoon.d

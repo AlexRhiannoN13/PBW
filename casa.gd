@@ -51,6 +51,7 @@ var next_cat=0.
 var next_step=0.
 var rest=false
 var sitting=false
+var rise=null
 var cat_rest=false
 var tray
 var info
@@ -184,7 +185,7 @@ func save():
 	var loc={}
 	for k in MOVABLE:loc[k]=vec(mora.position if k==held else home.items[k].position)
 	if studio.dirty and not studio.commit():last_ok=false;return
-	var data={"plano":18,"version":4,"art":studio.current,"room":rooms.room,"objects":rooms.prop_room,"stage":rooms.stage,"food":rooms.food,"tv":rooms.channel,"rug":decor.shape,"look":look.outfit,"favorite":look.favorite,"quality":quality,"ambient":ambient,"blooms":bouquet,"custom":custom,"previous":previous,"active":active,"items":loc,"mora":vec(mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting,"rest":rest,"cat_rest":cat_rest}
+	var data={"plano":18,"version":4,"art":studio.current,"room":rooms.room,"objects":rooms.prop_room,"stage":rooms.stage,"food":rooms.food,"tv":rooms.channel,"rug":decor.shape,"look":look.outfit,"favorite":look.favorite,"quality":quality,"ambient":ambient,"blooms":bouquet,"custom":custom,"previous":previous,"active":active,"items":loc,"mora":vec(rise if rise!=null else mora.position),"luma":vec(luma.position),"dress":dress,"bow":bow,"color":color,"hour":hour,"lamp":lamp,"rain":rain,"tune":tune,"fx":fx,"held":held,"count":count,"slow":slow,"sitting":sitting and rise==null,"rest":rest and rise==null,"cat_rest":cat_rest}
 	house.save_into(data)
 	data["conjuntos"]=look.sets
 	data["conjunto"]=look.group
@@ -207,7 +208,9 @@ func save():
 
 func load_state():
 	var d=store.read_save()
-	if d.is_empty():return
+	if d.is_empty():
+		if not OS.get_cmdline_user_args().has("--sin-muebles"):furniture.furnish()
+		return
 	if d.version==4 and int(d.get("plano",17))<18:ampliar_partida(d)
 	vida.restore(d.get("city",{}))
 	vecinos.conocidos.clear()
@@ -311,6 +314,8 @@ func accommodate():
 
 func _exit_tree():
 	ready_game=false
+	# La cocina entra y sale de los cuadros: si quedó afuera, se libera acá.
+	if is_instance_valid(chef) and chef.get_parent()==null:chef.free()
 
 func _notification(what):
 	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST]:
@@ -390,6 +395,7 @@ func _process(dt):
 	heart.visible=luma.state=="Mimos"
 	heart.position=luma.position+Vector3(0,1.25-.2*luma.timer,0)
 	camera(dt)
+	chef.beat(dt)
 	face.tick()
 	info.visible=time<=tips or show_stats
 	if show_stats:
@@ -463,6 +469,11 @@ func pick(p):
 
 func wake():
 	house.cancel()
+	if rest and rise!=null:
+		mora.position=rise
+		rest=false
+		sitting=false
+	rise=null
 	if rest:
 		mora.position=Vector3(mora.position.x,.055,minf(2.61,mora.position.z+1.36)) if sitting else Vector3(-2.8,.055,.2)
 		rest=false
@@ -482,6 +493,7 @@ func tapped(k,p):
 		return
 	tray.hide()
 	var index=furniture.pick(p) if k=="" else -1
+	if furniture.usable(index):furniture.use(index);return
 	if index>=0:
 		furniture.begin(int(furniture.data[index].k),index)
 		return
@@ -541,6 +553,7 @@ func nap():
 	luma.pose("Dormir",12)
 
 func interact(k):
+	if k=="Asiento":furniture.sit();return
 	if k=="Ropa" and vida.afternoon.d.wash=="Doblada":vida.afternoon.wash_menu();return
 	sound.play("madera")
 	if house.use(k):return

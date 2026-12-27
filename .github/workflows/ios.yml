@@ -53,7 +53,7 @@ jobs:
           "$GODOT" --headless --path . -s restaurar.gd -- --perfil-vacio > "$RUNNER_TEMP/restore.log" 2>&1
           cat "$RUNNER_TEMP/restore.log"
           grep -q "PBW guardado 1" "$RUNNER_TEMP/restore.log"
-          XDG_DATA_HOME="$(mktemp -d)" HOME="$(mktemp -d)" "$GODOT" --headless --path . -s comprobar.gd > "$RUNNER_TEMP/mundo.log" 2>&1
+          XDG_DATA_HOME="$(mktemp -d)" HOME="$(mktemp -d)" "$GODOT" --headless --path . -s comprobar.gd -- --sin-muebles > "$RUNNER_TEMP/mundo.log" 2>&1
           cat "$RUNNER_TEMP/mundo.log"
           grep -q "MUNDO OK" "$RUNNER_TEMP/mundo.log"
           if grep -q "SCRIPT ERROR" "$RUNNER_TEMP/mundo.log"; then exit 1; fi
@@ -128,7 +128,7 @@ jobs:
           mkdir -p "$target" build/web
           unzip -jo "$RUNNER_TEMP/t.zip" 'templates/web*.zip' -d "$target"
           "$GODOT" --headless --import
-          "$GODOT" --headless -s comprobar.gd 2>&1 | tee "$RUNNER_TEMP/test.log"
+          "$GODOT" --headless -s comprobar.gd -- --sin-muebles 2>&1 | tee "$RUNNER_TEMP/test.log"
           grep -q 'MUNDO OK' "$RUNNER_TEMP/test.log"
           if grep -q 'SCRIPT ERROR' "$RUNNER_TEMP/test.log"; then exit 1; fi
           XDG_DATA_HOME="$(mktemp -d)" timeout 50 "$GODOT" --headless -s recorrido.gd 2>&1 | tee "$RUNNER_TEMP/ciudad.log"

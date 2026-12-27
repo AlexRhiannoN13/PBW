@@ -80,6 +80,7 @@ func run():
 			g.house.prepare()
 			for j in 400:
 				g._process(.05)
+				g.chef.assist()
 				if chef.d.stage>i or chef.d.recipe=="":break
 			assert(chef.d.stage==i+1)
 			if recipe=="Pizza de Mora" and chef.d.stage==14:

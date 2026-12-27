@@ -434,7 +434,7 @@ func upstairs():
 func update_navigation():
 	var obstacles=solids.duplicate()
 	for d in g.furniture.data:
-		if not d.get("upper",false):continue
+		if not d.get("upper",false) or int(d.k) in g.furniture.FLAT:continue
 		var half=g.furniture.SIZES[int(d.k)]*.5+.26
 		obstacles.append(Rect2(d.x-half,d.z-half,half*2,half*2))
 	graph.region=Rect2i(-87,-62,235,77)

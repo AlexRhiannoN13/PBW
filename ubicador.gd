@@ -69,7 +69,7 @@ func furniture():
 	for i in f.data.size():
 		var d=f.data[i]
 		var w=f.SIZES[int(d.k)]
-		if d.get("upper",false) or w<=.5:continue
+		if d.get("upper",false) or w<=.5 or int(d.k) in f.FLAT:continue
 		var n=f.nodes[i]
 		var half=half_size(n,w)
 		var fits=func(q):return free_area(q,half,n) and not doorway(q,minf(half.x,half.y))

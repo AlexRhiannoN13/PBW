@@ -48,10 +48,11 @@ func run():
 		for b in g.sheet.get_children():
 			if not b is Button:continue
 			var rect=b.get_global_rect()
+			if not g.hud.get_global_rect().encloses(rect):print(b.text," ",rect," ",g.hud.get_global_rect())
 			assert(g.hud.get_global_rect().encloses(rect))
 			for other in rects:assert(not rect.intersects(other))
 			rects.append(rect)
-		assert(rects.size()==7)
+		assert(rects.size()==9)
 		g.close_panel()
 	print("EXPANSIÓN OK")
 	for player in [g.sound.music,g.sound.fx,g.sound.weather]:player.stop()

@@ -86,7 +86,7 @@ func extra(d):
 func v4(d):
 	if not d.get("added") is Array or not d.get("rot") is Dictionary:return false
 	for a in d.added:
-		if not a is Dictionary or not number(a,"k",24) or not number(a,"c",4):return false
+		if not a is Dictionary or not number(a,"k",preload("res://muebles.gd").LIST.size()-1) or not number(a,"c",4):return false
 		if not a.get("upper",false) is bool:return false
 		if a.has("finish") and (not number(a,"finish",2) or a.finish!=floor(a.finish)):return false
 		if a.k!=floor(a.k) or a.c!=floor(a.c):return false

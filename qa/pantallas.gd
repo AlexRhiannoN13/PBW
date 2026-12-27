@@ -13,8 +13,7 @@ func gesture(recipe,stage,amount):
 	var a=g.vida.afternoon
 	a.d.stage=stage
 	g.chef.open_step(a.RECIPES[recipe][1][stage],func():pass)
-	g.chef.set_process(false)
-	for i in amount:g.chef.auto(.05);g.chef._process(.05)
+	for i in amount:g.chef.auto(.05);g.chef.beat(.05)
 	g.chef.idle=0.
 func scenes():
 	var f=g.furniture
@@ -25,6 +24,7 @@ func scenes():
 	"heladera":func():g.vida.state.stock.assign(["Pera","Leche","Tomate","Huevo","Queso","Carne","Yogur"]);g.vida.fridge(),
 	"recetario":func():g.vida.afternoon.book(),"receta":func():pots("Pizza de Mora"),
 	"decorar":func():g.act("Decorar"),"mueble":func():f.begin(0);f.move(g.mora.position+Vector3(2,0,1)),
+	"fijo":func():f.start_fixture("Sofá");f.command("Girar"),
 	"pausa":func():g.vida.pause_game();paused=false,"hornallas":func():g.house.stove.panel(),
 	"g_echar":func():gesture("Pizza de Mora",2,8),"g_mezclar":func():gesture("Pizza de Mora",3,12),"g_amasar":func():gesture("Pizza de Mora",4,9),
 	"g_estirar":func():gesture("Pizza de Mora",6,7),"g_salsa":func():gesture("Pizza de Mora",7,18),"g_queso":func():gesture("Pizza de Mora",8,10),

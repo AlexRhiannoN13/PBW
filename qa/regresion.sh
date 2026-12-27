@@ -9,9 +9,13 @@ trap 'rm -rf "$base"' EXIT
 export logs="$PWD/qa/evidencia"
 mkdir -p "$logs"
 run_test() {
-  local name=$1 profile=$2 limit=$3 code=0
+  local name=$1 profile=$2 limit=$3 code=0 pace=
+  [[ $name = autonomia_test ]] && pace="--fixed-fps 60"
+  local extra=
+  # Estas cuentan muebles agregados desde cero.
+  case $name in editor_test|casa_test|comprobar|mesada_test) extra=--sin-muebles;; esac
   mkdir -p "$profile"
-  HOME="$profile" timeout "$limit" "$engine" --headless -s "$name.gd" -- --perfil-vacio > "$logs/$name.log" 2>&1 || code=$?
+  HOME="$profile" timeout "$limit" "$engine" --headless $pace -s "$name.gd" -- --perfil-vacio $extra > "$logs/$name.log" 2>&1 || code=$?
   if grep -Eq 'SCRIPT ERROR|FALLA |^ERROR:' "$logs/$name.log"; then code=1; fi
   echo "$name $code" | tee "$base/$name.estado"
 }
@@ -40,7 +44,7 @@ job() {
   esac
 }
 export -f run_test migrate job
-all="autonomia_test restauracion_test migrar_test partida15_test oclusion_test hornallas_test heladera_test editor_test bebidas_test arquitectura_test lavadero_test mesada_test microondas_test entrada_test espejo_test dibujo_test camara_test recorrido_test televisores_test pera_test rueda_test build16_test casa_test expansion_test tarde_test vecino_test comprobar prueba"
+all="autonomia_test amoblada_test cocina_test muebles_test restauracion_test migrar_test partida15_test oclusion_test hornallas_test heladera_test editor_test bebidas_test arquitectura_test lavadero_test mesada_test microondas_test entrada_test espejo_test dibujo_test camara_test recorrido_test televisores_test pera_test rueda_test build16_test casa_test expansion_test tarde_test vecino_test comprobar prueba"
 command -v xvfb-run >/dev/null && all="$all oclusion_pantalla"
 chosen="${*:-$all}"
 printf '%s\n' $chosen | xargs -P "${JOBS:-$(nproc)}" -I{} bash -c 'job {}'

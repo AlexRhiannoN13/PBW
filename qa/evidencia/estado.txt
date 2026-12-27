@@ -1,4 +1,6 @@
-camara_test 0
-oclusion_pantalla 0
-oclusion_test 0
-rueda_test 0
+amoblada_test 0
+arquitectura_test 0
+casa_test 0
+comprobar 0
+editor_test 0
+mesada_test 0

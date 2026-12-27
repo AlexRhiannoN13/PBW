@@ -138,8 +138,10 @@ func run():
 	a.start(pizza)
 	for i in a.RECIPES["Pizza de Mora"][1].size():
 		g.house.prepare()
-		arrive()
-		step(34)
+		for j in 400:
+			step(1)
+			g.chef.assist()
+			if a.d.stage>i or a.d.recipe=="":break
 		if i<6:assert(a.d.stage==i+1)
 		while a.d.wait>0:step(1)
 	assert(g.vida.state.plate=="servido" and g.vida.dish.get_child_count()==4)

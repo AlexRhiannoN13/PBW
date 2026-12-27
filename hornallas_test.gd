@@ -42,6 +42,7 @@ func run():
 	g.house.prepare()
 	for i in 60:
 		g._process(.05)
+		g.chef.assist()
 		if g.house.practice>.45 and g.house.practice<.65:break
 	assert(g.house.sandwich[1].position.y>.48)
 	for i in 18:g._process(.05)

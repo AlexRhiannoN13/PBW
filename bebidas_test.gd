@@ -36,6 +36,7 @@ func run():
 		g.tapped(key,Vector2.ZERO)
 		for j in 600:
 			g._process(.05)
+			g.chef.assist()
 			if a.d.stage>i:break
 		print(i," ",key," ",a.d.stage," ",a.d.wait)
 		assert(a.d.stage==i+1)

@@ -81,7 +81,7 @@ func _abrir(titulo,lista):
 	g.sound.play("clic")
 	var z=1.52 if g.face.tall() else 1.
 	var radio=(212. if lista.size()>6 else 190.)*z
-	var borde=Vector2(radio+78*z,radio+78*z)
+	var borde=Vector2(radio+82*z,radio+82*z)
 	var centro=vista*.5
 	if titulo=="Mora" and not g.vida.first:
 		centro=g.cam.unproject_position(g.mora.position+Vector3.UP*.6)
@@ -113,7 +113,7 @@ func _abrir(titulo,lista):
 		b.icon=illustration(title)
 		b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
-		b.add_theme_constant_override("icon_max_width",int(66*z))
+		b.add_theme_constant_override("icon_max_width",int((54 if "\n" in title else 66)*z))
 		b.add_theme_font_size_override("font_size",int(18*z))
 		for mode in ["normal","hover","pressed"]:
 			var style=g.skin(lista[i][2] if lista[i].size()>2 else colors[i%colors.size()])
@@ -126,7 +126,7 @@ func _abrir(titulo,lista):
 			if mode=="hover":style.bg_color=style.bg_color.lightened(.23)
 			if mode=="pressed":style.bg_color=Color("ffba68")
 			b.add_theme_stylebox_override(mode,style)
-		b.custom_minimum_size=Vector2(142,134)*z
+		b.custom_minimum_size=Vector2(142,146 if "\n" in title else 134)*z
 		b.size=b.custom_minimum_size
 		b.position=centro+Vector2.from_angle(-PI/2+TAU*i/lista.size())*radio-b.size*.5
 		b.pivot_offset=b.size*.5

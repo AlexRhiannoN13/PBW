@@ -40,18 +40,24 @@ func setup(game):
 func panel():
 	var v=g.vida
 	var d=v.afternoon.d
-	v.panel("Hornallas   •   "+("Con extractor" if d.hood else "Sin extractor"))
+	v.panel("Hornallas")
 	for j in 2:
 		var row=v.row(j)
 		for i in range(2*j,2*j+2):
 			var on=d.fires[i]
-			var text=("Atrás " if j==0 else "Adelante ")+("izq." if i%2==0 else "der.")
-			v.btn(row,text+"  ·  "+("Encendida" if on else "Apagada"),toggle.bind(i),"ffb288" if on else "a4dfdf")
+			var b=v.btn(row,"Encendida" if on else "Apagada",toggle.bind(i),"ffc48f" if on else "d8def2")
+			b.icon=g.signs.get_icon("Fuego" if on else "Hornalla")
+			g.face.tile(b,Vector2(210,92),54,18)
 	var row=v.row(2)
-	v.btn(row,"Apagar campana" if d.hood else "Encender campana",toggle.bind(4))
-	v.btn(row,"Apagar hornallas",toggle.bind(5))
-	if d.recipe=="Pizza de Mora" and d.stage==14:v.btn(row,"Reanudar horno" if d.oven_off else "Apagar horno",toggle.bind(6))
-	if d.recipe!="" and d.wait<=0:v.btn(v.row(3),v.afternoon.RECIPES[d.recipe][1][d.stage],g.house.prepare)
+	var air=v.btn(row,"Campana",toggle.bind(4),"a9ecc9" if d.hood else "d8def2")
+	air.icon=g.signs.get_icon("Campana")
+	g.face.tile(air,Vector2(180,92),50,18)
+	g.face.tile(v.btn(row,"Apagar",toggle.bind(5)),Vector2(180,92),50,18)
+	if d.recipe=="Pizza de Mora" and d.stage==14:
+		var heat=v.btn(row,"Encender horno" if d.oven_off else "Apagar horno",toggle.bind(6))
+		heat.icon=g.signs.get_icon("Cocina")
+		g.face.tile(heat,Vector2(200,92),50,18)
+	if d.recipe!="" and d.wait<=0:v.btn(v.row(3),"Cocinar",g.house.prepare,"ffcf7f")
 	else:v.btn(v.row(3),"Recetario",v.afternoon.book)
 	v.btn(v.row(4),"Cerrar",v.close)
 func toggle(i):
