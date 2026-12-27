@@ -857,7 +857,7 @@ ID,Área,Descripción,Estado,Archivos modificados,Prueba realizada,Resultado,Evi
 48.01,Cocina,"Muebles contra el fondo, isla con banquetas y mesa familiar",Verificado,muebles.gd + decorado.gd + ambientes.gd,amoblada_test,0 fallas,qa/evidencia/amoblada_test.log,Ninguno conocido,Pendiente de prueba de Alex
 48.02,Cocina,"Pizza en porciones triangulares, de a una",Verificado,vida.gd + tareas.gd,casa_test,0 fallas,qa/evidencia/casa_test.log,Ninguno conocido,Pendiente de prueba de Alex
 48.03,Casa,Tareas con gestos: se terminan y se pueden cerrar en cualquier paso,Verificado,tareas.gd + cocina.gd,salon_test,23 tareas,qa/evidencia/salon_test.log,Ninguno conocido,Pendiente de prueba de Alex
-48.04,Casa,Lavado de ropa con gestos,Parcial,tarde.gd,salon_test,Probado hasta retirar la ropa,qa/evidencia/salon_test.log,"Tender, doblar y guardar encadenados",Pendiente de prueba de Alex
+48.04,Casa,Lavado de ropa con gestos,Verificado,tarde.gd,salon_test,Circuito completo hasta el placard,qa/evidencia/salon_test.log,Ninguno conocido,Pendiente de prueba de Alex
 48.05,Casa,"Baño y lavadero más chicos, sala libre adelante",Verificado,barrio.gd,amoblada_test + autonomia_test,0 fallas,qa/evidencia/amoblada_test.log,Alex decide el uso de las salas,Pendiente de prueba de Alex
 48.06,Playroom,Siete juegos jugables con récord guardado,Verificado,salon.gd + hogar.gd,salon_test,"Los siete terminan, reinician y cierran",qa/evidencia/salon_test.log,Dificultad a gusto de Mora,Pendiente de prueba de Alex
 48.07,Gimnasio,El gesto mueve a Mora y al terminar baja del aparato,Verificado,hogar.gd,salon_test,Siete aparatos,qa/evidencia/salon_test.log,Ninguno conocido,Pendiente de prueba de Alex
