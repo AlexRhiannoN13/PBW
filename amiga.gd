@@ -17,7 +17,6 @@ var timer=0.
 var step=0.
 var gait=0.
 var hat
-var skirt
 var cloth
 var joy=0.
 var graph=AStarGrid2D.new()
@@ -26,11 +25,12 @@ func setup(home,is_cat,p):
 	room=home
 	cat=is_cat
 	position=p
-	var model=room.original("luma" if cat else "mora")
-	model.reparent(self,false)
-	model.transform=Transform3D.IDENTITY
-	body=model.get_node("Cadera")
-	if not is_cat:Modelo.armar(body)
+	if cat:
+		var model=room.original("luma")
+		model.reparent(self,false)
+		model.transform=Transform3D.IDENTITY
+		body=model.get_node("Cadera")
+	else:body=Modelo.crear(self)
 	base=body.position
 	head=body.get_node("Cabeza")
 	eyes=head.get_node("Ojos")
@@ -43,11 +43,10 @@ func setup(home,is_cat,p):
 		room.pod(body,0,.012,.235,.062,.062,.062,"ffcb59")
 	else:
 		hat=Node3D.new()
-		head.add_child(hat)
+		head.get_node("Gorro").add_child(hat)
 		for s in [-1,1]:
 			room.pod(hat,-.25+s*.09,.34,.31,.22,.154,.083,"e44672").rotation.z=s*.4
 		room.pod(hat,-.25,.34,.36,.105,.105,.065,"ffd875")
-		skirt=room.pod(body,0,.006,0,.627,.255,.485,"dd6390")
 		cloth=body.get_node("Torso")
 	graph.region=Bounds.GRID
 	graph.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
@@ -110,6 +109,15 @@ func can_step(candidate):
 		return nav.is_in_boundsv(cell) and not nav.is_point_solid(cell)
 	return room.allowed(candidate,null,.21 if cat else .28)
 
+# Último paso del cuadro: la pose terminada pasa al esqueleto.
+func acomodar(dt,animo=1.):
+	if cat:return
+	var mood=state
+	var game=get_parent()
+	if game and game.get("rueda") and game.rueda.saludo>0.:mood="Saludo"
+	elif gesture in [1,3]:mood="Saludo"
+	elif gesture==0:mood="Mirar"
+	Modelo.titere(body).acomodar(dt,mood,gait,animo)
 func pose(s,duration):
 	state=s
 	timer=duration
@@ -118,10 +126,7 @@ func pose(s,duration):
 func dress(index,bow):
 	var tint=["ffffff","88fff8","cba1ff","ffda70","86baff"][index]
 	hat.visible=bow
-	skirt.visible=index!=0
-	Modelo.ropa(body,index)
-	skirt.material_override=room.paint(tint)
-	cloth.material_override=room.paint(["ffeaff","69cfbd","ad8be4","f7bc54","699ee6"][index]) if index else limbs[0].material_override
+	Modelo.ropa(body,index,tint)
 
 # Cuando Mora espera, mira alrededor, saluda, se estira o da un saltito.
 var gesture=-1
@@ -234,7 +239,6 @@ func tick(dt,t,held):
 		hat.rotation.z=sin(phase*2.)*.09*gait
 		head.rotation.y=-wave*.095
 		body.position.y+=.06*sprint*abs(wave)
-		skirt.rotation.z=.09*wave
 	if sleep and not cat:
 		body.rotation.x=-PI/2
 		body.position=Vector3(0,.32+.013*sin(t*3),0)

@@ -147,7 +147,7 @@ static func armar(parent,k,seed_now=0):
 		m.bola(s*.25,.06,.315,.17,.1,.06,"ff9c93")
 	pelo(m,style,hair,hat)
 	m.bola(0,.12,.39,.08,.07,.07,Color(skin).darkened(.08).to_html(false))
-	preload("res://mora.gd").sonrisa(m,func(x,y):return .38*sqrt(maxf(0.,1.-pow(x/.43,2.)-pow((y-.2)/.4,2.))),.075,.045,.85)
+	preload("res://sonrisa.gd").sonrisa(m,func(x,y):return .38*sqrt(maxf(0.,1.-pow(x/.43,2.)-pow((y-.2)/.4,2.))),.075,.045,.85)
 	for s in [-1,1]:m.caja(s*.17,.36,.345,.15,.03,.03,hair,Vector3(0,s*.35,-s*.12))
 	for x in extra:
 		match x:

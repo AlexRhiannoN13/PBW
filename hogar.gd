@@ -498,7 +498,7 @@ func gym():
 	weights=station("Pesas",15.3,-10.2,.67,.45,1.1)
 	b(weights,0,.24,0,.7,.47,.39,"638697")
 	for i in 2:
-		var hand=node(g.mora.limbs[i],0,-.43,0)
+		var hand=node(g.mora.limbs[i],0,-.45,0)
 		for parent in [node(weights,0,.57,.19*i-.09),hand]:
 			b(parent,0,0,0,.46,.055,.06,"b3c5ce")
 			for side in [-1,1]:e(parent,side*.17,0,0,.11,.18,.18,"f38468")
@@ -1203,7 +1203,7 @@ func play_tick():
 				m.limbs[i].rotation.z=(1 if i else -1)*2.38*sit
 				m.limbs[i+2].rotation.x=-1.36*sit
 		stop=6.87
-	m.body.position.y=m.base.y-.36*sit
+	m.body.position.y=m.base.y-(.265+m.Modelo.ALTO)*sit
 	if t>=stop:
 		activity=""
 		m.body.rotation.x=0.

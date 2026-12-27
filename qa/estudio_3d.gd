@@ -35,12 +35,8 @@ func run():
 		for i in 3:
 			var n=Node3D.new()
 			world.add_child(n)
-			var root_now=load("res://modelos/mora.glb").instantiate().get_child(0)
-			root_now.get_parent().remove_child(root_now)
-			n.add_child(root_now)
-			root_now.transform=Transform3D.IDENTITY
-			var body=root_now.get_node("Cadera")
-			load("res://mora.gd").armar(body)
+			load("res://mora.gd").crear(n)
+			n.get_node("Titere").acomodar(.02)
 			n.position.x=(i-1)*gap
 			n.rotation.y=[.0,-.75,PI-.4][i]
 	elif what.begins_with("persona:"):

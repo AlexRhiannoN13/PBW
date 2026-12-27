@@ -475,6 +475,7 @@ func camera(dt):
 	home.items.Flor.scale=Vector3.ONE*(1.+minf(.36,bouquet*.07))
 	house.cut()
 	sight.update(self,eyes,dt)
+	mora.acomodar(dt,minf(world.food,minf(world.energy,world.fun)))
 	house.mirrors.update(self)
 
 func screen_floor(p):
@@ -653,7 +654,7 @@ func update_bites(dt):
 	var phase=(1.8-bite_time)/.6
 	var lift=sin(PI*fmod(phase,1.))
 	var fruit=rooms.pear
-	fruit.position=Vector3(0,.67+.31*lift,.41-.06*lift)
+	fruit.position=Vector3(0,.7+.45*lift,.41-.02*lift)
 	for arm in mora.limbs.slice(0,2):arm.rotation.x=-1.17-.85*lift
 	mora.head.rotation.x=.16+.12*lift+.04*sin(phase*TAU*3)
 	if phase>=bites+.48 and bites<3:

@@ -25,7 +25,6 @@ var juice
 var eating=0.
 var tray
 var dish
-var faces=[]
 var icons={}
 var pause_button
 var bag_button
@@ -54,9 +53,6 @@ func setup(game):
 		if part!=g.rooms.dish:part.free()
 	c.sections.Comedor=h.items.Comedor.global_transform*Vector3(0,.055,-1.95)
 	c.fruit(h.items.Pera,"Pera",0,0,0,1.13)
-	for m in g.mora.body.find_children("*","MeshInstance3D",true,false):
-		if m.name in ["Cara","Peinado","Rodete","Ojos","Brazo","Brazo2","Pierna","Pierna2"] and m.mesh is ArrayMesh:
-			faces.append([m,m.mesh])
 	cart_goods=c.node(c.cart,0,.78,0)
 	tray=c.node(h.items.Comedor,0,1.01,0)
 	h.pod(tray,0,0,0,.95,.08,.82,"fff5dd")
@@ -90,8 +86,7 @@ func restore(data):
 # El dibujo usa el mismo tono con que se ve Mora en la casa.
 func skin_color():return Color(SKIN[state.skin])
 func hair_color():return Color(HAIR[state.hair])
-func paint():
-	for pair in faces:pair[0].mesh=preload("res://mora.gd").pieza(pair[0].name,SKIN[state.skin],HAIR[state.hair],EYES[state.eyes])
+func paint(who=null):preload("res://mora.gd").titere((who if who else g.mora).body).pintar(SKIN[state.skin],HAIR[state.hair],EYES[state.eyes])
 func ui():
 	speaker=g.button(g.hud,"Usar",nearby,"b5f5df")
 	speaker.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)

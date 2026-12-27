@@ -23,9 +23,6 @@ func run():
 	await process_frame
 	var v=g.vida
 	print("HUD ",v.pause_button.get_global_rect(),v.bag_button.get_global_rect())
-	for n in g.mora.body.find_children("*","MeshInstance3D",true,false):
-		if n.name=="Cara":assert(n.mesh is ArrayMesh)
-	print("faces ",v.faces.size())
 	await tap(v.pause_button)
 	assert(paused)
 	var t=g.time
@@ -37,8 +34,10 @@ func run():
 	g.act("Editar")
 	v.tint(0,4)
 	# La cara queda exactamente del tono elegido.
-	var tone=g.mora.head.get_node("Cara").mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][0]
-	assert(absf(tone.r-Color(v.SKIN[4]).r)<.02 and absf(tone.g-Color(v.SKIN[4]).g)<.02)
+	var tint=g.mora.get_node("Titere").piezas.Cabeza_piel.material_override.albedo_color.srgb_to_linear()
+	var tone=Color(v.SKIN[0]).srgb_to_linear()*tint
+	var want=Color(v.SKIN[4]).srgb_to_linear()
+	assert(absf(tone.r-want.r)<.01 and absf(tone.g-want.g)<.01 and absf(tone.b-want.b)<.01)
 	v.finish_editor()
 	g.act("Primera")
 	g._process(.033)

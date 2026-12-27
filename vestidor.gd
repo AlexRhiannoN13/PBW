@@ -63,69 +63,31 @@ func build_outfit(a,d):
 	root.name="Costura"
 	a.body.add_child(root)
 	a.dress(0,d.bow)
-	Modelo.ropa(a.body,int(d.kind),colors[int(d.primary)],d.get("hat",false)==true or d.get("corona",false)==true)
 	var color=colors[int(d.primary)]
 	var trim=colors[int(d.trim)]
 	var kind=int(d.kind)
-	if kind!=0:
-		a.cloth.material_override=h.paint(color)
-		h.pod(root,0,.16,0,.524,.399,.406,color)
-		h.pod(root,0,.315,0,.428,.091,.36,trim)
-		if kind in [1,3]:
-			h.pod(root,0,-.033,0,.72,.305,.54,trim)
-			h.pod(root,0,.011,0,.69,.29,.535,color)
-			for i in 12:
-				var t=TAU*i/12
-				h.pod(root,.316*cos(t),-.091,.235*sin(t),.09,.08,.08,trim)
-		if kind==2:
-			for s in [-1,1]:h.pod(root,.114*s,-.055,0,.233,.224,.32,trim)
-		if kind==3:h.pod(root,0,.288,-.123,.58,.38,.36,color)
-		if kind==4:
-			for s in [-1,1]:
-				h.pod(root,.125*s,-.087,0,.247,.33,.34,color)
-				h.pod(root,.125*s,-.195,0,.251,.068,.35,trim)
-				h.box(root,.125*s,.21,.2,.12,.105,.04,trim)
-		if kind==5:
-			h.pod(root,0,-.04,0,.88,.18,.68,trim)
-			for i in 14:h.pod(root,.37*cos(i*TAU/14),-.09,.28*sin(i*TAU/14),.18,.14,.13,color)
-		if kind==6:
-			h.pod(root,0,.03,-.26,.72,.88,.16,trim).rotation.x=.22
-			h.box(root,0,.18,.225,.15,.15,.04,trim).rotation.z=PI/4
-		if kind==7:
-			for s in [-1,1]:
-				h.pod(root,.12*s,-.065,0,.27,.24,.35,trim)
-				h.box(root,.132*s,.244,.188,.065,.26,.06,trim)
-			h.box(root,0,.087,.201,.36,.22,.08,trim)
-		for i in 3:h.pod(root,0,.1+i*.067,.201,.031,.031,.02,trim)
-	if kind==8:
-		h.pod(root,0,-.016,0,.54,.25,.42,color)
-		for i in 3:h.pod(root,0,.09+.061*i,.004,.537,.035,.418,trim)
-	if kind==9:
+	Modelo.ropa(a.body,kind,color,trim,d.get("hat",false)==true or d.get("corona",false)==true,d.get("pack",false)==true,d.boots)
+	# Botones, moños y broches: detalles chicos apoyados sobre la tela.
+	if kind in [4,10]:
+		for i in 3:h.pod(root,0,.16+i*.085,.158 if kind==4 else .2,.034,.034,.02,trim)
+	if kind==7:
 		for s in [-1,1]:
-			h.pod(root,s*.13,-.04,0,.27,.23,.35,trim)
-			h.box(root,s*.16,.2,.16,.038,.22,.069,trim)
-		h.pod(root,0,.24,.196,.12,.13,.06,"fff2cd")
-	if kind==10:
-		h.pod(root,0,.08,0,.67,.65,.55,color)
-		h.pod(root,0,.35,-.085,.72,.23,.54,trim)
-		for j in 3:h.pod(root,0,.22-j*.115,.269,.056,.052,.035,"ffdc6e")
-	if kind==11:
-		h.pod(root,0,-.047,0,.66,.22,.48,trim)
-		for j in 12:
-			var angle=TAU*j/12.
-			h.pod(root,.3*cos(angle),-.068,.224*sin(angle),.14,.23,.14,trim).rotation.z=.15*cos(angle)
-	if d.get("pack",false):
-		h.pod(root,0,.14,-.238,.55,.58,.29,trim)
-		h.pod(root,0,.037,-.358,.45,.25,.14,color)
-		for s in [-1,1]:h.pod(root,s*.18,.255,.14,.051,.31,.068,trim)
+			h.pod(root,s*.085,.355,.155,.045,.045,.03,"ffd257")
+			h.pod(root,s*.085,.43,.11,.04,.17,.05,color).rotation.x=-.45
+		h.pod(root,0,.2,.165,.13,.1,.03,trim)
+	if kind==6:h.pod(root,0,.5,.13,.07,.07,.05,"ffd257")
+	if kind==1:h.pod(root,0,.12,.17,.09,.07,.05,"ffd257")
+	if kind==5:
+		for s in [-1,1]:h.pod(root,s*.05,.12,.17,.09,.06,.04,color)
 	if d.printed:
-		var stamp=g.studio.face(root,.304,.19,Vector3(0,.166,.226))
+		var stamp=g.studio.face(root,.304,.19,Vector3(0,.27,.205 if kind in [0,3,6,10] else .165))
 		stamp.material_override=stamp.material_override.duplicate()
-	for n in a.head.get_children():
+	var crown=a.head.get_node("Gorro")
+	for n in crown.get_children():
 		if n.has_meta("wear"):n.free()
 	if d.get("hat",false)==true:
-		h.pod(a.head,0,.37,0,1.13,.095,.99,trim).set_meta("wear",true)
-		h.pod(a.head,0,.46,0,.8,.44,.77,color).set_meta("wear",true)
+		h.pod(crown,0,.37,0,1.13,.095,.99,trim).set_meta("wear",true)
+		h.pod(crown,0,.46,0,.8,.44,.77,color).set_meta("wear",true)
 	if d.get("corona",false)==true:
 		var ring=MeshInstance3D.new()
 		ring.mesh=TorusMesh.new()
@@ -133,11 +95,11 @@ func build_outfit(a,d):
 		ring.mesh.inner_radius=.21
 		ring.position=Vector3(0,.34,0)
 		ring.material_override=h.paint("ffcf3f",.3)
-		a.head.add_child(ring)
+		crown.add_child(ring)
 		ring.set_meta("wear",true)
 		for i in 6:
-			h.pod(a.head,.24*cos(i*TAU/6.),.43,.24*sin(i*TAU/6.),.09,.2,.09,"ffcf3f").set_meta("wear",true)
-			h.pod(a.head,.24*cos(i*TAU/6.),.54,.24*sin(i*TAU/6.),.07,.07,.07,["ff6f96","8fe0ff"][i%2]).set_meta("wear",true)
+			h.pod(crown,.24*cos(i*TAU/6.),.43,.24*sin(i*TAU/6.),.09,.2,.09,"ffcf3f").set_meta("wear",true)
+			h.pod(crown,.24*cos(i*TAU/6.),.54,.24*sin(i*TAU/6.),.07,.07,.07,["ff6f96","8fe0ff"][i%2]).set_meta("wear",true)
 	if d.get("alas",false)==true:
 		for s in [-1,1]:
 			h.pod(root,s*.42,.36,-.24,.56,.62,.06,"dff6ff").rotation.z=-s*.5
@@ -146,19 +108,14 @@ func build_outfit(a,d):
 		for s in [-1,1]:
 			var ring=MeshInstance3D.new()
 			ring.mesh=TorusMesh.new()
-			ring.mesh.outer_radius=.114
-			ring.mesh.inner_radius=.092
+			ring.mesh.outer_radius=.135
+			ring.mesh.inner_radius=.112
 			ring.rotation.x=PI/2
 			ring.material_override=h.paint(trim)
-			ring.position=Vector3(.138*s,0,.37)
-			a.head.add_child(ring)
+			ring.position=Vector3(.158*s,-.075,.385)
+			crown.add_child(ring)
 			ring.set_meta("wear",true)
-		h.box(a.head,0,0,.37,.08,.02,.019,trim).set_meta("wear",true)
-	for i in [2,3]:
-		var leg=a.limbs[i]
-		for n in leg.get_children():
-			if n.has_meta("boot"):n.free()
-		if d.boots:h.pod(leg,0,-.383,.033,.22,.236,.307,trim).set_meta("boot",true)
+		h.box(crown,0,-.075,.385,.09,.02,.019,trim).set_meta("wear",true)
 
 func preview():
 	build_outfit(g.mora,draft)
@@ -281,6 +238,7 @@ func tick(dt):
 	if opened and is_instance_valid(mirror):
 		mirror.rotation.y=g.mora.rotation.y-.56
 		mirror.tick(dt,g.time,false)
+		mirror.acomodar(dt)
 	mix=move_toward(mix,1 if opened else 0,dt*1.85)
 	var v=smoothstep(0,1,mix)
 	g.center=saved[0].lerp(place+Vector3(-.44,.645,-.57),v)
@@ -299,9 +257,7 @@ func mirror_setup():
 	mirror=preload("res://amiga.gd").new()
 	view.add_child(mirror)
 	mirror.setup(h,false,Vector3.ZERO)
-	for pair in g.vida.faces:
-		var match_part=mirror.body.get_node_or_null(g.mora.body.get_path_to(pair[0]))
-		if match_part:match_part.mesh=pair[0].mesh
+	g.vida.paint(mirror)
 	var lens=Camera3D.new()
 	view.add_child(lens)
 	lens.position=Vector3(0,.82,3.55)

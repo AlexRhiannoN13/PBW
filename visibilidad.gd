@@ -254,6 +254,7 @@ func relocate(u):
 
 func silhouette(g):
 	var m=g.mora
+	if head_box==null and not m.cat:head_box=m.Modelo.CAJA
 	if head_box==null:
 		var inverse=m.head.global_transform.affine_inverse()
 		for part in m.head.find_children("*","MeshInstance3D",true,false):
