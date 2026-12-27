@@ -981,12 +981,22 @@ func details():
 		var a=i*TAU/8.
 		e(loft,cos(a)*2.26,.075,sin(a)*1.55,.23,.029,.23,"ffe9c7")
 	mirrors.install(g)
-	# Espejos de pared: tres en el gimnasio y uno corrido en el estudio de baile.
-	for spot in [[8.4,3.3],[12.,3.3],[15.6,3.3],[24.,9.]]:
-		mirrors.add(loft,Vector3(spot[0],1.72,-12.5),Vector2(spot[1],2.6))
-		for s in [-1,1]:
-			b(loft,spot[0]+s*(spot[1]*.5+.05),1.72,-12.5,.1,2.8,.1,"ff9fb4")
-			b(loft,spot[0],1.72+s*1.35,-12.5,spot[1]+.2,.1,.1,"ff9fb4")
+	# Un espejo corrido en el gimnasio y otro en el estudio de baile.
+	for spot in [[12.,10.6,["Pedales","Cinta","Pesas","Rebote","Bolsa"]],[24.,9.,["Baile","Yoga"]]]:
+		var wide=spot[1]
+		mirrors.add(loft,Vector3(spot[0],1.72,-12.5),Vector2(wide,2.6),spot[2].map(func(k):return stations[k]))
+		for i in 4 if wide>10 else 2:
+			b(loft,spot[0]+wide*(float(i)/(3 if wide>10 else 1)-.5),1.72,-12.48,.1,2.8,.1,"ff9fb4")
+		for s in [-1,1]:b(loft,spot[0],1.72+s*1.35,-12.48,wide+.2,.1,.1,"ff9fb4")
+	# Barra de baile, parlantes y banco del gimnasio.
+	b(loft,24.,1.02,-12.1,8.4,.08,.08,"c98354")
+	for x in [20.2,24.,27.8]:b(loft,x,.5,-12.2,.08,1.,.08,"c98354")
+	for x in [19.05,28.95]:
+		b(loft,x,.75,-11.9,.8,1.5,.7,"4a3f78")
+		for y in [.42,1.02]:
+			e(loft,x,y,-11.53,.52,.52,.1,"ffd257")
+			e(loft,x,y,-11.48,.26,.26,.1,"5a3168")
+		solids.append(Rect2(x-.65,-12.5,1.3,1.2))
 	mirrors.add(h.items.Tocador,Vector3(0,2.14,-.34),Vector2(1.14,1.29))
 	for j in 3:
 		var cube=node(loft,2.72+.42*j,.225,1.52+.35*sin(j*3))

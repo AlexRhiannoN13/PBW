@@ -309,8 +309,11 @@ func dibujar_meta():
 		var shift=(paddle if r[2]>0 else foe)-50.
 		for x in r[1]:
 			var p=Vector2(x+shift*(1. if r[1].size()==1 else .55),r[0])
-			rect(p.x-4,p.y-3.2,8,6.4,"ff6f91" if r[2]>0 else "4f8fe8",2)
-			ring(p,3.,"ffd9b8")
+			var c="ff6f91" if r[2]>0 else "4f8fe8"
+			rect(p.x-5.4,p.y-3.7,10.8,7.4,"4a2a5e",2.6)
+			rect(p.x-4.7,p.y-3.,9.4,6.,c,2.2)
+			rect(p.x-1.6,p.y-r[2]*5.2-1.5,3.2,3.,"4a2a5e",1.2)
+			ring(p,2.3,"ffd9b8")
 	dot(ball+Vector2(.6,1),3.,Color(0,0,0,.2))
 	ring(ball,3.,"ffffff")
 	if clock<2. and fingers.is_empty():finger(Vector2(50+20*sin(clock*3.),112))
@@ -527,7 +530,7 @@ func dibujar_ladrillos():
 # Dibujo común
 func place():
 	var room=g.hud.size
-	unit=minf((room.x-60.)/W,(room.y-(330. if g.face.tall() else 132.))/H)
+	unit=minf((room.x-28.)/(W+12.),(room.y-(330. if g.face.tall() else 132.))/H)
 	origin=Vector2((room.x-W*unit)*.5,(room.y-H*unit)*.5+(24. if g.face.tall() else 46.))
 func at(p):return origin+p*unit
 func rect(x,y,w,h,c,r=0.):
@@ -576,7 +579,7 @@ func _draw():
 	var font=get_theme_default_font()
 	var label=str(score)+"   ·   "+str(rival) if versus else str(score)
 	draw_string(font,Vector2(mid-130,y+18),label,HORIZONTAL_ALIGNMENT_CENTER,260,50,Color("6a3f8c"))
-	if versus:draw_texture_rect(g.signs.get_icon("Luma"),Rect2(mid+72,y-24,48,48),false)
+	if versus:draw_texture_rect(g.signs.get_icon("Luma"),Rect2(mid+78,y-24,48,48),false)
 	var x=close_button()
 	draw_circle(x,36,Color("ff8fa8"),true,-1.,true)
 	draw_arc(x,36,0,TAU,40,Color.WHITE,4.,true)

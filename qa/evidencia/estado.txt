@@ -1,4 +1,3 @@
-bebidas_test 0
-build16_test 0
 casa_test 0
 editor_test 0
+espejo_test 0
