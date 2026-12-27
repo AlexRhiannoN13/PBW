@@ -1,0 +1,35 @@
+name: PBW • Regresión
+on:
+  push:
+    branches: [mora-06, opus-build18]
+    paths: ['*.gd', 'qa/*.gd', 'qa/*.sh', '.github/workflows/regresion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pbw-regresion-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Todas las pruebas, con y sin pantalla
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          curl -fsSL --retry 3 https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/g.zip"
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP/g"
+          export GODOT="$RUNNER_TEMP/g/Godot_v4.5.1-stable_linux.x86_64"
+          "$GODOT" --headless --import
+          bash qa/regresion.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: PBW-Regresion
+          path: qa/evidencia/*.log
+          retention-days: 7

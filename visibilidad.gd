@@ -5,9 +5,13 @@ extends RefCounted
 # set_meta("oclusion","unidad") o set_meta("oclusion","contenedor") cuando su forma no alcanza.
 const CELL=3.5
 const GHOST=.08
-const LEVELS=12
-const ENTER=.2
-const LEAVE=.08
+# Un techo o un muro suma varias capas: cada una tiene que ser más tenue.
+const GHOST_STRUCTURE=.04
+const LEVELS=25
+const ENTER=.16
+const LEAVE=.07
+const ENTER_STRUCTURE=.1
+const LEAVE_STRUCTURE=.04
 const HOLD=.35
 const HEAD=9
 const TORSO=6
@@ -30,6 +34,7 @@ class Unit:
 	var idle=0.
 	var level=LEVELS
 	var saved={}
+	var shades={}
 	var spots=[]
 	var dismissed=false
 
@@ -319,6 +324,9 @@ func cover(u,origin,ends,axis,feet,reach=1.1):
 		if mask==full:break
 	return mask
 
+func roofs(box,p):
+	return box.position.y>p.y+1.6 and p.x>box.position.x and p.x<box.end.x and p.z>box.position.z and p.z<box.end.z
+
 func candidates(from,to):
 	var result=mobile.duplicate()
 	var count=maxi(1,ceili(from.distance_to(to)/CELL))
@@ -359,24 +367,28 @@ func evaluate(g):
 	for u in candidates(origin,focus):
 		if not is_instance_valid(u.root) or u.dismissed:continue
 		var near=u.box.grow(.4)
-		if not near.intersects(tube) and not (u.structure and near.intersects(wide)):continue
+		if not near.intersects(tube) and not (u.structure and (near.intersects(wide) or roofs(u.box,g.mora.global_position))):continue
 		if not u.root.is_visible_in_tree():continue
 		var mask=cover(u,origin,ends,focus,feet)
 		var score=weigh(mask)
-		if u.structure and score<ENTER:
+		# Un techo con Mora debajo se abre siempre, sin depender del ángulo.
+		if u.structure and roofs(u.box,g.mora.global_position):score=1.
+		var enter=ENTER_STRUCTURE if u.structure else ENTER
+		var leave=LEAVE_STRUCTURE if u.structure else LEAVE
+		if u.structure and score<enter:
 			# Una pared o un techo también se abre cuando tapa el lugar donde está parada.
 			var hits=cover(u,origin,around,g.mora.global_position,feet,3.6)
 			var count=0
 			for i in 8:count+=hits>>i&1
-			if count>=(2 if before.has(u) else 4):score=maxf(score,ENTER)
-		if score>=(LEAVE if u.target<1. else ENTER):coverage[u]=score
+			if count>=(2 if before.has(u) else 4):score=maxf(score,enter)
+		if score>=(leave if u.target<1. else enter):coverage[u]=score
 		elif score>.03:
 			left[u]=score
 			union|=mask
 	# Muchas piezas chicas juntas también pueden taparla.
 	if weigh(union)>=(.25 if left.keys().any(func(u):return u.target<1.) else .35):coverage.merge(left)
 	for u in coverage:
-		u.target=GHOST
+		u.target=GHOST_STRUCTURE if u.structure else GHOST
 		u.idle=0.
 		active[u]=true
 
@@ -479,8 +491,15 @@ func repair(u,level):
 		var next=ghost(base,level)
 		if next!=current:part.material_override=next
 		pair[1]=next
+		# Una pared o un techo abierto tampoco deja la habitación a oscuras.
+		if u.structure:
+			if not u.shades.has(part):u.shades[part]=part.cast_shadow
+			part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if level<LEVELS*.5 else u.shades[part]
 
 func release(u):
+	for part in u.shades:
+		if is_instance_valid(part):part.cast_shadow=u.shades[part]
+	u.shades.clear()
 	for part in u.saved:
 		if not is_instance_valid(part):continue
 		var pair=u.saved[part]

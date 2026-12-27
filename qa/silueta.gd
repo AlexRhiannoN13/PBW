@@ -11,7 +11,9 @@ const VIEWS=[
 	["living",Vector3(12.,.055,-4.),1.4,.35,10.],["cocina",Vector3(24.,.055,-5.),-.09,.51,10.4],
 	["cocina-lado",Vector3(27.,.055,-6.),PI/2,.3,9.],["bano",Vector3(-12.,.055,-6.),2.4,.45,9.],
 	["mercado",Vector3(-8.,.055,48.),0.,.5,10.],["cafe",Vector3(15.6,.055,48.),0.,.45,10.],
-	["plaza",Vector3(-7.,.055,21.6),0.,.45,10.],["barrio",Vector3(-4.,.055,79.),PI,.4,10.]]
+	["plaza",Vector3(-7.,.055,21.6),0.,.45,10.],["barrio",Vector3(-4.,.055,79.),PI,.4,10.],
+	["cafe-alto",Vector3(15.6,.055,48.),-.09,.55,11.],["barrio-alto",Vector3(-4.,.055,79.),-.09,.55,11.],
+	["barrio-lado",Vector3(-4.,.055,80.),PI/2,.6,9.],["mercado-alto",Vector3(-14.,.055,50.),2.4,.6,12.]]
 var g
 var out
 func _initialize():call_deferred("run")

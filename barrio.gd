@@ -148,7 +148,7 @@ func interior(x,r):
 	rear.append(n)
 	var c={"Living":"f4bfac","Cocina":"a5d8c1","Baño":"98cfe4","Lavadero":"9ddbd4"}[r]
 	for i in range(-24,16):
-		h.finish_part(box(self,x,-.038,-3+i*.4,11.99,.074,.394,["f2cca7","f8d7b6","ebc19a"][i%3] if r=="Living" else ["fff2dd","fae8d2"][i%2]),"Piso")
+		h.finish_part(box(self,x,-.038,-3+i*.4,11.99,.074,.394,["f2cca7","f8d7b6","ebc19a"][i%3] if r=="Living" else {"Cocina":["f3dcc2","d5e6d6"],"Baño":["d3e4ea","b7d4df"],"Lavadero":["e9e2d6","cfe2dd"]}[r][i%2]),"Piso")
 	h.finish_part(box(n,0,.7,-3.25,12.,1.4,.15,c),"Pared")
 	h.finish_part(box(n,0,3.64,-3.25,12.,.64,.15,c),"Pared")
 	for s in [-1,1]:

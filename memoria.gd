@@ -1,6 +1,7 @@
 extends RefCounted
 const Bounds=preload("res://limites.gd")
 var slot=0
+var source=""
 var FILE="user://mora6_0.json"
 func select(i):
 	slot=i
@@ -12,8 +13,16 @@ func read_save():
 		if parser.parse(FileAccess.get_file_as_string(p))!=OK:continue
 		var data=parser.data
 		if valid(data):
+			source=p
 			return data
+	source=""
 	return {}
+# Copia intacta de la partida tal como estaba antes de acomodar algo.
+func keep_original(tag):
+	var target=FILE.get_basename()+"_original_"+tag+".json"
+	if source=="" or FileAccess.file_exists(target):return true
+	return DirAccess.copy_absolute(ProjectSettings.globalize_path(source),ProjectSettings.globalize_path(target))==OK
+
 func write_save(data):
 	var f=FileAccess.open(FILE+".new",FileAccess.WRITE)
 	if not f:return false

@@ -1,7 +1,7 @@
 name: PBW • Verificación gráfica
 on:
   push:
-    branches: [mora-06]
+    branches: [mora-06, opus-build18]
     paths: ['*.gd', '.github/workflows/escenas.yml']
   workflow_dispatch:
 permissions:

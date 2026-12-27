@@ -1,4 +1,4 @@
-arquitectura_test 0
 camara_test 0
 oclusion_pantalla 0
 oclusion_test 0
+rueda_test 0

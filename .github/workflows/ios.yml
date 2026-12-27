@@ -1,7 +1,7 @@
 name: PBW - iOS y Web
 on:
   push:
-    branches: [mora-06]
+    branches: [mora-06, opus-build18]
     paths-ignore: [".github/workflows/ios.yml", "**.md", "escenas_qa.gd", ".github/workflows/escenas.yml"]
   workflow_dispatch:
 permissions:
@@ -11,6 +11,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ipa:
+    # En opus-build18 la IPA se arma a pedido: con [ipa] en el mensaje del commit o a mano.
+    if: github.ref_name != 'opus-build18' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ipa]')
     runs-on: macos-26
     timeout-minutes: 45
     env:

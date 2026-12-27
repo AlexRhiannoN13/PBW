@@ -294,6 +294,14 @@ func load_state():
 			else:sit_now()
 		else:sleep_now()
 	if d.cat_rest:nap()
+	accommodate()
+
+# Una partida vieja puede traer cosas donde ahora hay una pared u otro mueble.
+func accommodate():
+	var moved=preload("res://ubicador.gd").new().review(self)
+	if moved.is_empty():return
+	store.keep_original("plano18")
+	print("PARTIDA ACOMODADA ",", ".join(moved))
 
 func _exit_tree():
 	ready_game=false
