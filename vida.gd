@@ -7,7 +7,9 @@ const SEASONS=["Primavera","Verano","Otoño","Invierno"]
 var afternoon=preload("res://tarde.gd").new()
 var sponge
 var rack
-var state={"sink":0,"season":1,"pet":false,"umbrella":false,"cart":false,"bag":[],"basket":[],"stock":["Pera","Leche","Tomate","Huevo","Harina","Queso"],"skin":0,"hair":0,"eyes":0,"mix":[],"meal":[],"plate":"guardado","paid":false}
+var cupboard
+var drips=[]
+var state={"drying":0.,"collected":false,"sink":0,"season":1,"pet":false,"umbrella":false,"cart":false,"bag":[],"basket":[],"stock":["Pera","Leche","Tomate","Huevo","Harina","Queso"],"skin":0,"hair":0,"eyes":0,"mix":[],"meal":[],"plate":"guardado","paid":false}
 var g
 var c
 var first=false
@@ -57,11 +59,15 @@ func setup(game):
 	tray=c.node(h.items.Comedor,0,1.01,0)
 	h.pod(tray,0,0,0,.95,.08,.82,"fff5dd")
 	dish=c.node(tray,0,.035,0)
+	h.box(tray,.36,.054,.04,.028,.024,.38,"9fbaca")
+	h.pod(tray,.36,.057,-.14,.106,.036,.13,"cedae8")
 	var sink=h.items.Bacha
+	cupboard=sink.get_node("Puerta")
 	sponge=c.node(sink,.73,1.17,.15)
 	h.box(sponge,0,0,0,.33,.12,.21,"ffd755")
 	h.box(sponge,0,.073,0,.33,.034,.21,"62b49c")
 	rack=c.node(sink,-.74,1.14,0)
+	for i in 8:drips.append(h.pod(rack,.09*cos(i),.35,.26*sin(i),.034,.07,.035,"69caf3"))
 	for i in 5:h.box(rack,0,0,i*.16-.32,.4,.06,.035,"91aabe")
 	for side in [-1,1]:h.box(rack,side*.18,.11,0,.03,.23,.76,"70919f")
 	refresh()
@@ -72,6 +78,7 @@ func restore(data):
 			if state[key] is Array and v is Array and v.all(func(i):return i is String):state[key]=v
 			elif v is bool and state[key] is bool:state[key]=v
 			elif state[key] is int and (v is float or v is int):state[key]=clampi(int(v),0,3 if key=="season" else 5)
+			elif key=="drying" and v is float:state.drying=clampf(v,0.,5.)
 			elif key=="plate" and v in ["guardado","servido","sucio","limpio"]:state.plate=v
 	paint()
 	refresh()
@@ -430,6 +437,7 @@ func interact(k):
 			elif state.plate=="sucio":g.say("Tocá la bacha para lavar")
 			else:return false
 		"Bacha":
+			if state.plate=="limpio":store_dish();return true
 			if state.plate!="sucio":return false
 			state.sink+=1
 			match state.sink:
@@ -440,9 +448,10 @@ func interact(k):
 				5:
 					g.rooms.flow=0.
 					afternoon.d.dirty_jar=false
+					state.drying=5.
 					state.plate="limpio"
 					state.sink=0
-					g.say("¡Limpio! Tocá la heladera para guardar")
+					g.say("¡Limpio! A secar al escurridor")
 			refresh()
 		_:return false
 	return true
@@ -681,12 +690,63 @@ func inventory(k,p):
 	btn(end,"Recetario",afternoon.book,"ffda95")
 	if g.mora.position.z<3.25:btn(end,"Lavadero",afternoon.wash_menu,"acf1df")
 	btn(end,"Cerrar",close,"b7f0d9")
-func store_dish():
-	state.plate="guardado"
+func collect_dish():
+	if state.plate!="limpio" or state.drying>0:return
+	if afternoon.carrying() or g.held!="":
+		g.say("Primero dejá lo que tenés en la mano")
+		return
+	if not beside_sink():
+		close()
+		g.tapped("Bacha",Vector2.ZERO)
+		return
+	state.collected=true
 	refresh()
 	g.save()
+	g.say("Tocá la mesada para guardar")
 	close()
+
+func beside_sink():
+	return not g.house.upper and g.mora.position.distance_to(c.sections.Bacha)<.83
+
+func store_dish():
+	if state.plate!="limpio":return
+	if state.drying>0:
+		g.say("Secando · "+str(ceili(state.drying))+" s")
+		return
+	if not state.collected:
+		collect_dish()
+		return
+	if not beside_sink():
+		close()
+		g.tapped("Bacha",Vector2.ZERO)
+		return
+	close()
+	state.plate="guardado"
+	state.collected=false
+	tray.reparent(c.h.items.Bacha)
+	var motion=g.create_tween()
+	motion.tween_property(cupboard,"position:x",.98,.32)
+	motion.tween_property(tray,"position",Vector3(.51,.62,.74),.35)
+	motion.parallel().tween_property(tray,"scale",Vector3.ONE*.62,.35)
+	motion.tween_property(tray,"position:z",.24,.24)
+	motion.tween_callback(refresh)
+	motion.tween_property(cupboard,"position:x",.51,.32)
+	g.save()
 	g.say("¡Plato en la alacena!")
+
+func drying_tick(dt):
+	if state.drying>0:
+		state.drying=maxf(0.,state.drying-dt)
+		if state.drying==0:
+			g.say("¡Vajilla seca! Tocá el escurridor")
+			g.sound.play("clic")
+			g.save()
+	for i in drips.size():
+		drips[i].visible=state.drying>i*.57
+		if drips[i].visible:drips[i].position.y=.53-fposmod(g.time*.56+.12*i,.54)
+	if state.collected:
+		for arm in g.mora.limbs.slice(0,2):arm.rotation.x=-1.27
+
 func umbrella():
 	state.umbrella=not state.umbrella
 	close()
@@ -770,13 +830,18 @@ func serve():
 	g.save()
 func refresh():
 	tray.rotation.y=0
+	if state.plate!="limpio":state.drying=0.;state.collected=false
 	tray.visible=state.plate!="guardado"
 	if state.plate!="sucio":state.sink=0
 	var target=rack if state.plate=="limpio" else (g.home.items.Bacha if state.sink else g.home.items.Comedor)
+	if state.collected:target=g.mora
 	if tray.get_parent()!=target:tray.reparent(target,false)
 	tray.position=Vector3(0,.35,0) if target==rack else Vector3(0,1.16 if state.sink else 1.01,0)
 	tray.rotation.z=1.32 if target==rack else 0.
 	tray.scale=Vector3.ONE*(.73 if target==rack or state.sink else 1.)
+	if state.collected:
+		tray.position=Vector3(0,.54,.45)
+		tray.scale=Vector3.ONE*.68
 	for n in dish.get_children():n.free()
 	if state.plate=="servido" and state.meal==["Pizza de Mora","Pizza de Mora"]:
 		for j in 4:
@@ -809,6 +874,7 @@ func eat():
 	g.mora.position=Vector3(21.75,.59,2.36)
 	eating=4.
 func tick(dt):
+	drying_tick(dt)
 	if state.sink>=2:
 		g.rooms.flow=.16
 		g.rooms.water.scale.x=.061+.012*sin(g.time*17)

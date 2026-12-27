@@ -91,8 +91,12 @@ func kitchen():
 		h.box(n,0,.49,0,2.06,.98,1.12,"91cabe")
 		h.box(n,0,1.02,0,2.11,.13,1.21,"fff4e1")
 		for s in [-1,1]:
-			h.box(n,s*.51,.54,.568,.94,.8,.047,"b8e1cb")
-			h.pod(n,s*.25,.75,.66,.12,.12,.13,"f6bf63")
+			var door=Node3D.new()
+			n.add_child(door)
+			if s==1:door.name="Puerta"
+			door.position.x=s*.51
+			h.box(door,0,.54,.568,.94,.8,.047,"b8e1cb")
+			h.pod(door,-s*.26,.75,.66,.12,.12,.13,"f6bf63")
 		if i==0:
 			h.pod(n,0,1.09,0,1.11,.15,.81,"789cac")
 			h.box(n,0,1.41,-.4,.082,.69,.075,"adbbc9")
