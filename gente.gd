@@ -218,6 +218,10 @@ func quieto(arms):
 
 # ---------- Rutina ----------
 func de_noche():return g.hour<7.5 or g.hour>20.5
+func conversa(a):
+	if a.estado=="habla":return true
+	if a.estado!="hace" or a.sitio==null or not a.sitio.act in ["Charlar","Merienda","Sentarse"]:return false
+	return sitios.values().any(func(list):return list.any(func(s):return s!=a.sitio and s.de!=null and s.p.distance_to(a.sitio.p)<2.5 and s.de.get("estado","")=="hace"))
 func soltar(a):
 	if a.sitio:
 		if a.sitio.has("en"):a.n.position=Vector3(a.sitio.p.x,.055,a.sitio.p.z)

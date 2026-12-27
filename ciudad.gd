@@ -9,6 +9,7 @@ const SECTORES={
  "Ropa nueva":["Vestido","Short","Buzo","Moño"],
  "Despensa":["Agua","Sal","Levadura","Aceite"],
  "Electro":["Licuadora","Tostadora","Cafetera","Radio"]}
+const Figura=preload("res://figura.gd")
 const Viviendas=preload("res://viviendas.gd")
 const CALLE=10.6
 const TONOS=["ff8786","78cfc4","ffc862","bba1e6","8bc987","8ebfee","ffaabb","f09c66"]
@@ -93,34 +94,12 @@ func house(title,x,z,a,d,col,west):
 	walls.append([back,false,a])
 	for i in range(-int(a/2)+2,int(a/2),4):
 		b(roof,i,3.8,0,2.6,.12,.58,"fffbe5")
-func person(k,x,z,c,path=[],angle=PI):
+func person(k,x,z,_c,path=[],angle=PI):
 	var a=prop(k,x,z)
 	a.rotation.y=angle
 	# El aspecto depende del nombre, no del orden en que se crea cada persona.
-	var i_look=["Vera","Nina","Lola","Ada","Bruno","Sol","Leo","Alma","Teo","Iris","Dante","Uma","Ciro","Ana","Max","Inés","Paz","Otto","Mía","Tito"].find(k)
-	if i_look<0:i_look=people.size()
-	var skin=["e7a170","bb714d","ffcf98","8c513b"][i_look%4]
-	var hair=["583a42","332942","a85839","58373d"][i_look%4]
-	e(a,0,1.38,0,.83,.81,.74,skin)
-	e(a,0,1.64,-.06,.91,.54,.79,hair)
-	for i in 5:e(a,(i-2)*.13,1.6,.27,.27,.25,.22,hair)
-	if i_look%2:e(a,.29,1.91,-.07,.45,.42,.42,hair)
-	else:e(a,0,1.8,.12,.94,.17,.84,c)
-	e(a,0,.84,0,.74,.81,.53,c)
-	e(a,0,1.,.23,.16,.16,.09,"fff6df")
-	e(a,0,1.24,.345,.13,.065,.036,"9e414c")
-	var arms=[]
-	for s in [-1,1]:
-		e(a,s*.15,1.39,.337,.078,.112,.063,"462544")
-		e(a,s*.21,1.31,.305,.112,.058,.048,"f48880")
-		var arm=node(a,s*.32,1,0)
-		e(arm,0,-.16,0,.24,.42,.22,c)
-		e(arm,0,-.35,0,.19,.21,.21,skin)
-		var foot=node(a,s*.16,.61,0)
-		e(foot,0,-.27,0,.29,.55,.31,"635776")
-		e(foot,0,-.49,.045,.32,.21,.45,"fff2cf")
-		arms.append([arm,foot])
-	people.append([a,path,0,arms,k,{"skin":skin,"hair":hair,"color":c,"bun":i_look%2==1}])
+	var made=Figura.armar(a,k)
+	people.append([a,path,0,made.arms,k,made.look])
 func fruit(n,k,x,y,z,s=1.):
 	var q=node(n,x,y,z)
 	q.scale=Vector3.ONE*s
@@ -399,6 +378,9 @@ func tick(dt,l):
 			else:
 				r[2]=g.gente.paso(a,r[1],r[2],dt,1.18)%r[1].size()
 				g.gente.caminar(r[3],t*7.)
+		if a.visible and a.position.distance_squared_to(p)<500.:
+			var talk=g.gente.todos.has(r[4]) and g.gente.conversa(g.gente.todos[r[4]])
+			Figura.vivir(r[5],t,talk)
 		if not r[4] in g.gente.PERSONAS:r[3][0][0].rotation.x=-1.4+.36*sin(t*12) if r[4]=="Vera" and l.scanning else .12*sin(t*2)
 	for pair in fronts:
 		var opened=p.distance_to(pair[2].global_position)<3.2

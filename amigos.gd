@@ -241,16 +241,43 @@ func cara_en(on,k,p,r,mood=0.,known=true):
 	var look=g.gente.todos[k].row[5]
 	var skin=look.skin if known else "d3c4de"
 	var hair=look.hair if known else "b8a5c8"
-	on.dot(p+Vector2(0,r*1.25),r*.95,look.color if known else "cbb8d8",.62)
-	if look.bun:on.dot(p+Vector2(r*.45,-r*.98),r*.45,hair)
+	var cloth=look.color if known else "cbb8d8"
+	var second=look.segundo if known else "d8cbe4"
+	var style=look.peinado
+	on.dot(p+Vector2(0,r*1.25),r*.95,cloth,.62)
+	match style:
+		"rodete":on.dot(p+Vector2(0,-r*1.2),r*.42,hair)
+		"coletas":for s in [-1,1]:for j in 2:on.dot(p+Vector2(s*r*(1.14+.06*j),r*(-.2+.42*j)),r*(.38-.07*j),hair)
+		"cola":for j in 3:on.dot(p+Vector2(r*(.95+.14*j),r*(-.5+.36*j)),r*(.36-.05*j),hair)
+		"largo":for s in [-1,1]:for j in 3:on.dot(p+Vector2(s*r*.86,r*(.1+.36*j)),r*.38,hair)
+		"trenzas":for s in [-1,1]:for j in 4:on.dot(p+Vector2(s*r*.92,r*(.2+.26*j)),r*.2,hair)
+		"afro":for j in 11:on.dot(p+Vector2(cos(PI+j*PI/10.),sin(PI+j*PI/10.)*1.05)*r*1.02,r*.44,hair)
+		"rulos":for j in 13:on.dot(p+Vector2(cos(PI*.85+j*PI*1.3/12.),sin(PI*.85+j*PI*1.3/12.))*r*.98,r*.34,hair)
 	on.dot(p+Vector2(0,-r*.16),r*1.08,hair)
 	on.dot(p+Vector2(0,r*.08),r*.93,skin)
 	for i in 5:on.dot(p+Vector2((i-2)*r*.36,-r*(.62-.05*absf(i-2.))),r*.33,hair)
-	if not look.bun:on.dot(p+Vector2(0,-r*.92),r*.9,look.color if known else "cbb8d8",.24)
+	for x in look.extras:
+		match x:
+			"gorra","boina","vincha","cocinero","sombrero":
+				var tint={"cocinero":"ffffff","sombrero":"f3d08a","vincha":"ffffff"}.get(x,second) if known else "cbb8d8"
+				if x=="vincha":on.dot(p+Vector2(0,-r*.62),r*.94,tint,.16)
+				elif x=="cocinero":
+					for j in 3:on.dot(p+Vector2((j-1)*r*.5,-r*1.35),r*.46,tint)
+					on.dot(p+Vector2(0,-r*.92),r*.8,tint,.34)
+				else:
+					on.dot(p+Vector2(0,-r*.82),r*.98,tint,.46)
+					on.dot(p+Vector2(0,-r*.52),r*(1.3 if x=="sombrero" else .78),Color(tint).darkened(.1),.14)
+			"moño":for s in [-1,1]:on.dot(p+Vector2(r*(.5+s*.2),-r*.98),r*.24,"ff5f8f" if known else "cbb8d8",.8)
+			"auriculares":for s in [-1,1]:on.dot(p+Vector2(s*r*1.05,r*.1),r*.24,"ff6f9a" if known else "cbb8d8",1.3)
+			"anteojos":
+				for s in [-1,1]:on.draw_arc(on.at(p+Vector2(s*r*.37,r*.1)),r*.29*on.unit,0,TAU,20,Color("6a3f8c"),r*.08*on.unit,true)
+			"bigote":for s in [-1,1]:on.dot(p+Vector2(s*r*.17,r*.36),r*.2,hair,.4)
 	var blink=.15 if fmod(on.clock+k.length()*.7,3.4)<.12 else 1.
 	for s in [-1,1]:
 		if mood>.35:on.draw_arc(on.at(p+Vector2(s*r*.36,r*.16)),r*.17*on.unit,PI,TAU,10,Color("462544"),r*.1*on.unit,true)
-		else:on.dot(p+Vector2(s*r*.36,r*.1),r*.13,"462544",blink)
+		else:
+			on.dot(p+Vector2(s*r*.36,r*.1),r*.16,"462544",blink*1.25)
+			if blink==1.:on.dot(p+Vector2(s*r*.36+r*.05,r*.02),r*.055,"ffffff")
 		on.dot(p+Vector2(s*r*.58,r*.36),r*.16,Color("ff7f8e88"),.7)
 	on.draw_arc(on.at(p+Vector2(0,r*.32)),r*(.24+.1*mood)*on.unit,.25,PI-.25,14,Color("9e414c"),r*.1*on.unit,true)
 func corazon(p,r,c):

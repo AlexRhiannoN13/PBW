@@ -682,3 +682,27 @@ func cine_nuevo():
 	g.sala.watch(0)
 	g.sala.t=20.
 	steps(40)
+# Hoja de personajes: todos juntos, de frente.
+func personajes():
+	g.house.upper=false
+	g.hour=11.
+	g.hud.hide()
+	var i=0
+	for r in g.city.people:
+		r[1]=[]
+		var a=r[0]
+		if g.gente.todos.has(r[4]):
+			var who=g.gente.todos[r[4]]
+			who.path=[]
+			who.estado="pasea"
+			who.t=999.
+			who.pide=null
+			g.gente.soltar(who)
+		a.show()
+		a.position=Vector3(-22.+(i%7)*1.35,0,24.5-floori(i/7.)*1.7)
+		a.rotation.y=PI
+		i+=1
+	g.vecinos.activa=false
+	g.mora.position=Vector3(-20,.055,17.4)
+	look(-18.,1.,22.8,10.5,.3,PI)
+	steps(1)
