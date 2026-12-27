@@ -1,3 +1,16 @@
+# PBW 0.12.0-dev · build 19 · rama opus-build18
+
+- Cocina nueva contra la pared del fondo: alacenas, azulejos, estantes, campana, despensa y lámparas; adelante, isla con cuatro banquetas y mesa familiar con ocho sillas. Una cocina vieja sin tocar pasa a la nueva; si algo se había movido, se respeta.
+- La pizza sale entera y grande. Mora se sienta y agarra de a una porción triangular, con queso que se estira.
+- Las tareas de la casa se juegan con las manos, como la cocina: bañarse, dientes, peinarse, lavar los platos, todo el circuito de la ropa, ordenar, regar y dormir.
+- Planta alta dividida en playroom, gimnasio y estudio de baile, con el mismo tamaño total.
+- Playroom: pool, ping pong, metegol, pinball y tres fichines que se juegan de verdad, con récords guardados. También se abren desde la compu y la consola los tres fichines y el pinball.
+- Gimnasio: el gesto mueve a Mora. Bolsa de boxeo nueva. Espejos con reflejo geométrico de Mora y los aparatos.
+- Baño y lavadero ocupan el fondo; adelante queda una sala libre en cada uno.
+- Dificultad de ping pong según cómo va el partido.
+- Mora espera con gestos propios (mira, saluda, se estira, salta) y cambia de pose sin saltos.
+- Prueba nueva: salon_test juega todas las tareas y los siete juegos hasta el final.
+
 # PBW 0.12.0-dev · build 18 · rama opus-build18
 
 - Oclusión única por silueta completa para muros, techos, árboles, muebles, juegos y MultiMesh. Lo que se ve transparente no frena el toque.

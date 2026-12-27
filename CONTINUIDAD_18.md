@@ -74,6 +74,17 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 - expansion_test espera ocho pétalos y el cierre.
 - El trabajo ipa de iOS corre en esta rama sólo a mano o con `[ipa]` en el mensaje del commit.
 
+### Build 19
+
+- `tareas.gd`: diccionario TAREAS. Una tarea nueva es una entrada con pasos y gestos, y se abre con `g.chef.play(nombre, al_terminar, cada_paso, al_cerrar)`.
+- `salon.gd`: juegos de mesa y fichines. Un juego nuevo necesita `empezar_X`, `mover_X`, `dibujar_X`, su nombre en JUEGOS y un mueble con `station(nombre, ...)`.
+- `decorado.gd`: lo fijo de la cocina. `fit()` esconde los módulos que tapa un equipo movido.
+- `hogar.gd`: PASOS son las divisiones de arriba (x=6 y x=18), con el paso en z=0. De x=6 a 18 está el gimnasio y de 18 a 30 el estudio.
+- `barrio.gd`: CHICOS y DIVISION definen los cuartos que ocupan sólo el fondo.
+- `espejo.gd`: la cámara mira desde el ojo reflejado con el espejo como ventana. `add(padre, posición, tamaño, otros)`; un solo espejo activo por vez.
+- `muebles.gd`: CHORES une un mueble del catálogo con una tarea.
+- Pruebas ajustadas por la distribución nueva: posiciones de `casa_test` y `editor_test`, y `espejo_test` ahora revisa tres espejos. Las que lavaban a toques usan `qa/gestos.gd`.
+
 ### Pendiente
 
 - iPhone: toque, tamaño de botones, FPS, sonido, memoria. Los FPS no se midieron.

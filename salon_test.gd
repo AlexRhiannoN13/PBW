@@ -67,8 +67,20 @@ func run():
 	a.cycle_play()
 	Gestos.finish(g)
 	check(a.d.wash=="En brazos","sacar "+a.d.wash)
-	# Cerrar a mitad de camino no pierde la ropa.
-	a.cancel()
+	# Cerrar un paso a la mitad no pierde la ropa ni avanza.
+	a.cycle_play()
+	c.leave()
+	check(a.d.wash=="En brazos" and a.d.garment=="Pijama","cerrar pierde la ropa")
+	g.mora.position=g.city.sections.Tendedero
+	for state in ["Secando","Seca","Recogida","Doblada",""]:
+		if state=="Seca":a.tick(50.)
+		else:
+			if state=="":g.mora.position=g.city.sections.get("Ropa",Vector3(-3.65,.055,-5.4))
+			check(a.nearby(),"lejos para "+state+" "+a.destination())
+			a.cycle_play()
+			Gestos.finish(g)
+		check(a.d.wash==state,"ropa: esperaba "+state+" y está "+a.d.wash)
+	check(a.d.garment=="","la ropa no llegó al placard")
 	print("LAVADO OK")
 	# Gimnasio: el gesto mueve a Mora, y al terminar queda en un lugar transitable.
 	g.house.upper=true
@@ -88,7 +100,7 @@ func run():
 		g.interact(k)
 		check(s.active() and s.name_now==k,"no abre "+k)
 		var top=0
-		for i in 3600:
+		for i in (12000 if s.kind=="pool" else 3600):
 			g._process(.05)
 			if s.over>0.:break
 			match s.kind:
@@ -96,9 +108,16 @@ func run():
 					if s.still() and s.aim==null:
 						var free=s.balls.slice(1).filter(func(b):return not b["in"])
 						if free.is_empty():continue
-						var goal=free[randi()%free.size()].p-s.balls[0].p
+						# Apunta a la bola y al agujero que mejor quedan en línea.
+						var goal=Vector2.UP
+						var best=-2.
+						for b in free:
+							for hole in s.HOLES:
+								var way=(hole-b.p).normalized()
+								var ghost=b.p-way*7.8-s.balls[0].p
+								if ghost.normalized().dot(way)>best:best=ghost.normalized().dot(way);goal=ghost
 						touch(Vector2(50,70),true)
-						touch(Vector2(50,70)-goal.normalized().rotated(randf_range(-.12,.12))*38.,false)
+						touch(Vector2(50,70)-goal.normalized().rotated(randf_range(-.05,.05))*38.,false)
 				"topos":
 					for m in s.parts:
 						if m[1]>.3 and m[2]<3:touch(m[0],true);touch(m[0],false);break
