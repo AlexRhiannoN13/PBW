@@ -299,3 +299,7 @@ Dirección artística (Alex diseña personajes, casas, comercios, ropa) → mode
 - «reforzá la inteligencia de los peatones, la fuente de la plaza», «pulir detalles, las luces en el súper, los diseños más realistas de las góndolas, más luces dentro de los locales».
 - Alex va a generar cientos de imágenes con Astra 6.3 y renderizarlas. Cuando estén, se suman al juego.
 - Hecho en el build 25: luces, vidrios, cielo, góndolas, fuente y peatones. Falta sumar las imágenes de Astra 6.3.
+
+### Transparencias (28/12)
+
+- «Pequeñas oclusiones de objetos que están mal e innecesarias»: laguna, mantel, cancha, heladería y cama. Corregido en el build 26 con una regla general.

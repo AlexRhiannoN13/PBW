@@ -136,6 +136,10 @@ La exportación web se abrió en Chromium de escritorio con pantalla táctil sim
 - peatones.gd: destinos en SUELTOS; los comercios suman solos su vidriera y su reparo.
 - Planta alta de los vecinos: las ventanas siguen con cortina y luz, porque no hay interior arriba.
 
+### Build 26 · oclusión con la forma real
+- visibilidad.gd: las mallas propias (ArrayMesh) se prueban con TriangleMesh. Se preparan de a una por vez al empezar. Las primitivas siguen con su caja o esfera.
+- `stands`: donde está parada. `holds`: donde está sentada o acostada, nunca se atenúa. `roofs`: hay algo encima.
+
 ### Pendiente
 
 - Barrio: canasto además del carrito, decoración de comercios según la estación (hoy cambian árboles y flores), interiores más grandes en las casas de vecinos.

@@ -81,6 +81,7 @@ func test():
 	var most=0
 	for u in flips:most=maxi(most,flips[u])
 	check(most<=4,"parpadeo: %d cambios"%most)
+	debajo()
 	# Primera persona y vista libre dejan todo como estaba.
 	for i in 30:s.update(g,true,.05)
 	check(s.active.is_empty(),"quedaron objetos atenuados")
@@ -114,3 +115,55 @@ func multimesh(spot):
 	await process_frame
 	check(mm.get_instance_transform(0).is_equal_approx(one) and batch.get_child_count()==0,"instancia de MultiMesh no volvió")
 	batch.free()
+
+# Lo que está debajo de Mora nunca se vuelve transparente: laguna, puente, cancha, mantel, cama.
+func vuelta(p,label,distance=9.,tilt=.45):
+	var worst=1.
+	var who=""
+	var most=0.
+	g.mora.path.clear()
+	g.follow=false
+	g.free_cam=false
+	g.center=p+Vector3.UP*.8
+	g.pitch=tilt
+	g.radius=distance
+	for angle in 8:
+		g.yaw=angle*PI/4
+		for i in 26:
+			var t=Time.get_ticks_usec()
+			g.camera(.05)
+			most=maxf(most,(Time.get_ticks_usec()-t)/1000.)
+		for u in g.sight.active:
+			if u.batch or u.target>.5:continue
+			# Piso, agua o apoyo: su caja contiene los pies de Mora.
+			if u.box.position.y<p.y+.1 and u.box.grow(.05).has_point(Vector3(p.x,u.box.position.y+.01,p.z)) and not u.structure:
+				worst=0.
+				who=str(u.root.name)+" "+str(u.box)
+	check(worst==1.,"%s: se transparenta lo que está debajo (%s)"%[label,who])
+	return most
+func debajo():
+	var most=0.
+	for r in [[Vector3(-46.,.055,28.5),"puente"],[Vector3(-46.,.055,24.),"puente, entrada"],[Vector3(-47.,.055,61.),"cancha"],[Vector3(-40.,.055,59.5),"cancha, borde"],[Vector3(-46.,.055,35.1),"sendero"]]:
+		g.mora.position=r[0]
+		most=maxf(most,vuelta(r[0],r[1]))
+	g.vivo.use("Picnic")
+	most=maxf(most,vuelta(g.mora.position,"mantel"))
+	check(g.mora.en_piso,"no se sienta en el suelo")
+	g.mora.pose("",0.)
+	g.rest=true
+	g.sitting=false
+	g.mora.position=g.home.items.Cama.to_global(Vector3(0,.68,.09))
+	g.mora.pose("Dormir",99.)
+	most=maxf(most,vuelta(g.mora.position,"cama"))
+	g.rest=false
+	g.mora.pose("",0.)
+	# Y lo que sí la tapa se sigue abriendo, sin dejar un velo.
+	for l in g.city.locales:
+		g.mora.position=l.base.global_position+Vector3(0,.055,0)
+		g.center=g.mora.position+Vector3.UP*.8
+		g.pitch=.45
+		for angle in 4:
+			g.yaw=angle*PI/2
+			for i in 26:g.camera(.05)
+			check(g.sight.opacity(l.techo)<.01,"el techo de %s deja un velo"%l.nombre)
+	print("cámara más lenta ",snappedf(most,.1)," ms")

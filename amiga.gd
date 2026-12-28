@@ -116,7 +116,10 @@ func acomodar(dt,animo=1.):
 	elif gesture in [1,3]:mood="Saludo"
 	elif gesture==0:mood="Mirar"
 	Modelo.titere(body).acomodar(dt,mood,gait,animo)
+# Sentada en el suelo, no en un asiento.
+var en_piso=false
 func pose(s,duration):
+	en_piso=false
 	state=s
 	timer=duration
 	path.clear()
@@ -240,7 +243,7 @@ func tick(dt,t,held):
 	if sleep and not cat:
 		body.rotation.x=-PI/2
 		body.position=Vector3(0,.32+.013*sin(t*3),0)
-	if sit and not cat:body.position.y-=.23+Modelo.ALTO
+	if sit and not cat:body.position.y-=.23+Modelo.ALTO+(.34 if en_piso else 0.)
 	if state=="Saltar":body.position.y+=.62*sin(PI*timer/.64)
 	if state=="Mimos":body.position.y+=.11*abs(sin(timer*7))
 	for i in 4:

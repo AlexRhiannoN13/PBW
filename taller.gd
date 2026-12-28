@@ -178,10 +178,39 @@ func build():
 			pod(wall,x+.22*cos(t),2.97+.22*sin(t),-3.04,.31,.31,.12,"fff1cf")
 		pod(wall,x,2.97,-2.98,.29,.29,.14,"efb445")
 
+# El paisaje pintado en la ventana del dormitorio acompaña la hora: cielo del color de afuera y luna de noche.
+const CIELO_PINTADO="439ff3"
+const SOL_PINTADO="ffb629"
+var paisaje_hora=-1.
+var paisaje=[]
+func pintar_paisaje(h):
+	var now=snappedf(h,.25)
+	if now==paisaje_hora or not items.has("Ventana"):return
+	paisaje_hora=now
+	var part=items.Ventana.get_child(0)
+	if paisaje.is_empty():
+		var a=part.mesh.surface_get_arrays(0)
+		var sky=[]
+		var disc=[]
+		for i in a[Mesh.ARRAY_COLOR].size():
+			var c=a[Mesh.ARRAY_COLOR][i].to_html(false)
+			if c==CIELO_PINTADO:sky.append(i)
+			elif c==SOL_PINTADO:disc.append(i)
+		paisaje=[a,sky,disc]
+	var arrays=paisaje[0]
+	var dark=preload("res://luces.gd").oscuridad(h)
+	var air=Firmamento.color("medio",h).lerp(Firmamento.color("alto",h),.5)
+	for i in paisaje[1]:arrays[Mesh.ARRAY_COLOR][i]=air
+	var disc=Color("ffb629").lerp(Color("fff8e4"),dark)
+	for i in paisaje[2]:arrays[Mesh.ARRAY_COLOR][i]=disc
+	var m=ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	part.mesh=m
 # De 0 a 1: Mora está en un local con la luz prendida. La luz de adentro manda sobre la de la calle.
 var interior=0.
 func atmosphere(t,h,rain,lamp):
 	var light=clampf(.5+.65*sin((h-6)*PI/12),0,1)*(0.72 if rain else 1.0)
+	pintar_paisaje(h)
 	var web=RenderingServer.get_current_rendering_method()=="gl_compatibility"
 	# En web no hay curva de tonos: sol y ambiente juntos no deben pasar de 1 sobre un piso claro.
 	mood.ambient_light_energy=(.24+.1*light) if web else (.36+.42*light)

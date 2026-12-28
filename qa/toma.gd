@@ -914,3 +914,22 @@ func peatones_a(lluvia=false,h=12.,secs=900):
 	steps(1)
 func peatones_b():peatones_a(true,12.,300)
 func peatones_c():peatones_a(false,16.,1500)
+# Lo que está debajo de Mora no se vuelve transparente.
+func bajo_puente():vista(-46.,28.5,PI,8.,.33,15.9)
+func bajo_cancha():
+	vista(-46.,51.,PI,8.,.45,17.1)
+func bajo_mantel():
+	vista(-54.5,44.4,2.4,7.5,.55,16.5)
+	g.vivo.use("Picnic")
+	steps(40)
+func bajo_cama():
+	g.house.upper=false
+	g.hour=.3
+	g.act("Dormir")
+	g.hud.hide()
+	steps(20)
+	g.sleep_now()
+	steps(80)
+	g.hour=.3
+	steps(1)
+func bajo_helado():vista(23.,25.,-1.9,9.,.5,18.2)

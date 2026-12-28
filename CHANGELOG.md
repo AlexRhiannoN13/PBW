@@ -1,3 +1,18 @@
+# PBW 0.12.0-dev · build 26 · rama opus-build18
+
+Transparencias innecesarias (capturas de Alex en iPhone, build 25)
+- Lo que está debajo de Mora ya no se borra: laguna, puente, cancha, mantel y cama. Vale para todo el mundo: antes se medía con la caja que envuelve al objeto y ahora con su forma real.
+- Los techos y frentes se abren del todo. Antes quedaba un velo encima de Mora.
+- Un puente o un cantero donde está parada solo se atenúa si la tapa de verdad.
+- El techo de tres casas de vecinos no se reconocía como techo por la enredadera que cuelga. Corregido.
+
+Detalles
+- En el picnic Mora se sienta en el mantel; antes flotaba al lado.
+- La ventana del dormitorio muestra la hora: cielo de noche y luna, atardecer, día.
+- Los pizarrones y cuadros reciben la luz del cuarto y no brillan solos de noche.
+
+oclusion_test suma siete lugares desde ocho ángulos y el techo de cada local.
+
 # PBW 0.12.0-dev · build 25 · rama opus-build18
 
 Luces y vidrios

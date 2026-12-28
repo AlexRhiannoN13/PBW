@@ -320,7 +320,12 @@ func use(k):
 			for a in g.gente.todos.values():
 				if a.n.position.distance_to(g.mora.position)<7. and a.estado in ["pasea","hace"]:g.gente.globo(a,"Música",3.)
 		"Picnic","Picnic 2":
+			# Se sienta en el mantel, al lado de la canasta y mirando los platos.
+			var mat=g.city.sections[k]
+			g.mora.position=Vector3(mat.x-.85,.055,mat.z-1.1)
+			g.mora.rotation.y=PI*.4
 			g.mora.pose("Sentarse",6.)
+			g.mora.en_piso=true
 			g.world.energy=1.
 			g.vida.bag()
 		_:return false

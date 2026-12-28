@@ -5,8 +5,10 @@ extends RefCounted
 # set_meta("oclusion","unidad") o set_meta("oclusion","contenedor") cuando su forma no alcanza.
 const CELL=3.5
 const GHOST=.08
-# Un techo o un muro suma varias capas: cada una tiene que ser más tenue.
-const GHOST_STRUCTURE=.04
+# Un techo, un frente o una copa suman muchas capas: juntas forman un velo encima de Mora.
+# La estructura se abre del todo, como en una casa de muñecas; lo compuesto queda apenas insinuado.
+const GHOST_STRUCTURE=0.
+const GHOST_COMPOUND=.04
 const LEVELS=25
 const ENTER=.16
 const LEAVE=.07
@@ -58,6 +60,9 @@ var roster=[]
 var last=Vector3.INF
 var target=Vector3.INF
 var head_box
+# Forma real de cada malla propia. La caja que la envuelve miente: una laguna no es un bloque.
+var forms={}
+var warm=[]
 var samples=[]
 var coverage={}
 var game
@@ -78,6 +83,10 @@ func start(g):
 	containers[g]=true
 	for child in g.get_children():classify(child)
 	roster=units.values()
+	warm.clear()
+	for u in roster:
+		for part in u.parts:
+			if part.mesh is ArrayMesh and not forms.has(part.mesh) and not part.mesh in warm:warm.append(part.mesh)
 	dirty=false
 
 func added(node):
@@ -294,6 +303,15 @@ func see_through(part):
 	var mat=part.material_override
 	return mat is ShaderMaterial and mat.shader==CRISTAL or mat is BaseMaterial3D and mat.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED
 
+# Los triángulos de una malla, listos para tirarles rayos. Se preparan una sola vez.
+func form(mesh):
+	if not forms.has(mesh):forms[mesh]=mesh.generate_triangle_mesh()
+	return forms[mesh]
+
+# Lo que sostiene a Mora acostada o sentada no la tapa: es donde está.
+func holds(u,g):
+	return (g.rest or g.mora.state in ["Dormir","Sentarse"]) and stands(u,g.mora.global_position)
+
 func strike(mesh,box,transform,origin,ends,mask,axis,reach):
 	var middle=transform*box.get_center()
 	var radius=(transform.basis.get_scale()*box.size).length()*.5
@@ -302,13 +320,18 @@ func strike(mesh,box,transform,origin,ends,mask,axis,reach):
 	var inverse=transform.affine_inverse()
 	var from=inverse*origin
 	var round_shape=mesh is SphereMesh
+	var shape=null
 	for i in ends.size():
 		if mask>>i&1:continue
 		var to=inverse*ends[i]
 		if round_shape:
 			var spot=Geometry3D.get_closest_point_to_segment(box.get_center(),from,to)
 			if ((spot-box.get_center())/box.size).length_squared()<=.25:mask|=1<<i
-		elif box.intersects_segment(from,to)!=null:mask|=1<<i
+		elif box.intersects_segment(from,to)!=null:
+			if mesh is ArrayMesh:
+				if shape==null:shape=form(mesh)
+				if shape!=null and shape.intersect_segment(from,to).is_empty():continue
+			mask|=1<<i
 	return mask
 
 func cover(u,origin,ends,axis,feet,reach=1.1):
@@ -327,8 +350,16 @@ func cover(u,origin,ends,axis,feet,reach=1.1):
 		if mask==full:break
 	return mask
 
-func roofs(box,p):
-	return box.position.y>p.y+1.6 and p.x>box.position.x and p.x<box.end.x and p.z>box.position.z and p.z<box.end.z
+# ¿Hay algo de esta unidad justo encima? Una enredadera que cuelga hasta el piso no cambia que el techo sea techo.
+func roofs(u,p):
+	var box=u.box
+	if box.end.y<p.y+1.6 or p.x<box.position.x or p.x>box.end.x or p.z<box.position.z or p.z>box.end.z:return false
+	if box.position.y>p.y+1.6:return true
+	var low=Vector3(p.x,p.y+1.6,p.z)
+	return cover(u,low,[Vector3(p.x,box.end.y+.1,p.z)],low+Vector3.UP,p.y,30.)!=0
+# Está parada encima o adentro de un objeto que no es un edificio: un puente, una alfombra, un cantero.
+func stands(u,p):
+	return not u.structure and not u.batch and u.box.position.y<p.y+.1 and p.x>u.box.position.x and p.x<u.box.end.x and p.z>u.box.position.z and p.z<u.box.end.z
 
 func candidates(from,to):
 	var result=mobile.duplicate()
@@ -370,14 +401,18 @@ func evaluate(g):
 	for u in candidates(origin,focus):
 		if not is_instance_valid(u.root) or u.dismissed:continue
 		var near=u.box.grow(.4)
-		if not near.intersects(tube) and not (u.structure and (near.intersects(wide) or roofs(u.box,g.mora.global_position))):continue
-		if not u.root.is_visible_in_tree():continue
+		if not near.intersects(tube) and not (u.structure and (near.intersects(wide) or roofs(u,g.mora.global_position))):continue
+		if not u.root.is_visible_in_tree() or holds(u,g):continue
 		var mask=cover(u,origin,ends,focus,feet)
 		var score=weigh(mask)
 		# Un techo con Mora debajo se abre siempre, sin depender del ángulo.
-		if u.structure and roofs(u.box,g.mora.global_position):score=1.
+		if u.structure and roofs(u,g.mora.global_position):score=1.
 		var enter=ENTER_STRUCTURE if u.structure else ENTER
 		var leave=LEAVE_STRUCTURE if u.structure else LEAVE
+		# Una baranda que cruza por delante no alcanza para borrar el puente que la sostiene.
+		if stands(u,g.mora.global_position):
+			enter=.45
+			leave=.3
 		if u.structure and score<enter:
 			# Una pared o un techo también se abre cuando tapa el lugar donde está parada.
 			var hits=cover(u,origin,around,g.mora.global_position,feet,3.6)
@@ -385,13 +420,13 @@ func evaluate(g):
 			for i in 8:count+=hits>>i&1
 			if count>=(2 if before.has(u) else 4):score=maxf(score,enter)
 		if score>=(leave if u.target<1. else enter):coverage[u]=score
-		elif score>.03:
+		elif score>.03 and enter<.45:
 			left[u]=score
 			union|=mask
 	# Muchas piezas chicas juntas también pueden taparla.
 	if weigh(union)>=(.25 if left.keys().any(func(u):return u.target<1.) else .35):coverage.merge(left)
 	for u in coverage:
-		u.target=GHOST_STRUCTURE if u.structure else GHOST
+		u.target=GHOST_STRUCTURE if u.structure else GHOST_COMPOUND if not u.batch and u.parts.any(func(m):return is_instance_valid(m) and m.mesh is ArrayMesh) else GHOST
 		u.idle=0.
 		active[u]=true
 
@@ -401,6 +436,8 @@ func update(g,eyes,dt):
 	clock+=dt
 	now+=dt
 	settle()
+	# Las formas se preparan de a una por vez, sin que se note.
+	if warm.size():form(warm.pop_back())
 	if eyes or g.free_cam:
 		coverage={}
 		last=Vector3.INF

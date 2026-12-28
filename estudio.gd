@@ -82,7 +82,8 @@ func face(parent,w,h,at):
 	pane.position=at
 	var m=StandardMaterial3D.new()
 	m.albedo_texture=tex
-	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Recibe la luz del cuarto: de noche una hoja blanca no puede brillar sola.
+	m.roughness=1.
 	pane.material_override=m
 	parent.add_child(pane)
 	return pane
